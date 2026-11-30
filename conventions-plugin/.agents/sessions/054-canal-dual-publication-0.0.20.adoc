@@ -1,0 +1,17 @@
+= Session 054 — canal dual + conventions 0.0.20
+:session: 054
+:date: 2026-11-30
+:type: publication / configuration transverse (tests = CI)
+:statut: TERMINEE
+
+== Contexte
+Session transverse « canal dual (Maven Central + Gradle Plugin Portal) » : JitPack abandonne comme cible de publication (implementation conservee mais DESACTIVEE ; defaut de resolution `central`).
+
+== Livre (ce borough)
+BOM channel-projete ; publication conventions-plugin 0.0.20 (Central + Portal, 8 markers) ; defaut central (verifyChannel toutes conventions).
+
+== Publication
+conventions-plugin 0.0.20 (Central + Portal).
+
+== CI
+Verifiee (Local = Build, Tests = CI). Decision transverse : AGENTS.adoc (2026-11-30).
