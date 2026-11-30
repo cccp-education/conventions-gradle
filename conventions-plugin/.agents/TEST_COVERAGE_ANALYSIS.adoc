@@ -401,3 +401,7 @@ courante (anti-drift, patron D5-RACE).
 **US-14.3 (adoption N0, côté workspace-bom)** : pas de test modifié ; 3 tests
 fantômes **câblés** (`opencode-session`, `pipeline`, `runtime` :
 `check.dependsOn(cucumberTest)`) et exécutés en CI (`41888846264` ✅).
+
+== Session 054 (2026-11-30) — canal dual
+
+Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`) ; aucun test metier ajoute. Preuve = CI.

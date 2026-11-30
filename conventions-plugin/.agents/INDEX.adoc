@@ -535,3 +535,7 @@ CI vertes `43678844589` / `43679188725` ; release JitPack
 `conventions-plugin 0.0.20` (tag `v0.0.20`). Preuve container-provision :
 `verifyChannel -Pchannel=jitpack` à la racine → `CHANNEL OK`. Rapport
 `.agents/sessions/052-gbl-014-5-verify-channel-all-conventions.adoc`.
+
+== Session 054 (2026-11-30) — canal dual (Central + Portal)
+
+Publication Maven Central + Gradle Plugin Portal ; JitPack desactive (implementation conservee), defaut `central`. Rapports : `.agents/sessions/`.
