@@ -1,5 +1,5 @@
 plugins {
-    id("education.cccp.build.cucumber") version "0.0.14"
+    id("education.cccp.build.cucumber") version "0.0.20"
 }
 
 repositories {
