@@ -74,3 +74,15 @@ Release `0.0.23` (Central + Portal) après CI verte, rollout du pin
 === Prochaine session (059)
 Optionnelle : vérifier le re-run bakery, re-pin catalogue `0.0.145`, dette
 privée `0.0.14` (sur ordre pilote).
+
+== Session 059 — 2026-12-01 — CNV-19 cadrage + CucumberTaskSpec + codex + purge compat
+
+=== Fait
+* Audit 33 builds (6 750 l., ~1 200 l. factorisables) + cadrage CNV-19.
+* `CucumberTaskSpec` enrichi + `registerBaseTask` ; release `0.0.24`
+  (Central + Portal, propagation 200) ; CI verte `46752069914`.
+* codex : 11 runners déclaratifs (−167 l.), CI verte `f6a0f18`.
+* 11 blocs `compatibility {}` redondants supprimés ; 11/11 `help` + ktlint Verts.
+
+=== Prochaine session (060)
+Fin US-19.2 (academy, workspace-bom), plantuml, US-19.4/19.5/19.6, rollout 0.0.24.

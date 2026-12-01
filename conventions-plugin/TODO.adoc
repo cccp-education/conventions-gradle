@@ -129,8 +129,11 @@
 - [x] **CNV-19.1** `CucumberTaskSpec` enrichi (`description`, `group`,
   `shouldRunAfterTest`, `alwaysRerun`) + `cucumberConventions.registerBaseTask`
   (défaut `true`) + FT ; release `0.0.24`.
-- [ ] **CNV-19.2** adoption codex (11), academy (9), workspace-bom (5).
-- [ ] **CNV-19.3** purge `compatibility {}` redondants (plantuml `true` via extension).
+- [~] **CNV-19.2** adoption codex ✅ (11 runners, −167 l.) ; academy (9) et
+  workspace-bom (5) à faire.
+- [~] **CNV-19.3** 11/14 supprimés ✅ (youtube-auth, readme, slider, graphify,
+  planner, codex, hyperframes, codebase, document, capsule, bakery) ;
+  plantuml (`true`) à migrer vers l'extension.
 - [ ] **CNV-19.4** `pomName`/`pomDescription` + `website`/`vcsUrl`.
 - [ ] **CNV-19.5** purge `repositories {}` / config `Test` / `signing`.
 - [ ] **CNV-19.6** garde anti-régression d'hygiène.

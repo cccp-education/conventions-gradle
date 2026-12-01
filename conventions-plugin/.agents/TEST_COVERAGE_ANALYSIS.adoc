@@ -451,3 +451,20 @@ Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`
 **Preuve** : compiles ×3 + `validatePlugins` + `assemble` + `check --dry-run`
 VERTS en local (Local = Build) ; les 16 nouveaux tests sont prouvés par le run
 CI du commit poussé.
+
+== Session 059 (2026-12-01) — CNV-19.1 CucumberTaskSpec enrichi
+
+**Fonctionnel** (`CucumberConventionsFunctionalTest`, +2 tests) :
+- `registerBaseTask = false` : `help --task epic1Runner` réussit et
+  `help --task cucumberTest` **échoue** (`Task 'cucumberTest' not found`) →
+  seul le runner ciblé est enregistré, pas l'agrégat.
+- métadonnées de spec : `description` et `group` (`verification`) appliqués
+  (`help --task cucumberTestEpic1`).
+- 10 tests existants préservés (adoption `additionalTasks`, check wiring,
+  classpath, etc.).
+
+**Alignement** : fixture shim `ChannelVerificationConventionsFunctionalTest`
+`0.0.23 → 0.0.24`.
+
+**Preuve** : `help` + `ktlintKotlinScriptCheck` en local (Local = Build) ;
+CI conventions verte `46752069914` (compiles ×3, UT, FT, BDD).

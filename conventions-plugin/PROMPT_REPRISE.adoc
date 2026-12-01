@@ -1,37 +1,36 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 059
+:session: 060
 :date: 2026-12-01
 :max-lines: 70
-:etat: ✅ S-058 — release `0.0.23` + rollout 22 dépôts + catalogue MEMPHIS `0.0.145` (CNV-18 TERMINÉ)
-:epic: aucun (CNV-18 clôturé)
+:etat: 🟡 S-059 — CNV-19 cadré ; US-19.1 ✅ (0.0.24), US-19.2 codex ✅, US-19.3 11/14 ✅
+:epic: CNV-19 (factorisation maximale)
 
-== Session 058 terminée — release + rollout
+== Session 059 terminée — CNV-19 factorisation
 
-* `conventions-plugin 0.0.23` : **Central** bundle
-  `fe278013-79d7-449e-868f-c940093adf4a` (propagation 200) + **Portal**
-  `publishPlugins` OK.
-* Rollout `0.0.22 → 0.0.23` : **101 pins / 33 fichiers / 22 dépôts**
-  (`foundry/public`), 32/32 builds `help` VERTS, un commit par dépôt.
-* `foundry/public` audité = 0 finding ; 42 pins `foundry/private` (`0.0.14`)
-  hors périmètre.
-* MEMPHIS catalogue `0.0.145` (bundle `e8660f87-9b8a-4bf9-9a21-86969a5dc064`,
-  propagation 200) déclare `conventions-plugin 0.0.23`.
-* Rapports `.agents/sessions/057-…` et `058-release-0.0.23-rollout.adoc`.
+* **US-19.1 ✅** `CucumberTaskSpec` enrichi + `registerBaseTask` ; release
+  `conventions-plugin 0.0.24` (Central + Portal, propagation 200) ; CI verte.
+* **US-19.2 🟡** codex : 11 runners Cucumber déclaratifs (`registerBaseTask=false`),
+  **−167 l.** ; CI verte. Restent academy (9) et workspace-bom (5).
+* **US-19.3 🟡** 11 blocs `compatibility {}` redondants supprimés
+  (youtube-auth, readme, slider, graphify, planner, codex, hyperframes,
+  codebase, document, capsule, bakery) ; `help`+`ktlint` Verts 11/11.
+  `plantuml` (`true`) à migrer ; academy/bureau/dashboard/newpipe conservent
+  leur bloc (pas de `.gradle-plugin`).
+* Audit : 33 builds, 6 750 l., ~1 200 l. factorisables.
+* Rapport `.agents/sessions/059-cnv-19-factorisation.adoc` + cadrage
+  `.agents/CADRAGE_EPIC_CNV_19_FACTORISATION.adoc`.
 
-== CI
+== Mission session 060
 
-* `bakery` : échec `BDD · lens-tree` transitoire (propagation CDN) → re-run.
-* `hyperframes` : `Test` rouge **préexistant** (sans rapport).
-
-== Mission session 059 (optionnelle)
-
-1. Vérifier le re-run bakery (attendu vert).
-2. Option : re-pin consommateurs sur le catalogue MEMPHIS `0.0.145`.
-3. Option : dette privée `0.0.14` **sur ordre pilote**.
-4. Option : prouver `configurationCache = true` avant tout opt-in.
+1. Fin US-19.2 : academy + workspace-bom.
+2. US-19.3 : plantuml via extension.
+3. US-19.4 : `pomName`/`pomDescription` + `website`/`vcsUrl`.
+4. US-19.5 : purge repos/config Test/signing.
+5. US-19.6 : garde anti-régression.
+6. Rollout `0.0.24` + catalogue MEMPHIS `0.0.147`.
 
 == Règles dures
 
 * Local = Build, Tests = CI ; défaut canal `central`.
-* Ne jamais déclarer `true` sans preuve (badge retiré).
+* Additif/rétro-compatible ; jamais `true` sans preuve.
 * Ne pas toucher `foundry/private/**`, `office/**`, `configuration/`.

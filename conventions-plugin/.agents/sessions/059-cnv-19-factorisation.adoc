@@ -1,0 +1,74 @@
+= Session 059 — CNV-19 : cadrage factorisation + `CucumberTaskSpec` enrichi + adoption codex
+:session: 059
+:date: 2026-12-01
+:type: cadrage + dev conventions + adoption cross-borough
+:statut: PARTIELLE (US-19.0 ✅, US-19.1 ✅, US-19.2 codex ✅, US-19.3 11/14 ✅)
+
+== Mission
+
+Demande pilote : « cadre les epics manquante et attaque » — auditer la
+factorisation restante vers `conventions-gradle` et commencer l'exécution.
+
+== Audit (CNV-19.0)
+
+33 builds `foundry/public` (6 750 l.) ; **~1 200 l. (~18 %) factorisables**.
+Détail et cibles dans `.agents/CADRAGE_EPIC_CNV_19_FACTORISATION.adoc` :
+31 runners Cucumber manuels (~740 l.), 14 `compatibility {}` redondants,
+18 `pom {}`, 29 `website`/`vcsUrl`, 14 `repositories {}`, 12+17+15 config
+`Test`, `signing`/`getenv`/`freeCompilerArgs`.
+
+== US-19.1 — `CucumberTaskSpec` enrichi (conventions)
+
+* `CucumberTaskSpec` : +`description`, `group` (défaut `verification`),
+  `shouldRunAfterTest` (défaut `true`), `alwaysRerun` (défaut `false`).
+* `CucumberConventionsExtension.registerBaseTask` (défaut `true`) : un
+  consommateur fait uniquement de runners ciblés peut ne pas créer le task
+  agrégé `cucumberTest` (ni le câbler à `check`).
+* `CucumberConventionsPlugin` applique `group`/`description`/
+  `shouldRunAfter(test)`/`outputs.upToDateWhen { false }` selon la spec.
+* Version `0.0.23 → 0.0.24` ; fixture shim FT alignée.
+* Tests : 2 FT ajoutés (`registerBaseTask=false` → seul le runner ciblé ;
+  métadonnées `description`/groupe appliquées). CI verte run `46752069914`.
+* Release `0.0.24` : Central nmcp (AUTOMATIC) + Portal `publishPlugins` ;
+  propagation repo1 200 (POM, JAR, markers `gradle-plugin`/`lint`/`library`).
+
+== US-19.2 — adoption pilote codex
+
+`codex-plugin` (11 runners) passe d'environ **269 l.** de
+`tasks.register<Test>("cucumberTest…")` à **94 l.** déclaratives
+(`cucumberConventions { registerBaseTask = false; additionalTasks = listOf(CucumberTaskSpec(...)) }`),
+soit **−167 l.** nets sur ce fichier (271 supprimées / 104 ajoutées). Le pin
+`education.cccp.build.*` passe à `0.0.24` et `.cucumber` est appliquée.
+`help` + `ktlintKotlinScriptCheck` VERTS ; CI codex verte `f6a0f18` (adoption)
+et `c810735` (fix ktlint puis suppression du bloc compat redondant).
+
+Reste : academy (9), workspace-bom (5).
+
+== US-19.3 — purge des `compatibility {}` redondants (11/14)
+
+Les blocs explicites `false/false` sont retirés (la convention les pose) :
+`video-kernel/youtube-auth`, `readme`, `slider` (2 déclarations), `graphify`,
+`planner`, `codex`, `hyperframes`, `codebase`, `document`, `capsule`, `bakery`.
+Import `org.gradle.plugin.compatibility.compatibility` retiré ; `@Suppress`
+danglant de slider nettoyé. `help` + `ktlintKotlinScriptCheck` VERTS (11/11).
+
+**Conservés** (non redondants / légitimes) : `plantuml` (`true` — opt-in
+prouvé), `academy`, `bureau`, `dashboard`, `newpipe` (n'appliquent pas
+`.gradle-plugin`), `conventions-plugin` (producteur, `all { }`).
+
+== Gates
+
+* Convention : compiles ×3, `validatePlugins`, `assemble`, CI verte.
+* 11 consommateurs : `help` + `ktlintKotlinScriptCheck` VERTS ; CI poussées
+  (à confirmer, runs en cours à la clôture).
+* Zéro test local ; preuve = CI.
+
+== Suite (session 060)
+
+1. Fin US-19.2 : academy (9) et workspace-bom (5).
+2. US-19.3 : plantuml → `gradlePluginConventions { configurationCache = true }`.
+3. US-19.4 (`pomName`/`pomDescription`, `website`/`vcsUrl`).
+4. US-19.5 (purge repos/config Test/signing).
+5. US-19.6 (garde anti-régression).
+6. Rollout `conventions-plugin 0.0.24` aux consommateurs restants + catalogue
+   MEMPHIS (0.0.147, la session parallèle a pris 0.0.146).

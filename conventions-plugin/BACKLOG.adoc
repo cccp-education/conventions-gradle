@@ -954,8 +954,8 @@ _Audit S-059 : 33 builds `foundry/public` = **6 750 l.**, dont **~1 200 l.
 | US | Contenu | Pts | Statut
 | CNV-19.0 | Audit + cadrage | 1 | ✅ S-059
 | CNV-19.1 | `CucumberTaskSpec` enrichi (`description`, `group`, `shouldRunAfterTest`, `alwaysRerun`) + `registerBaseTask` (défaut `true`) ; FT | 3 | ✅ S-059
-| CNV-19.2 | Adoption runners Cucumber (codex 11, academy 9, workspace-bom 5) | 5 | 🟡 S-059 (pilote codex)
-| CNV-19.3 | Purge `compatibility {}` redondants (plantuml `true` conservé) | 2 | ⏳ À FAIRE
+| CNV-19.2 | Adoption runners Cucumber (codex 11, academy 9, workspace-bom 5) | 5 | 🟡 S-059 (codex ✅ −167 l. ; academy/workspace-bom à faire)
+| CNV-19.3 | Purge `compatibility {}` redondants (plantuml `true` conservé) | 2 | 🟡 S-059 (11/14 ; plantuml à migrer)
 | CNV-19.4 | `pomName`/`pomDescription` + défaut `website`/`vcsUrl` | 3 | ⏳ À FAIRE
 | CNV-19.5 | Purge `repositories {}` / config `Test` / `signing` | 3 | ⏳ À FAIRE
 | CNV-19.6 | Garde anti-régression | 2 | ⏳ À FAIRE
