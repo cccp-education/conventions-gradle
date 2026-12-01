@@ -11,8 +11,12 @@ package build
  * - [JITPACK] — `com.github.cccp-education.<repo>:<artifact>` (JitPack
  *   relabels the POM), tag-driven build, signing disabled (`CI=true`).
  *
- * `jitpack` is the default while the Sonatype quota is closed (reset
- * 2026-12-01). `central` is explicit opt-in.
+ * `central` is the default (canal dual decision, 2026-11-30): the settings of the
+ * public repositories default to `central` and JitPack is opt-in
+ * (`-Pchannel=jitpack`). The conventions must read the **same** default, otherwise
+ * the Central-only guard would fire on a build whose settings already resolved
+ * `central` (S-286 bakery release, false `publishAggregationToCentralPortal`
+ * failure).
  *
  * Pure domain: no Gradle types, no I/O.
  */
@@ -25,8 +29,8 @@ enum class PublicationChannel(val id: String) {
         /** Gradle property name (`-Pchannel=central|jitpack`). */
         const val PROPERTY = "channel"
 
-        /** Default while Central is closed; never a hidden `central` switch. */
-        val DEFAULT: PublicationChannel = JITPACK
+        /** Default `central`; JitPack is explicit opt-in (`-Pchannel=jitpack`). */
+        val DEFAULT: PublicationChannel = CENTRAL
 
         /**
          * Parses the raw `-Pchannel` value.

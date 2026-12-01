@@ -7,10 +7,10 @@ import org.junit.jupiter.api.Test
 class PublicationChannelTest {
 
     @Test
-    fun `an absent or blank property defaults to jitpack`() {
-        assertEquals(PublicationChannel.JITPACK, PublicationChannel.parse(null))
-        assertEquals(PublicationChannel.JITPACK, PublicationChannel.parse(""))
-        assertEquals(PublicationChannel.JITPACK, PublicationChannel.parse("   "))
+    fun `an absent or blank property defaults to central`() {
+        assertEquals(PublicationChannel.CENTRAL, PublicationChannel.parse(null))
+        assertEquals(PublicationChannel.CENTRAL, PublicationChannel.parse(""))
+        assertEquals(PublicationChannel.CENTRAL, PublicationChannel.parse("   "))
     }
 
     @Test
