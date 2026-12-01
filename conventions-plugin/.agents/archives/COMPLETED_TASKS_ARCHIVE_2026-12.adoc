@@ -1,0 +1,22 @@
+= Archive des tâches complétées — Décembre 2026
+
+== Session 055 — 2026-12-01 — défaut canal `central` + release 0.0.21
+
+=== Fait
+* `PublicationChannel.DEFAULT` : `JITPACK → CENTRAL` (JitPack opt-in
+  `-Pchannel=jitpack`) ; KDoc aligné sur la décision canal dual 2026-11-30.
+* `PublicationChannelTest` : défaut = `central`.
+* Version `0.0.20 → 0.0.21`.
+* Publication `conventions-plugin 0.0.21` : Central (bundle `a48688c6`) +
+  Gradle Plugin Portal ; propagation repo1 200 (pom + jar + markers).
+* CI `46567532406` verte (commit `bd5c461`).
+
+=== Motif
+Découvert en release bakery S-286 : `publishAggregationToCentralPortal`
+échouait **faussement** (« central-channel task but the build runs
+channel=jitpack ») car le défaut du modèle était `jitpack` alors que les
+settings par défautent `central`.
+
+=== Prochaine session (056)
+Rollout shim `education.cccp.build.*` `0.0.20 → 0.0.21` chez les consommateurs
++ déclaration catalogue MEMPHIS.

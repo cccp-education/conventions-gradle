@@ -1,0 +1,41 @@
+= Session 055 — défaut canal `central` (garde publishing alignée) + release 0.0.21
+:session: 055
+:date: 2026-12-01
+:type: fix + publication (canal dual)
+:statut: TERMINEE
+
+== Contexte
+
+Découvert en release bakery S-286 : `publishAggregationToCentralPortal` échouait
+**faussement** (« is a central-channel task but the build runs channel=jitpack »)
+alors que les settings du build par défautent `central`. Cause : le défaut du
+modèle `PublicationChannel` était resté `jitpack` (héritage pré‑canal dual
+2026-11-30), incohérent avec le défaut `central` des settings.
+
+== Livré
+
+* `PublicationChannel.DEFAULT` : `JITPACK → CENTRAL` (JitPack reste opt‑in
+  `-Pchannel=jitpack`) ; KDoc réécrit (décision canal dual 2026-11-30).
+* `PublicationChannelTest` : `an absent or blank property defaults to central`.
+* Build version `0.0.20 → 0.0.21` ; fixture FT shim `0.0.20 → 0.0.21`.
+* Effet : la garde `PublishChannelGuard` (tasks Central‑only) et
+  `verifyChannel` lisent désormais le **même** défaut que les settings ; plus de
+  faux échec en release sans `-Pchannel`.
+
+== Gates (Local = Build, Tests = CI)
+
+* `compileKotlin`, `compileTestKotlin`, `compileFunctionalTestKotlin`,
+  `publishToMavenLocal` VERTS ; zéro test local.
+* CI `Test` `46567532406` **VERTE** (commit `bd5c461`).
+
+== Publication
+
+* `conventions-plugin 0.0.21` — Central bundle
+  `a48688c6-6956-47ce-9da5-daf34a14a0a5` + Gradle Plugin Portal
+  (`publishPlugins`). Propagation repo1 200 (pom + jar + markers `publishing`/
+  `lint`).
+
+== Suite
+
+* Rollout : bump du shim `education.cccp.build.*` `0.0.20 → 0.0.21` chez les
+  consommateurs (adoption, session ultérieure) + déclaration catalogue MEMPHIS.

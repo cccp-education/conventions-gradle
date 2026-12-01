@@ -1,20 +1,21 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 054
-:date: 2026-11-30
-:etat: OK — S-054 : canal dual (Maven Central + Gradle Plugin Portal), JitPack desactive, defaut `central`.
-:epic_actif: aucun (publication/maintenance)
-:epic_suivant: rien de bloquant ; verifier la propagation Central au besoin.
+:session: 056
+:date: 2026-12-01
+:etat: OK — S-055 : défaut canal `central` (garde publishing alignée) + release `0.0.21`.
+:epic_actif: aucun (publication / maintenance)
+:epic_suivant: rollout shim `education.cccp.build.*` `0.0.20 → 0.0.21` chez les consommateurs (adoption) + déclaration catalogue MEMPHIS.
 
-== Etat (S-054, 2026-11-30)
+== Etat (S-055, 2026-12-01)
 
-* Publication : **Maven Central + Gradle Plugin Portal**. JitPack abandonne comme
-  cible (implementation conservee mais **desactivee**).
-* Build : defaut de resolution `central` ; conventions `0.0.20` (Gradle 9.9.1) ;
-  BOM platform `0.0.140`.
-* Detail : Publication conventions-plugin 0.0.20 (8 markers, Central + Portal).
+* `PublicationChannel.DEFAULT = CENTRAL` : la garde Central-only et
+  `verifyChannel` lisent le **même** défaut que les settings (fin du faux échec
+  `publishAggregationToCentralPortal` sans `-Pchannel`). JitPack reste opt-in.
+* Version `0.0.21` publiée **Central** (bundle `a48688c6`) + **Portal** ;
+  propagation repo1 200.
+* Rapport `.agents/sessions/055-default-channel-central.adoc`.
 
 == Rappels
 
-* Local = Build, Tests = CI (aucune suite lancee en local).
-* Rapport de session : `.agents/sessions/054-canal-dual-*.adoc`.
-* Gouvernance transverse : `AGENTS.adoc` (Publication canal dual, 2026-11-30).
+* Local = Build, Tests = CI (aucune suite lancée en local).
+* Publication canal dual (Central + Portal) ; passer `-Pchannel=central`.
+* Gouvernance transverse : `AGENTS.adoc` racine (Publication canal dual).
