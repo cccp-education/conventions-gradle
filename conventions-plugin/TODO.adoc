@@ -99,7 +99,9 @@
 
 - [x] **Fix** : `PublicationChannel.DEFAULT = CENTRAL` (JitPack opt-in),
   `PublicationChannelTest` aligné, release `0.0.21` (Central + Portal).
-- [ ] **Rollout** `conventions-plugin 0.0.21` : bump des ~127 pins
-  `education.cccp.build.*` (encore `0.0.20`) + shim `settings.gradle.kts`
-  `0.0.19/0.0.20 → 0.0.21` sur les dépôts publics (session dédiée, outil
-  `auditConventionsAdoption` ; `workspace-bom` catalogue déjà à `0.0.21`).
+- [x] **Rollout** `conventions-plugin 0.0.21` : fait (pins `0.0.20 → 0.0.21`) puis
+  immédiatement porté à `0.0.22` (voir S-056).
+- [x] **S-056 Workspace Gradle 9.9.3** : `[versions].gradle 9.9.3`, wrapper
+  9.9.3 sur 101 fichiers, release `0.0.22`, consommateurs `0.0.22` + wrapper
+  (même commit), MEMPHIS catalogue `0.0.143`. Vérifier au besoin la dérive
+  wrapper via `verifyGradleWrapper`.

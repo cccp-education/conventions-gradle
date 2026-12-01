@@ -20,3 +20,19 @@ settings par défautent `central`.
 === Prochaine session (056)
 Rollout shim `education.cccp.build.*` `0.0.20 → 0.0.21` chez les consommateurs
 + déclaration catalogue MEMPHIS.
+
+== Session 056 — 2026-12-01 — Workspace Gradle 9.9.3 + release 0.0.22
+
+=== Fait
+* `[versions].gradle 9.9.1 → 9.9.3` ; `GradleWrapperVersion.FALLBACK_VERSION`
+  9.9.3 ; action `verify-gradle-wrapper` défaut 9.9.3 ; fixtures feature + FT
+  alignées ; version `0.0.21 → 0.0.22`.
+* Release `0.0.22` : Central bundle `950e9ad5` + Portal ; repo1 200.
+* Ordre DAG : conventions 0.0.22 → consommateurs (pins `0.0.22` + wrapper 9.9.3
+  même commit) → MEMPHIS `0.0.143`.
+* 101 `gradle-wrapper.properties` en `gradle-9.9.3-bin.zip` (public + private +
+  office).
+* CI `Test` verte.
+
+=== Prochaine session (057)
+Rien de bloquant ; surveillance de la dérive du wrapper via `verifyGradleWrapper`.

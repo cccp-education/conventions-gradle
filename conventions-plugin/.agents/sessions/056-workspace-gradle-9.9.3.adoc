@@ -1,0 +1,52 @@
+= Session 056 — Workspace Gradle 9.9.3 (wrapper single source) + release 0.0.22
+:session: 056
+:date: 2026-12-01
+:type: upgrade transverse (wrapper) + publication
+:statut: TERMINEE
+
+== Mission
+
+Demande pilote : passer **tous les boroughs en Gradle 9.9.3**. Le wrapper est
+gouverné par une source unique (`[versions].gradle`) et vérifié par
+`verifyGradleWrapper` (câblé à `check`) ; un wrapper qui ne correspond pas à la
+version attendue par les conventions **échoue** le `check`.
+
+== Livré
+
+* `gradle/libs.versions.toml` : `gradle 9.9.1 → 9.9.3`.
+* `GradleWrapperVersion.FALLBACK_VERSION` : `9.9.3`.
+* `.github/actions/verify-gradle-wrapper` : `expected-version` défaut `9.9.3`.
+* Fixtures alignées : `gradle-wrapper-version.feature` (9.9.3),
+  `GradleWrapperVerificationFunctionalTest` (9.9.3).
+* Version plugin `0.0.21 → 0.0.22` ; fixture FT shim `0.0.22`.
+* 101 `gradle-wrapper.properties` du workspace passés en
+  `gradle-9.9.3-bin.zip` (foundry public + private + office).
+
+== Ordre DAG (wrapper = expected fourni par les conventions)
+
+1. Conventions `0.0.22` (expected 9.9.3) publiée Central + Portal.
+2. Consumer : bump `education.cccp.build.*` `0.0.21 → 0.0.22` **et** wrapper
+   9.9.3 dans le **même commit** (sinon `verifyGradleWrapper` échoue).
+3. MEMPHIS `0.0.143` déclare `conventions-plugin 0.0.22` (catalogue truthfully).
+4. Wrapper-only pour les dépôts qui n'appliquent pas les conventions
+   (private/office/agile/magic-stick/newpipe/notebook/ticket/runner).
+
+== Gates (Local = Build, Tests = CI)
+
+* conventions : compiles + CI `Test` **verte** ; `generateGradleVersionInfo`
+  produit `version=9.9.3`.
+* `publishToMavenLocal`/publish Central + Portal VERT.
+* MEMPHIS : N0 contracts ✅ (`46664651744`).
+
+== Publication
+
+* conventions-plugin **0.0.22** — Central bundle `950e9ad5` + Portal ;
+  propagation repo1 200 (pom + marker `lint`).
+* workspace-bom/catalog **0.0.143** — Central bundle `72582bdc` ; propagation
+  repo1 200.
+
+== Note
+
+Cette montée est une **vague de maintenance** : les dépôts consommateurs
+reçoivent un unique commit `build(gradle): wrapper 9.9.3 [ + conventions 0.0.22]`
+(pratique des rollouts S-040/S-043), sans clôture 7 étapes par borough.

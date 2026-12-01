@@ -414,3 +414,11 @@ Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`
   `conventions-plugin:0.0.20 → 0.0.21` (version alignment, aucun comportement
   de test modifie).
 - Aucun autre test touche ; preuve = CI `46567532406` verte.
+
+== Session 056 (2026-12-01) — Workspace Gradle 9.9.3
+
+- `gradle-wrapper-version.feature` : fixture « matching » `9.9.1 → 9.9.3`
+  (le wrapper doit egaler la source unique).
+- `GradleWrapperVerificationFunctionalTest` : `writeProject("9.9.3")` (x2) et
+  message de derive attendu `9.9.3`.
+- Preuve : CI `Test` verte ; resource `gradle-version.properties` = `9.9.3`.

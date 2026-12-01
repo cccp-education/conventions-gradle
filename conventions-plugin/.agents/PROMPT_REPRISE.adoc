@@ -1,21 +1,24 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 056
+:session: 057
 :date: 2026-12-01
-:etat: OK — S-055 : défaut canal `central` (garde publishing alignée) + release `0.0.21`.
+:etat: OK — S-056 : Workspace Gradle **9.9.3** (wrapper single source) + release `0.0.22` (Central + Portal).
 :epic_actif: aucun (publication / maintenance)
-:epic_suivant: rollout shim `education.cccp.build.*` `0.0.20 → 0.0.21` chez les consommateurs (adoption) — catalogue MEMPHIS déjà à `0.0.21` (S-363).
+:epic_suivant: rien de bloquant ; surveiller la dérive du wrapper (guerre `verifyGradleWrapper`).
 
-== Etat (S-055, 2026-12-01)
+== Etat (S-056, 2026-12-01)
 
-* `PublicationChannel.DEFAULT = CENTRAL` : la garde Central-only et
-  `verifyChannel` lisent le **même** défaut que les settings (fin du faux échec
-  `publishAggregationToCentralPortal` sans `-Pchannel`). JitPack reste opt-in.
-* Version `0.0.21` publiée **Central** (bundle `a48688c6`) + **Portal** ;
+* Source unique `[versions].gradle = 9.9.3` ; `GradleWrapperVersion.FALLBACK_VERSION`
+  = 9.9.3 ; action `verify-gradle-wrapper` défaut 9.9.3 ; fixtures alignées.
+* Version `0.0.22` publiée **Central** (bundle `950e9ad5`) + **Portal** ;
   propagation repo1 200.
-* Rapport `.agents/sessions/055-default-channel-central.adoc`.
+* 101 `gradle-wrapper.properties` du workspace en `gradle-9.9.3-bin.zip` ;
+  consommateurs passés `conventions 0.0.21 → 0.0.22` (même commit que le
+  wrapper) ; MEMPHIS catalogue `0.0.143`.
+* Rappel d'ordre : le wrapper doit **toujours** suivre la version attendue par
+  les conventions (`verifyGradleWrapper` échoue sinon).
+* Rapport `.agents/sessions/056-workspace-gradle-9.9.3.adoc`.
 
 == Rappels
 
 * Local = Build, Tests = CI (aucune suite lancée en local).
 * Publication canal dual (Central + Portal) ; passer `-Pchannel=central`.
-* Gouvernance transverse : `AGENTS.adoc` racine (Publication canal dual).
