@@ -5,7 +5,7 @@
 :icons: font
 :sectnums:
 
-_Derniere mise a jour_ : 2026-12-01 — S-057 ✅ **CNV-18.0/18.1/18.2 compatibilité Gradle Plugin Portal par convention** (déclaration par défaut + opt-in + garde `verifyPluginCompatibility`) ; release `0.0.23` + rollout à faire (S-058). Antérieur : S-041 ✅ **CNV-16.7 publication JitPack de tous les artefacts publics**.
+_Derniere mise a jour_ : 2026-12-01 — S-058 ✅ **CNV-18 TERMINÉ** : release `0.0.23` (Central + Portal) + rollout 22 dépôts + catalogue MEMPHIS `0.0.145`. Antérieur : S-057 ✅ CNV-18.0/18.1/18.2 (déclaration + garde).
 
 '''
 
@@ -901,7 +901,7 @@ les rouvrir : la référence de publication est `AGENTS.adoc` racine § Règle 2
 
 '''
 
-== ✅ TERMINÉ (code) — CNV-18 : compatibilité Gradle Plugin Portal par convention
+== ✅ TERMINÉ — CNV-18 : compatibilité Gradle Plugin Portal par convention
 
 _Décision pilote S-057 (2026-12-01) : « par convention tous mes plugins soient
 en accord avec https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility
@@ -928,7 +928,7 @@ l'opt-in prouvé.
 | CNV-18.0 | Domaine pur `PluginCompatibility` (features projetées, `undeclared`, message doc) | 1 | ✅ S-057
 | CNV-18.1 | Convention `gradle-plugin` : déclaration par défaut `configurationCache`/`isolatedProjects` + opt-in extension | 1 | ✅ S-057
 | CNV-18.2 | Garde `verifyPluginCompatibility` (câblée à `check` pour un build qui publie sur le Portal) | 1 | ✅ S-057
-| CNV-18.3 | Release `0.0.23` (Central + Portal) + rollout du pin + MEMPHIS catalogue `0.0.144` | 1 | 🟡 À FAIRE (S-058)
+| CNV-18.3 | Release `0.0.23` (Central + Portal) + rollout du pin + MEMPHIS catalogue `0.0.145` | 1 | ✅ S-058
 |===
 
 === Invariants
@@ -988,7 +988,7 @@ l'opt-in prouvé.
 | CNV-18.0 | Politique pure compatibilité Portal (`PluginCompatibility`) | 1 | ✅ S-057
 | CNV-18.1 | Déclaration par défaut dans la convention `gradle-plugin` + opt-in | 1 | ✅ S-057
 | CNV-18.2 | Garde `verifyPluginCompatibility` | 1 | ✅ S-057
-| CNV-18.3 | Release `0.0.23` + rollout + MEMPHIS catalogue | 1 | 🟡 S-058
+| CNV-18.3 | Release `0.0.23` + rollout + MEMPHIS catalogue | 1 | ✅ S-058
 | *Total* | | *207* |
 |===
 

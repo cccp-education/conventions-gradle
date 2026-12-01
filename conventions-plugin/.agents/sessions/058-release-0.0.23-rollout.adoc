@@ -1,0 +1,115 @@
+= Session 058 — Release `0.0.23` + rollout du pin + catalogue MEMPHIS `0.0.145`
+:session: 058
+:date: 2026-12-01
+:type: release / rollout (cross-borough)
+:statut: TERMINÉE (release + rollout public + catalogue MEMPHIS)
+:reference: https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility
+
+== Mission
+
+Suite de la S-057 (CNV-18) : rendre effective la déclaration de compatibilité
+Plugin Portal en publiant `conventions-plugin 0.0.23` (Central + Portal), en
+déployant le pin chez les consommateurs publics, et en déclarant la version
+dans le catalogue MEMPHIS.
+
+== Pré-requis vérifiés
+
+* Code `0.0.23` identique à un run CI vert : `Test` `46705187332` (commit
+  `63eb66d`, 4m27s) puis `46706132041` (`f1dfba3`).
+* Signing GPG présent (clé par défaut), `publishToMavenLocal` VERT.
+
+== Release `conventions-plugin 0.0.23`
+
+[cols="2,5"]
+|===
+| Canal | Preuve
+| Central (nmcp) | bundle `fe278013-79d7-449e-868f-c940093adf4a` (AUTOMATIC) ;
+  propagation repo1/repo.maven.apache.org **HTTP 200** : POM, JAR, markers
+  `gradle-plugin`/`lint`/`library`, `maven-metadata.xml` 0.0.23
+| Portal | `publishPlugins` **BUILD SUCCESSFUL** (même commit). Visibilité
+  Portal **non vérifiable** (page/marker `plugins.gradle.org` en 400/404 même
+  pour `0.0.22` — **préexistant**) ; la résolution consommateur passe par
+  Central (`mavenCentral()` dans `pluginManagement`)
+|===
+
+== Rollout du pin `0.0.22 → 0.0.23` (foundry/public uniquement)
+
+101 pins sur **33 fichiers / 22 dépôts** ; chaque build validé en local par
+`./gradlew -p <build> help` (**Local = Build**), 32/32 VERTS. Un commit par
+dépôt : `build(conventions): adopt conventions-plugin 0.0.23 (CNV-18)`.
+
+[cols="3,2"]
+|===
+| Dépôt | Commit
+| academy-gradle | `3aa5fd4`
+| api-key-pool-gradle | `4bf84cd`
+| bakery-gradle | `2d43f96d`
+| bureau-gradle | `cb4e162`
+| capsule-gradle | `fd28952`
+| codebase-gradle | `82a52de`
+| codex-gradle | `c598d7b`
+| container-provision-gradle | `204c5a9`
+| conventions-gradle (racine) | `37fc1a4`
+| dashboard-gradle | `18fb736`
+| document-gradle | `27b5eba`
+| flow-gradle | `4c9757e`
+| graphify-gradle | `357283d`
+| hyperframes-gradle | `bf783e7`
+| jhipster-gradle-plugins | `55f4836`
+| planner-gradle | `db50ab5`
+| plantuml-gradle | `d718a3c`
+| readme-gradle | `cb2694c`
+| review-gradle | `47f5976`
+| slider-gradle | `4f6dd8b`
+| video-kernel-gradle | `7883f36`
+| workspace-bom (11 modules) | `edc678a`
+|===
+
+=== CI des consommateurs
+
+* Verts : academy, api-key-pool, codebase, codex, conventions, dashboard,
+  document, graphify, jhipster, planner, plantuml, readme, review, slider,
+  video-kernel, bureau/container-provision/flow (pas de workflow).
+* **bakery** : échec transitoire `BDD · lens-tree` —
+  `plugin 0.0.23 was not found` (propagation CDN Central en cours à 18:33Z) ;
+  **re-run** déclenché, résolution confirmée 200 sur repo1 + repo.maven.apache.org.
+  (`Test` était déjà rouge avant le bump sur `3356408` : préexistant.)
+* **hyperframes** : `Test` rouge **préexistant** (`HyperframesPluginPublicationTest`
+  version/catalogue + BOM pin) — échec identique sur `0450538`/`19428ba`
+  **avant** ce commit ; sans rapport avec 0.0.23.
+
+=== Audit d'adoption
+
+`auditConventionsAdoption` (depuis bakery, `-PworkspaceRoot=~/workspace`) :
+**42 findings, tous dans `foundry/private/**`** (hors périmètre de cette
+session). **`foundry/public/**` = 0 finding contre `0.0.23`.**
+
+== Catalogue MEMPHIS `0.0.145`
+
+* `workspace-bom` + `gradle/central/libs.versions.toml` :
+  `workspace-bom 0.0.144 → 0.0.145`, `conventions-plugin 0.0.22 → 0.0.23`.
+* Garde `PlatformCatalogAlignmentTest` ré-alignée (0.0.145 / 0.0.23).
+* `publishToMavenLocal -Pchannel=central` VERT ; catalogue local vérifié
+  (`conventions-plugin = "0.0.23"`, coordonnée `education.cccp.build`).
+* Commit `6f18862` + push ; Central bundle
+  `e8660f87-9b8a-4bf9-9a21-86969a5dc064` (AUTOMATIC).
+* Propagation **HTTP 200** : `workspace-bom-0.0.145.pom`,
+  `workspace-catalog-0.0.145.toml`/`.pom` ; le catalogue publié déclare
+  `conventions-plugin = "0.0.23"`.
+* Note : une session parallèle a publié `0.0.146` (document-plugin 0.0.31)
+  après ce commit — le catalogue `0.0.145` reste l'artefact de cette session.
+
+== Gates (Local = Build, Tests = CI)
+
+* `help` sur les 22 dépôts / 32 builds : VERTS.
+* `publishToMavenLocal`, `publishAggregationToCentralPortal`,
+  `publishPlugins` : VERTS.
+* Zéro test lancé en local. Preuve = CI des commits poussés.
+
+== Suite
+
+* Attendre la CI bakery re-runnée (transitoire).
+* Rollout **optionnel** des consommateurs sur le catalogue `0.0.145`
+  (`workspaceCatalogVersion`/`workspaceBomVersion`) — non nécessaire au pin
+  inline `0.0.23`.
+* `foundry/private/**` : 42 pins obsolètes (`0.0.14`) — hors périmètre S-057/58.

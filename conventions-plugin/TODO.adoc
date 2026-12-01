@@ -118,5 +118,6 @@
   build qui publie sur le Portal).
 - [x] **Tests** : `plugin-compatibility.feature` (5 scénarios) + 3 FT TestKit.
 - [x] **Version source** `0.0.22 → 0.0.23` (fixture shim FT alignée).
-- [ ] **S-058** release `0.0.23` (Central + Portal) + rollout du pin +
-  MEMPHIS catalogue `0.0.144`.
+- [x] **S-058** release `0.0.23` (Central bundle `fe278013-79d7-449e-868f-c940093adf4a`
+  + Portal) + rollout 101 pins / 33 fichiers / 22 dépôts + MEMPHIS catalogue
+  `0.0.145` (bundle `e8660f87-9b8a-4bf9-9a21-86969a5dc064`).

@@ -55,3 +55,22 @@ Rien de bloquant ; surveillance de la dérive du wrapper via `verifyGradleWrappe
 === Prochaine session (058)
 Release `0.0.23` (Central + Portal) après CI verte, rollout du pin
 `0.0.22 → 0.0.23`, MEMPHIS catalogue `0.0.144`.
+
+== Session 058 — 2026-12-01 — Release 0.0.23 + rollout + catalogue MEMPHIS 0.0.145
+
+=== Fait
+* `conventions-plugin 0.0.23` : Central bundle
+  `fe278013-79d7-449e-868f-c940093adf4a` + Portal `publishPlugins` OK ;
+  propagation repo1 200 (POM/JAR/markers).
+* Rollout `0.0.22 → 0.0.23` : 101 pins / 33 fichiers / 22 dépôts
+  (`foundry/public`), 32/32 builds `help` VERTS, un commit par dépôt.
+* Audit : `foundry/public` = 0 finding ; 42 findings `foundry/private`
+  (`0.0.14`) hors périmètre.
+* MEMPHIS catalogue `0.0.145` (commit `6f18862`, bundle
+  `e8660f87-9b8a-4bf9-9a21-86969a5dc064`, propagation 200).
+* CI : majoritairement vertes ; bakery `BDD · lens-tree` transitoire (re-run),
+  hyperframes `Test` rouge préexistant.
+
+=== Prochaine session (059)
+Optionnelle : vérifier le re-run bakery, re-pin catalogue `0.0.145`, dette
+privée `0.0.14` (sur ordre pilote).

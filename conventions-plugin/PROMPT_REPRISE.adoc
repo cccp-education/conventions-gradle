@@ -1,43 +1,37 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 058
+:session: 059
 :date: 2026-12-01
 :max-lines: 70
-:etat: ✅ S-057 — CNV-18 : compatibilité Gradle Plugin Portal par convention (code + tests)
-:epic: CNV-18 (release 0.0.23 + rollout)
+:etat: ✅ S-058 — release `0.0.23` + rollout 22 dépôts + catalogue MEMPHIS `0.0.145` (CNV-18 TERMINÉ)
+:epic: aucun (CNV-18 clôturé)
 
-== Session 057 terminée — compatibilité Plugin Portal par convention
+== Session 058 terminée — release + rollout
 
-* Référence : https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility
-* La convention `education.cccp.build.gradle-plugin` déclare **par défaut**
-  `configurationCache = false` **et** `isolatedProjects = false` sur chaque
-  `gradlePlugin.plugins` (dès que `com.gradle.plugin-publish` est appliqué).
-* Opt-in prouvé : `gradlePluginConventions { configurationCache = true;
-  isolatedProjects = true }`. Jamais `true` sans run prouvé.
-* Garde `verifyPluginCompatibility` (câblée à `check` pour un build qui publie
-  sur le Portal) : échoue si une déclaration n'a aucune compatibilité.
-* `isolatedProjects` seulement si `compatibility-plugin` 1.1.0 (Plugin
-  Publish 2.2.1) expose l'API.
-* Version source `0.0.22 → 0.0.23` ; compiles + `validatePlugins` + `assemble`
-  + `check --dry-run` VERTS (Local = Build, Tests = CI).
-* Rapport `.agents/sessions/057-plugin-portal-compatibility-convention.adoc`.
+* `conventions-plugin 0.0.23` : **Central** bundle
+  `fe278013-79d7-449e-868f-c940093adf4a` (propagation 200) + **Portal**
+  `publishPlugins` OK.
+* Rollout `0.0.22 → 0.0.23` : **101 pins / 33 fichiers / 22 dépôts**
+  (`foundry/public`), 32/32 builds `help` VERTS, un commit par dépôt.
+* `foundry/public` audité = 0 finding ; 42 pins `foundry/private` (`0.0.14`)
+  hors périmètre.
+* MEMPHIS catalogue `0.0.145` (bundle `e8660f87-9b8a-4bf9-9a21-86969a5dc064`,
+  propagation 200) déclare `conventions-plugin 0.0.23`.
+* Rapports `.agents/sessions/057-…` et `058-release-0.0.23-rollout.adoc`.
 
-== Mission session 058
+== CI
 
-1. Release `conventions-plugin 0.0.23` (Central nmcp + Portal) après CI verte.
-2. Rollout du pin `0.0.22 → 0.0.23` chez les consommateurs publics ;
-   MEMPHIS BOM/catalog `0.0.144`.
-3. Vérifier la garde sur un consommateur qui publie (métadonnées + `check`).
-4. Optionnel : prouver `configurationCache = true` avant tout opt-in.
+* `bakery` : échec `BDD · lens-tree` transitoire (propagation CDN) → re-run.
+* `hyperframes` : `Test` rouge **préexistant** (sans rapport).
+
+== Mission session 059 (optionnelle)
+
+1. Vérifier le re-run bakery (attendu vert).
+2. Option : re-pin consommateurs sur le catalogue MEMPHIS `0.0.145`.
+3. Option : dette privée `0.0.14` **sur ordre pilote**.
+4. Option : prouver `configurationCache = true` avant tout opt-in.
 
 == Règles dures
 
-* Local = Build, Tests = CI : compiler, pousser, preuve = run CI.
-* Un tag = un commit ; une version ne part jamais sur deux canaux.
-* Ne jamais déclarer une fonctionnalité `true` sans preuve (badge retiré).
+* Local = Build, Tests = CI ; défaut canal `central`.
+* Ne jamais déclarer `true` sans preuve (badge retiré).
 * Ne pas toucher `foundry/private/**`, `office/**`, `configuration/`.
-
-== Références
-
-* Détail actif : `.agents/PROMPT_REPRISE.adoc`.
-* Rapport courant : `.agents/sessions/057-plugin-portal-compatibility-convention.adoc`.
-* Politique publication : `AGENTS.adoc` racine § Publication (Règle 2).

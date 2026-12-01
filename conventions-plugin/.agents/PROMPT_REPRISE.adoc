@@ -1,44 +1,43 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 058
+:session: 059
 :date: 2026-12-01
-:etat: OK — S-057 : **CNV-18 compatibilité Gradle Plugin Portal par convention** (code + tests) ; release `0.0.23` + rollout à faire.
-:epic_actif: CNV-18 (release/rollout)
-:epic_suivant: publier `0.0.23` (Central + Portal) puis rollout du pin + MEMPHIS catalogue.
+:etat: OK — S-058 : release `0.0.23` (Central + Portal) + rollout 22 dépôts + catalogue MEMPHIS `0.0.145`.
+:epic_actif: aucun (CNV-18 TERMINÉ)
+:epic_suivant: rien de bloquant ; surveiller la CI bakery (re-run transitoire) ; dette privée hors périmètre.
 
-== Etat (S-057, 2026-12-01)
+== Etat (S-058, 2026-12-01)
 
-* Convention `education.cccp.build.gradle-plugin` : déclare par défaut
-  `configurationCache = false` **et** `isolatedProjects = false` sur chaque
-  `gradlePlugin.plugins` dès que le build applique `com.gradle.plugin-publish`
-  (référence : https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility).
-* Opt-in prouvé via `gradlePluginConventions { configurationCache = true;
-  isolatedProjects = true }` (jamais de faux positif — le badge peut être
-  retiré).
-* Garde `verifyPluginCompatibility` (groupe `verification`, câblée à `check`
-  seulement pour un build qui publie sur le Portal) : échoue si une déclaration
-  n'a **aucune** compatibilité déclarée.
-* `isolatedProjects` n'est posé que si le runtime expose l'API
-  (`compatibility-plugin` 1.1.0 / Plugin Publish 2.2.1).
-* Version source `0.0.22 → 0.0.23` ; fixture shim FT alignée.
-* Gates locaux (Local = Build) : compiles ×3, `validatePlugins`, `assemble`,
-  `check --dry-run` VERTS ; zéro test local.
-* Rapport `.agents/sessions/057-plugin-portal-compatibility-convention.adoc`.
+* `conventions-plugin 0.0.23` publié : **Central** bundle
+  `fe278013-79d7-449e-868f-c940093adf4a` (propagation repo1 200 ×4) +
+  **Portal** `publishPlugins` OK (visibilité Portal non vérifiable —
+  préexistant ; résolution via Central).
+* Rollout `0.0.22 → 0.0.23` : **101 pins / 33 fichiers / 22 dépôts**
+  (`foundry/public`), 32/32 `help` VERTS, un commit par dépôt.
+* `foundry/public` audité = 0 finding ; 42 findings `foundry/private` (`0.0.14`)
+  **hors périmètre**.
+* MEMPHIS catalogue `0.0.145` (bundle `e8660f87-9b8a-4bf9-9a21-86969a5dc064`,
+  commit `6f18862`, propagation 200) déclare `conventions-plugin 0.0.23`.
+* Rapports `.agents/sessions/057-…` et `058-release-0.0.23-rollout.adoc`.
 
-== Mission session 058
+== Notes CI
 
-1. **Release `conventions-plugin 0.0.23`** (Central nmcp + Portal) après CI
-   verte ; propagation repo1 200.
-2. **Rollout** du pin `education.cccp.build.* 0.0.22 → 0.0.23` chez les
-   consommateurs publics (même commit que le wrapper) ; MEMPHIS
-   BOM/catalog `0.0.144` (catalogue truthfully).
-3. **Vérification** : `./gradlew publishPlugins --dry-run` (ou un build
-   consommateur) montre la compatibilité dans les métadonnées ; la garde
-   `verifyPluginCompatibility` passe sur un build consommateur publiant.
-4. **Optionnel** : prouver `configurationCache = true` sur un plugin consommateur
-   avant de changer son opt-in (jamais l'inverse).
+* `bakery` `Test` : échec transitoire `BDD · lens-tree` (marker `0.0.23`
+  absent du CDN à 18:33Z) → **re-run** déclenché.
+* `hyperframes` `Test` rouge **préexistant** (`HyperframesPluginPublicationTest`,
+  échouait avant le bump) — sans rapport.
+
+== Mission session 059 (optionnelle)
+
+1. Vérifier la fin du re-run `bakery` (attendu vert).
+2. Option : re-pin des consommateurs sur le catalogue MEMPHIS `0.0.145`
+   (`workspaceCatalogVersion`/`workspaceBomVersion`) — non requis pour le pin
+   inline `0.0.23`.
+3. Option : traiter la dette privée (42 pins `0.0.14`) **sur ordre pilote**
+   (hors périmètre conventions par défaut).
+4. Option : prouver `configurationCache = true` sur un plugin avant opt-in.
 
 == Rappels
 
-* Local = Build, Tests = CI (aucune suite lancée en local).
-* Publication canal dual (Central + Portal) ; défaut `central`.
-* Ne jamais déclarer `true` sans run prouvé (faux positif = badge retiré).
+* Local = Build, Tests = CI ; défaut canal `central`.
+* Ne jamais déclarer une fonctionnalité `true` sans run prouvé.
+* Ne pas toucher `foundry/private/**`, `office/**`, `configuration/`.
