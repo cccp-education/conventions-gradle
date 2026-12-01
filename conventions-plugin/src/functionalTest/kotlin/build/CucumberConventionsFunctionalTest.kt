@@ -200,18 +200,20 @@ class CucumberConventionsFunctionalTest {
             cucumberConventions {
                 registerBaseTask = false
                 additionalTasks = listOf(
-                    CucumberTaskSpec(name = "cucumberTestEpic1", runnerClass = "com.example.Epic1CucumberRunner")
+                    CucumberTaskSpec(name = "epic1Runner", runnerClass = "com.example.Epic1CucumberRunner")
                 )
             }
         """)
 
         val focused = GradleRunner.create()
             .withProjectDir(testProjectDir)
-            .withArguments("help", "--task", "cucumberTestEpic1")
+            .withArguments("help", "--task", "epic1Runner")
             .withPluginClasspath()
             .build()
-        assertTrue(focused.output.contains("cucumberTestEpic1"), focused.output)
+        assertTrue(focused.output.contains("epic1Runner"), focused.output)
 
+        // No aggregate task: the name `cucumberTest` is not an abbreviation of
+        // the focused runner (unlike `cucumberTestEpic1`), so Gradle fails.
         val aggregate = GradleRunner.create()
             .withProjectDir(testProjectDir)
             .withArguments("help", "--task", "cucumberTest")
