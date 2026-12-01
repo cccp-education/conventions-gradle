@@ -72,8 +72,9 @@ dépôt : `build(conventions): adopt conventions-plugin 0.0.23 (CNV-18)`.
   video-kernel, bureau/container-provision/flow (pas de workflow).
 * **bakery** : échec transitoire `BDD · lens-tree` —
   `plugin 0.0.23 was not found` (propagation CDN Central en cours à 18:33Z) ;
-  **re-run** déclenché, résolution confirmée 200 sur repo1 + repo.maven.apache.org.
-  (`Test` était déjà rouge avant le bump sur `3356408` : préexistant.)
+  **re-run → `completed/success`** ; résolution confirmée 200 sur repo1 +
+  repo.maven.apache.org. (Le `Test` était déjà rouge avant le bump sur
+  `3356408` : préexistant.)
 * **hyperframes** : `Test` rouge **préexistant** (`HyperframesPluginPublicationTest`
   version/catalogue + BOM pin) — échec identique sur `0450538`/`19428ba`
   **avant** ce commit ; sans rapport avec 0.0.23.
@@ -98,6 +99,9 @@ session). **`foundry/public/**` = 0 finding contre `0.0.23`.**
   `conventions-plugin = "0.0.23"`.
 * Note : une session parallèle a publié `0.0.146` (document-plugin 0.0.31)
   après ce commit — le catalogue `0.0.145` reste l'artefact de cette session.
+  Son `runAllTests` a été **annulé par concurrence** (push `b231d2a` de la
+  session parallèle) ; la preuve locale (`publishToMavenLocal`, catalogue
+  vérifié, propagation 200) reste acquise et le run suivant couvre `b231d2a`.
 
 == Gates (Local = Build, Tests = CI)
 
