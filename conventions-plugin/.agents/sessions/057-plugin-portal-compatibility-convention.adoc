@@ -97,6 +97,10 @@ Portal sans déclaration.
 * `check --dry-run` **VERT** (aucune garde auto-injectée dans le build
   producteur : la garde vit chez les consommateurs qui publient).
 * Aucune suite exécutée en local (règle EAGER) ; preuve = CI du commit poussé.
+* **CI `Test` verte run `46705187332`** (commit `63eb66d`, 4m27s) : les 3
+  `PluginCompatibilityFunctionalTest` PASSED, les 5 scénarios
+  `plugin-compatibility.feature` PASSED, les 8 `PluginCompatibilityTest`
+  PASSED.
 
 == Suite
 
