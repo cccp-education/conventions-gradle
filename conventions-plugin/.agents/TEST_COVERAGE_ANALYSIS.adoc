@@ -405,3 +405,12 @@ fantômes **câblés** (`opencode-session`, `pipeline`, `runtime` :
 == Session 054 (2026-11-30) — canal dual
 
 Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`) ; aucun test metier ajoute. Preuve = CI.
+
+== Session 055 (2026-12-01) — defaut canal `central`
+
+- `PublicationChannelTest` : le cas « propriete absente/blanche » attend
+  desormais `CENTRAL` (etait `JITPACK`) — aligne sur le defaut des settings.
+- `ChannelVerificationConventionsFunctionalTest` : fixture shim
+  `conventions-plugin:0.0.20 → 0.0.21` (version alignment, aucun comportement
+  de test modifie).
+- Aucun autre test touche ; preuve = CI `46567532406` verte.

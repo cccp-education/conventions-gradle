@@ -94,3 +94,12 @@
 - **`detekt`** : `1.23.8` refuse `--jvm-target` > 22, aucune release 2.x sur
   Central → branche detekt désactivée, ktlint seul linter actif. À réévaluer à
   la sortie de detekt 2.x.
+
+== S-055 — défaut canal `central` (fait) + rollout (à faire)
+
+- [x] **Fix** : `PublicationChannel.DEFAULT = CENTRAL` (JitPack opt-in),
+  `PublicationChannelTest` aligné, release `0.0.21` (Central + Portal).
+- [ ] **Rollout** `conventions-plugin 0.0.21` : bump des ~127 pins
+  `education.cccp.build.*` (encore `0.0.20`) + shim `settings.gradle.kts`
+  `0.0.19/0.0.20 → 0.0.21` sur les dépôts publics (session dédiée, outil
+  `auditConventionsAdoption` ; `workspace-bom` catalogue déjà à `0.0.21`).
