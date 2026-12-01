@@ -422,3 +422,32 @@ Tests de garde realignes le cas echeant (BOM platform 0.0.140, branche `central`
 - `GradleWrapperVerificationFunctionalTest` : `writeProject("9.9.3")` (x2) et
   message de derive attendu `9.9.3`.
 - Preuve : CI `Test` verte ; resource `gradle-version.properties` = `9.9.3`.
+
+== Session 057 (2026-12-01) — CNV-18 compatibilité Gradle Plugin Portal
+
+**Unitaire** (`PluginCompatibilityTest`, 8 tests) :
+- features projetées : `[configurationCache, isolatedProjects]` si le runtime
+  expose l'API, `[configurationCache]` sinon ;
+- défaut honnête `DEFAULT_SUPPORTED = false` ;
+- détection `supportsIsolatedProjects` (classe moderne / legacy) ;
+- `undeclared` (tri déterministe) + message actionnable (plugins + URL doc).
+
+**BDD** (`plugin-compatibility.feature`, 5 scénarios, steps
+`PluginCompatibilitySteps`, pur domaine) :
+- runtime moderne → 2 fonctionnalités ; runtime legacy → 1 ;
+- défaut non supporté ;
+- garde flague une déclaration sans action et accepte une déclaration ;
+- le message pointe la documentation du Portal.
+
+**Fonctionnel** (`PluginCompatibilityFunctionalTest`, 3 tests TestKit) :
+- la convention déclare (garde `verifyPluginCompatibility` passe) ;
+- la garde n'est pas enregistrée hors publication Portal ;
+- défauts honnêtes + opt-in `configurationCache`/`isolatedProjects` via
+  `gradlePluginConventions { … }`.
+
+**Alignement** : fixture shim
+`ChannelVerificationConventionsFunctionalTest` `0.0.22 → 0.0.23`.
+
+**Preuve** : compiles ×3 + `validatePlugins` + `assemble` + `check --dry-run`
+VERTS en local (Local = Build) ; les 16 nouveaux tests sont prouvés par le run
+CI du commit poussé.

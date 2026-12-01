@@ -105,3 +105,18 @@
   9.9.3 sur 101 fichiers, release `0.0.22`, consommateurs `0.0.22` + wrapper
   (même commit), MEMPHIS catalogue `0.0.143`. Vérifier au besoin la dérive
   wrapper via `verifyGradleWrapper`.
+
+== S-057 — CNV-18 compatibilité Gradle Plugin Portal par convention
+
+- [x] **Politique pure** `PluginCompatibility` : référence doc,
+  `featuresToDeclare`, `supportsIsolatedProjects`, `undeclared`,
+  `missingDeclarationMessage` ; 8 UT.
+- [x] **Convention `gradle-plugin`** : `configurationCache` et
+  `isolatedProjects` déclarés par défaut (`false` honnête) sur chaque
+  `gradlePlugin.plugins` ; opt-in via `gradlePluginConventions { … }`.
+- [x] **Garde** `verifyPluginCompatibility` (câblée à `check` seulement pour un
+  build qui publie sur le Portal).
+- [x] **Tests** : `plugin-compatibility.feature` (5 scénarios) + 3 FT TestKit.
+- [x] **Version source** `0.0.22 → 0.0.23` (fixture shim FT alignée).
+- [ ] **S-058** release `0.0.23` (Central + Portal) + rollout du pin +
+  MEMPHIS catalogue `0.0.144`.

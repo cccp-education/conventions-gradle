@@ -5,7 +5,7 @@
 :icons: font
 :sectnums:
 
-_Derniere mise a jour_ : 2026-11-09 — S-041 ✅ **CNV-16.7 publication JitPack de tous les artefacts publics** : N0 workspace-bom + 9 contrats (`0.0.128`), N1 codebase (`0.0.18`), N2 codex/document/bakery/planner/slider/capsule/plantuml/readme/graphify/hyperframes/academy/dashboard/bureau/flow/container-provision ; `video-kernel`/`youtube-auth` bloqués SDKMAN/JitPack (retry).
+_Derniere mise a jour_ : 2026-12-01 — S-057 ✅ **CNV-18.0/18.1/18.2 compatibilité Gradle Plugin Portal par convention** (déclaration par défaut + opt-in + garde `verifyPluginCompatibility`) ; release `0.0.23` + rollout à faire (S-058). Antérieur : S-041 ✅ **CNV-16.7 publication JitPack de tous les artefacts publics**.
 
 '''
 
@@ -884,14 +884,61 @@ canal = un nom = une version. Central (nmcp) et Portal sont désactivés pour
 |===
 | US | Contenu | Pts | Statut
 | CNV-17.0 | Cadrage, preuves HTTP, schéma de coordonnées | 1 | ✅ S-045
-| CNV-17.1 | Normaliser les 22 `jitpack.yml` (JDK `25-open` + retry + `-Pversion`) | 3 | 🟡
-| CNV-17.2 | N0 `workspace-bom` : catalogue JitPack, versions contrats unifiées, `vibecoding-contracts` tranché, tag | 3 | 🟡
-| CNV-17.3 | N1 `codebase` / `video-kernel` / `youtube-auth` : version = tag | 2 | 🟡
-| CNV-17.4 | N2 : 16 plugins en coordonnées JitPack + shim + `platform` | 5 | 🟡
-| CNV-17.5 | Désactiver Central/Portal pour les dépôts publics (drapeau D10) | 3 | 🟡
-| CNV-17.6 | Propagation + compilation de tous les dépôts publics | 5 | 🟡
-| CNV-17.7 | Audit final (HTTP 200, zéro double canal) + CI | 2 | 🟡
+| CNV-17.1 | Normaliser les 22 `jitpack.yml` (JDK `25-open` + retry + `-Pversion`) | 3 | ✅ CADUQUE (superseded canal dual 2026-11-30)
+| CNV-17.2 | N0 `workspace-bom` : catalogue JitPack, versions contrats unifiées, `vibecoding-contracts` tranché, tag | 3 | ✅ CADUQUE (superseded)
+| CNV-17.3 | N1 `codebase` / `video-kernel` / `youtube-auth` : version = tag | 2 | ✅ CADUQUE (superseded)
+| CNV-17.4 | N2 : 16 plugins en coordonnées JitPack + shim + `platform` | 5 | ✅ CADUQUE (superseded)
+| CNV-17.5 | Désactiver Central/Portal pour les dépôts publics (drapeau D10) | 3 | ✅ CADUQUE (superseded)
+| CNV-17.6 | Propagation + compilation de tous les dépôts publics | 5 | ✅ CADUQUE (superseded)
+| CNV-17.7 | Audit final (HTTP 200, zéro double canal) + CI | 2 | ✅ CADUQUE (superseded)
 |===
+
+*Note de synchronisation S-057* : la décision pilote du **2026-11-30** acte le
+**canal dual Central (nmcp) + Gradle Plugin Portal**, JitPack **abandonné**
+(conservé mais désactivé par `-Pchannel` explicite). Les US CNV-17.1→17.7 sont
+donc **caduques** (la cible JitPack-primary n'est plus la politique). Ne pas
+les rouvrir : la référence de publication est `AGENTS.adoc` racine § Règle 2.
+
+'''
+
+== ✅ TERMINÉ (code) — CNV-18 : compatibilité Gradle Plugin Portal par convention
+
+_Décision pilote S-057 (2026-12-01) : « par convention tous mes plugins soient
+en accord avec https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility
+et cela adressé par le borough convention »._
+
+*Priorite* : P0 (le Portal déprécie déjà la publication sans déclaration et
+annonce un refus).
+*Charge estimee* : 4 pts (1 session code + release/rollout).
+*Document* : `.agents/sessions/057-plugin-portal-compatibility-convention.adoc`.
+
+=== Contexte
+
+Publier un plugin sans déclaration de compatibilité est **déprécié** et sera
+**refusé** par le Portal. Déclarer une fonctionnalité **non supportée** est
+recommandé (aucun effet négatif), alors qu'un faux positif peut retirer le
+badge. La convention doit donc déclarer la vérité par défaut et permettre
+l'opt-in prouvé.
+
+=== User Stories
+
+[cols="1,5,1,2"]
+|===
+| US | Contenu | Pts | Statut
+| CNV-18.0 | Domaine pur `PluginCompatibility` (features projetées, `undeclared`, message doc) | 1 | ✅ S-057
+| CNV-18.1 | Convention `gradle-plugin` : déclaration par défaut `configurationCache`/`isolatedProjects` + opt-in extension | 1 | ✅ S-057
+| CNV-18.2 | Garde `verifyPluginCompatibility` (câblée à `check` pour un build qui publie sur le Portal) | 1 | ✅ S-057
+| CNV-18.3 | Release `0.0.23` (Central + Portal) + rollout du pin + MEMPHIS catalogue `0.0.144` | 1 | 🟡 À FAIRE (S-058)
+|===
+
+=== Invariants
+
+* `isolatedProjects` n'est posé que si `compatibility-plugin` 1.1.0 (Plugin
+  Publish 2.2.1) expose l'API ; sinon seule `configurationCache` est déclarée
+  (pas de `NoSuchMethodError` sur 2.1.0).
+* La garde n'existe **que** pour un build qui publie sur le Portal : un
+  consommateur `java-gradle-plugin` pur reste vert.
+* Ne jamais déclarer `true` sans run prouvé (faux positif = badge retiré).
 
 '''
 
@@ -938,7 +985,11 @@ canal = un nom = une version. Central (nmcp) et Portal sont désactivés pour
 | CNV-16.5 | Build à l'avance + badge (option) | 2 | 🟡 À FAIRE
 | CNV-16.6 | Décision de rollout | 4 | ✅ S-040 (rollout public)
 | CNV-16.7 | Publication JitPack de tous les artefacts publics | 6 | ✅ S-041 (2 bloqués)
-| *Total* | | *203* |
+| CNV-18.0 | Politique pure compatibilité Portal (`PluginCompatibility`) | 1 | ✅ S-057
+| CNV-18.1 | Déclaration par défaut dans la convention `gradle-plugin` + opt-in | 1 | ✅ S-057
+| CNV-18.2 | Garde `verifyPluginCompatibility` | 1 | ✅ S-057
+| CNV-18.3 | Release `0.0.23` + rollout + MEMPHIS catalogue | 1 | 🟡 S-058
+| *Total* | | *207* |
 |===
 
 === Suivi hors EPIC (S-035) — aucun EPIC/US ouvert

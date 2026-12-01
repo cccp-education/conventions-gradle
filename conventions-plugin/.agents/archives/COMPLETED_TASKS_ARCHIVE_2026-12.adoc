@@ -36,3 +36,22 @@ Rollout shim `education.cccp.build.*` `0.0.20 → 0.0.21` chez les consommateurs
 
 === Prochaine session (057)
 Rien de bloquant ; surveillance de la dérive du wrapper via `verifyGradleWrapper`.
+
+== Session 057 — 2026-12-01 — CNV-18 compatibilité Gradle Plugin Portal
+
+=== Fait
+* Objet pur `PluginCompatibility` (features projetées, `undeclared`, message
+  actionnable, URL doc).
+* La convention `gradle-plugin` déclare par défaut `configurationCache = false`
+  et `isolatedProjects = false` sur chaque `gradlePlugin.plugins` ; opt-in via
+  `gradlePluginConventions { … }`.
+* Garde `verifyPluginCompatibility` (câblée à `check` pour un build qui publie
+  sur le Portal) : échec si une déclaration n'a aucune compatibilité.
+* `isolatedProjects` posé seulement si `compatibility-plugin` 1.1.0
+  (Plugin Publish 2.2.1).
+* Version source `0.0.22 → 0.0.23` ; fixture shim FT alignée.
+* 8 UT + 5 BDD + 3 FT TestKit.
+
+=== Prochaine session (058)
+Release `0.0.23` (Central + Portal) après CI verte, rollout du pin
+`0.0.22 → 0.0.23`, MEMPHIS catalogue `0.0.144`.

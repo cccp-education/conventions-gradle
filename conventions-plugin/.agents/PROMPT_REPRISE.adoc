@@ -1,24 +1,44 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 057
+:session: 058
 :date: 2026-12-01
-:etat: OK — S-056 : Workspace Gradle **9.9.3** (wrapper single source) + release `0.0.22` (Central + Portal).
-:epic_actif: aucun (publication / maintenance)
-:epic_suivant: rien de bloquant ; surveiller la dérive du wrapper (guerre `verifyGradleWrapper`).
+:etat: OK — S-057 : **CNV-18 compatibilité Gradle Plugin Portal par convention** (code + tests) ; release `0.0.23` + rollout à faire.
+:epic_actif: CNV-18 (release/rollout)
+:epic_suivant: publier `0.0.23` (Central + Portal) puis rollout du pin + MEMPHIS catalogue.
 
-== Etat (S-056, 2026-12-01)
+== Etat (S-057, 2026-12-01)
 
-* Source unique `[versions].gradle = 9.9.3` ; `GradleWrapperVersion.FALLBACK_VERSION`
-  = 9.9.3 ; action `verify-gradle-wrapper` défaut 9.9.3 ; fixtures alignées.
-* Version `0.0.22` publiée **Central** (bundle `950e9ad5`) + **Portal** ;
-  propagation repo1 200.
-* 101 `gradle-wrapper.properties` du workspace en `gradle-9.9.3-bin.zip` ;
-  consommateurs passés `conventions 0.0.21 → 0.0.22` (même commit que le
-  wrapper) ; MEMPHIS catalogue `0.0.143`.
-* Rappel d'ordre : le wrapper doit **toujours** suivre la version attendue par
-  les conventions (`verifyGradleWrapper` échoue sinon).
-* Rapport `.agents/sessions/056-workspace-gradle-9.9.3.adoc`.
+* Convention `education.cccp.build.gradle-plugin` : déclare par défaut
+  `configurationCache = false` **et** `isolatedProjects = false` sur chaque
+  `gradlePlugin.plugins` dès que le build applique `com.gradle.plugin-publish`
+  (référence : https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility).
+* Opt-in prouvé via `gradlePluginConventions { configurationCache = true;
+  isolatedProjects = true }` (jamais de faux positif — le badge peut être
+  retiré).
+* Garde `verifyPluginCompatibility` (groupe `verification`, câblée à `check`
+  seulement pour un build qui publie sur le Portal) : échoue si une déclaration
+  n'a **aucune** compatibilité déclarée.
+* `isolatedProjects` n'est posé que si le runtime expose l'API
+  (`compatibility-plugin` 1.1.0 / Plugin Publish 2.2.1).
+* Version source `0.0.22 → 0.0.23` ; fixture shim FT alignée.
+* Gates locaux (Local = Build) : compiles ×3, `validatePlugins`, `assemble`,
+  `check --dry-run` VERTS ; zéro test local.
+* Rapport `.agents/sessions/057-plugin-portal-compatibility-convention.adoc`.
+
+== Mission session 058
+
+1. **Release `conventions-plugin 0.0.23`** (Central nmcp + Portal) après CI
+   verte ; propagation repo1 200.
+2. **Rollout** du pin `education.cccp.build.* 0.0.22 → 0.0.23` chez les
+   consommateurs publics (même commit que le wrapper) ; MEMPHIS
+   BOM/catalog `0.0.144` (catalogue truthfully).
+3. **Vérification** : `./gradlew publishPlugins --dry-run` (ou un build
+   consommateur) montre la compatibilité dans les métadonnées ; la garde
+   `verifyPluginCompatibility` passe sur un build consommateur publiant.
+4. **Optionnel** : prouver `configurationCache = true` sur un plugin consommateur
+   avant de changer son opt-in (jamais l'inverse).
 
 == Rappels
 
 * Local = Build, Tests = CI (aucune suite lancée en local).
-* Publication canal dual (Central + Portal) ; passer `-Pchannel=central`.
+* Publication canal dual (Central + Portal) ; défaut `central`.
+* Ne jamais déclarer `true` sans run prouvé (faux positif = badge retiré).

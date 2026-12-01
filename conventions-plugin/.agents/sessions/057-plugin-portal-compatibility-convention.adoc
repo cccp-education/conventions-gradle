@@ -1,0 +1,115 @@
+= Session 057 — Compatibilité Gradle Plugin Portal par convention (CNV-18)
+:session: 057
+:date: 2026-12-01
+:type: build / publication (conventions) — cross-borough
+:statut: TERMINÉE (code + tests) ; release 0.0.23 et rollout à suivre
+:reference: https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility
+
+== Mission
+
+Demande pilote : « j'ai besoin que par convention tous mes plugins soient en
+accord avec https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility
+et je veux que cela soit adressé par le borough convention ».
+
+La convention `education.cccp.build.gradle-plugin` (ABIDJAN) doit désormais
+**porter la déclaration de compatibilité** pour chaque `gradlePlugin.plugins`
+de chaque consommateur, et **faire échouer** un build qui publierait sur le
+Portal sans déclaration.
+
+== Constat (avant S-057)
+
+* La convention posait déjà `configurationCache = false` (S-036) **mais pas**
+  `isolatedProjects` (posé seulement sur les 9 plugins de la convention
+  elle-même).
+* Aucune **garde** : un consommateur qui publie sans déclaration passait (le
+  Portal ne fait qu'un *warning* aujourd'hui, mais annonce un refus à terme).
+* La valeur était figée `false` : aucun moyen pour un plugin prouvé de déclarer
+  `true` par convention.
+
+== Livré
+
+=== Domaine pur — `PluginCompatibility`
+
+* Référence documentaire, `TASK_NAME`, noms de fonctionnalités,
+  `DEFAULT_SUPPORTED = false` (déclaration honnête).
+* `featuresToDeclare(isolatedProjectsSupported)` : `[configurationCache,
+  isolatedProjects]` sur un runtime récent, `[configurationCache]` sinon.
+* `supportsIsolatedProjects(type)` : `isolatedProjects` n'existe que depuis
+  `compatibility-plugin` 1.1.0 (Plugin Publish 2.2.1) — on ne l'appelle pas
+  sur 2.1.0 (sinon `NoSuchMethodError`).
+* `undeclared(Map<plugin, actions>)` + `missingDeclarationMessage(...)`
+  (message actionnable pointant la doc).
+
+=== Convention `gradle-plugin`
+
+* `GradlePluginConventionsExtension` : `configurationCache` et
+  `isolatedProjects` (défaut `false`) — un plugin prouvé peut passer `true`.
+* `GradlePluginConventionsPlugin.configurePluginCompatibility` : sur
+  `withPlugin("org.gradle.plugin-compatibility")`, déclare **les deux**
+  fonctionnalités pour **toutes** les déclarations (runtime récent), sinon
+  `configurationCache` seul.
+* La garde est enregistrée dès `com.gradle.plugin-publish` ou
+  `org.gradle.plugin-compatibility` (couvre aussi Plugin Publish < 2.1.0, qui
+  n'applique pas la compatibilité : l'échec devient explicite).
+
+=== Garde `verifyPluginCompatibility`
+
+* Groupe `verification`, câblée à `check` **uniquement** pour un build qui
+  publie sur le Portal.
+* Lit le registre `CompatibilityRegistry` (réflexion, pour ne pas figer une API
+  interne) : toute déclaration sans action de compatibilité échoue avec le
+  message de `PluginCompatibility`.
+* Succès : `PLUGIN COMPATIBILITY OK: <n> plugin declaration(s) declare …`.
+
+=== Tests (Local = Build, Tests = CI)
+
+* `PluginCompatibilityTest` : 8 tests unit (features projetées, détection
+  `isolatedProjects`, `undeclared`, message).
+* `plugin-compatibility.feature` : 5 scénarios BDD (`@compatibility` implicite)
+  + `PluginCompatibilitySteps` (pur domaine).
+* `PluginCompatibilityFunctionalTest` (TestKit, 3 tests) : la convention
+  déclare (garde OK), la garde n'existe pas hors publication Portal, défauts
+  honnêtes + opt-in via l'extension.
+  Le projet TestKit applique `org.gradle.plugin-compatibility` directement
+  (présent sur le classpath du plugin sous test) : pas de compte ni de réseau.
+
+== Fichiers
+
+[cols="2,3"]
+|===
+| Type | Fichier
+| prod | `src/main/kotlin/build/PluginCompatibility.kt`
+| prod | `src/main/kotlin/build/PluginCompatibilityVerification.kt`
+| prod | `src/main/kotlin/build/GradlePluginConventionsExtension.kt` (2 champs)
+| prod | `src/main/kotlin/build/GradlePluginConventionsPlugin.kt` (wiring + garde)
+| test | `src/test/kotlin/build/PluginCompatibilityTest.kt`
+| test | `src/test/resources/features/plugin-compatibility.feature`
+| test | `src/test/scenarios/build/PluginCompatibilitySteps.kt`
+| test | `src/functionalTest/kotlin/build/PluginCompatibilityFunctionalTest.kt`
+| build | `build.gradle.kts` (version `0.0.22 → 0.0.23`)
+| test | `ChannelVerificationConventionsFunctionalTest` (shim `0.0.23`)
+|===
+
+== Gates locaux (Local = Build)
+
+* `compileKotlin compileTestKotlin compileFunctionalTestKotlin` **VERTS**.
+* `validatePlugins assemble` **VERTS**.
+* `check --dry-run` **VERT** (aucune garde auto-injectée dans le build
+  producteur : la garde vit chez les consommateurs qui publient).
+* Aucune suite exécutée en local (règle EAGER) ; preuve = CI du commit poussé.
+
+== Suite
+
+1. **Release `conventions-plugin 0.0.23`** (Central + Portal) après CI verte.
+2. **Rollout** du pin `0.0.22 → 0.0.23` chez les consommateurs publics ;
+   MEMPHIS catalogue `0.0.144`.
+3. Optionnel : passer `configurationCache = true` / `isolatedProjects = true`
+   **uniquement** après un run prouvé, plugin par plugin (jamais de faux
+   positif — le badge peut être retiré).
+
+== Note d'honnêteté
+
+`false` n'est pas une dette : la documentation du Portal recommande
+explicitement de déclarer une fonctionnalité non supportée. La convention
+choisit la vérité par défaut, l'opt-in prouvé, et l'échec si la déclaration
+manque.

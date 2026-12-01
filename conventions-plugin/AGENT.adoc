@@ -38,15 +38,32 @@ de build Gradle. TOUT le reste (code, tests, gouvernance, documentation agent) v
 [NOTE]
 ====
 **Publication (canal dual, GBL-014)** : le canal est une **propriété du
-build** (`-Pchannel=central|jitpack`, défaut `jitpack`), **jamais une
-branche**. `jitpack` → `com.github.cccp-education.<repo>:<artifact>` (shim
-`useModule`, tag `vX.Y.Z`, signature désactivée) ; `central` →
-`education.cccp:<artifact>` (markers `education.cccp.*`, nmcp / Portal,
-signature GPG). Un tag = **un seul commit** ; une même version ne part jamais
-sur les deux canaux. Voir `AGENTS.adoc` racine § Publication (Règle 2) et
-`.agents/CADRAGE_EPIC_GBL_014_DUAL_CHANNEL.adoc`. Chaque `gradlePlugin.plugins`
-déclare `compatibility { features { configurationCache = …; isolatedProjects = … } }`
-(métadonnée descriptive).
+build** (`-Pchannel=central|jitpack`, défaut `central`), **jamais une
+branche**. `central` → `education.cccp:<artifact>` (markers
+`education.cccp.*`, nmcp / Portal, signature GPG) ; `jitpack` →
+`com.github.cccp-education.<repo>:<artifact>` (shim `useModule`, tag
+`vX.Y.Z`, signature désactivée). Un tag = **un seul commit** ; une même
+version ne part jamais sur les deux canaux. Voir `AGENTS.adoc` racine
+§ Publication (Règle 2) et `.agents/CADRAGE_EPIC_GBL_014_DUAL_CHANNEL.adoc`.
+====
+
+[NOTE]
+====
+**Compatibilité Gradle Plugin Portal (CNV-18, S-057)** — référence
+https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility.
+La convention `education.cccp.build.gradle-plugin` **déclare par défaut**
+`compatibility { features { configurationCache = false; isolatedProjects =
+false } }` sur **chaque** `gradlePlugin.plugins` dès que le build applique
+`com.gradle.plugin-publish` (2.1.0+ applique
+`org.gradle.plugin-compatibility`). Motif : publier sans déclaration est
+**déprécié** et sera **refusé** par le Portal ; déclarer une fonctionnalité
+non supportée est honnête et sans conséquence. Un plugin prouvé peut opter
+pour `true` via l'extension `gradlePluginConventions { configurationCache =
+true; isolatedProjects = true }`. La tâche `verifyPluginCompatibility`
+(câblée à `check`, seulement pour un build qui publie sur le Portal) **échoue**
+si une déclaration n'a aucune déclaration de compatibilité.
+`isolatedProjects` n'est posé que si le runtime expose l'API
+(`compatibility-plugin` 1.1.0 / Plugin Publish 2.2.1).
 ====
 
 [NOTE]

@@ -34,39 +34,67 @@ class GradlePluginConventionsPlugin : Plugin<Project> {
         }
         JvmProjectConventions.configureTestDependencies(project)
         configureAnnotationsConflict(project, extension)
-        configurePluginCompatibility(project)
+        configurePluginCompatibility(project, extension)
         JvmProjectConventions.registerGuards(project)
     }
 
     /**
-     * Gradle Plugin Portal compatibility metadata (ACADEMY-16 / S-027).
+     * Gradle Plugin Portal compatibility metadata (CNV-18 / S-057).
+     *
+     * Reference:
+     * https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility
+     *
+     * Every plugin declaration receives an explicit compatibility declaration
+     * by convention, so no consumer can silently publish without it (the
+     * Portal deprecates that and will eventually reject it). The default is
+     * `false` for both features: declaring an unsupported feature is honest
+     * and recommended, while a false positive can have the badge revoked. A
+     * consumer that has proven a feature opts in through the
+     * `gradlePluginConventions { configurationCache = true }` extension.
      *
      * The compatibility extension is only present when the consumer applies
-     * the Plugin Publish plugin 2.1.0+ (which auto-applies
+     * Plugin Publish 2.1.0+ (which auto-applies
      * `org.gradle.plugin-compatibility`). The `withPlugin` hook makes the
      * default independent of the order of the consumer's `plugins {}` block.
      *
-     * The default is **false**: declaring an unsupported feature is honest and
-     * recommended by the Portal, while a false positive can have the badge
-     * revoked. A consumer that has proven the feature can override it in its
-     * own plugin declaration.
-     *
-     * Only `configurationCache` is set here: it exists since the compatibility
-     * plugin 1.0.0, whereas `isolatedProjects` requires 1.1.0 (Plugin Publish
-     * 2.2.1). A consumer on Plugin Publish 2.1.0 would otherwise hit a
-     * `NoSuchMethodError` at runtime.
+     * `isolatedProjects` only exists since compatibility-plugin 1.1.0 (Plugin
+     * Publish 2.2.1), so it is set only when the loaded runtime exposes it. A
+     * consumer on 2.1.0 would otherwise hit `NoSuchMethodError`.
      */
-    private fun configurePluginCompatibility(project: Project) {
+    private fun configurePluginCompatibility(
+        project: Project,
+        extension: GradlePluginConventionsExtension,
+    ) {
         project.pluginManager.withPlugin("org.gradle.plugin-compatibility") {
+            // Lazy values: the extension DSL block may be declared after the
+            // `gradlePlugin { plugins { … } }` block. A provider is resolved at
+            // serialization time, so the final extension value wins without
+            // forcing an ordering; a per-plugin explicit `compatibility { }`
+            // still overrides it (it replaces the property value).
+            val configurationCache = project.provider { extension.configurationCache }
+            val isolatedProjects = project.provider { extension.isolatedProjects }
+
             project.extensions.configure(GradlePluginDevelopmentExtension::class.java) { gradlePlugin ->
                 gradlePlugin.plugins.all { declaration ->
                     declaration.compatibility { compatibility ->
                         compatibility.features { features ->
-                            features.configurationCache.set(false)
+                            features.configurationCache.set(configurationCache)
+                            if (PluginCompatibility.supportsIsolatedProjects(features.javaClass)) {
+                                features.isolatedProjects.set(isolatedProjects)
+                            }
                         }
                     }
                 }
             }
+            // A build that publishes to the Portal gets the enforcement gate.
+            PluginCompatibilityVerification.register(project)
+        }
+
+        // Plugin Publish < 2.1.0 does not auto-apply the compatibility plugin:
+        // registering the guard anyway is what surfaces the upgrade need as an
+        // actionable failure instead of a silent, undeclared publication.
+        project.pluginManager.withPlugin("com.gradle.plugin-publish") {
+            PluginCompatibilityVerification.register(project)
         }
     }
 

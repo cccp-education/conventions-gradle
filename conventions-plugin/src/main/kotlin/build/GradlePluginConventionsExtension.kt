@@ -7,4 +7,12 @@ open class GradlePluginConventionsExtension @Inject constructor() {
     var maxHeapSize: String? = null
     var parallelExecution: Boolean = false
     var fixAnnotationsConflict: Boolean = false
+
+    /**
+     * Gradle Plugin Portal compatibility declaration (honest default: false).
+     * A plugin proven with the feature can opt in to `true`; see
+     * https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility
+     */
+    var configurationCache: Boolean = PluginCompatibility.DEFAULT_SUPPORTED
+    var isolatedProjects: Boolean = PluginCompatibility.DEFAULT_SUPPORTED
 }
