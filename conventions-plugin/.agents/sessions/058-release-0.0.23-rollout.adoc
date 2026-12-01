@@ -103,6 +103,25 @@ session). **`foundry/public/**` = 0 finding contre `0.0.23`.**
   session parallèle) ; la preuve locale (`publishToMavenLocal`, catalogue
   vérifié, propagation 200) reste acquise et le run suivant couvre `b231d2a`.
 
+== Preuve de bout en bout (métadonnée réellement émise)
+
+`./gradlew -p bureau-plugin pluginDescriptors --rerun-tasks` (consommateur
+réel sur `0.0.23`) produit le descripteur :
+
+[source,properties]
+----
+implementation-class=bureau.BureauPlugin
+compatibility.feature.configuration-cache=DECLARED_UNSUPPORTED
+compatibility.feature.isolated-projects=DECLARED_UNSUPPORTED
+----
+
+C'est exactement le contrat de
+https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility
+(`compatibility.feature.*`), émis pour un plugin `DECLARED_UNSUPPORTED` (défaut
+honnête). Le FT `PluginCompatibilityFunctionalTest` prouve, lui, que c'est la
+**convention** qui pose la déclaration quand le consommateur n'a pas de bloc
+explicite.
+
 == Gates (Local = Build, Tests = CI)
 
 * `help` sur les 22 dépôts / 32 builds : VERTS.
