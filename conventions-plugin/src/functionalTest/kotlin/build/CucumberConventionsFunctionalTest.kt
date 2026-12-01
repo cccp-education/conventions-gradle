@@ -188,6 +188,72 @@ class CucumberConventionsFunctionalTest {
         )
     }
 
+    @Test
+    fun `registerBaseTask false registers only the declared focused runners`() {
+        settingsFile.writeText("rootProject.name = \"test-project\"")
+        buildFile.writeText("""
+            import build.CucumberTaskSpec
+
+            plugins {
+                id("education.cccp.build.cucumber")
+            }
+            cucumberConventions {
+                registerBaseTask = false
+                additionalTasks = listOf(
+                    CucumberTaskSpec(name = "cucumberTestEpic1", runnerClass = "com.example.Epic1CucumberRunner")
+                )
+            }
+        """)
+
+        val focused = GradleRunner.create()
+            .withProjectDir(testProjectDir)
+            .withArguments("help", "--task", "cucumberTestEpic1")
+            .withPluginClasspath()
+            .build()
+        assertTrue(focused.output.contains("cucumberTestEpic1"), focused.output)
+
+        val aggregate = GradleRunner.create()
+            .withProjectDir(testProjectDir)
+            .withArguments("help", "--task", "cucumberTest")
+            .withPluginClasspath()
+            .buildAndFail()
+        assertTrue(
+            aggregate.output.contains("Task 'cucumberTest' not found"),
+            "The aggregate cucumberTest must not be registered\n${aggregate.output}"
+        )
+    }
+
+    @Test
+    fun `focused runner metadata is applied from the spec`() {
+        settingsFile.writeText("rootProject.name = \"test-project\"")
+        buildFile.writeText("""
+            import build.CucumberTaskSpec
+
+            plugins {
+                id("education.cccp.build.cucumber")
+            }
+            cucumberConventions {
+                additionalTasks = listOf(
+                    CucumberTaskSpec(
+                        name = "cucumberTestEpic1",
+                        runnerClass = "com.example.Epic1CucumberRunner",
+                        description = "Runs the epic 1 suite",
+                        alwaysRerun = true
+                    )
+                )
+            }
+        """)
+
+        val result = GradleRunner.create()
+            .withProjectDir(testProjectDir)
+            .withArguments("help", "--task", "cucumberTestEpic1")
+            .withPluginClasspath()
+            .build()
+
+        assertTrue(result.output.contains("Runs the epic 1 suite"), result.output)
+        assertTrue(result.output.contains("verification"), result.output)
+    }
+
     private fun writeAdditionalTaskProject(additionalTasksInCheck: Boolean) {
         settingsFile.writeText("rootProject.name = \"test-project\"")
         buildFile.writeText("""

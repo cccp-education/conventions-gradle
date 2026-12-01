@@ -1,0 +1,86 @@
+= Cadrage EPIC CNV-19 — Factorisation maximale des builds consommateurs
+:session: 059
+:date: 2026-12-01
+:statut: 🟡 EN COURS (cadrage + US-19.1)
+:priorite: P1
+:depends: CNV-14 (library), CNV-18 (compatibilité Portal), CNV-7 (deps test)
+
+== Mission
+
+Pousser la factorisation « au maximum possible » : déplacer dans
+`conventions-gradle` tout ce qui est dupliqué dans les `build.gradle.kts` des
+consommateurs, sans absorber ce qui est **légitimement spécifique** au plugin
+(identité `gradlePlugin.plugins`, dépendances, extensions métier, config
+node/asciidoctor/playwright).
+
+== Mesure (audit S-059, `foundry/public`, 33 builds, 6 750 l.)
+
+[cols="3,1,4"]
+|===
+| Duplication | Volume | Décision
+| 31 runners Cucumber dédiés écrits à la main (codex 11, academy 9,
+  workspace-bom 5…) | ~740 l. | **CNV-19.1 + 19.2** : `CucumberTaskSpec` enrichi
+  + `registerBaseTask=false` → liste déclarative
+| 14 blocs `compatibility {}` explicites (13 `false/false`, plantuml `true`) | ~80 l.
+| **CNV-19.3** : redondants depuis CNV-18 (garder `plantuml=true` via
+  `gradlePluginConventions { configurationCache = true }`)
+| 18 blocs `pom {}` manuels alors que `publishingConventions { pomName;
+  pomDescription }` existe | ~140 l. | **CNV-19.4** : adoption de l'extension
+| 29 × `website`/`vcsUrl` dans `gradlePlugin {}` | ~60 l. | **CNV-19.4** :
+  défaut convention (dérivé repo/extension)
+| 14 `repositories {}` re-déclarés | ~70 l. | **CNV-19.5** : purge (la convention
+  les pose déjà)
+| 12 `tasks.withType<Test>` / 17 `useJUnitPlatform` / 15 `testLogging` | ~120 l.
+| **CNV-19.5** : purge (la convention configure tous les `Test`)
+| `signing` (4), `System.getenv` CI gating (7), `kotlin freeCompilerArgs` (2) | ~60 l.
+| **CNV-19.5** : purge / helper
+| TOTAL estimé | ~1 200 l. (~18 %) | 
+|===
+
+Non factorisable : `gradlePlugin.plugins` (id/implementationClass/displayName/
+description/tags), `dependencies`, extensions DSL métier, `node`, `asciidoctor`,
+`playwright`, seuils Kover spécifiques.
+
+== Principes
+
+* **Additif, rétro-compatible** : nouvelles propriétés à défaut = comportement
+  actuel ; jamais casser un consommateur non migré.
+* **Local = Build, Tests = CI** : `help`/`compile` en local, preuve = CI.
+* **Un lot = un commit par dépôt** ; le pin conventions suit la release.
+* **Pas de faux positifs** de compatibilité (jamais `true` sans run prouvé).
+
+== User Stories
+
+[cols="1,5,1,2"]
+|===
+| US | Contenu | Pts | Statut
+| CNV-19.0 | Audit + cadrage (ce document) | 1 | ✅ S-059
+| CNV-19.1 | `CucumberTaskSpec` enrichi (`description`, `group`,
+  `shouldRunAfterTest`, `alwaysRerun`) + `cucumberConventions.registerBaseTask`
+  (défaut `true`) ; FT | 3 | ✅ S-059
+| CNV-19.2 | Adoption déclarative des runners : codex (11), academy (9),
+  workspace-bom (5) → −~740 l. | 5 | ⏳ À FAIRE
+| CNV-19.3 | Purge des `compatibility {}` redondants ; `plantuml` passe
+  `configurationCache = true` par l'extension | 2 | ⏳ À FAIRE
+| CNV-19.4 | `publishingConventions` : adoption `pomName`/`pomDescription` +
+  défaut `gradlePlugin.website`/`vcsUrl` | 3 | ⏳ À FAIRE
+| CNV-19.5 | Purge `repositories {}` / config `Test` / `signing` redondants +
+  `kotlin -Xjsr305=strict` par défaut | 3 | ⏳ À FAIRE
+| CNV-19.6 | Garde anti-régression (audit d'hygiène des builds) | 2 | ⏳ À FAIRE
+|===
+
+== Ordre DAG
+
+1. **CNV-19.1** (conventions, additif) → release `0.0.24` (Central + Portal).
+2. **CNV-19.2** (adoption codex en pilote, puis academy, workspace-bom).
+3. **CNV-19.3/19.4/19.5** par dépôt, lot par lot.
+4. **CNV-19.6** en dernier (verrouille l'acquis).
+
+== Cible mesurable
+
+* Runners Cucumber déclaratifs : **31 → 0** bloc manuel.
+* `compatibility {}` explicites : **13 redondants → 0** (1 `true` conservé).
+* `pom {}` manuels : **18 → 0** (via `pomName`/`pomDescription`).
+* `website`/`vcsUrl` : **29 → 0** (défaut convention).
+* LOC builds consommateurs : **−~1 000 l.** (6 750 → ~5 700).
+* `foundry/public` : `auditConventionsAdoption` = 0 finding à chaque release.

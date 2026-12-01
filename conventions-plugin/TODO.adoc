@@ -121,3 +121,16 @@
 - [x] **S-058** release `0.0.23` (Central bundle `fe278013-79d7-449e-868f-c940093adf4a`
   + Portal) + rollout 101 pins / 33 fichiers / 22 dépôts + MEMPHIS catalogue
   `0.0.145` (bundle `e8660f87-9b8a-4bf9-9a21-86969a5dc064`).
+
+== S-059 — CNV-19 factorisation maximale
+
+- [x] **CNV-19.0** audit (33 builds, 6 750 l., ~1 200 l. factorisables) + cadrage
+  `.agents/CADRAGE_EPIC_CNV_19_FACTORISATION.adoc`.
+- [x] **CNV-19.1** `CucumberTaskSpec` enrichi (`description`, `group`,
+  `shouldRunAfterTest`, `alwaysRerun`) + `cucumberConventions.registerBaseTask`
+  (défaut `true`) + FT ; release `0.0.24`.
+- [ ] **CNV-19.2** adoption codex (11), academy (9), workspace-bom (5).
+- [ ] **CNV-19.3** purge `compatibility {}` redondants (plantuml `true` via extension).
+- [ ] **CNV-19.4** `pomName`/`pomDescription` + `website`/`vcsUrl`.
+- [ ] **CNV-19.5** purge `repositories {}` / config `Test` / `signing`.
+- [ ] **CNV-19.6** garde anti-régression d'hygiène.

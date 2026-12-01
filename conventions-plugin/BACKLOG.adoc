@@ -5,7 +5,7 @@
 :icons: font
 :sectnums:
 
-_Derniere mise a jour_ : 2026-12-01 — S-058 ✅ **CNV-18 TERMINÉ** : release `0.0.23` (Central + Portal) + rollout 22 dépôts + catalogue MEMPHIS `0.0.145`. Antérieur : S-057 ✅ CNV-18.0/18.1/18.2 (déclaration + garde).
+_Derniere mise a jour_ : 2026-12-01 — S-059 🟡 **CNV-19 factorisation maximale** ouvert (audit 33 builds, ~1 200 l. factorisables) ; US-19.0 cadrage ✅ + US-19.1 `CucumberTaskSpec` enrichi ✅ (release `0.0.24`). Antérieur : S-058 ✅ CNV-18 TERMINÉ (release `0.0.23` + rollout 22 dépôts, catalogue MEMPHIS `0.0.145`).
 
 '''
 
@@ -939,6 +939,33 @@ l'opt-in prouvé.
 * La garde n'existe **que** pour un build qui publie sur le Portal : un
   consommateur `java-gradle-plugin` pur reste vert.
 * Ne jamais déclarer `true` sans run prouvé (faux positif = badge retiré).
+
+'''
+
+== 🟡 EN COURS — CNV-19 : factorisation maximale des builds consommateurs
+
+_Audit S-059 : 33 builds `foundry/public` = **6 750 l.**, dont **~1 200 l.
+(~18 %)** factorisables. Document : `.agents/CADRAGE_EPIC_CNV_19_FACTORISATION.adoc`._
+
+=== User Stories
+
+[cols="1,5,1,2"]
+|===
+| US | Contenu | Pts | Statut
+| CNV-19.0 | Audit + cadrage | 1 | ✅ S-059
+| CNV-19.1 | `CucumberTaskSpec` enrichi (`description`, `group`, `shouldRunAfterTest`, `alwaysRerun`) + `registerBaseTask` (défaut `true`) ; FT | 3 | ✅ S-059
+| CNV-19.2 | Adoption runners Cucumber (codex 11, academy 9, workspace-bom 5) | 5 | 🟡 S-059 (pilote codex)
+| CNV-19.3 | Purge `compatibility {}` redondants (plantuml `true` conservé) | 2 | ⏳ À FAIRE
+| CNV-19.4 | `pomName`/`pomDescription` + défaut `website`/`vcsUrl` | 3 | ⏳ À FAIRE
+| CNV-19.5 | Purge `repositories {}` / config `Test` / `signing` | 3 | ⏳ À FAIRE
+| CNV-19.6 | Garde anti-régression | 2 | ⏳ À FAIRE
+|===
+
+=== Non factorisable (assumé)
+
+`gradlePlugin.plugins` (id/implementationClass/displayName/description/tags),
+`dependencies`, extensions DSL métier, `node`, `asciidoctor`, `playwright`,
+seuils Kover spécifiques.
 
 '''
 

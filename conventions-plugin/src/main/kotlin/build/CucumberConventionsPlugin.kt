@@ -40,25 +40,33 @@ open class CucumberConventionsPlugin : Plugin<Project> {
         testSourceSet.resources.srcDir(extension.featuresDir)
         testSourceSet.java.srcDir(extension.scenariosDir)
 
-        val cucumberTest = project.tasks.register(extension.cucumberTestTaskName, Test::class.java) { task ->
-            task.testClassesDirs = testSourceSet.output.classesDirs
-            task.classpath = project.configurations.getByName(testSourceSet.runtimeClasspathConfigurationName) +
-                testSourceSet.output +
-                mainSourceSet.output
+        // CNV-19.1 — a consumer made only of focused runners (codex: 11) can
+        // skip the aggregate task instead of hand-rolling every one.
+        if (extension.registerBaseTask) {
+            val cucumberTest = project.tasks.register(extension.cucumberTestTaskName, Test::class.java) { task ->
+                task.testClassesDirs = testSourceSet.output.classesDirs
+                task.classpath = project.configurations.getByName(testSourceSet.runtimeClasspathConfigurationName) +
+                    testSourceSet.output +
+                    mainSourceSet.output
 
-            configureJUnitPlatform(task, extension.parallel, extension.timeoutMinutes)
-        }
+                configureJUnitPlatform(task, extension.parallel, extension.timeoutMinutes)
+            }
 
-        project.tasks.named("test", Test::class.java) { task ->
-            task.filter.excludeTestsMatching("*.scenarios.*")
-        }
+            project.tasks.named("test", Test::class.java) { task ->
+                task.filter.excludeTestsMatching("*.scenarios.*")
+            }
 
-        project.tasks.named("check") { checkTask ->
-            checkTask.dependsOn(cucumberTest)
+            project.tasks.named("check") { checkTask ->
+                checkTask.dependsOn(cucumberTest)
+            }
         }
 
         extension.additionalTasks.forEach { spec ->
             val additionalTask = project.tasks.register(spec.name, Test::class.java) { task ->
+                task.group = spec.group
+                spec.description?.takeIf { it.isNotBlank() }?.let { text ->
+                    task.description = text
+                }
                 task.testClassesDirs = testSourceSet.output.classesDirs
                 task.classpath = project.configurations.getByName(testSourceSet.runtimeClasspathConfigurationName) +
                 testSourceSet.output +
@@ -72,6 +80,12 @@ open class CucumberConventionsPlugin : Plugin<Project> {
                 }
                 if (spec.tags.isNotEmpty()) {
                     task.systemProperty("cucumber.filter.tags", spec.tags.joinToString(" and "))
+                }
+                if (spec.shouldRunAfterTest) {
+                    task.shouldRunAfter(project.tasks.named("test"))
+                }
+                if (spec.alwaysRerun) {
+                    task.outputs.upToDateWhen { false }
                 }
 
                 val isParallel = spec.parallel || extension.parallel
