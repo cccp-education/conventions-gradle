@@ -1,26 +1,26 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 061
+:session: 062
 :date: 2026-12-01
-:etat: OK — S-060 : US-19.2 academy ✅, US-19.3 plantuml ✅ (12/12), US-19.4 5/18 ✅.
+:etat: OK — S-061 : US-19.4 14/18 (9 dépôts de plus).
 :epic_actif: CNV-19 (factorisation maximale)
-:epic_suivant: US-19.4 reste 13, US-19.5, US-19.6, US-19.2b (contrats), rollout 0.0.24.
+:epic_suivant: US-19.4b (adopter `.publishing`), US-19.5, US-19.6, US-19.2b, rollout 0.0.24.
 
-== Etat (S-060)
+== Etat (S-061)
 
-* **US-19.2** codex ✅ (11, −167 l.) + academy ✅ (10, −154 l.) ;
-  workspace-bom → US-19.2b (base `cucumberTest` à tuning JVM).
-* **US-19.3** ✅ 12/12 : 11 blocs `compatibility {}` supprimés + plantuml
-  migré `gradlePluginConventions { configurationCache = true }`
-  (descripteur `DECLARED_SUPPORTED`).
-* **US-19.4** 🟡 5/18 : codex, bakery, codebase, document, plantuml via
-  `publishingConventions { pomName; pomDescription }` (extension CNV-14.4,
-  aucune release nécessaire). Reste 13 dépôts (dont capsule qui fixe `url`).
-* Release courante `conventions-plugin 0.0.24` (Central + Portal) ; seuls
-  codex/academy la pinent (les autres restent 0.0.23, valides).
+* **US-19.2** codex ✅, academy ✅ ; workspace-bom → US-19.2b.
+* **US-19.3** ✅ 12/12.
+* **US-19.4** 🟡 14/18 : codex, bakery, codebase, document, plantuml,
+  api-key-pool, graphify, hyperframes, planner, readme, slider, video-kernel,
+  youtube-auth, capsule via `publishingConventions { pomName; pomDescription }`.
+  Blocs `publishing { publications… { pom { name/description } } }` supprimés.
+* Reste **US-19.4b** : academy, bureau, dashboard, newpipe, jhipster×2,
+  container-provision (publication manuelle → adopter `.publishing`).
+* Release courante `0.0.24` ; seuls codex/academy la pinent (autres 0.0.23).
 
-== Mission session 061
+== Mission session 062
 
-1. **US-19.4** : 13 dépôts restants (`pom {}`).
+1. **US-19.4b** : adopter `.publishing` dans les 6 dépôts manuels (identité
+   POM + signing + canal), puis retirer les POM hand-rolled.
 2. **US-19.5** : purge `repositories {}` / config `Test` / `signing` redondants.
 3. **US-19.6** : garde anti-régression (audit d'hygiène).
 4. **US-19.2b** : base `cucumberTest` des contrats workspace-bom.

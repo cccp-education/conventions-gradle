@@ -1,24 +1,25 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 061
+:session: 062
 :date: 2026-12-01
 :max-lines: 70
-:etat: 🟡 S-060 — CNV-19 : US-19.2 academy ✅, US-19.3 12/12 ✅, US-19.4 5/18 ✅
+:etat: 🟡 S-061 — CNV-19 : US-19.2/19.3 ✅, US-19.4 14/18
 :epic: CNV-19 (factorisation maximale)
 
-== Session 060 terminée — CNV-19 (suite)
+== Session 061 terminée — US-19.4 (+9, 14/18)
 
-* **US-19.2** codex ✅ (11 runners, −167 l.) + academy ✅ (10 runners,
-  −154 l.) ; workspace-bom reporté (base `cucumberTest` à tuning JVM → 19.2b).
-* **US-19.3** ✅ 12/12 : 11 blocs `compatibility {}` supprimés + plantuml
-  migré `gradlePluginConventions { configurationCache = true }` (descripteur
-  `DECLARED_SUPPORTED`).
-* **US-19.4** 🟡 5/18 : codex, bakery, codebase, document, plantuml via
-  `publishingConventions { pomName; pomDescription }` ; POM vérifié.
-* Release courante `0.0.24` ; seuls codex/academy la pinent (autres 0.0.23).
+* `pomName`/`pomDescription` via `publishingConventions` : api-key-pool,
+  graphify, hyperframes, planner, readme, slider, video-kernel (2 plugins),
+  capsule. Blocs `publishing…pom { name/description }` supprimés.
+* `help` + ktlint verts ; CI vertes (hyperframes rouge préexistant).
+* Reste US-19.4b : academy, bureau, dashboard, newpipe, jhipster×2,
+  container-provision (publication manuelle → adopter `.publishing`).
+* Bilan CNV-19 : codex 11 + academy 10 runners déclaratifs ; compat 12/12 ;
+  POM 14/18.
 
-== Mission session 061
+== Mission session 062
 
-1. US-19.4 : 13 dépôts `pom {}` restants.
+1. US-19.4b : adopter `.publishing` (identité + signing + canal) puis
+   supprimer les POM manuels.
 2. US-19.5 : purge repos/config Test/signing.
 3. US-19.6 : garde anti-régression.
 4. US-19.2b : base cucumberTest des contrats workspace-bom.

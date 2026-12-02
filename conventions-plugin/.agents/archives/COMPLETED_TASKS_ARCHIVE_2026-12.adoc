@@ -100,3 +100,15 @@ Fin US-19.2 (academy, workspace-bom), plantuml, US-19.4/19.5/19.6, rollout 0.0.2
 
 === Prochaine session (061)
 13 dépôts `pom {}`, US-19.5, US-19.6, US-19.2b, rollout 0.0.24.
+
+== Session 061 — 2026-12-01 — CNV-19 US-19.4 (+9, 14/18)
+
+=== Fait
+* `pomName`/`pomDescription` via `publishingConventions` sur api-key-pool,
+  graphify, hyperframes, planner, readme, slider, video-kernel (2 plugins),
+  capsule ; blocs `publishing…pom { name/description }` supprimés.
+* `help` + ktlint VERTS ; CI vertes (hyperframes préexistant).
+* Reste US-19.4b : 6 dépôts à publication manuelle (adopter `.publishing`).
+
+=== Prochaine session (062)
+US-19.4b, US-19.5, US-19.6, US-19.2b, rollout 0.0.24.

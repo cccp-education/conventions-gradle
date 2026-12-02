@@ -1,0 +1,57 @@
+= Session 061 — CNV-19 : adoption POM (9 dépôts) → 14/18
+:session: 061
+:date: 2026-12-01
+:type: adoption cross-borough (factorisation)
+:statut: PARTIELLE (US-19.4 14/18)
+
+== Mission
+
+« Continue » : poursuivre US-19.4 (`pomName`/`pomDescription`) sur les dépôts
+restants qui appliquent déjà la convention `.publishing`.
+
+== Livré (US-19.4, +9 dépôts)
+
+`pomName`/`pomDescription` déplacés vers `publishingConventions` ; blocs
+`publishing { publications… { pom { name/description } } }` supprimés :
+
+[cols="3,2,3"]
+|===
+| Dépôt | Commit | Note
+| api-key-pool-gradle | `619ce2e` | N0 lib (`create\("maven")` conservé)
+| graphify-gradle | `6c1dccb` | 
+| hyperframes-gradle | `d5170c2` | 
+| planner-gradle | `ffec814` | `pomDescription` = déclaration planner
+| readme-gradle | `4cd7204` | valeurs littérales (déclaration après l'extension) ; bloc supprimé
+| slider-gradle | `5ed19cc` | 
+| video-kernel-gradle | `7cf32d7` | `video-kernel` (N1 lib) + `youtube-auth` (N1 plugin)
+| capsule-gradle | `24dd5c4` | `url` personnel conservé en override explicite
+|===
+
+Total US-19.4 : **14/18** (S-060 : codex, bakery, codebase, document, plantuml).
+
+== Reste US-19.4b (6 dépôts sans `.publishing`)
+
+`academy`, `bureau`, `dashboard`, `newpipe`, `jhipster/persistence`,
+`jhipster/assistant` (et `container-provision`) ont une publication **manuelle**
+(`maven-publish` + POM hand-rolled) : les factoriser exige d'abord d'adopter
+`education.cccp.build.publishing` (et donc son identité POM/signing/canal).
+C'est un refactor plus large, traité en US-19.4b.
+
+`workspace-bom` (BOM racine) et `conventions-plugin` (producteur) sont hors
+périmètre consommateur.
+
+== Gates
+
+* `help` + `ktlintKotlinScriptCheck` VERTS sur les 9 dépôts.
+* CI vertes : api-key-pool (Lint), graphify, planner, readme, slider,
+  video-kernel, capsule `Test` ; hyperframes `Test` en cours (rouge
+  **préexistant** version/BOM), capsule `Full Tests` en cours.
+* Aucun test local ; preuve = CI.
+
+== Suite (session 062)
+
+1. US-19.4b : adopter `.publishing` dans les 6 dépôts à publication manuelle.
+2. US-19.5 : purge `repositories {}` / config `Test` / `signing` redondants.
+3. US-19.6 : garde anti-régression.
+4. US-19.2b : base `cucumberTest` des contrats workspace-bom.
+5. Rollout `conventions-plugin 0.0.24` + catalogue MEMPHIS `0.0.147`.
