@@ -112,3 +112,14 @@ Fin US-19.2 (academy, workspace-bom), plantuml, US-19.4/19.5/19.6, rollout 0.0.2
 
 === Prochaine session (062)
 US-19.4b, US-19.5, US-19.6, US-19.2b, rollout 0.0.24.
+
+== Session 062 — 2026-12-01 — CNV-19 US-19.5 repositories
+
+=== Fait
+* Suppression des `repositories {}` redondants (api-key-pool, bakery, capsule,
+  graphify, hyperframes, readme, video-kernel) — la convention pose déjà les
+  dépôts. `help`+ktlint Verts ; CI vertes (hyperframes préexistant).
+* Différé : config `Test` (JVM tuning → 19.5b), `signing` (→ 19.4b).
+
+=== Prochaine session (063)
+US-19.4b, US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.

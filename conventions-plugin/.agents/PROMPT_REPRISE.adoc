@@ -1,30 +1,29 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 062
+:session: 063
 :date: 2026-12-01
-:etat: OK — S-061 : US-19.4 14/18 (9 dépôts de plus).
+:etat: OK — S-062 : US-19.5 repositories (8 dépôts).
 :epic_actif: CNV-19 (factorisation maximale)
-:epic_suivant: US-19.4b (adopter `.publishing`), US-19.5, US-19.6, US-19.2b, rollout 0.0.24.
+:epic_suivant: US-19.4b, US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.
 
-== Etat (S-061)
+== Etat (S-062)
 
 * **US-19.2** codex ✅, academy ✅ ; workspace-bom → US-19.2b.
 * **US-19.3** ✅ 12/12.
-* **US-19.4** 🟡 14/18 : codex, bakery, codebase, document, plantuml,
-  api-key-pool, graphify, hyperframes, planner, readme, slider, video-kernel,
-  youtube-auth, capsule via `publishingConventions { pomName; pomDescription }`.
-  Blocs `publishing { publications… { pom { name/description } } }` supprimés.
-* Reste **US-19.4b** : academy, bureau, dashboard, newpipe, jhipster×2,
-  container-provision (publication manuelle → adopter `.publishing`).
-* Release courante `0.0.24` ; seuls codex/academy la pinent (autres 0.0.23).
+* **US-19.4** 🟡 14/18 (reste 19.4b : publication manuelle).
+* **US-19.5** 🟡 : 8 `repositories {}` redondants supprimés (api-key-pool,
+  bakery, capsule, graphify, hyperframes, readme, video-kernel). Conservés :
+  academy/bureau/container-provision/dashboard (pas de `.gradle-plugin`),
+  slider (repos extra). Différé : config `Test` (19.5b) et `signing` (19.4b).
+* Release courante `0.0.24` ; seuls codex/academy la pinent.
 
-== Mission session 062
+== Mission session 063
 
-1. **US-19.4b** : adopter `.publishing` dans les 6 dépôts manuels (identité
-   POM + signing + canal), puis retirer les POM hand-rolled.
-2. **US-19.5** : purge `repositories {}` / config `Test` / `signing` redondants.
+1. **US-19.4b** : adopter `.publishing` (academy, bureau, dashboard, newpipe,
+   jhipster×2, container-provision) → débloque `signing`/POM manuels.
+2. **US-19.5b** : config `Test` (exceptionFormat/JVM tuning centralisés).
 3. **US-19.6** : garde anti-régression (audit d'hygiène).
 4. **US-19.2b** : base `cucumberTest` des contrats workspace-bom.
-5. Rollout `conventions-plugin 0.0.24` + catalogue MEMPHIS `0.0.147`.
+5. Rollout `0.0.24` + catalogue MEMPHIS `0.0.147`.
 
 == Rappels
 

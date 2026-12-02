@@ -957,7 +957,7 @@ _Audit S-059 : 33 builds `foundry/public` = **6 750 l.**, dont **~1 200 l.
 | CNV-19.2 | Adoption runners Cucumber (codex 11, academy 10, workspace-bom 5) | 5 | 🟡 S-059/060 (codex ✅ −167 l., academy ✅ −154 l. ; workspace-bom → 19.2b)
 | CNV-19.3 | Purge `compatibility {}` redondants (plantuml `true` via extension) | 2 | ✅ S-059/060 (12/12)
 | CNV-19.4 | `pomName`/`pomDescription` + défaut `website`/`vcsUrl` | 3 | 🟡 S-060/061 (14/18 ; reste 19.4b)
-| CNV-19.5 | Purge `repositories {}` / config `Test` / `signing` | 3 | ⏳ À FAIRE
+| CNV-19.5 | Purge `repositories {}` / config `Test` / `signing` | 3 | 🟡 S-062 (8 dépôts repos ; Test/signing différés)
 | CNV-19.6 | Garde anti-régression | 2 | ⏳ À FAIRE
 |===
 

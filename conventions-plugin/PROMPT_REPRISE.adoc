@@ -1,26 +1,31 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 062
+:session: 063
 :date: 2026-12-01
 :max-lines: 70
-:etat: 🟡 S-061 — CNV-19 : US-19.2/19.3 ✅, US-19.4 14/18
+:etat: 🟡 S-062 — CNV-19 : US-19.2/19.3 ✅, US-19.4 14/18, US-19.5 repos ✅
 :epic: CNV-19 (factorisation maximale)
 
-== Session 061 terminée — US-19.4 (+9, 14/18)
+== Session 062 terminée — US-19.5 repositories
 
-* `pomName`/`pomDescription` via `publishingConventions` : api-key-pool,
-  graphify, hyperframes, planner, readme, slider, video-kernel (2 plugins),
-  capsule. Blocs `publishing…pom { name/description }` supprimés.
-* `help` + ktlint verts ; CI vertes (hyperframes rouge préexistant).
-* Reste US-19.4b : academy, bureau, dashboard, newpipe, jhipster×2,
-  container-provision (publication manuelle → adopter `.publishing`).
-* Bilan CNV-19 : codex 11 + academy 10 runners déclaratifs ; compat 12/12 ;
-  POM 14/18.
+* Suppression des `repositories {}` redondants : api-key-pool, bakery, capsule,
+  graphify, hyperframes, readme, video-kernel (la convention pose déjà les
+  dépôts). `help`+ktlint verts ; CI vertes (hyperframes préexistant).
+* Conservés : academy/bureau/container-provision/dashboard (pas de
+  `.gradle-plugin`), slider (repos extra).
+* Différé : config `Test` (19.5b), `signing` (19.4b).
 
-== Mission session 062
+== Bilan CNV-19
 
-1. US-19.4b : adopter `.publishing` (identité + signing + canal) puis
-   supprimer les POM manuels.
-2. US-19.5 : purge repos/config Test/signing.
+* Cucumber : codex 11 + academy 10 runners déclaratifs.
+* Compatibilité : 12/12.
+* POM : 14/18.
+* `repositories` : 8 purgés.
+
+== Mission session 063
+
+1. US-19.4b : `.publishing` (academy, bureau, dashboard, newpipe, jhipster×2,
+   container-provision).
+2. US-19.5b : config `Test`.
 3. US-19.6 : garde anti-régression.
 4. US-19.2b : base cucumberTest des contrats workspace-bom.
 5. Rollout `0.0.24` + catalogue MEMPHIS `0.0.147`.

@@ -1,0 +1,59 @@
+= Session 062 — CNV-19 : purge des `repositories {}` redondants (US-19.5)
+:session: 062
+:date: 2026-12-01
+:type: adoption cross-borough (factorisation)
+:statut: PARTIELLE (US-19.5 : 8 dépôts ; test config/signing différés)
+
+== Mission
+
+« Enchaîne » : US-19.5 — supprimer les `repositories {}` projet redondants
+(la convention `gradle-plugin`/`library` pose déjà mavenLocal, mavenCentral,
+gradlePluginPortal, jitpack via `JvmProjectConventions.configureRepositories`).
+
+== Livré (8 dépôts)
+
+Suppression du bloc `repositories { … }` quand il ne contenait **que** les
+dépôts déjà posés par la convention :
+
+[cols="3,2"]
+|===
+| Dépôt | Commit
+| api-key-pool-gradle | `7750d72`
+| bakery-gradle | `ea1369e5`
+| capsule-gradle | `89d3bfe`
+| graphify-gradle | `7d9557c`
+| hyperframes-gradle | `508ea5d`
+| readme-gradle | `f512762`
+| video-kernel-gradle (2 plugins) | `1fe8033`
+|===
+
+**Conservés** (non redondants) : academy, bureau, container-provision,
+dashboard (pas de `.gradle-plugin`/`.library` → la convention ne pose pas les
+dépôts), slider (dépôts extra : repo.gradle.org, archiva, springio…),
+conventions-plugin (producteur).
+
+== Différé (justifié)
+
+* **Config `Test`** (`tasks.withType<Test>`, `testLogging`) : les blocs portent
+  souvent `exceptionFormat = FULL`, `maxHeapSize`, `forkEvery`, `jvmArgs` que
+  la convention ne pose pas → purge non triviale (US-19.5b).
+* **`signing`** (academy, bureau, container-provision, dashboard, jhipster×2,
+  newpipe) : publication manuelle → bloqué par **US-19.4b** (adopter
+  `.publishing`, qui porte déjà `SigningPolicy`).
+
+== Gates
+
+* `help` + `ktlintKotlinScriptCheck` VERTS sur les 8 builds.
+* CI vertes : api-key-pool (Lint), graphify, readme, video-kernel,
+  capsule `Test` ; bakery en cours ; hyperframes `Test` rouge **préexistant**
+  (`HyperframesPluginPublicationTest` version/BOM).
+* Aucun test local ; preuve = CI.
+
+== Suite (session 063)
+
+1. US-19.4b : adopter `.publishing` (academy, bureau, dashboard, newpipe,
+   jhipster×2, container-provision) → débloque `signing`/POM manuels.
+2. US-19.5b : config `Test` (exceptionFormat/JVM tuning centralisés).
+3. US-19.6 : garde anti-régression (audit d'hygiène).
+4. US-19.2b : base `cucumberTest` des contrats workspace-bom.
+5. Rollout `conventions-plugin 0.0.24` + catalogue MEMPHIS `0.0.147`.

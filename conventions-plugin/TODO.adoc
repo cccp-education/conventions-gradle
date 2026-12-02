@@ -138,5 +138,6 @@
   youtube-auth, capsule via `publishingConventions { pomName; pomDescription }`.
   Reste **19.4b** : academy/bureau/dashboard/newpipe/jhipster×2 (publication
   manuelle → adopter `.publishing`).
-- [ ] **CNV-19.5** purge `repositories {}` / config `Test` / `signing`.
+- [~] **CNV-19.5** `repositories {}` purge (8 dépôts) ✅ ; config `Test`
+  (JVM tuning) → 19.5b ; `signing` → 19.4b.
 - [ ] **CNV-19.6** garde anti-régression d'hygiène.
