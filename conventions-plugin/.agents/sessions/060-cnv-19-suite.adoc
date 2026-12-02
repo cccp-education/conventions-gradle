@@ -1,0 +1,61 @@
+= Session 060 — CNV-19 (suite) : academy, plantuml, adoption POM
+:session: 060
+:date: 2026-12-01
+:type: adoption cross-borough (factorisation)
+:statut: PARTIELLE (US-19.2 academy ✅, US-19.3 plantuml ✅, US-19.4 5 dépôts ✅)
+
+== Mission
+
+« Enchaîne sur le reste » (suite S-059) : fin US-19.2, migration plantuml
+(US-19.3), adoption `pomName`/`pomDescription` (US-19.4).
+
+== US-19.2 — academy (✅) ; workspace-bom (reporté, justifié)
+
+* `academy-plugin` : `.cucumber` `0.0.24`, `registerBaseTask = false`
+  (le task agrégé manuel est conservé : il ajoute le JAR et
+  `failOnNoDiscoveredTests = false`), `additionalTasksInCheck = true`, **10
+  runners** déclaratifs. Suppression des 10 `tasks.register<Test>` + 10
+  `check.dependsOn`. **−154 l.** nettes (250 → 96). `help` +
+  `ktlintKotlinScriptCheck` VERTS ; CI `Test` verte `874042d`.
+* **workspace-bom (5) reporté** : ce ne sont pas des runners ciblés mais des
+  `cucumberTest` **de base** avec tuning JVM propre (`maxHeapSize`,
+  `forkEvery`, `jvmArgs`, `timeout`, tags par contrat). Les factoriser exige
+  d'enrichir la base du convention (US-19.2b), pas seulement `CucumberTaskSpec`.
+
+== US-19.3 — plantuml (✅, EPIC 12/12)
+
+`plantuml-plugin` : `configurationCache = true` migré du bloc
+`compatibility { }` vers `gradlePluginConventions { configurationCache = true }`
+(single source). Descripteur vérifié : `compatibility.feature.configuration-cache=DECLARED_SUPPORTED`,
+`isolated-projects=DECLARED_UNSUPPORTED`. CI verte `63811df`.
+
+Conservés : academy/bureau/dashboard/newpipe (pas de `.gradle-plugin`) et
+`conventions-plugin` (producteur).
+
+== US-19.4 — `pomName`/`pomDescription` (5 dépôts pilotes ✅)
+
+Remplacement des blocs `publishing { publications… { pom { name/description } } }`
+par `publishingConventions { pomName; pomDescription }` (extension CNV-14.4 déjà
+publiée — **aucune nouvelle release** nécessaire) :
+`codex` `99320d9`, `bakery` `279daf37`, `codebase` `2395f4d`,
+`document` `d5664f2`, `plantuml` `4e7ab4d`. POM généré vérifié pour codex et
+bakery (nom/description = déclaration du plugin). `help` + ktlint VERTS.
+Cas particulier `codebase` : le bloc `gradlePlugin {}` est **après**
+`publishingConventions {}` → valeurs littérales (même texte que l'ancien POM).
+
+Reste : 13 dépôts avec `pom {}` (dont capsule, qui fixe aussi `url`).
+
+== Gates
+
+* `help` + `ktlintKotlinScriptCheck` VERTS sur academy, plantuml, codex,
+  bakery, codebase, document.
+* Aucun test local ; preuve = CI poussée (runs en cours à la clôture pour les
+  5 derniers).
+
+== Suite (session 061)
+
+1. US-19.4 : 13 dépôts restants (`pom {}`).
+2. US-19.5 : purge `repositories {}` / config `Test` / `signing` redondants.
+3. US-19.6 : garde anti-régression (audit d'hygiène).
+4. US-19.2b : base `cucumberTest` des contrats workspace-bom.
+5. Rollout `conventions-plugin 0.0.24` + catalogue MEMPHIS `0.0.147`.

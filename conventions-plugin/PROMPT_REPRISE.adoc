@@ -1,33 +1,28 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 060
+:session: 061
 :date: 2026-12-01
 :max-lines: 70
-:etat: 🟡 S-059 — CNV-19 cadré ; US-19.1 ✅ (0.0.24), US-19.2 codex ✅, US-19.3 11/14 ✅
+:etat: 🟡 S-060 — CNV-19 : US-19.2 academy ✅, US-19.3 12/12 ✅, US-19.4 5/18 ✅
 :epic: CNV-19 (factorisation maximale)
 
-== Session 059 terminée — CNV-19 factorisation
+== Session 060 terminée — CNV-19 (suite)
 
-* **US-19.1 ✅** `CucumberTaskSpec` enrichi + `registerBaseTask` ; release
-  `conventions-plugin 0.0.24` (Central + Portal, propagation 200) ; CI verte.
-* **US-19.2 🟡** codex : 11 runners Cucumber déclaratifs (`registerBaseTask=false`),
-  **−167 l.** ; CI verte. Restent academy (9) et workspace-bom (5).
-* **US-19.3 🟡** 11 blocs `compatibility {}` redondants supprimés
-  (youtube-auth, readme, slider, graphify, planner, codex, hyperframes,
-  codebase, document, capsule, bakery) ; `help`+`ktlint` Verts 11/11.
-  `plantuml` (`true`) à migrer ; academy/bureau/dashboard/newpipe conservent
-  leur bloc (pas de `.gradle-plugin`).
-* Audit : 33 builds, 6 750 l., ~1 200 l. factorisables.
-* Rapport `.agents/sessions/059-cnv-19-factorisation.adoc` + cadrage
-  `.agents/CADRAGE_EPIC_CNV_19_FACTORISATION.adoc`.
+* **US-19.2** codex ✅ (11 runners, −167 l.) + academy ✅ (10 runners,
+  −154 l.) ; workspace-bom reporté (base `cucumberTest` à tuning JVM → 19.2b).
+* **US-19.3** ✅ 12/12 : 11 blocs `compatibility {}` supprimés + plantuml
+  migré `gradlePluginConventions { configurationCache = true }` (descripteur
+  `DECLARED_SUPPORTED`).
+* **US-19.4** 🟡 5/18 : codex, bakery, codebase, document, plantuml via
+  `publishingConventions { pomName; pomDescription }` ; POM vérifié.
+* Release courante `0.0.24` ; seuls codex/academy la pinent (autres 0.0.23).
 
-== Mission session 060
+== Mission session 061
 
-1. Fin US-19.2 : academy + workspace-bom.
-2. US-19.3 : plantuml via extension.
-3. US-19.4 : `pomName`/`pomDescription` + `website`/`vcsUrl`.
-4. US-19.5 : purge repos/config Test/signing.
-5. US-19.6 : garde anti-régression.
-6. Rollout `0.0.24` + catalogue MEMPHIS `0.0.147`.
+1. US-19.4 : 13 dépôts `pom {}` restants.
+2. US-19.5 : purge repos/config Test/signing.
+3. US-19.6 : garde anti-régression.
+4. US-19.2b : base cucumberTest des contrats workspace-bom.
+5. Rollout `0.0.24` + catalogue MEMPHIS `0.0.147`.
 
 == Règles dures
 

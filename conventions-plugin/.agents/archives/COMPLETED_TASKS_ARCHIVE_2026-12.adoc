@@ -86,3 +86,17 @@ privée `0.0.14` (sur ordre pilote).
 
 === Prochaine session (060)
 Fin US-19.2 (academy, workspace-bom), plantuml, US-19.4/19.5/19.6, rollout 0.0.24.
+
+== Session 060 — 2026-12-01 — CNV-19 : academy + plantuml + POM
+
+=== Fait
+* academy : 10 runners Cucumber déclaratifs via `.cucumber` 0.0.24
+  (`registerBaseTask=false`, `additionalTasksInCheck=true`), −154 l.
+* plantuml : `configurationCache=true` via `gradlePluginConventions`
+  (descripteur `DECLARED_SUPPORTED`) → US-19.3 12/12.
+* US-19.4 (5/18) : `pomName`/`pomDescription` via `publishingConventions`
+  (codex, bakery, codebase, document, plantuml).
+* workspace-bom reporté (base cucumberTest à tuning JVM → US-19.2b).
+
+=== Prochaine session (061)
+13 dépôts `pom {}`, US-19.5, US-19.6, US-19.2b, rollout 0.0.24.

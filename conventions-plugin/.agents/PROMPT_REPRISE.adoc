@@ -1,41 +1,33 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 060
+:session: 061
 :date: 2026-12-01
-:etat: OK — S-059 : CNV-19 cadré, US-19.1 ✅ (release `0.0.24`), US-19.2 codex ✅, US-19.3 11/14 ✅.
+:etat: OK — S-060 : US-19.2 academy ✅, US-19.3 plantuml ✅ (12/12), US-19.4 5/18 ✅.
 :epic_actif: CNV-19 (factorisation maximale)
-:epic_suivant: fin US-19.2 (academy, workspace-bom), US-19.3 plantuml, US-19.4/19.5/19.6, rollout `0.0.24`.
+:epic_suivant: US-19.4 reste 13, US-19.5, US-19.6, US-19.2b (contrats), rollout 0.0.24.
 
-== Etat (S-059)
+== Etat (S-060)
 
-* **US-19.1 ✅** `CucumberTaskSpec` enrichi (`description`, `group`,
-  `shouldRunAfterTest`, `alwaysRerun`) + `cucumberConventions.registerBaseTask`
-  (défaut `true`) ; release **`0.0.24`** (Central + Portal, propagation 200) ;
-  CI conventions verte (`46752069914`).
-* **US-19.2 🟡** pilote **codex** : 11 runners déclaratifs, **−167 l.**,
-  `.cucumber` appliquée, `registerBaseTask=false` ; CI verte (`f6a0f18`).
-  Restent academy (9) et workspace-bom (5).
-* **US-19.3 🟡** 11 blocs `compatibility {}` redondants supprimés
-  (youtube-auth, readme, slider ×2, graphify, planner, codex, hyperframes,
-  codebase, document, capsule, bakery) ; `help` + `ktlintKotlinScriptCheck`
-  VERTS 11/11. `plantuml` (`true`) à migrer vers l'extension ; academy/bureau/
-  dashboard/newpipe gardent leur bloc (pas de `.gradle-plugin`).
-* Rapport `.agents/sessions/059-cnv-19-factorisation.adoc` + cadrage
-  `.agents/CADRAGE_EPIC_CNV_19_FACTORISATION.adoc`.
+* **US-19.2** codex ✅ (11, −167 l.) + academy ✅ (10, −154 l.) ;
+  workspace-bom → US-19.2b (base `cucumberTest` à tuning JVM).
+* **US-19.3** ✅ 12/12 : 11 blocs `compatibility {}` supprimés + plantuml
+  migré `gradlePluginConventions { configurationCache = true }`
+  (descripteur `DECLARED_SUPPORTED`).
+* **US-19.4** 🟡 5/18 : codex, bakery, codebase, document, plantuml via
+  `publishingConventions { pomName; pomDescription }` (extension CNV-14.4,
+  aucune release nécessaire). Reste 13 dépôts (dont capsule qui fixe `url`).
+* Release courante `conventions-plugin 0.0.24` (Central + Portal) ; seuls
+  codex/academy la pinent (les autres restent 0.0.23, valides).
 
-== Mission session 060
+== Mission session 061
 
-1. **US-19.2** : academy (9) et workspace-bom (5) → `registerBaseTask=false`.
-2. **US-19.3** : plantuml → `gradlePluginConventions { configurationCache = true }`
-   (supprimer le bloc explicite).
-3. **US-19.4** : adoption `publishingConventions { pomName; pomDescription }`
-   (18 `pom {}`), défaut `gradlePlugin.website`/`vcsUrl`.
-4. **US-19.5** : purge `repositories {}` / config `Test` / `signing` redondants.
-5. **US-19.6** : garde anti-régression d'hygiène.
-6. Rollout `conventions-plugin 0.0.24` aux consommateurs restants + catalogue
-   MEMPHIS `0.0.147` (0.0.146 pris par la session document parallèle).
+1. **US-19.4** : 13 dépôts restants (`pom {}`).
+2. **US-19.5** : purge `repositories {}` / config `Test` / `signing` redondants.
+3. **US-19.6** : garde anti-régression (audit d'hygiène).
+4. **US-19.2b** : base `cucumberTest` des contrats workspace-bom.
+5. Rollout `conventions-plugin 0.0.24` + catalogue MEMPHIS `0.0.147`.
 
 == Rappels
 
 * Local = Build, Tests = CI ; défaut canal `central`.
-* Additif/rétro-compatible ; ne jamais déclarer `true` sans run prouvé.
+* Additif/rétro-compatible ; jamais `true` sans run prouvé.
 * Ne pas toucher `foundry/private/**`, `office/**`, `configuration/`.
