@@ -24,7 +24,8 @@ _session terminee_ : 062 — **CNV-19 US-19.5 (repositories)** : suppression des
 _session terminee_ : 063 — **CNV-19.4b (pilote)** : la règle « tous les builds de plugin consomment la convention » est actée (AGENT). **dashboard-plugin** `c98b59b` : `gradle-plugin`+`publishing`+`lint`+`cucumber`, suppression java/kotlin/repositories/POM/signing/compatibility → **−121 l.** (176→55), CI `Lint` verte. **bureau-plugin** `5857b13` : `gradle-plugin`+`publishing`+`lint`+`functional-test`+`cucumber`, POM/signing/functional/cucumberTest manuels supprimés → **−124 l.** (152→28). `help`+ktlint+POM+`check --dry-run` VERTS. Reste 4 non-consommateurs à contraintes : academy, container-provision (toolchain 21/website), newpipe (toolchain 11), jhipster (buildSrc). Rapport `.agents/sessions/063-cnv-19-4b-dashboard-bureau.adoc`.
 _session terminee_ : 064 — **CNV-19.4b (arbitrage + 2 migrations)** : **academy** `e75fb91` (adoption `gradle-plugin`/`publishing`/`functional-test`, −116 l., CI `Test` verte) et **container-provision** `a17a583` (adoption + toolchain 21→25, `website`/`vcsUrl`, sans CI). **Exceptions arbitrées** (documentées AGENT) : **newpipe** (toolchain 11 imposée par NewPipeExtractor + `kotlin-dsl`), **jhipster** (conventions locales `buildSrc`, SNAPSHOT non publié). US-19.4b **4/6** (dashboard, bureau, academy, container-provision). Rapport `.agents/sessions/064-cnv-19-4b-arbitrage.adoc`.
 _session terminee_ : 065 — **CNV-19.5b + release `0.0.25`** : `exceptionFormat = FULL` posé par la convention (+FT) ; release Central bundle `7e4399ab-2c6d-4190-8b6a-1f293be8571a` + Portal, propagation 200. Rollout **117 pins → `0.0.25`** sur 21 dépôts. Purge des blocs `testLogging` redondants (api-key-pool, bakery, codebase, planner, plantuml, readme, slider, video-kernel, workspace-bom 5 contrats) + imports orphelins ; `help`+ktlint VERTS. Catalogue MEMPHIS **`0.0.151`** (commit `d46b3b4`, bundle `5dd84dd7-03ed-4961-ba8a-cbe512636f91`, propagation 200, `conventions-plugin = "0.0.25"`). Rapport `.agents/sessions/065-cnv-19-5b-exceptionformat-0.0.25.adoc`.
-_Prochaine session_ : 066 — US-19.6 (garde hygiène), US-19.2b (base contrats, optionnel), clôture CNV-19.
+_session terminee_ : 066 — **CNV-19 CLOS** : correctif import `TestExceptionFormat` (agent-contracts, `7f03ece`, ktlint VERT) ; **arbitrage** US-19.6 (garde hygiène) et US-19.2b (base contrats) **CADUQUES** (ROI/faux positifs). Bilan : US-19.1, 19.2, 19.3, 19.4 (14/18), 19.4b (4/6 + 2 exceptions), 19.5, 19.5b ✅ ; releases `0.0.24`/`0.0.25`, catalogues MEMPHIS `0.0.145`/`0.0.151`, 21 dépôts à `0.0.25`. Rapport `.agents/sessions/066-cnv-19-cloture.adoc`.
+_Prochaine session_ : 067 — maintenance (surveiller `auditConventionsAdoption`) ; dette bakery i18n préexistante (`405c310c`, autre session) hors périmètre.
 _Note 2026-11-14 (S-045 suite)_ : N0 `workspace-bom 0.0.136` publié (11 modules 200) ; blocage racine corrigé (`JvmProjectConventions` écrasait `dependencyResolutionManagement` → JitPack ajouté aux dépôts projet), `conventions-plugin v0.0.17` + shim 56 settings ; 18 dépôts consommateurs réécrits et poussés, compiles VERTES.
 
 _Note 2026-11-09 (S-041)_ : **publication JitPack de tous les artefacts
@@ -437,15 +438,15 @@ _Toute modification du code source du plugin DOIT etre suivie de `./gradlew -q p
 | CNV-18.1 | Convention `gradle-plugin` : déclaration par défaut `configurationCache`/`isolatedProjects` + opt-in extension | ✅ TERMINE (S-057) | P0
 | CNV-18.2 | Garde `verifyPluginCompatibility` (check, builds qui publient sur le Portal) | ✅ TERMINE (S-057) | P0
 | CNV-18.3 | Release `0.0.23` + rollout du pin + MEMPHIS catalogue | ✅ TERMINE (S-058 — 22 dépôts, catalogue 0.0.145) | P0
-| CNV-19 | **Factorisation maximale** — audit des 33 builds (6 750 l., ~1 200 l. factorisables) | 🟡 EN COURS (S-059) | P1
+| CNV-19 | **Factorisation maximale** — audit des 33 builds (6 750 l., ~1 200 l. factorisables) | ✅ TERMINÉ (S-059→066) | P1
 | CNV-19.0 | Audit + cadrage `.agents/CADRAGE_EPIC_CNV_19_FACTORISATION.adoc` | ✅ S-059 | P1
 | CNV-19.1 | `CucumberTaskSpec` enrichi + `cucumberConventions.registerBaseTask` (additif) | ✅ S-059 (release `0.0.24`, CI verte) | P1
 | CNV-19.2 | Adoption déclarative des runners Cucumber (codex 11, academy 10, workspace-bom 5) | 🟡 S-059/060 (codex ✅ −167 l., academy ✅ −154 l. ; workspace-bom → 19.2b) | P1
 | CNV-19.3 | Purge des `compatibility {}` redondants (plantuml `true` via extension) | ✅ S-059/060 (12/12 : 11 supprimés + plantuml migré) | P1
-| CNV-19.4 | Adoption `pomName`/`pomDescription` + défaut `website`/`vcsUrl` | 🟡 S-060/061 (14/18 ; reste 19.4b) | P1
+| CNV-19.4 | Adoption `pomName`/`pomDescription` + défaut `website`/`vcsUrl` | ✅ S-060/061 + 19.4b (14/18 + 4 migrés + 2 exceptions) | P1
 | CNV-19.4b | Adoption de la convention par TOUS les builds de plugin (non-consommateurs) | ✅ S-063/064 (4/6 + 2 exceptions : newpipe, jhipster) | P0
 | CNV-19.5 | Purge `repositories {}` / config `Test` / `signing` | ✅ S-062/065 (repos 8, Test centralisé, signing via 19.4b) | P1
-| CNV-19.6 | Garde anti-régression d'hygiène des builds consommateurs | ⏳ À FAIRE | P2
+| CNV-19.6 | Garde anti-régression d'hygiène des builds consommateurs | ✅ CADUQUE (S-066) | P2
 | CNV-13.0 | Cadrage EPIC adoption + resynchronisation gouvernance | ✅ TERMINE (S-024) | P0
 | CNV-13.1 | `publishing` paramétrable (identité propriétaire) + bump 0.0.9 + pin BOM test | ✅ TERMINE (S-024) | P0
 | CNV-13.2 | Adoption `payment-scaffold` (16 modules) + CI JDK 25 | ✅ TERMINE (S-024) | P0

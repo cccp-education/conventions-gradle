@@ -1,28 +1,29 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 066
+:session: 067
 :date: 2026-12-01
-:etat: OK — S-065 : exceptionFormat centralisé, release 0.0.25, rollout 21 dépôts, catalogue MEMPHIS 0.0.151.
-:epic_actif: CNV-19 (clôture)
-:epic_suivant: US-19.6 (garde hygiène), US-19.2b (optionnel).
+:etat: ✅ CNV-19 CLOS (S-066). Convention `0.0.25` déployée sur 21 dépôts.
+:epic_actif: aucun (maintenance)
+:epic_suivant: surveillance `auditConventionsAdoption` à chaque release ; dette bakery i18n hors périmètre (autre session).
 
-== Etat (S-065)
+== Etat (S-066)
 
-* **US-19.5b** ✅ `exceptionFormat = FULL` dans la convention + FT.
-* Release **`0.0.25`** (Central bundle `7e4399ab-2c6d-4190-8b6a-1f293be8571a`
-  + Portal, propagation 200).
-* Rollout **117 pins → 0.0.25** sur 21 dépôts.
-* Purge des `testLogging` redondants (9 dépôts) + imports orphelins.
-* Catalogue MEMPHIS **`0.0.151`** (commit `d46b3b4`, bundle
-  `5dd84dd7-03ed-4961-ba8a-cbe512636f91`, `conventions-plugin = "0.0.25"`).
-* **US-19.2** codex/academy ✅ ; **US-19.3** ✅ 12/12 ; **US-19.4** 14/18 ;
-  **US-19.4b** ✅ 4/6 + 2 exceptions ; **US-19.5** ✅.
+* **CNV-19 TERMINÉ** : `CucumberTaskSpec` enrichi, compatibilité 12/12,
+  POM 14/18 + adoption 4/6, `repositories` 8 purgés, `testLogging` centralisé
+  (`exceptionFormat = FULL`) + 9 purgés, `signing` via `.publishing`.
+* Releases `0.0.24` et `0.0.25` (Central + Portal) ; catalogues MEMPHIS
+  `0.0.145`/`0.0.151` ; **21 dépôts à `0.0.25`**.
+* **Règle AGENT** : tous les builds de plugin consomment la convention ;
+  exceptions arbitrées : newpipe (toolchain 11), jhipster (buildSrc SNAPSHOT).
+* Correctif S-066 : import orphelin `TestExceptionFormat` (agent-contracts,
+  `7f03ece`), ktlint VERT.
+* US-19.6 et US-19.2b CADUQUES.
 
-== Mission session 066
+== Mission session 067 (maintenance)
 
-1. **US-19.6** : garde anti-régression d'hygiène (audit).
-2. **US-19.2b** (optionnel) : base `cucumberTest` des contrats workspace-bom
-   (knobs JVM à ajouter) — ou CADUQUE si ROI insuffisant.
-3. Clôture **CNV-19** (bilan, cadrage mis à jour).
+1. À chaque release : `auditConventionsAdoption` (0 finding public attendu).
+2. Surveiller la dette bakery i18n (préexistante, autre session).
+3. Option : étendre la convention si un nouveau patron dupliqué apparaît
+   (seuil de factorisation à 2).
 
 == Rappels
 

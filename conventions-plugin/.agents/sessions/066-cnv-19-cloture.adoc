@@ -1,0 +1,55 @@
+= Session 066 — CNV-19 : correctif import + arbitrage final + clôture
+:session: 066
+:date: 2026-12-01
+:type: correctif + arbitrage + clôture EPIC
+:statut: TERMINÉE (CNV-19 clos)
+
+== Correctif (US-19.5b)
+
+La suppression des blocs `testLogging` a laissé un import orphelin
+`org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL` dans
+`workspace-bom/agent-contracts` → `ktlintKotlinScriptCheck` rouge au job
+`N0 · contracts`. Import retiré (`7f03ece`) ; `ktlintKotlinScriptCheck` VERT
+sur les 5 contrats.
+
+Autres CI : **bakery** reste rouge sur des tests i18n/plantuml **préexistants**
+introduits par la release parallèle `405c310c` (bakery-plugin 0.0.44) —
+antérieur à nos commits `7843352`/`0cfc3350` ; sans lien avec la convention.
+
+== Arbitrage final
+
+[cols="2,2,4"]
+|===
+| US | Décision | Motif
+| US-19.6 (garde d'hygiène) | **CADUQUE** | `auditConventionsAdoption`
+  verrouille déjà la dérive de version ; une garde textuelle des patrons
+  (compatibility/pom/testLogging) est à fort risque de faux positifs (commentaires,
+  blocs légitimes) ; le suivi est assuré par la règle AGENT + les revues de
+  migration.
+| US-19.2b (base cucumberTest des contrats) | **CADUQUE** | les 5 contrats ont
+  un tuning JVM propre (`maxHeapSize`, `forkEvery`, `jvmArgs`, `timeout`, tags
+  par contrat) ; l'absorber exigerait ~8 knobs pour 5 tâches → ROI insuffisant.
+|===
+
+== Bilan CNV-19 (clôture)
+
+* **US-19.1** ✅ `CucumberTaskSpec` enrichi + `registerBaseTask` (release
+  `0.0.24`).
+* **US-19.2** ✅ codex (11 runners, −167 l.) + academy (10 runners, −154 l.).
+* **US-19.3** ✅ 12/12 compatibilité (11 blocs supprimés + plantuml migré).
+* **US-19.4** 🟡 14/18 POM (`pomName`/`pomDescription`).
+* **US-19.4b** ✅ 4/6 adoptés (dashboard −121, bureau −124, academy −116,
+  container-provision) + 2 exceptions (newpipe toolchain 11, jhipster buildSrc).
+* **US-19.5** ✅ `repositories` 8 purgés, `testLogging` centralisé + 9 purgés,
+  `signing` via 19.4b.
+* **US-19.5b** ✅ `exceptionFormat = FULL` (release `0.0.25`).
+* **US-19.6 / US-19.2b** ✅ CADUQUES (ce document).
+* Releases : `0.0.24`, `0.0.25` (Central + Portal) ; catalogues MEMPHIS
+  `0.0.145`, `0.0.151` ; 21 dépôts alignés `0.0.25`.
+* Règle AGENT : **tous les builds de plugin consomment la convention** (sauf
+  les 2 exceptions arbitrées).
+
+== Suite
+
+CNV-19 est clos. Maintenance : surveiller la dérive de version via
+`auditConventionsAdoption` à chaque release.
