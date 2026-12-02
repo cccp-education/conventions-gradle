@@ -1,0 +1,59 @@
+= Session 064 — CNV-19.4b : arbitrage + academy + container-provision
+:session: 064
+:date: 2026-12-01
+:type: arbitrage + adoption cross-borough
+:statut: TERMINÉE (arbitrage) ; US-19.4b 4/6
+
+== Arbitrage pilote (règle « tous les plugins consomment »)
+
+[cols="2,2,4"]
+|===
+| Dépôt | Décision | Motif
+| academy | **migré** | toolchain 25 déjà ; publication/signing manuels remplacés
+| container-provision | **migré** | toolchain 21 → 25 (Playwright OK) ; website/vcsUrl ajoutés
+| newpipe | **exception** | toolchain **11** imposée par NewPipeExtractor + `kotlin-dsl` ; aligner sur 25 = risque runtime
+| jhipster (persistence/assistant) | **exception** | conventions locales `buildSrc` (`jhipster.gradle-plugin-convention`), SNAPSHOT non publié
+|===
+
+Les exceptions sont documentées dans `AGENT.adoc` (NOTE « Tous les builds de
+plugin consomment la convention »).
+
+== Livré
+
+=== academy-plugin (`e75fb91`)
+
+Adoption `gradle-plugin` + `publishing` + `lint` + `functional-test` +
+`cucumber` (0.0.24) ; suppression de `kotlin("jvm")`/`java-gradle-plugin`/
+`maven-publish` manuels, `java {}`, `kotlin {}`, `repositories {}`,
+`functionalTest` source set/task, `tasks.withType<Test>`, `compatibility {}`,
+`publishing { POM }`, `signing` manuel. **−116 l.**
+`help` + ktlint + POM (nom/description/email) + `check --dry-run`
+(10 runners Cucumber + `:functionalTest`) VERTS ; **CI `Test` verte**.
+
+=== container-provision-plugin (`a17a583`)
+
+Adoption `gradle-plugin` + `publishing` + `lint` ; suppression de
+`java-library`/`java-gradle-plugin`/`maven-publish`/kotlin manuels,
+`kotlin.jvmToolchain(21)`, `java {}`, `repositories {}`, POM manuel.
+Toolchain alignée **25** ; `website`/`vcsUrl` ajoutés au `gradlePlugin` ;
+`publishingConventions { pomName; pomDescription; developerEmail }`.
+`help` + ktlint VERTS. (Dépôt sans CI.)
+
+== Bilan US-19.4b : 4/6
+
+Migrés : dashboard, bureau, academy, container-provision.
+Exceptions arbitrées : newpipe, jhipster.
+
+== Gates
+
+* `help` + `ktlintKotlinScriptCheck` VERTS ; POM vérifié (academy) ;
+  `check --dry-run` vérifie la wiring.
+* CI academy `Test` verte ; dashboard `Lint` verte ; bureau/container-provision
+  sans CI. Zéro test local.
+
+== Suite (session 065)
+
+1. US-19.5b (config `Test` : `exceptionFormat`, JVM tuning).
+2. US-19.6 (garde anti-régression).
+3. US-19.2b (base `cucumberTest` des contrats workspace-bom).
+4. Rollout `conventions-plugin 0.0.24` + catalogue MEMPHIS `0.0.147`.

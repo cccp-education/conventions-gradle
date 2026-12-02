@@ -134,3 +134,15 @@ US-19.4b, US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.
 
 === Prochaine session (064)
 Fin 19.4b, 19.5b, 19.6, 19.2b, rollout 0.0.24.
+
+== Session 064 — 2026-12-01 — CNV-19.4b arbitrage + academy/container-provision
+
+=== Fait
+* Arbitrage : newpipe (toolchain 11) et jhipster (buildSrc SNAPSHOT) exemptés
+  (AGENT) ; academy et container-provision migrés.
+* academy : −116 l., CI Test verte.
+* container-provision : toolchain 21→25, website/vcsUrl, sans CI.
+* US-19.4b 4/6.
+
+=== Prochaine session (065)
+US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.

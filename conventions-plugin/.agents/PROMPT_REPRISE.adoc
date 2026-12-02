@@ -1,32 +1,27 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 064
+:session: 065
 :date: 2026-12-01
-:etat: OK — S-063 : US-19.4b pilote (dashboard, bureau) + règle « tous consomment ».
+:etat: OK — S-064 : US-19.4b 4/6 (dashboard, bureau, academy, container-provision) + 2 exceptions arbitrées.
 :epic_actif: CNV-19 (factorisation maximale)
-:epic_suivant: fin US-19.4b, US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.
+:epic_suivant: US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.
 
-== Etat (S-063)
+== Etat (S-064)
 
-* **Règle AGENT** : tout build de plugin applique `gradle-plugin` +
-  `publishing` (+ `lint`, `cucumber`/`functional-test` si applicable) et
-  supprime java/kotlin/toolchain/repositories/POM/signing/compatibility/test
-  manuels.
-* **US-19.4b** 🟡 2/6 : dashboard ✅ `c98b59b` (−121 l., CI Lint verte),
-  bureau ✅ `5857b13` (−124 l.). Reste : academy, container-provision
-  (toolchain 21/website), newpipe (toolchain 11), jhipster (buildSrc).
+* **Règle AGENT** : tout build de plugin consomme `gradle-plugin` + `publishing`
+  (+ `lint`, `cucumber`/`functional-test`), config manuelle supprimée.
+* **US-19.4b** ✅ 4/6 : dashboard (−121 l.), bureau (−124 l.), academy (−116 l.,
+  CI verte), container-provision (toolchain 25). **Exceptions** : newpipe
+  (toolchain 11), jhipster (buildSrc SNAPSHOT).
 * **US-19.2** codex ✅, academy ✅ ; **US-19.3** ✅ 12/12 ;
   **US-19.4** 🟡 14/18 ; **US-19.5** 🟡 repos (8).
 * Release courante `0.0.24` ; seuls codex/academy la pinent.
 
-== Mission session 064
+== Mission session 065
 
-1. Fin **US-19.4b** : academy, container-provision (ajouter website/vcsUrl,
-   trancher toolchain), newpipe (décider toolchain 11 vs 25), jhipster
-   (buildSrc).
-2. **US-19.5b** : config `Test` (exceptionFormat/JVM tuning).
-3. **US-19.6** : garde anti-régression.
-4. **US-19.2b** : base `cucumberTest` des contrats workspace-bom.
-5. Rollout `0.0.24` + catalogue MEMPHIS `0.0.147`.
+1. **US-19.5b** : config `Test` (exceptionFormat/JVM tuning centralisés).
+2. **US-19.6** : garde anti-régression (audit d'hygiène).
+3. **US-19.2b** : base `cucumberTest` des contrats workspace-bom.
+4. Rollout `conventions-plugin 0.0.24` + catalogue MEMPHIS `0.0.147`.
 
 == Rappels
 

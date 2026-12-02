@@ -138,8 +138,10 @@
   youtube-auth, capsule via `publishingConventions { pomName; pomDescription }`.
   Reste **19.4b** : academy/container-provision/newpipe/jhipster×2 (publication
   manuelle → adopter `.publishing`).
-- [~] **CNV-19.4b** règle « tous les plugins consomment la convention » actée
-  (AGENT) ; dashboard ✅ `c98b59b` (−121 l.), bureau ✅ `5857b13` (−124 l.).
+- [x] **CNV-19.4b** règle « tous les plugins consomment la convention » actée
+  (AGENT) ; migrés : dashboard `c98b59b` (−121 l.), bureau `5857b13` (−124 l.),
+  academy `e75fb91` (−116 l.), container-provision `a17a583`. Exceptions :
+  newpipe (toolchain 11), jhipster (buildSrc SNAPSHOT).
 - [~] **CNV-19.5** `repositories {}` purge (8 dépôts) ✅ ; config `Test`
   (JVM tuning) → 19.5b ; `signing` → 19.4b.
 - [ ] **CNV-19.6** garde anti-régression d'hygiène.

@@ -78,6 +78,16 @@ configuration manuelle équivalente est **supprimée** : `java {}`/toolchain,
 `build.gradle.kts` d'un plugin ne garde que son **identité** (id/class/
 description/tags), ses **dépendances** et ses **extensions métier**.
 Référence : `.agents/CADRAGE_EPIC_CNV_19_FACTORISATION.adoc`.
+
+**Exceptions arbitrées (S-064)** :
+* `newpipe-gradle` — toolchain **11** imposée par NewPipeExtractor + `kotlin-dsl` ;
+  l'aligner sur 25 est un risque runtime, **exempté** jusqu'à preuve contraire.
+* `jhipster-gradle-plugins` — conventions locales `buildSrc`
+  (`jhipster.gradle-plugin-conventions`), SNAPSHOT non publié ; **exempté**
+  jusqu'à réactivation.
+* Tous les autres builds de plugin (dashboard, bureau, academy,
+  container-provision, codebase, codex, document, etc.) **consomment** la
+  convention.
 ====
 
 [NOTE]
