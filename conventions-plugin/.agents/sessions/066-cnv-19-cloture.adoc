@@ -53,3 +53,10 @@ antérieur à nos commits `7843352`/`0cfc3350` ; sans lien avec la convention.
 
 CNV-19 est clos. Maintenance : surveiller la dérive de version via
 `auditConventionsAdoption` à chaque release.
+
+== Vérification finale workspace-bom
+
+`runAllTests` sur `72ef19a` : **N0 · contracts VERT** (correctif import +
+assertion `bakery-plugin 0.0.45` alignée sur la dérive de la release parallèle,
+commit `72ef19a`). Seuls les shards **bakery** restent rouges (tests i18n
+préexistants `405c310c`, autre session) — **aucun échec N0/convention**.
