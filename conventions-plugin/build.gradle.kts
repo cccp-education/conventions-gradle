@@ -192,10 +192,6 @@ tasks.check { dependsOn(cucumberTest) }
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
-    testLogging {
-        events("passed", "skipped", "failed")
-        showStandardStreams = true
-    }
 }
 
 gradlePlugin {

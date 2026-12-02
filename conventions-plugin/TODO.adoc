@@ -142,6 +142,9 @@
   (AGENT) ; migrés : dashboard `c98b59b` (−121 l.), bureau `5857b13` (−124 l.),
   academy `e75fb91` (−116 l.), container-provision `a17a583`. Exceptions :
   newpipe (toolchain 11), jhipster (buildSrc SNAPSHOT).
-- [~] **CNV-19.5** `repositories {}` purge (8 dépôts) ✅ ; config `Test`
-  (JVM tuning) → 19.5b ; `signing` → 19.4b.
+- [x] **CNV-19.5** `repositories {}` purge (8 dépôts) ✅ ; `exceptionFormat =
+  FULL` centralisé (release `0.0.25`, FT) + purge des blocs `testLogging`
+  redondants (9 dépôts) ✅ ; `signing` via 19.4b ✅.
 - [ ] **CNV-19.6** garde anti-régression d'hygiène.
+- [ ] **CNV-19.2b** (optionnel) base `cucumberTest` des contrats workspace-bom
+  (tuning JVM propre → knobs à ajouter).

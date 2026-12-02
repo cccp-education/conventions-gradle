@@ -1,0 +1,44 @@
+= Session 065 — CNV-19.5b : exceptionFormat centralisé, release 0.0.25, rollout
+:session: 065
+:date: 2026-12-01
+:type: convention + release + rollout cross-borough
+:statut: TERMINÉE (US-19.5b)
+
+== Livré (convention)
+
+* `JvmProjectConventions.configureTestTasks` pose désormais
+  `exceptionFormat = TestExceptionFormat.FULL` (en plus de `events` +
+  `showStandardStreams`), donc un consommateur n'a plus à déclarer
+  `testLogging { exceptionFormat = FULL }`.
+* FT : probe `PROBE_EXCEPTION_FORMAT=FULL` + scénario
+  « test logging uses full exception format ».
+* Version `0.0.24 → 0.0.25` ; release **Central** bundle
+  `7e4399ab-2c6d-4190-8b6a-1f293be8571a` + **Portal** ; propagation 200
+  (POM/JAR/markers). CI conventions verte.
+
+== Rollout `0.0.23/0.0.24 → 0.0.25`
+
+**117 pins** ramenés à `0.0.25` sur les 21 dépôts (`foundry/public`).
+
+== US-19.5b — purge des `testLogging` redondants
+
+Suppression des blocs `testLogging { events(...); showStandardStreams;
+exceptionFormat = FULL }` (désormais fournis par la convention) :
+api-key-pool `cc6875d`, bakery `0cfc3350`, codebase `0642672`,
+planner `c669480`, plantuml `6f6bb25`, readme `0ef2131`, slider `17ac8af`,
+video-kernel `403c00b`, workspace-bom `da409f9` (5 contrats).
+Imports `TestExceptionFormat.FULL` devenus inutiles retirés (codebase,
+planner, readme, slider). `help` + `ktlintKotlinScriptCheck` VERTS.
+
+== Catalogue MEMPHIS 0.0.151
+
+`workspace-bom 0.0.150 → 0.0.151`, `conventions-plugin 0.0.23 → 0.0.25`,
+`PlatformCatalogAlignmentTest` ré-alignée ; commit `d46b3b4` ; Central bundle
+`5dd84dd7-03ed-4961-ba8a-cbe512636f91` ; propagation 200 ; le catalogue publié
+déclare `conventions-plugin = "0.0.25"`.
+
+== Gates
+
+* Conventions : compiles ×3, FT, CI verte.
+* 9 dépôts : `help` + ktlint VERTS ; CI poussées.
+* Zéro test local ; preuve = CI.

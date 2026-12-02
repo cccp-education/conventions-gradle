@@ -1,27 +1,28 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 065
+:session: 066
 :date: 2026-12-01
-:etat: OK — S-064 : US-19.4b 4/6 (dashboard, bureau, academy, container-provision) + 2 exceptions arbitrées.
-:epic_actif: CNV-19 (factorisation maximale)
-:epic_suivant: US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.
+:etat: OK — S-065 : exceptionFormat centralisé, release 0.0.25, rollout 21 dépôts, catalogue MEMPHIS 0.0.151.
+:epic_actif: CNV-19 (clôture)
+:epic_suivant: US-19.6 (garde hygiène), US-19.2b (optionnel).
 
-== Etat (S-064)
+== Etat (S-065)
 
-* **Règle AGENT** : tout build de plugin consomme `gradle-plugin` + `publishing`
-  (+ `lint`, `cucumber`/`functional-test`), config manuelle supprimée.
-* **US-19.4b** ✅ 4/6 : dashboard (−121 l.), bureau (−124 l.), academy (−116 l.,
-  CI verte), container-provision (toolchain 25). **Exceptions** : newpipe
-  (toolchain 11), jhipster (buildSrc SNAPSHOT).
-* **US-19.2** codex ✅, academy ✅ ; **US-19.3** ✅ 12/12 ;
-  **US-19.4** 🟡 14/18 ; **US-19.5** 🟡 repos (8).
-* Release courante `0.0.24` ; seuls codex/academy la pinent.
+* **US-19.5b** ✅ `exceptionFormat = FULL` dans la convention + FT.
+* Release **`0.0.25`** (Central bundle `7e4399ab-2c6d-4190-8b6a-1f293be8571a`
+  + Portal, propagation 200).
+* Rollout **117 pins → 0.0.25** sur 21 dépôts.
+* Purge des `testLogging` redondants (9 dépôts) + imports orphelins.
+* Catalogue MEMPHIS **`0.0.151`** (commit `d46b3b4`, bundle
+  `5dd84dd7-03ed-4961-ba8a-cbe512636f91`, `conventions-plugin = "0.0.25"`).
+* **US-19.2** codex/academy ✅ ; **US-19.3** ✅ 12/12 ; **US-19.4** 14/18 ;
+  **US-19.4b** ✅ 4/6 + 2 exceptions ; **US-19.5** ✅.
 
-== Mission session 065
+== Mission session 066
 
-1. **US-19.5b** : config `Test` (exceptionFormat/JVM tuning centralisés).
-2. **US-19.6** : garde anti-régression (audit d'hygiène).
-3. **US-19.2b** : base `cucumberTest` des contrats workspace-bom.
-4. Rollout `conventions-plugin 0.0.24` + catalogue MEMPHIS `0.0.147`.
+1. **US-19.6** : garde anti-régression d'hygiène (audit).
+2. **US-19.2b** (optionnel) : base `cucumberTest` des contrats workspace-bom
+   (knobs JVM à ajouter) — ou CADUQUE si ROI insuffisant.
+3. Clôture **CNV-19** (bilan, cadrage mis à jour).
 
 == Rappels
 

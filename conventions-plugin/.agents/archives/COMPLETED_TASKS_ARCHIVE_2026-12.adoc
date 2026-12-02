@@ -146,3 +146,15 @@ Fin 19.4b, 19.5b, 19.6, 19.2b, rollout 0.0.24.
 
 === Prochaine session (065)
 US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.
+
+== Session 065 — 2026-12-01 — CNV-19.5b exceptionFormat + release 0.0.25
+
+=== Fait
+* `exceptionFormat = FULL` par défaut dans la convention (+FT).
+* Release 0.0.25 (Central `7e4399ab…` + Portal), propagation 200.
+* Rollout 117 pins → 0.0.25 (21 dépôts).
+* Purge `testLogging` redondants (9 dépôts) + imports orphelins.
+* Catalogue MEMPHIS 0.0.151 (conventions-plugin 0.0.25), bundle `5dd84dd7…`.
+
+=== Prochaine session (066)
+US-19.6 (garde hygiène), US-19.2b (optionnel), clôture CNV-19.

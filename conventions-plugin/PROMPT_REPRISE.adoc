@@ -1,33 +1,32 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 065
+:session: 066
 :date: 2026-12-01
 :max-lines: 70
-:etat: ✅ S-064 — CNV-19.4b : 4/6 migrés + 2 exceptions arbitrées
-:epic: CNV-19 (factorisation maximale)
+:etat: ✅ S-065 — CNV-19.5b : exceptionFormat, release 0.0.25, rollout, MEMPHIS 0.0.151
+:epic: CNV-19 (clôture)
 
-== Session 064 terminée — arbitrage + academy/container-provision
+== Session 065 terminée
 
-* **Règle AGENT** : tout build de plugin consomme la convention ; config
-  manuelle supprimée.
-* Migrés : dashboard (−121 l.), bureau (−124 l.), academy (−116 l., CI Test
-  verte), container-provision (toolchain 21→25).
-* **Exceptions** : newpipe (toolchain 11 NewPipeExtractor), jhipster
-  (buildSrc SNAPSHOT).
+* `exceptionFormat = FULL` centralisé dans la convention (+FT).
+* Release `0.0.25` (Central `7e4399ab…` + Portal), propagation 200.
+* Rollout 117 pins → 0.0.25 (21 dépôts).
+* Purge `testLogging` redondants (9 dépôts) + imports orphelins.
+* Catalogue MEMPHIS 0.0.151 (conventions 0.0.25), bundle `5dd84dd7…`.
 
 == Bilan CNV-19
 
 * Cucumber : codex 11 + academy 10 runners déclaratifs.
 * Compatibilité : 12/12.
-* POM : 14/18.
+* POM : 14/18 (reste 19.4b : 4/6 + 2 exceptions newpipe/jhipster).
 * `repositories` : 8 purgés.
-* Adoption : 4/6 non-consommateurs + 2 exceptions.
+* `testLogging` : centralisé + 9 dépôts purgés.
+* Adoption : tous les plugins sauf exceptions arbitrées.
 
-== Mission session 065
+== Mission session 066
 
-1. US-19.5b : config `Test` (exceptionFormat/JVM tuning).
-2. US-19.6 : garde anti-régression.
-3. US-19.2b : base cucumberTest des contrats workspace-bom.
-4. Rollout `0.0.24` + catalogue MEMPHIS `0.0.147`.
+1. US-19.6 : garde anti-régression d'hygiène.
+2. US-19.2b (optionnel) : base cucumberTest des contrats (ou CADUQUE).
+3. Clôture CNV-19 (bilan).
 
 == Règles dures
 
