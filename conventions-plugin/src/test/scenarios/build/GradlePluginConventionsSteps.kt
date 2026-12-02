@@ -66,6 +66,10 @@ class GradlePluginConventionsSteps : En {
             assertProbe("PROBE_TEST_EVENTS=FAILED,PASSED,SKIPPED")
         }
 
+        Then("test logging uses full exception format") {
+            assertProbe("PROBE_EXCEPTION_FORMAT=FULL")
+        }
+
         // ── CNV-7.2 — junit test dependencies ────────────────────────────────
         Given("a project applies the conventions plugin with dependency inspection") {
             writeProject()
@@ -283,6 +287,7 @@ class GradlePluginConventionsSteps : En {
                     println("PROBE_TEST_MAXHEAP=" + test.maxHeapSize)
                     println("PROBE_JUNIT_PARALLEL=" + test.systemProperties["junit.jupiter.execution.parallel.enabled"])
                     println("PROBE_TEST_EVENTS=" + (test.testLogging.events ?: emptySet()).map { it.name }.sorted().joinToString(","))
+                    println("PROBE_EXCEPTION_FORMAT=" + test.testLogging.exceptionFormat)
                 }
             }
         """)

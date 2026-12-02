@@ -5,6 +5,7 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.testing.Test
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
@@ -84,6 +85,9 @@ internal object JvmProjectConventions {
                             TestLogEvent.FAILED
                         )
                         logging.showStandardStreams = true
+                        // CNV-19.5b — the workspace standard: full stack traces
+                        // on failure, so a consumer no longer hand-rolls it.
+                        logging.exceptionFormat = TestExceptionFormat.FULL
                     }
                 )
                 if (effective.enableDynamicAgentLoading) {

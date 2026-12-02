@@ -20,6 +20,7 @@ Feature: Gradle Plugin Conventions
     Given a project applies the conventions plugin
     Then test tasks use JUnit Platform
     And test logging shows passed, skipped, and failed events
+    And test logging uses full exception format
 
   # CNV-7.2 — Plugin ajoute les dépendances junit test à testImplementation/testRuntimeOnly
   Scenario: Plugin adds junit test dependencies
