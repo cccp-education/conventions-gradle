@@ -123,3 +123,14 @@ US-19.4b, US-19.5, US-19.6, US-19.2b, rollout 0.0.24.
 
 === Prochaine session (063)
 US-19.4b, US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.
+
+== Session 063 — 2026-12-01 — CNV-19.4b (dashboard, bureau)
+
+=== Fait
+* Règle « tous les builds de plugin consomment la convention » actée (AGENT).
+* dashboard-plugin : +gradle-plugin/publishing/lint/cucumber, −121 l., CI Lint verte.
+* bureau-plugin : +gradle-plugin/publishing/lint/functional-test/cucumber, −124 l.
+* Reste : academy, container-provision, newpipe, jhipster (contraintes).
+
+=== Prochaine session (064)
+Fin 19.4b, 19.5b, 19.6, 19.2b, rollout 0.0.24.

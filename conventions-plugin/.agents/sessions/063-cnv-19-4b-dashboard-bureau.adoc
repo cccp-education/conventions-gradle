@@ -1,0 +1,65 @@
+= Session 063 — CNV-19.4b : adoption des non-consommateurs (dashboard, bureau)
+:session: 063
+:date: 2026-12-01
+:type: adoption cross-borough (factorisation)
+:statut: PARTIELLE (2/6 non-consommateurs migrés)
+
+== Rappel du but (pilote)
+
+« Le but de convention est de réduire au maximum les builds des plugins qui la
+consomment, sachant que **tous** les plugins doivent la consommer. »
+
+Conséquence : tout build de plugin doit appliquer `education.cccp.build.*`
+(`gradle-plugin`, `publishing`, `lint`, et `cucumber`/`functional-test` selon le
+cas) et supprimer la configuration manuelle équivalente (java/kotlin/toolchain,
+repositories, POM, signing, compatibility, test config).
+
+== Livré
+
+=== dashboard-plugin (`c98b59b`)
+
+Adoption `gradle-plugin` + `publishing` + `lint` + `cucumber` (0.0.24) ;
+suppression de `java-library`/`java-gradle-plugin`/`maven-publish`/kotlin
+manuels, `java { sources/javadoc }`, `kotlin.jvmToolchain`, `repositories`,
+`publishing { POM }` (relocation conservée via `relocationGroupId`),
+`signing` manuel, `compatibility {}`. **−121 l.** (176 → 55).
+`help` + ktlint + POM (nom/description/email) + `check --dry-run`
+(`:cucumberTest`) VERTS ; CI `Lint` verte.
+
+=== bureau-plugin (`5857b13`)
+
+Adoption `gradle-plugin` + `publishing` + `lint` + `functional-test` +
+`cucumber` ; suppression du POM manuel, `signing`, `functionalTest` source
+set/task, `cucumberTest` manuel (remplacé par la convention + 
+`failOnNoDiscoveredTests=false` via `configureEach`, sans feature),
+`tasks.withType<Test>`, `compatibility {}`. **−124 l.** (152 → 28).
+`help` + ktlint + POM + `check --dry-run` (`:cucumberTest`, `:functionalTest`)
+VERTS. Pas de CI dans ce dépôt.
+
+== Reste (4 non-consommateurs, contraintes spécifiques)
+
+[cols="2,4"]
+|===
+| Dépôt | Contrainte
+| academy-plugin | toolchain 25 déjà ; publication/signing manuels ; à migrer
+  (POM + signing → `.publishing`)
+| container-provision-plugin | toolchain **21** (vs 25 convention) ; pas de
+  `website`/`vcsUrl` dans `gradlePlugin` (à ajouter) ; `publicationType`
+  à trancher (plugin publié Central sans plugin-publish)
+| newpipe-plugin | toolchain **11** (NewPipeExtractor) et `kotlin-dsl` ;
+  migration non triviale (changement de toolchain risqué)
+| jhipster/persistence + assistant | conventions locales `buildSrc`
+  (`jhipster.gradle-plugin-conventions`) ; migration à arbitrer
+|===
+
+== Gates
+
+* `help` + `ktlintKotlinScriptCheck` VERTS ; POM généré vérifié (dashboard,
+  bureau) ; `check --dry-run` vérifie la wiring Cucumber/functional.
+* Zéro test local ; preuve = CI (dashboard `Lint` verte ; bureau sans CI).
+
+== Suite (session 064)
+
+1. academy, container-provision (toolchain/website), jhipster (buildSrc).
+2. newpipe : décider toolchain 11 vs 25 avant migration.
+3. Puis US-19.5b (config Test), US-19.6 (garde), US-19.2b, rollout.

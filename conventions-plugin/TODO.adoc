@@ -136,8 +136,10 @@
 - [~] **CNV-19.4** 14/18 : codex, bakery, codebase, document, plantuml,
   api-key-pool, graphify, hyperframes, planner, readme, slider, video-kernel,
   youtube-auth, capsule via `publishingConventions { pomName; pomDescription }`.
-  Reste **19.4b** : academy/bureau/dashboard/newpipe/jhipster×2 (publication
+  Reste **19.4b** : academy/container-provision/newpipe/jhipster×2 (publication
   manuelle → adopter `.publishing`).
+- [~] **CNV-19.4b** règle « tous les plugins consomment la convention » actée
+  (AGENT) ; dashboard ✅ `c98b59b` (−121 l.), bureau ✅ `5857b13` (−124 l.).
 - [~] **CNV-19.5** `repositories {}` purge (8 dépôts) ✅ ; config `Test`
   (JVM tuning) → 19.5b ; `signing` → 19.4b.
 - [ ] **CNV-19.6** garde anti-régression d'hygiène.

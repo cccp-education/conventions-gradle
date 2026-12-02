@@ -1,27 +1,30 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 063
+:session: 064
 :date: 2026-12-01
-:etat: OK — S-062 : US-19.5 repositories (8 dépôts).
+:etat: OK — S-063 : US-19.4b pilote (dashboard, bureau) + règle « tous consomment ».
 :epic_actif: CNV-19 (factorisation maximale)
-:epic_suivant: US-19.4b, US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.
+:epic_suivant: fin US-19.4b, US-19.5b, US-19.6, US-19.2b, rollout 0.0.24.
 
-== Etat (S-062)
+== Etat (S-063)
 
-* **US-19.2** codex ✅, academy ✅ ; workspace-bom → US-19.2b.
-* **US-19.3** ✅ 12/12.
-* **US-19.4** 🟡 14/18 (reste 19.4b : publication manuelle).
-* **US-19.5** 🟡 : 8 `repositories {}` redondants supprimés (api-key-pool,
-  bakery, capsule, graphify, hyperframes, readme, video-kernel). Conservés :
-  academy/bureau/container-provision/dashboard (pas de `.gradle-plugin`),
-  slider (repos extra). Différé : config `Test` (19.5b) et `signing` (19.4b).
+* **Règle AGENT** : tout build de plugin applique `gradle-plugin` +
+  `publishing` (+ `lint`, `cucumber`/`functional-test` si applicable) et
+  supprime java/kotlin/toolchain/repositories/POM/signing/compatibility/test
+  manuels.
+* **US-19.4b** 🟡 2/6 : dashboard ✅ `c98b59b` (−121 l., CI Lint verte),
+  bureau ✅ `5857b13` (−124 l.). Reste : academy, container-provision
+  (toolchain 21/website), newpipe (toolchain 11), jhipster (buildSrc).
+* **US-19.2** codex ✅, academy ✅ ; **US-19.3** ✅ 12/12 ;
+  **US-19.4** 🟡 14/18 ; **US-19.5** 🟡 repos (8).
 * Release courante `0.0.24` ; seuls codex/academy la pinent.
 
-== Mission session 063
+== Mission session 064
 
-1. **US-19.4b** : adopter `.publishing` (academy, bureau, dashboard, newpipe,
-   jhipster×2, container-provision) → débloque `signing`/POM manuels.
-2. **US-19.5b** : config `Test` (exceptionFormat/JVM tuning centralisés).
-3. **US-19.6** : garde anti-régression (audit d'hygiène).
+1. Fin **US-19.4b** : academy, container-provision (ajouter website/vcsUrl,
+   trancher toolchain), newpipe (décider toolchain 11 vs 25), jhipster
+   (buildSrc).
+2. **US-19.5b** : config `Test` (exceptionFormat/JVM tuning).
+3. **US-19.6** : garde anti-régression.
 4. **US-19.2b** : base `cucumberTest` des contrats workspace-bom.
 5. Rollout `0.0.24` + catalogue MEMPHIS `0.0.147`.
 

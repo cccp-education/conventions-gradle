@@ -1,18 +1,19 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 063
+:session: 064
 :date: 2026-12-01
 :max-lines: 70
-:etat: 🟡 S-062 — CNV-19 : US-19.2/19.3 ✅, US-19.4 14/18, US-19.5 repos ✅
+:etat: 🟡 S-063 — CNV-19 : US-19.4b pilote (dashboard, bureau) ; US-19.2/19.3 ✅
 :epic: CNV-19 (factorisation maximale)
 
-== Session 062 terminée — US-19.5 repositories
+== Session 063 terminée — tous les plugins consomment
 
-* Suppression des `repositories {}` redondants : api-key-pool, bakery, capsule,
-  graphify, hyperframes, readme, video-kernel (la convention pose déjà les
-  dépôts). `help`+ktlint verts ; CI vertes (hyperframes préexistant).
-* Conservés : academy/bureau/container-provision/dashboard (pas de
-  `.gradle-plugin`), slider (repos extra).
-* Différé : config `Test` (19.5b), `signing` (19.4b).
+* Règle AGENT actée : tout build de plugin applique `gradle-plugin` +
+  `publishing` (+ `lint`, `cucumber`/`functional-test`) et supprime la config
+  manuelle (java/kotlin/toolchain/repositories/POM/signing/compatibility/test).
+* **dashboard** `c98b59b` : −121 l. (176→55), CI Lint verte.
+* **bureau** `5857b13` : −124 l. (152→28).
+* Reste : academy, container-provision (toolchain 21/website), newpipe
+  (toolchain 11), jhipster (buildSrc).
 
 == Bilan CNV-19
 
@@ -20,11 +21,11 @@
 * Compatibilité : 12/12.
 * POM : 14/18.
 * `repositories` : 8 purgés.
+* Adoption : dashboard + bureau (non-consommateurs migrés).
 
-== Mission session 063
+== Mission session 064
 
-1. US-19.4b : `.publishing` (academy, bureau, dashboard, newpipe, jhipster×2,
-   container-provision).
+1. Fin US-19.4b : academy, container-provision, newpipe, jhipster.
 2. US-19.5b : config `Test`.
 3. US-19.6 : garde anti-régression.
 4. US-19.2b : base cucumberTest des contrats workspace-bom.

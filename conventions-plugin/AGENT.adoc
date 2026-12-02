@@ -68,6 +68,20 @@ si une déclaration n'a aucune déclaration de compatibilité.
 
 [NOTE]
 ====
+**Tous les builds de plugin consomment la convention (CNV-19)** — règle
+absolue. Un build de plugin DOIT appliquer `education.cccp.build.gradle-plugin`
+et `education.cccp.build.publishing` (plus `.lint`, et `.cucumber`/
+`.functional-test` si le plugin a des tests BDD/functional). Toute
+configuration manuelle équivalente est **supprimée** : `java {}`/toolchain,
+`kotlin {}`, `repositories {}`, POM `publishing {}`, `signing`, bloc
+`compatibility {}`, `tasks.withType<Test>` redondant. Objectif : le
+`build.gradle.kts` d'un plugin ne garde que son **identité** (id/class/
+description/tags), ses **dépendances** et ses **extensions métier**.
+Référence : `.agents/CADRAGE_EPIC_CNV_19_FACTORISATION.adoc`.
+====
+
+[NOTE]
+====
 **Distribution JitPack (CNV-16, canal secondaire)** : `jitpack.yml` (racine du
 dépôt) construit depuis un **tag public** avec JDK 25 (SDKMAN), exécute le
 **sous-build** (`-p conventions-plugin`) et dérive la version du tag
