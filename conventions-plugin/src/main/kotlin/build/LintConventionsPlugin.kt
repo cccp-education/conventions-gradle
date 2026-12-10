@@ -24,6 +24,26 @@ class LintConventionsPlugin : Plugin<Project> {
         // The `check` wiring keeps its transition rule (explicit `-Pchannel`).
         ChannelVerificationTask.register(project)
 
+        // MEM-WARN-ZERO US-7 — static guard against build-script APIs deprecated
+        // in Gradle 9.6 (Gradle 10 removes them). Scans the sibling Kotlin DSL
+        // scripts of the project this convention is applied to; zero suppress.
+        val deprecatedScripts =
+            project.tasks.register("verifyNoDeprecatedBuildScripts", VerifyNoDeprecatedBuildScriptsTask::class.java) { task ->
+                task.group = "verification"
+                task.description = "Fails when a build script uses an API deprecated in Gradle 9.6+ (Gradle 10 removes it)."
+                task.scripts.from(
+                    project.layout.projectDirectory.asFileTree.matching { pattern ->
+                        pattern.include("*.gradle.kts")
+                        pattern.include("buildSrc/**/*.kts")
+                        pattern.include("gradle/*.kts")
+                        pattern.exclude("build/**")
+                    },
+                )
+            }
+        project.tasks.matching { task -> task.name == "check" }.configureEach { checkTask ->
+            checkTask.dependsOn(deprecatedScripts)
+        }
+
         val ktlint = project.extensions.getByType(KtlintExtension::class.java)
         ktlint.version.set("1.5.0")
 
