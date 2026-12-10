@@ -54,7 +54,7 @@ Feature: Publishing Conventions
     Then the generated POM has developer id "cheroliv"
     And the generated POM has developer name "cheroliv"
     And the generated POM has license "Proprietary"
-    And the generated POM has url "https://cheroliv.com"
+    And the generated POM has url "https://cccp.education"
 
   # CNV-14.4 — POM name/description overrides (N0 contract modules)
   Scenario: Publishing plugin applies POM name and description overrides
