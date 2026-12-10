@@ -1,0 +1,49 @@
+= Session 069 — Release `conventions-plugin 0.0.26` + rollout du pin
+
+:date: 2026-12-10
+:type: release / rollout (cross-borough)
+:statut: TERMINÉE
+
+== Mission
+
+Rendre effectif le gate `verifyNoDeprecatedBuildScripts` (MEM-WARN-ZERO US-7) :
+release `0.0.26` (Central + Portal), repin des consommateurs publics, catalogue
+MEMPHIS.
+
+== Release `0.0.26`
+
+* Bump `getOrElse("0.0.25") → "0.0.26"` (commit `cbb8e42`), CI code verte
+  (`48524132507`, gate + fixture).
+* `publishToMavenLocal` + `publishPlugins` (Portal, BUILD SUCCESSFUL) +
+  `publishAggregationToCentralPortal` (Central bundle
+  `b7e18a08-ad11-4f88-a682-9d1e9b13e9e0`, AUTOMATIC).
+* Propagation repo1 **HTTP 200** : `conventions-plugin-0.0.26.pom` + marker
+  `education.cccp.build.lint` 0.0.26.
+
+== Rollout `0.0.25 → 0.0.26` (foundry/public)
+
+**36 `build.gradle.kts` / 23 dépôts** repinnés (`education.cccp.build.*`), un
+commit par dépôt `build(conventions): adopt conventions-plugin 0.0.26
+(MEM-WARN-ZERO US-7)` : academy, api-key-pool, bakery, bureau, capsule, codebase,
+codex, container-provision, conventions, dashboard, document, flow, graphify,
+hyperframes, image, jhipster (×2), planner, plantuml, readme, review, slider,
+video-kernel (×2), workspace-bom (10 contrats).
+
+* `help` local validé sur les builds représentatifs (document, agent-contracts,
+  conventions, bakery, codebase, video-kernel) : 0.0.26 résolu.
+* CI : academy/codebase/conventions/video-kernel vertes (spot-check) ; les autres
+  en file (pool saturé par 23 runs) — à confirmer, 429 transitoires possibles.
+
+== Catalogue MEMPHIS `0.0.172`
+
+* `workspace-bom 0.0.171 → 0.0.172`, `conventions-plugin 0.0.25 → 0.0.26`,
+  `PlatformCatalogAlignmentTest` réalignée (commit `c24c052` ; garde vérifiée en
+  local BUILD SUCCESSFUL).
+* `publishAggregationToCentralPortal` BUILD SUCCESSFUL ; propagation repo1 200 ;
+  le catalogue publié déclare `conventions-plugin = "0.0.26"`.
+
+== Effet
+
+Le gate `verifyNoDeprecatedBuildScripts` (F1/F2/F3) tourne désormais dans `check`
+de chaque consommateur `lint` 0.0.26. Mesure : F1/F2/F3 = 0 dans `foundry/public`
+→ aucune régression attendue.

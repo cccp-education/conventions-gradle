@@ -1,20 +1,18 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 068
+:session: 069
 :date: 2026-12-10
-:etat: ✅ S-068 — gate `verifyNoDeprecatedBuildScripts` livré (MEM-WARN-ZERO US-7) ; activation = release `0.0.26` + repin.
-:epic_actif: MEM-WARN-ZERO US-7 (rollout)
-:epic_suivant: release `conventions 0.0.26` + repin 21 dépôts (rollout du gate) ; surveillance `auditConventionsAdoption`.
+:etat: ✅ S-069 — release `0.0.26` (Central `b7e18a08` + Portal) + rollout 23 dépôts + catalogue MEMPHIS `0.0.172`. Gate `verifyNoDeprecatedBuildScripts` actif.
+:epic_actif: MEM-WARN-ZERO US-7 (rollout terminé)
+:epic_suivant: surveillance `auditConventionsAdoption` ; confirmations CI consommateurs.
 
-== Session 068 — gate build-scripts dépréciés
+== Session 069 — release 0.0.26 + rollout
 
-* `DeprecatedBuildScriptAudit` (F1 `tasks.registering`/`by tasks.named`, F2
-  `buildDir`, F3 `kotlinOptions`) + `VerifyNoDeprecatedBuildScriptsTask` câblée à
-  `check` par `LintConventionsPlugin` + 8 tests fixtures.
-* F1/F2/F3 = 0 dans `foundry/public` → activation sûre. Reste **rollout**
-  (release `0.0.26` + repin 21 dépôts).
-* Incident réparé : fixture « proprietary POM identity » alignée sur
-  `cccp.education` (commit `49d234f`). Rapport
-  `.agents/sessions/068-mem-warn-zero-us7-gate.adoc`.
+* `0.0.26` publié (Central + Portal), propagation 200.
+* 36 `build.gradle.kts` / 23 dépôts repinnés (`help` VERT sur les builds
+  représentatifs). CI spot-check vertes.
+* Catalogue MEMPHIS `0.0.172` (conventions 0.0.26) publié, propagation 200,
+  garde catalogue VERT.
+  Rapport `.agents/sessions/069-release-0.0.26-rollout.adoc`.
 
 == Etat (S-066)
 
