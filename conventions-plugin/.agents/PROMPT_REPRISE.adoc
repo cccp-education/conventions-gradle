@@ -1,9 +1,20 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 067
-:date: 2026-12-01
-:etat: ✅ CNV-19 CLOS (S-066). Convention `0.0.25` déployée sur 21 dépôts.
-:epic_actif: aucun (maintenance)
-:epic_suivant: surveillance `auditConventionsAdoption` à chaque release ; dette bakery i18n hors périmètre (autre session).
+:session: 068
+:date: 2026-12-10
+:etat: ✅ S-068 — gate `verifyNoDeprecatedBuildScripts` livré (MEM-WARN-ZERO US-7) ; activation = release `0.0.26` + repin.
+:epic_actif: MEM-WARN-ZERO US-7 (rollout)
+:epic_suivant: release `conventions 0.0.26` + repin 21 dépôts (rollout du gate) ; surveillance `auditConventionsAdoption`.
+
+== Session 068 — gate build-scripts dépréciés
+
+* `DeprecatedBuildScriptAudit` (F1 `tasks.registering`/`by tasks.named`, F2
+  `buildDir`, F3 `kotlinOptions`) + `VerifyNoDeprecatedBuildScriptsTask` câblée à
+  `check` par `LintConventionsPlugin` + 8 tests fixtures.
+* F1/F2/F3 = 0 dans `foundry/public` → activation sûre. Reste **rollout**
+  (release `0.0.26` + repin 21 dépôts).
+* Incident réparé : fixture « proprietary POM identity » alignée sur
+  `cccp.education` (commit `49d234f`). Rapport
+  `.agents/sessions/068-mem-warn-zero-us7-gate.adoc`.
 
 == Etat (S-066)
 

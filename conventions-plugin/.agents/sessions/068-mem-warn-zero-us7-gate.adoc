@@ -1,0 +1,43 @@
+= Session 068 — conventions — gate `verifyNoDeprecatedBuildScripts` (MEM-WARN-ZERO US-7)
+
+:date: 2026-12-10
+:statut: ✅ CLOTUREE (code + tests, CI)
+
+== Objet
+
+Porté par MEMPHIS (EPIC `MEM-WARN-ZERO`), livré dans `conventions-plugin` (D5) :
+le gate statique qui refuse les APIs de build script dépréciées Gradle 9.6 → 10.
+
+== Livré
+
+* `build/DeprecatedBuildScriptAudit` (objet pur, no-I/O) : familles
+  **F1** `tasks.registering` / `by tasks.named`, **F2** `buildDir` (le mot,
+  pas `buildDirectory`), **F3** `kotlinOptions`. Lignes de commentaire/KDoc
+  ignorées ; une ligne peut porter plusieurs findings ; `adviceFor(rule)`
+  actionnable.
+* `build/VerifyNoDeprecatedBuildScriptsTask` (`@DisableCachingByDefault`) :
+  scanne les `.kts` frères (`*.gradle.kts`, `settings.gradle.kts`,
+  `buildSrc/**/*.kts`, `gradle/*.kts`, hors `build/`) et échoue avec un message
+  liste findings + migration. Zéro `@Suppress`/`-nowarn`/baseline.
+* `LintConventionsPlugin` : enregistre la tâche et la câble à `check`
+  (`tasks.matching { name == "check" }.configureEach`).
+* `DeprecatedBuildScriptAuditTest` : 8 fixtures RED/GREEN (commentaires,
+  `buildDirectory` non flaggé, multi-rules, advice).
+
+== Note d'activation
+
+Le gate prend effet chez un consommateur **après** release `conventions 0.0.26`
++ repin. Mesure préalable : F1/F2/F3 = **0** dans `foundry/public`, donc le
+câblage `check` ne cassera pas les consommateurs. Rollout = session dédiée
+(release + 21 dépôts).
+
+== Incident réparé
+
+Le commit concurrent `chore(brand)` (URL sample `cccp.education`) n'avait changé
+que l'assertion du scénario « proprietary POM identity », laissant le Given sur
+`cheroliv.com` → CI rouge préexistante. Fixture alignée (`website =
+cccp.education`, commit `49d234f`).
+
+== Portée
+
+Code + tests conventions. Zéro publication (activation ultérieure), zéro secret.
