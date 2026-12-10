@@ -225,7 +225,7 @@ class PublishingConventionsSteps : En {
                     developerId = "cheroliv"
                     developerName = "cheroliv"
                     developerEmail = "cheroliv.developer@gmail.com"
-                    website = "https://cheroliv.com"
+                    website = "https://cccp.education"
                     vcsUrl = "https://github.com/cheroliv/payment-scaffold-gradle.git"
                 }
 
