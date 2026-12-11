@@ -1,0 +1,43 @@
+= Session 071 — Kotlin 2.5.0 + release conventions-plugin 0.0.28
+
+:date: 2026-12-11
+:statut: CLÔTURÉE
+
+== Objectif
+
+Aligner toutes les versions Kotlin du workspace sur **2.5.0** (prérequis de
+l'évaluation asciidoc-kmp, qui publie ses artefacts en Kotlin 2.5.0).
+
+== Livré
+
+* `conventions-plugin/gradle/libs.versions.toml` : `kotlin = 2.4.10 → 2.5.0`.
+* Fallback `TestDependencies` `kotlin-test-junit5` 2.4.10 → 2.5.0 ; tests et
+  fixtures TestKit (`org.jetbrains.kotlin.jvm`) alignés.
+* Version plugin `0.0.27 → 0.0.28`.
+* Release `0.0.28` : CI `Test` verte, tag `v0.0.28`, Central
+  (`education.cccp.build:conventions-plugin`) + Portal.
+* Rollout : 36 `build.gradle.kts` / 23 dépôts `0.0.27 → 0.0.28` ; les
+  consommateurs qui n'appliquent pas Kotlin eux-mêmes reçoivent désormais
+  Kotlin 2.5.0 par la convention.
+
+== Preuves
+
+* `compileKotlin`/`compileTestKotlin` VERTS avec Kotlin 2.5.0 sur
+  `conventions`, puis sur `document`, `bakery`, `codebase`, `planner`,
+  `hyperframes`, `plantuml`, `slider`, `capsule`, `codex`, `video-kernel`,
+  `runner`, `workspace-bom`.
+* CIs vertes : conventions, bakery, codebase, document, hyperframes, capsule,
+  codex, planner, plantuml, slider, video-kernel, runner, workspace-bom,
+  academy, api-key-pool, dashboard, graphify, newpipe.
+* Dépôts sans CI compilés localement : bureau, flow, review, image,
+  container-provision, magic-stick, training, quizz, waiter, workspace,
+  payment-scaffold.
+
+== Notes
+
+* `plantuml` : le remplacement `2.3.0 → 2.5.0` avait aussi touché **Arrow**
+  (`io.arrow-kt`) ; corrigé (`Arrow 2.3.0`, Kotlin 2.5.0).
+* Exceptions assumées (applications, pas plugins) : `edster` 2.3.0,
+  `edster-app` 2.4.10, `office/pilotage/mobile-workspace` 2.0.21.
+  Le défaut **générateur** JHipster reste 2.3.20 (valeur fonctionnelle des
+  projets générés, pas la version de build du plugin).

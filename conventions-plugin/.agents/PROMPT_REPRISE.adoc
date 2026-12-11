@@ -1,9 +1,23 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 071
+:session: 072
 :date: 2026-12-11
-:etat: ✅ S-070 — release `0.0.27` (Central + Portal) + rollout 36 fichiers / 23 dépôts + catalogue MEMPHIS `0.0.175`.
+:etat: ✅ S-071 — Kotlin 2.5.0 + release `0.0.28` (Central + Portal) + rollout 36 fichiers / 23 dépôts.
 :epic_actif: MEM-WARN-ZERO US-7 (rollout terminé)
-:epic_suivant: surveillance `auditConventionsAdoption` ; CI consommateurs après propagation.
+:epic_suivant: surveillance des CI consommateurs ; évaluation asciidoc-kmp (port/reader).
+
+== Session 071 — Kotlin 2.5.0 + release 0.0.28
+
+* `conventions-plugin/gradle/libs.versions.toml` : `kotlin 2.4.10 → 2.5.0` ;
+  fallback `TestDependencies` et fixtures TestKit alignés.
+* Release `0.0.28` : CI verte, tag `v0.0.28`, Central + Portal.
+* Rollout 36 `build.gradle.kts` / 23 dépôts `0.0.27 → 0.0.28` : les
+  consommateurs reçoivent Kotlin 2.5.0 par la convention.
+* Compiles VERTES (conventions, document, bakery, codebase, planner,
+  hyperframes, plantuml, slider, capsule, codex, video-kernel, runner,
+  workspace-bom) ; CIs vertes sur les dépôts publics.
+* Incident : `plantuml` Arrow `2.3.0 → 2.5.0` par erreur de remplacement,
+  corrigé (`Arrow 2.3.0`).
+* Rapport `.agents/sessions/071-kotlin-2.5.0-release-0.0.28.adoc`.
 
 == Session 070 — release 0.0.27 + rollout
 
