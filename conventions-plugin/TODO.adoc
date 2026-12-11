@@ -150,3 +150,11 @@
 - [x] **CNV-19.2b** CADUQUE (S-066) : base `cucumberTest` des contrats à tuning
   JVM propre, ROI insuffisant (8 knobs pour 5 tâches).
 - [x] **CNV-19 CLOS** (S-066) : bilan dans `.agents/sessions/066-cnv-19-cloture.adoc`.
+
+== S-070 — 2026-12-11 — release 0.0.27 + rollout
+
+- [x] **CNV-18.4** : `verifyPluginCompatibility` branchée sur `publishPlugins`.
+- [x] Release `0.0.27` (Central + Portal, tag `v0.0.27`) + catalogue MEMPHIS `0.0.175`.
+- [x] Rollout `0.0.26 → 0.0.27` : 36 fichiers / 23 dépôts.
+- [x] Métadonnées Portal cross-borough (13 dépôts) + `plantuml` CC `false`.
+- [ ] Suivi : approbation `education.cccp.*` côté Portal (hors code).

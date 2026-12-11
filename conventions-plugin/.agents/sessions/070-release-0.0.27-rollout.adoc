@@ -24,3 +24,17 @@
   et Portal) — comportement attendu, un tag/commit = une version.
 * Les CI consommateurs initialement rouges l'étaient sur la propagation CDN ;
   re-run après disponibilité.
+
+== Métadonnées cross-borough
+
+* 13 dépôts corrigés (descriptions/URLs Portal, `graphify` `publicationType`,
+  `conventions` Java 25, `bureau` coquille, `codebase` alias, `newpipe` import).
+* `plantuml` : `configurationCache=true → false` (défaut honnête, pas de preuve
+  consommateur).
+
+== Portal
+
+* Upload `publishPlugins` OK ; les plugins `education.cccp.*` restent
+  **Pending Approval** (visibles propriétaire uniquement). Les artefacts sont
+  servis par Maven Central. Suivi : `plugin-portal-support@gradle.com` /
+  `gradle/plugin-portal-requests`.

@@ -170,3 +170,15 @@ US-19.6 (garde hygiène), US-19.2b (optionnel), clôture CNV-19.
 
 === Prochaine session (067)
 Maintenance : audit d'adoption aux releases ; dette bakery i18n (autre session).
+
+== Session 070 — 2026-12-11 — release 0.0.27 + rollout
+
+=== Fait
+* `verifyPluginCompatibility` branchée sur `publishPlugins` (en plus de `check`).
+* Release `0.0.27` (Central bundle `daaae32d…`, Portal upload, tag `v0.0.27`).
+* Rollout 36 `build.gradle.kts` / 23 dépôts ; catalogue MEMPHIS `0.0.175`.
+* Métadonnées Portal cross-borough (13 dépôts) ; `plantuml` CC `false`.
+* CI consommateurs vertes après re-runs transitoires (`429` / propagation).
+
+=== Prochaine session (071)
+Surveillance adoption `0.0.27` ; suivi Portal `education.cccp.*`.

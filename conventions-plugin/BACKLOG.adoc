@@ -5,7 +5,7 @@
 :icons: font
 :sectnums:
 
-_Derniere mise a jour_ : 2026-12-01 — S-059 🟡 **CNV-19 factorisation maximale** ouvert (audit 33 builds, ~1 200 l. factorisables) ; US-19.0 cadrage ✅ + US-19.1 `CucumberTaskSpec` enrichi ✅ (release `0.0.24`). Antérieur : S-058 ✅ CNV-18 TERMINÉ (release `0.0.23` + rollout 22 dépôts, catalogue MEMPHIS `0.0.145`).
+_Derniere mise a jour_ : 2026-12-11 — S-070 ✅ **release `0.0.27`** (garde compatibilité `publishPlugins`) + rollout 36 fichiers / 23 dépôts + catalogue MEMPHIS `0.0.175`. Antérieur : S-066 ✅ CNV-19 CLOS ; S-058 ✅ CNV-18 TERMINÉ.
 
 '''
 
@@ -929,6 +929,7 @@ l'opt-in prouvé.
 | CNV-18.1 | Convention `gradle-plugin` : déclaration par défaut `configurationCache`/`isolatedProjects` + opt-in extension | 1 | ✅ S-057
 | CNV-18.2 | Garde `verifyPluginCompatibility` (câblée à `check` pour un build qui publie sur le Portal) | 1 | ✅ S-057
 | CNV-18.3 | Release `0.0.23` (Central + Portal) + rollout du pin + MEMPHIS catalogue `0.0.145` | 1 | ✅ S-058
+| CNV-18.4 | Durcissement publication : garde sur `publishPlugins` + release `0.0.27` + rollout + catalogue `0.0.175` | 1 | ✅ S-070
 |===
 
 === Invariants
