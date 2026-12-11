@@ -35,7 +35,7 @@ object TestDependencies {
     )
 
     val JUNIT_FALLBACKS: Map<String, String> = mapOf(
-        "kotlin-test-junit5" to "org.jetbrains.kotlin:kotlin-test-junit5:2.4.10",
+        "kotlin-test-junit5" to "org.jetbrains.kotlin:kotlin-test-junit5:2.5.0",
         "junit-jupiter" to "org.junit.jupiter:junit-jupiter:5.12.2",
         "junit-platform-launcher" to "org.junit.platform:junit-platform-launcher:1.14.3",
         "junit-platform-params" to "org.junit.jupiter:junit-jupiter-params:5.12.2",

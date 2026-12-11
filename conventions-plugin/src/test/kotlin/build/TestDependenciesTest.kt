@@ -56,7 +56,7 @@ class TestDependenciesTest {
         TestDependencies.JUNIT_FALLBACKS.forEach { (key, coordinates) ->
             assertValidCoordinates(key, coordinates)
         }
-        assertEquals("2.4.10", versionOf("kotlin-test-junit5"))
+        assertEquals("2.5.0", versionOf("kotlin-test-junit5"))
         assertEquals("5.12.2", versionOf("junit-jupiter"))
         assertEquals("1.14.3", versionOf(TestDependencies.RUNTIME_ONLY_KEY))
         assertEquals("5.12.2", versionOf("junit-platform-params"))

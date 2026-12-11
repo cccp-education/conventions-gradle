@@ -124,7 +124,7 @@ class KoverThresholdCheckSteps : En {
         testProjectDir.resolve("build.gradle.kts").writeText(
             """
             plugins {
-                id("org.jetbrains.kotlin.jvm") version "2.4.10"
+                id("org.jetbrains.kotlin.jvm") version "2.5.0"
                 id("org.jetbrains.kotlinx.kover") version "0.9.8"
                 id("education.cccp.build.kover")
             }
