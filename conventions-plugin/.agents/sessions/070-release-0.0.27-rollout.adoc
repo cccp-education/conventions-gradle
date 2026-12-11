@@ -1,0 +1,26 @@
+= Session 070 — Release conventions-plugin 0.0.27 + rollout
+
+:date: 2026-12-11
+:statut: CLÔTURÉE
+
+== Livré
+
+* **Release `0.0.27`** (commit `376b56e`, tag `v0.0.27`) : durcissement
+  `plugin-publish` (compatibilité déclarée imposée à la publication).
+  Central `education.cccp.build:conventions-plugin:0.0.27` 200 + Portal
+  (`education.cccp.build.cucumber` créé 12:21:21). Pas de republication.
+* **Rollout** : 36 `build.gradle.kts` / 23 dépôts passés `0.0.26 → 0.0.27`
+  (document `f5ef97c`, bakery `70e2dad`, MEMPHIS `66aa438`, etc.) ;
+  plus aucun pin `0.0.26`.
+* **Self-adoption** : `conventions-gradle` racine applique `cucumber 0.0.27`
+  (`74b15cf`), CI `Test` attendue verte maintenant que 0.0.27 est servi.
+* **Catalogue MEMPHIS `0.0.175`** : `conventions-plugin = "0.0.27"` ; bundle
+  `b13d016f-ec95-4487-89b4-19427c331f68` + `publishToMavenLocal` ; garde
+  `PlatformCatalogAlignmentTest` réalignée (S-381 côté MEMPHIS).
+
+== Notes
+
+* La tentative de republier 0.0.27 a été refusée « already exists » (Central
+  et Portal) — comportement attendu, un tag/commit = une version.
+* Les CI consommateurs initialement rouges l'étaient sur la propagation CDN ;
+  re-run après disponibilité.

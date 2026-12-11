@@ -1,9 +1,19 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 069
-:date: 2026-12-10
-:etat: ✅ S-069 — release `0.0.26` (Central `b7e18a08` + Portal) + rollout 23 dépôts + catalogue MEMPHIS `0.0.172`. Gate `verifyNoDeprecatedBuildScripts` actif.
+:session: 071
+:date: 2026-12-11
+:etat: ✅ S-070 — release `0.0.27` (Central + Portal) + rollout 36 fichiers / 23 dépôts + catalogue MEMPHIS `0.0.175`.
 :epic_actif: MEM-WARN-ZERO US-7 (rollout terminé)
-:epic_suivant: surveillance `auditConventionsAdoption` ; confirmations CI consommateurs.
+:epic_suivant: surveillance `auditConventionsAdoption` ; CI consommateurs après propagation.
+
+== Session 070 — release 0.0.27 + rollout
+
+* **Release `0.0.27`** (commit `376b56e`, tag `v0.0.27`) : compatibilité
+  `plugin-publish` imposée à la publication. Central + Portal (créé 12:21:21).
+* **Rollout** : 36 `build.gradle.kts` / 23 dépôts repinnés `0.0.26 → 0.0.27` ;
+  self-adoption racine `cucumber 0.0.27` (`74b15cf`).
+* **Catalogue MEMPHIS `0.0.175`** (bundle `b13d016f`, `conventions-plugin
+  = "0.0.27"`) + garde `PlatformCatalogAlignmentTest` réalignée.
+* Rapport `.agents/sessions/070-release-0.0.27-rollout.adoc`.
 
 == Session 069 — release 0.0.26 + rollout
 
