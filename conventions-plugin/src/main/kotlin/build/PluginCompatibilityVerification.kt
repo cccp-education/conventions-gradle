@@ -23,35 +23,46 @@ import org.gradle.plugin.devel.PluginDeclaration
 internal object PluginCompatibilityVerification {
 
     fun register(project: Project) {
-        if (project.tasks.names.contains(PluginCompatibility.TASK_NAME)) return
+        val verify =
+            if (project.tasks.names.contains(PluginCompatibility.TASK_NAME)) {
+                project.tasks.named(PluginCompatibility.TASK_NAME)
+            } else {
+                project.tasks.register(PluginCompatibility.TASK_NAME) { task ->
+                    task.group = "verification"
+                    task.description =
+                        "Fails when a plugin declaration lacks a Gradle Plugin Portal compatibility declaration"
+                    task.outputs.upToDateWhen { false }
 
-        val verify = project.tasks.register(PluginCompatibility.TASK_NAME) { task ->
-            task.group = "verification"
-            task.description =
-                "Fails when a plugin declaration lacks a Gradle Plugin Portal compatibility declaration"
-            task.outputs.upToDateWhen { false }
-
-            task.doLast {
-                val extension = project.extensions
-                    .getByType(GradlePluginDevelopmentExtension::class.java)
-                val declarations = extension.plugins.map { declaration ->
-                    declaration.name to isDeclared(declaration)
+                    task.doLast {
+                        val extension = project.extensions
+                            .getByType(GradlePluginDevelopmentExtension::class.java)
+                        val declarations = extension.plugins.map { declaration ->
+                            declaration.name to isDeclared(declaration)
+                        }
+                        val missing = declarations
+                            .filter { (_, declared) -> !declared }
+                            .map { (name, _) -> name }
+                            .sorted()
+                        if (missing.isNotEmpty()) {
+                            throw GradleException(PluginCompatibility.missingDeclarationMessage(missing))
+                        }
+                        println(
+                            "PLUGIN COMPATIBILITY OK: ${declarations.size} plugin declaration(s) " +
+                                "declare their Gradle feature compatibility",
+                        )
+                    }
                 }
-                val missing = declarations
-                    .filter { (_, declared) -> !declared }
-                    .map { (name, _) -> name }
-                    .sorted()
-                if (missing.isNotEmpty()) {
-                    throw GradleException(PluginCompatibility.missingDeclarationMessage(missing))
-                }
-                println(
-                    "PLUGIN COMPATIBILITY OK: ${declarations.size} plugin declaration(s) " +
-                        "declare their Gradle feature compatibility",
-                )
             }
-        }
 
         project.tasks.matching { it.name == "check" }.configureEach { task ->
+            task.dependsOn(verify)
+        }
+
+        // The guard must also run on the publication path: `publishPlugins`
+        // does not depend on `check`, so a direct publish would bypass it.
+        // `register` can be called once before `publishPlugins` exists and once
+        // after; wiring it outside the creation guard keeps both calls useful.
+        project.tasks.matching { it.name == "publishPlugins" }.configureEach { task ->
             task.dependsOn(verify)
         }
     }

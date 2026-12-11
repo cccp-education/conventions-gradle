@@ -22,7 +22,7 @@ if (jitpackBuild && !versionProperty.isPresent) {
             "Refusing to publish an artefact whose version does not match the git tag.",
     )
 }
-version = versionProperty.getOrElse("0.0.26")
+version = versionProperty.getOrElse("0.0.27")
 
 java {
     sourceCompatibility = JavaVersion.VERSION_25
@@ -201,7 +201,7 @@ gradlePlugin {
         register("gradlePlugin") {
             id = "education.cccp.build.gradle-plugin"
             displayName = "Gradle Plugin Conventions"
-            description = "Applies java-gradle-plugin, kotlin-jvm, maven-publish, Java 24 target, withSourcesJar, withJavadocJar, JUnit test config"
+            description = "Applies java-gradle-plugin, kotlin-jvm, maven-publish, Java 25 target, withSourcesJar, withJavadocJar, JUnit test config"
             implementationClass = "build.GradlePluginConventionsPlugin"
             tags = listOf("cccp", "conventions", "gradle-plugin")
         }
