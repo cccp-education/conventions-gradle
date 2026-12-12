@@ -10,7 +10,7 @@ inputs:
   expected-version:
     description: Expected Gradle distribution version
     required: false
-    default: "9.9.3"
+    default: "9.9.4"
   wrapper-path:
     description: >-
       Explicit gradle-wrapper.properties path. When empty (default), every
