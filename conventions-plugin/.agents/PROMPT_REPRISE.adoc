@@ -1,9 +1,25 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 072
-:date: 2026-12-11
-:etat: ✅ S-071 — Kotlin 2.5.0 + release `0.0.28` (Central + Portal) + rollout 36 fichiers / 23 dépôts.
-:epic_actif: MEM-WARN-ZERO US-7 (rollout terminé)
-:epic_suivant: surveillance des CI consommateurs ; évaluation asciidoc-kmp (port/reader).
+:session: 073
+:date: 2026-12-13
+:etat: ✅ S-072 — **detekt 2.x** + compatibilité CC/IP activée + **Configuration Cache + Isolated Projects** posés sur tous les boroughs ; releases `0.0.30` (detekt/compat) et `0.0.31` (tâches CC-safe) ; rollout 0.0.29→0.0.31.
+:epic_actif: activation CC/IP cross-borough (GBL-017)
+:epic_suivant: re-runs CI consommateurs (propagation 0.0.31) ; `failOnSeverity=Error` + baselines detekt ; catalogue MEMPHIS `0.0.31`.
+
+== Session 072 — detekt 2.x + Configuration Cache / Isolated Projects
+
+* Detekt `dev.detekt:2.0.0-alpha.8` (id `dev.detekt`), borne basse JDK 17
+  (tourne sur 25), `failOnSeverity = Never` (phase 1), config via
+  `settingsDirectory` (IP-safe).
+* Compatibilité Portal `configurationCache = true` + `isolatedProjects = true`
+  (défaut workspace) ; CC + IP activés dans conventions et **tous** les boroughs.
+* Correctifs CC : plus de mutation `startParameter` (`configureBuildCache`) ;
+  `verifyChannel`/`auditConventionsAdoption`/`verifyPluginCompatibility`/
+  `koverThresholdCheck` sans capture de `Project`.
+* Releases `0.0.30` (Central `b26c659e`) et `0.0.31` (Portal 8 markers 200 +
+  Central 200) ; rollout 36 fichiers / 23 dépôts.
+* Preuves : conventions CI `49147064807` + `49148891422` vertes ; capsule fast
+  tests `49149581615` verts sous CC+IP après propagation. Rapport
+  `.agents/sessions/072-detekt-2-cc-ip.adoc`.
 
 == Session 071 — Kotlin 2.5.0 + release 0.0.28
 

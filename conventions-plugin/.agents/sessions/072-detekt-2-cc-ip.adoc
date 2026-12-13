@@ -1,0 +1,73 @@
+= Session 072 — detekt 2.x + Configuration Cache / Isolated Projects activés
+:date: 2026-12-13
+:borough: ABIDJAN (conventions, N0) — rollout cross-borough
+:score: 9/10
+
+== Mission
+
+. Migrer **detekt 1.x → 2.x** dans `conventions` (propagation à tous les boroughs).
+. Déclarer la **compatibilité Gradle Plugin Portal** (`configurationCache` +
+   `isolatedProjects`) selon
+   https://plugins.gradle.org/docs/publish-plugin#declaring-compatibility.
+. **Activer Configuration Cache + (Incubating) Isolated Projects** chez tous les
+   boroughs.
+
+== Detekt 2.x
+
+* `dev.detekt:detekt-gradle-plugin:2.0.0-alpha.8` (remplace
+   `io.gitlab.arturbosch.detekt:…:1.23.8`) ; id `io.gitlab.arturbosch.detekt` →
+   **`dev.detekt`** ; extension `dev.detekt.gradle.extensions.DetektExtension`
+   (lazy).
+* Politique JDK : `DetektCompatibility` devient une **borne basse 17** (2.x
+   tourne sur JDK 25 ; 1.x était plafonné à 22 et donc **skippé** partout sur
+   JDK 25).
+* `failOnSeverity = Never` (phase 1, aucun baseline encore) : detekt **tourne**
+   et rapporte, sans casser le build. Baselines + `Error` = suivi par borough.
+* Config lue via `layout.settingsDirectory` (et non `project.rootProject.file`,
+   interdit par Isolated Projects).
+
+== Compatibilité + activation CC/IP
+
+* `gradlePlugin { plugins { all { compatibility { features {
+   configurationCache = true ; isolatedProjects = true } } } } }` (conventions) ;
+   `GradlePluginConventionsExtension` / `PluginCompatibility.DEFAULT_SUPPORTED`
+   passent à **`true`** (opt-out possible par consommateur).
+* `conventions-gradle/gradle.properties` (créé) + `conventions-plugin/gradle.properties`
+   : `org.gradle.configuration-cache=true` +
+   `org.gradle.unsafe.isolated-projects=true`.
+* Rollout : `gradle.properties` (CC + IP) posés sur **tous les builds**
+   `foundry/public/*` (racine + sous-builds), et conventions repinnée.
+
+== Correctifs de compatibilité (révélés par l'activation)
+
+* `JvmProjectConventions.configureBuildCache` ne mute plus `startParameter`
+   (`isBuildCacheEnabled`), que Isolated Projects interdit après l'évaluation
+   des settings. Le build cache reste opt-in `gradle.properties`.
+* Tâches capturant `Project` dans `doLast` (incompatibles Configuration Cache)
+   refactorées en **instantanés de configuration** (File/String/Boolean/
+   MapProperty) : `verifyChannel`, `auditConventionsAdoption`,
+   `verifyPluginCompatibility`, `koverThresholdCheck`.
+
+== Releases (Central + Portal + tags)
+
+* **`0.0.30`** : detekt 2.x + compatibilité activée (Central `b26c659e`).
+* **`0.0.31`** : tâches de vérification CC-compatibles (Portal 200 sur les 8
+   markers ; Central 200).
+* Rollout `0.0.29 → 0.0.30 → 0.0.31` : 36 `build.gradle.kts` / 23 dépôts.
+
+== Preuves
+
+* Conventions CI **verte** : `49147064807` (detekt 2.x + compat) et `49148891422`
+  (tâches CC-safe), 4m25s.
+* **Capsule** `Test` (fast tests) **verte** sous CC + IP avec 0.0.31 :
+  `49149581615` (re-run après propagation).
+* `help` sous CC + IP vert sur codebase, document, slider, video-kernel,
+   plantuml, hyperframes, workspace-bom, agent-contracts.
+
+== Caveat / suite
+
+* Les premiers runs consommateurs (18:52) ont échoué sur la **propagation**
+   de `0.0.31` (Portal/Central 404 → 200 depuis) : re-run requis (capsule
+   confirmé vert). `codebase` re-run en cours.
+* Suite : `failOnSeverity = Error` + baselines detekt par borough ; catalogue
+   MEMPHIS `conventions-plugin 0.0.31`.

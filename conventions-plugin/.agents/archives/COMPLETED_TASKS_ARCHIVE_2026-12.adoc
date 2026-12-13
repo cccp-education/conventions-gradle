@@ -182,3 +182,10 @@ Maintenance : audit d'adoption aux releases ; dette bakery i18n (autre session).
 
 === Prochaine session (071)
 Surveillance adoption `0.0.27` ; suivi Portal `education.cccp.*`.
+
+== Session 072 — 2026-12-13 — detekt 2.x + CC/IP
+
+* detekt `dev.detekt:2.0.0-alpha.8` (id `dev.detekt`), borne basse JDK 17, `failOnSeverity=Never` phase 1.
+* Compatibilité Portal CC/IP `true` ; CC + IP activés sur tous les boroughs.
+* Tâches de vérification rendues CC-safe ; releases `0.0.30` + `0.0.31` ; rollout 0.0.29→0.0.31.
+* Rapport `.agents/sessions/072-detekt-2-cc-ip.adoc`.

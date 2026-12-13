@@ -1216,3 +1216,17 @@ pinnés sur `sha256:03ead378…` (build validé sur 20 dépôts).
 == Session 388 — maintenance transverse (2026-12-12)
 
 Release `0.0.29` : Workspace Gradle 9.9.4 (Central bundle `a123c5f3` + Portal, tag `v0.0.29`).
+
+== Session 072 — detekt 2.x + Configuration Cache / Isolated Projects (2026-12-13)
+
+Migration detekt `io.gitlab.arturbosch.detekt:1.23.8` → `dev.detekt:2.0.0-alpha.8`
+(id `dev.detekt`, extension lazy, borne basse JDK 17, `failOnSeverity=Never`
+phase 1, config via `settingsDirectory`). Compatibilité Portal
+`configurationCache=true`/`isolatedProjects=true` par défaut. CC + IP activés
+dans conventions et **tous** les boroughs (`gradle.properties`). Correctifs de
+compatibilité CC : plus de mutation `startParameter` ; `verifyChannel`,
+`auditConventionsAdoption`, `verifyPluginCompatibility`, `koverThresholdCheck`
+sans capture de `Project`. Releases `0.0.30` (Central `b26c659e`) et `0.0.31`
+(Portal 8 markers 200) ; rollout 36 fichiers / 23 dépôts. Preuves : conventions
+CI `49147064807` + `49148891422` vertes ; capsule fast tests `49149581615` verts
+sous CC+IP après propagation. Rapport `.agents/sessions/072-detekt-2-cc-ip.adoc`.
