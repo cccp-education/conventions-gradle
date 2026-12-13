@@ -83,12 +83,14 @@ open class KoverConventionsPlugin : Plugin<Project> {
 
     private fun configureThresholdCheck(project: Project, extension: KoverConventionsExtension) {
         extension.threshold?.let { thresholdValue ->
+            // Configuration-time snapshot (Configuration Cache safe): the task
+            // action must not resolve the report path through the Project.
+            val reportFile = resolveXmlReportFile(project)
             val thresholdTask = project.tasks.register("koverThresholdCheck", DefaultTask::class.java) { task ->
                 task.description = "kover threshold check"
                 task.dependsOn("koverXmlReport")
 
                 task.doLast {
-                    val reportFile = resolveXmlReportFile(project)
                     if (!reportFile.exists()) {
                         throw RuntimeException("Kover report not found. Run 'koverXmlReport' first.")
                     }

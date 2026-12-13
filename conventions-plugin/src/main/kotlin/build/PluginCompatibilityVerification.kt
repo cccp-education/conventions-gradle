@@ -27,27 +27,33 @@ internal object PluginCompatibilityVerification {
             if (project.tasks.names.contains(PluginCompatibility.TASK_NAME)) {
                 project.tasks.named(PluginCompatibility.TASK_NAME)
             } else {
+                // Configuration-time snapshot (Configuration Cache safe): the
+                // task action must not touch the Project or the extension.
+                // The snapshot is taken at `afterEvaluate` so it observes the
+                // final compatibility state (the convention's own
+                // `compatibility {}` block may run after this registration).
+                val declared = project.objects.mapProperty(String::class.java, Boolean::class.java)
+                project.afterEvaluate {
+                    val ext = project.extensions.getByType(GradlePluginDevelopmentExtension::class.java)
+                    ext.plugins.forEach { declaration ->
+                        declared.put(declaration.name, isDeclared(declaration))
+                    }
+                }
                 project.tasks.register(PluginCompatibility.TASK_NAME) { task ->
                     task.group = "verification"
                     task.description =
                         "Fails when a plugin declaration lacks a Gradle Plugin Portal compatibility declaration"
                     task.outputs.upToDateWhen { false }
+                    task.inputs.property("declaredCompatibility", declared)
 
                     task.doLast {
-                        val extension = project.extensions
-                            .getByType(GradlePluginDevelopmentExtension::class.java)
-                        val declarations = extension.plugins.map { declaration ->
-                            declaration.name to isDeclared(declaration)
-                        }
-                        val missing = declarations
-                            .filter { (_, declared) -> !declared }
-                            .map { (name, _) -> name }
-                            .sorted()
+                        val map = declared.get()
+                        val missing = map.filterValues { declaredValue -> !declaredValue }.keys.sorted()
                         if (missing.isNotEmpty()) {
                             throw GradleException(PluginCompatibility.missingDeclarationMessage(missing))
                         }
                         println(
-                            "PLUGIN COMPATIBILITY OK: ${declarations.size} plugin declaration(s) " +
+                            "PLUGIN COMPATIBILITY OK: ${map.size} plugin declaration(s) " +
                                 "declare their Gradle feature compatibility",
                         )
                     }

@@ -30,6 +30,16 @@ internal object ChannelVerificationTask {
     fun register(project: Project) {
         if (project.tasks.names.contains(TASK_NAME)) return
 
+        // Configuration-time snapshots: capturing the Project inside `doLast`
+        // breaks the Configuration Cache ("cannot serialize DefaultProject").
+        // Only serializable values (File?, String) cross into the task action.
+        val settingsDir = project.layout.settingsDirectory.asFile
+        val settingsFile =
+            settingsDir.resolve("settings.gradle.kts").takeIf { it.isFile }
+                ?: settingsDir.resolve("settings.gradle").takeIf { it.isFile }
+        val channelId =
+            PublicationChannel.parse(project.findProperty(PublicationChannel.PROPERTY)?.toString()).id
+
         project.tasks.register(TASK_NAME) { task ->
             task.group = "verification"
             task.description =
@@ -37,28 +47,24 @@ internal object ChannelVerificationTask {
             task.outputs.upToDateWhen { false }
 
             task.doLast {
-                val channel = PublicationChannel.parse(
-                    project.findProperty(PublicationChannel.PROPERTY)?.toString(),
-                )
-                val settings = listOf("settings.gradle.kts", "settings.gradle")
-                    .map { project.rootProject.file(it) }
-                    .firstOrNull { it.isFile }
-
-                if (settings == null) {
-                    println("CHANNEL OK: no settings file to audit (channel=${channel.id})")
+                if (settingsFile == null) {
+                    println("CHANNEL OK: no settings file to audit (channel=$channelId)")
                     return@doLast
                 }
 
-                val findings = ChannelConsistency.auditSettings(settings.readText(), channel)
+                val findings = ChannelConsistency.auditSettings(
+                    settingsFile.readText(),
+                    PublicationChannel.parse(channelId),
+                )
                 if (findings.isEmpty()) {
-                    println("CHANNEL OK: ${settings.name} is consistent with channel=${channel.id}")
+                    println("CHANNEL OK: ${settingsFile.name} is consistent with channel=$channelId")
                     return@doLast
                 }
 
                 findings.forEach { println("  - ${ChannelConsistency.describe(it)}") }
                 throw GradleException(
-                    "${findings.size} channel consistency finding(s) in ${settings.name} " +
-                        "for channel=${channel.id}",
+                    "${findings.size} channel consistency finding(s) in ${settingsFile.name} " +
+                        "for channel=$channelId",
                 )
             }
         }

@@ -25,6 +25,9 @@ internal object AdoptionAuditTask {
         if (project.tasks.names.contains(TASK_NAME)) return
 
         val expected = ConventionsVersion.version(ConventionsVersion::class.java.classLoader)
+        // Configuration-time snapshots (Configuration Cache safe).
+        val workspaceRoot = project.findProperty("workspaceRoot")?.toString()
+        val strict = project.findProperty("strict")?.toString() == "true"
 
         project.tasks.register(TASK_NAME) { task ->
             task.group = "verification"
@@ -33,7 +36,7 @@ internal object AdoptionAuditTask {
             task.outputs.upToDateWhen { false }
 
             task.doLast {
-                val rootPath = project.findProperty("workspaceRoot")?.toString()
+                val rootPath = workspaceRoot
                     ?: throw GradleException(
                         "Pass -PworkspaceRoot=<workspace path> to audit the conventions adoption"
                     )
@@ -57,7 +60,7 @@ internal object AdoptionAuditTask {
                 println("CONVENTIONS ADOPTION: ${findings.size} finding(s) against $expected")
                 findings.forEach { println("  - ${AdoptionAudit.describe(it)}") }
 
-                if (project.findProperty("strict")?.toString() == "true") {
+                if (strict) {
                     throw GradleException("${findings.size} conventions adoption finding(s)")
                 }
             }
