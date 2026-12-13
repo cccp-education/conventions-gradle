@@ -30,8 +30,8 @@ class PluginCompatibilityTest {
     }
 
     @Test
-    fun `the default declaration is honest and unsupported`() {
-        assertFalse(PluginCompatibility.DEFAULT_SUPPORTED)
+    fun `the default declaration is activated and supported`() {
+        assertTrue(PluginCompatibility.DEFAULT_SUPPORTED)
         assertEquals(
             listOf("configurationCache", "isolatedProjects"),
             PluginCompatibility.FEATURES,

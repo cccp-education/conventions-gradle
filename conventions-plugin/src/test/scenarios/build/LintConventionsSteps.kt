@@ -58,7 +58,7 @@ class LintConventionsSteps : En {
         Then("the plugin does not fail when detekt is conditionally applied") {
             testProjectDir.resolve("build.gradle.kts").writeText("""
                 plugins {
-                    id("java-base")
+                    id("org.jetbrains.kotlin.jvm")
                     id("education.cccp.build.lint")
                 }
                 repositories {

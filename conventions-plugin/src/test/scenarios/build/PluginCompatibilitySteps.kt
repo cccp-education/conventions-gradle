@@ -54,9 +54,9 @@ class PluginCompatibilitySteps : En {
             }
         }
 
-        Then("the compatibility convention default declares unsupported features") {
-            assert(!PluginCompatibility.DEFAULT_SUPPORTED) {
-                "Expected the honest default to be false"
+        Then("the compatibility convention default declares supported features") {
+            assert(PluginCompatibility.DEFAULT_SUPPORTED) {
+                "Expected the workspace default to be true"
             }
         }
 

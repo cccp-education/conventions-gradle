@@ -1,5 +1,7 @@
 package build
 
+import dev.detekt.gradle.extensions.DetektExtension
+import dev.detekt.gradle.extensions.FailOnSeverity
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
@@ -51,9 +53,16 @@ class LintConventionsPlugin : Plugin<Project> {
         if (!DetektCompatibility.supports(javaVersion)) {
             project.logger.warn(DetektCompatibility.diagnostic(javaVersion))
         } else {
-            project.pluginManager.apply("io.gitlab.arturbosch.detekt")
-            val detekt = project.extensions.getByType(io.gitlab.arturbosch.detekt.extensions.DetektExtension::class.java)
-            val configFile = project.rootProject.file("config/detekt/detekt.yml")
+            project.pluginManager.apply("dev.detekt")
+            val detekt = project.extensions.getByType(DetektExtension::class.java)
+            // 1.x -> 2.x migration, phase 1: detekt 2.x runs on JDK 25 (the 1.x
+            // guard skipped it), but the workspace has no detekt baseline yet, so
+            // `Never` reports without failing the build. Baselines + `Error` are
+            // the per-borough follow-up.
+            detekt.failOnSeverity.set(FailOnSeverity.Never)
+            // Isolated Projects forbids `project.rootProject.file(...)`: resolve
+            // the config from the settings directory instead.
+            val configFile = project.layout.settingsDirectory.file("config/detekt/detekt.yml").asFile
             if (configFile.exists()) {
                 detekt.config.from(configFile)
             }

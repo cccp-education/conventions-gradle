@@ -28,11 +28,12 @@ object PluginCompatibility {
     const val FEATURE_ISOLATED_PROJECTS = "isolatedProjects"
 
     /**
-     * An undeclared feature is treated as unsupported. Declaring `false` is
-     * the honest default recommended by the Portal (a false positive can have
-     * the compatibility badge revoked).
+     * Workspace policy: every plugin is expected to support the Configuration
+     * Cache and (incubating) Isolated Projects, so the default declaration is
+     * `true`. A consumer that has not proven a feature can opt out through the
+     * `gradlePluginConventions { … = false }` extension.
      */
-    const val DEFAULT_SUPPORTED = false
+    const val DEFAULT_SUPPORTED = true
 
     /** The compatibility features declared by the convention, in doc order. */
     val FEATURES: List<String> =

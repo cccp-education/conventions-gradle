@@ -128,7 +128,7 @@ val centralChannel = providers.gradleProperty("channel").getOrElse("central") ==
 dependencies {
     compileOnly(gradleApi())
     implementation("org.jlleitschuh.gradle:ktlint-gradle:12.2.0")
-    implementation("io.gitlab.arturbosch.detekt:detekt-gradle-plugin:1.23.8")
+    implementation("dev.detekt:detekt-gradle-plugin:2.0.0-alpha.8")
     implementation("org.jetbrains.kotlinx:kover-gradle-plugin:0.9.8")
     implementation(libs.kotlin.gradle.plugin)
     // Gradle Plugin Portal compatibility metadata (ACADEMY-16 / S-027):
@@ -243,7 +243,7 @@ gradlePlugin {
         register("lint") {
             id = "education.cccp.build.lint"
             displayName = "Lint Conventions"
-            description = "Applies ktlint (Kotlin coding style) and detekt (code smells) with check.dependsOn(detekt)"
+            description = "Applies ktlint (Kotlin coding style) and detekt 2.x (code smells) with check.dependsOn(detekt)"
             implementationClass = "build.LintConventionsPlugin"
             tags = listOf("cccp", "conventions", "lint", "ktlint", "detekt")
         }
@@ -256,12 +256,12 @@ gradlePlugin {
         }
         all {
             // Gradle Plugin Portal compatibility metadata (ACADEMY-16 / S-027).
-            // Honest default: false until each convention plugin's consumer
-            // build is proven with the feature enabled.
+            // Activated workspace-wide: every convention plugin is expected to
+            // support the Configuration Cache and (incubating) Isolated Projects.
             compatibility {
                 features {
-                    configurationCache.set(false)
-                    isolatedProjects.set(false)
+                    configurationCache.set(true)
+                    isolatedProjects.set(true)
                 }
             }
         }

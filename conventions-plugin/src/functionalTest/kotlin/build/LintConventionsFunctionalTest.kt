@@ -68,6 +68,7 @@ class LintConventionsFunctionalTest {
         buildFile.writeText("""
             plugins {
                 id("education.cccp.build.lint")
+                id("org.jetbrains.kotlin.jvm")
             }
         """)
 
@@ -77,12 +78,8 @@ class LintConventionsFunctionalTest {
             .withPluginClasspath()
             .build()
 
-        val java25 = System.getProperty("java.version").startsWith("25")
-        if (java25) {
-            assertTrue(!result.output.contains(":detekt"))
-        } else {
-            assertTrue(result.output.contains(":detekt"))
-        }
+        // detekt 2.x supports JDK 17+, so the task is always registered now.
+        assertTrue(result.output.contains(":detekt"))
     }
 
     @Test
@@ -91,7 +88,7 @@ class LintConventionsFunctionalTest {
         buildFile.writeText("""
             plugins {
                 id("education.cccp.build.lint")
-                id("java-base")
+                id("org.jetbrains.kotlin.jvm")
             }
             repositories {
                 mavenCentral()
@@ -104,11 +101,6 @@ class LintConventionsFunctionalTest {
             .withPluginClasspath()
             .build()
 
-        val java25 = System.getProperty("java.version").startsWith("25")
-        if (java25) {
-            assertTrue(!result.output.contains(":detekt"), "detekt should be skipped on Java 25")
-        } else {
-            assertTrue(result.output.contains(":detekt"))
-        }
+        assertTrue(result.output.contains(":detekt"))
     }
 }

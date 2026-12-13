@@ -12,8 +12,8 @@ Feature: Gradle Plugin Portal compatibility declaration
     Given a legacy Gradle compatibility runtime
     Then the compatibility convention declares only "configurationCache"
 
-  Scenario: The default declaration is honest
-    Then the compatibility convention default declares unsupported features
+  Scenario: The default declaration is activated
+    Then the compatibility convention default declares supported features
 
   Scenario: An undeclared plugin is flagged
     Given compatibility declarations "alpha" with 0 actions and "beta" with 1 action
