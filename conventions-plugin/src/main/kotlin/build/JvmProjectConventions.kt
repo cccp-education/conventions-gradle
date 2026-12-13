@@ -51,20 +51,23 @@ internal object JvmProjectConventions {
     }
 
     /**
-     * Enables the Gradle build cache for consumers.
+     * Build cache is opt-in through `gradle.properties` (`org.gradle.caching=true`).
      *
-     * The code review S-019 flagged this mutation as hostile to the
-     * configuration cache (P3-1). It was **verified empirically** against the
-     * real plugin on Gradle 9.8.0 / JDK 25: the configuration cache is still
-     * stored on the first run and reused on the second (`Configuration cache
-     * entry stored` → `Reusing configuration cache`), so the behavior is kept.
-     * A `settings.buildCache` rewrite is not available through a supported
-     * public API from a `Project`-scoped plugin (only the deprecated
-     * `GradleInternal.settings` reaches it), so mutating `startParameter`
-     * remains the pragmatic option; revisit when Gradle exposes it publicly.
+     * The historical approach mutated the Gradle start parameter
+     * (`isBuildCacheEnabled = true`), which was verified compatible with the
+     * configuration cache but is **forbidden once Isolated Projects is
+     * enabled**: "The start parameter cannot be mutated after settings have been
+     * evaluated". Since the workspace now enables Isolated Projects, the
+     * convention no longer forces the flag; a build that does not opt in gets an
+     * informative diagnostic instead.
      */
     fun configureBuildCache(project: Project) {
-        project.gradle.startParameter.isBuildCacheEnabled = true
+        if (!project.gradle.startParameter.isBuildCacheEnabled) {
+            project.logger.info(
+                "Build cache is not enabled; add `org.gradle.caching=true` to gradle.properties " +
+                    "(the convention no longer mutates the start parameter, which Isolated Projects forbids).",
+            )
+        }
     }
 
     /**

@@ -39,10 +39,10 @@ Feature: Gradle Plugin Conventions
     And the project has mavenCentral repository configured
     And the project has gradlePluginPortal repository configured
 
-  # CNV-10.1 — configureBuildCache
-  Scenario: Plugin enables build cache
+  # CNV-10.1 — configureBuildCache (no start-parameter mutation: Isolated Projects safe)
+  Scenario: The convention does not force the build cache
     Given a project applies the conventions plugin
-    Then the build cache is enabled
+    Then the convention does not force the build cache
 
   # CNV-10.7 — TestDependencies fallback hardcoded (no catalog)
   Scenario: Plugin adds junit test dependencies without version catalog

@@ -117,9 +117,9 @@ class GradlePluginConventionsSteps : En {
             assertProbe("PROBE_REPO_PLUGIN_PORTAL=true")
         }
 
-        // ── CNV-10.1 — configureBuildCache ────────────────────────────────────
-        Then("the build cache is enabled") {
-            assertProbe("PROBE_BUILD_CACHE_ENABLED=true")
+        // ── CNV-10.1 — configureBuildCache (no start-parameter mutation, IP-safe)
+        Then("the convention does not force the build cache") {
+            assertProbe("PROBE_BUILD_CACHE_ENABLED=false")
         }
 
         // ── CNV-10.7 — TestDependencies fallback hardcoded (no catalog) ──────
