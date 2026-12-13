@@ -103,19 +103,19 @@ class PluginCompatibilityFunctionalTest {
     }
 
     @Test
-    fun `compatibility defaults are honest and can be opted in`() {
+    fun `compatibility defaults are activated and can be opted out`() {
         writeProject(applyCompatibility = true)
 
         val defaults = run("probeCompatibility")
-        assertTrue(defaults.output.contains("PROBE_CONFIGURATION_CACHE=false"))
-        assertTrue(defaults.output.contains("PROBE_ISOLATED_PROJECTS=false"))
+        assertTrue(defaults.output.contains("PROBE_CONFIGURATION_CACHE=true"))
+        assertTrue(defaults.output.contains("PROBE_ISOLATED_PROJECTS=true"))
 
         writeProject(
             applyCompatibility = true,
-            extensionBody = "configurationCache = true\nisolatedProjects = true",
+            extensionBody = "configurationCache = false\nisolatedProjects = false",
         )
-        val optedIn = run("probeCompatibility")
-        assertTrue(optedIn.output.contains("PROBE_CONFIGURATION_CACHE=true"))
-        assertTrue(optedIn.output.contains("PROBE_ISOLATED_PROJECTS=true"))
+        val optedOut = run("probeCompatibility")
+        assertTrue(optedOut.output.contains("PROBE_CONFIGURATION_CACHE=false"))
+        assertTrue(optedOut.output.contains("PROBE_ISOLATED_PROJECTS=false"))
     }
 }

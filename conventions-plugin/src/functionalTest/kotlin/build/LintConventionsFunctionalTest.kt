@@ -79,7 +79,9 @@ class LintConventionsFunctionalTest {
             .build()
 
         // detekt 2.x supports JDK 17+, so the task is always registered now.
-        assertTrue(result.output.contains(":detekt"))
+        // Assert the substring (matches `detekt`, `detektMain`, …) because
+        // `tasks --all` does not prefix task names with `:`.
+        assertTrue(result.output.contains("detekt"))
     }
 
     @Test
@@ -101,6 +103,6 @@ class LintConventionsFunctionalTest {
             .withPluginClasspath()
             .build()
 
-        assertTrue(result.output.contains(":detekt"))
+        assertTrue(result.output.contains("detekt"))
     }
 }
