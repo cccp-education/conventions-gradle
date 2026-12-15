@@ -30,14 +30,15 @@ object WorkspaceBomPin {
         val rightSegments = normalize(right).split('.')
         val size = maxOf(leftSegments.size, rightSegments.size)
         for (index in 0 until size) {
-            val leftNumber = leftSegments.getOrNull(index)?.toIntOrNull()
-            val rightNumber = rightSegments.getOrNull(index)?.toIntOrNull()
+            // Missing trailing segments count as "0" (`0.1` == `0.1.0`).
+            val leftSegment = leftSegments.getOrNull(index) ?: "0"
+            val rightSegment = rightSegments.getOrNull(index) ?: "0"
+            val leftNumber = leftSegment.toIntOrNull()
+            val rightNumber = rightSegment.toIntOrNull()
             if (leftNumber != null && rightNumber != null) {
                 if (leftNumber != rightNumber) return leftNumber.compareTo(rightNumber)
             } else {
-                val leftText = leftSegments.getOrNull(index) ?: ""
-                val rightText = rightSegments.getOrNull(index) ?: ""
-                val lexical = leftText.compareTo(rightText)
+                val lexical = leftSegment.compareTo(rightSegment)
                 if (lexical != 0) return lexical
             }
         }
