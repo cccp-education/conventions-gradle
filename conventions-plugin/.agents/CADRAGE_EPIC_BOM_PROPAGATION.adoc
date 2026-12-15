@@ -1,0 +1,74 @@
+= Cadrage EPIC BOM-PROPAGATION
+:session: 073
+:date: 2026-12-15
+:toc: left
+:toclevels: 3
+
+== Problème
+
+Chaque consommateur épinglait **plusieurs** versions littérales du socle cross-borough
+(catalogue `workspace-catalog`, plateforme `workspace-bom`, version propre de l'artefact).
+Ces pins dérivaient silencieusement : `asciidoc-kernel` épinglait `0.0.176`/`0.0.178`
+alors que le BOM publié était à `0.0.227` (~50 versions de retard). Aucun mécanisme ne
+propageait une nouvelle version du BOM vers les consommateurs ; les « rollouts » étaient
+manuels (sessions), et la seule garde (`contracts/catalog/CrossBoroughPins`) **détectait**
+un pin plus récent que le publié, jamais un consommateur en retard.
+
+== Décisions
+
+. **Un seul pin par consommateur** : `workspaceCatalogVersion` dans `gradle.properties`.
+   La plateforme BOM (`ws.versions.workspace.bom`) et la version propre de l'artefact
+   (`ws.versions.X`) en sont **dérivées** ; `-Pversion` reste l'override de release.
+. **Le capteur et l'actuator vivent dans le plugin indépendant `conventions-plugin`**,
+   jamais dans un `buildSrc` de dépôt. Ils sont versionnés, publiés, testés.
+. **Capteur `reportOutdatedWorkspaceBom`** : compare le pin au `maven-metadata.xml`
+   publié ; **opt-in** (`-PworkspaceBom.checkRemote=true`), jamais câblé à `check`,
+   dégradation silencieuse hors-ligne. Mode strict optionnel (`-PworkspaceBom.strict=true`).
+. **Actuator `bumpWorkspaceBomConsumers`** : réécrit le pin unique des consommateurs
+   migrés ; **dry-run par défaut** (`-PbumpConsumers.apply=true`), paramétré
+   (`-PbumpConsumers.version`, `-PbumpConsumers.root`), **ne lance jamais git**.
+   Les consommateurs non migrés (pin littéral) sont **signalés**, jamais réécrits.
+. **Domaine pur** : `WorkspaceBomPin` (parse/compare/metadata) + `WorkspaceBomPropagation`
+   (rewrite) — testables hors Gradle, sans réseau.
+. **Registre** : enregistrées à côté de `verifyChannel` dans **toutes** les conventions
+   (idempotent). Le capteur/actuator est ainsi présent partout.
+. **Ordre DAG / canal** : le consommateur ne résout jamais une version non taggée ;
+   `+`/`latest.release` interdits ; canal `central` (JitPack legacy désactivé).
+
+== User Stories
+
+[cols="1,4,2"]
+|===
+| US | Contenu | Statut
+
+| US-1
+| Dérivation du BOM + version depuis le catalogue ; dogfood `asciidoc-kernel` (pin unique `0.0.227`)
+| ✅ S-073
+
+| US-2
+| Capteur `reportOutdatedWorkspaceBom` (opt-in, offline-safe)
+| ✅ S-073
+
+| US-3
+| Actuator `bumpWorkspaceBomConsumers` (dry-run, no-git) — sorti du `buildSrc`
+| ✅ S-073
+
+| US-4
+| Rollout `conventions 0.0.32` (20 dépôts `0.0.31→0.0.32` + 3 stragglers `0.0.29→0.0.32`)
+| ✅ S-073
+|===
+
+== Rollout et incident
+
+Le push en rafale de 20 dépôts a déclenché des **HTTP 429 (rate limit CDN
+Maven Central)** sur 3 runs (capsule, slider, graphify) ; tous **rerun verts**
+après refroidissement. **Leçon** : espacer les push d'un rollout, ou activer les
+retries de `setup-gradle`.
+
+== Reste (suivi)
+
+* **`workspace-bom`** : 10 contrats N0 épinglent encore `0.0.31`, et le catalogue
+  déclare `conventions-plugin = 0.0.29`. Le bump exige une **release BOM** dédiée
+  (`0.0.229`) — laissé à une session workspace-bom (couplage catalogue↔release).
+* Stragglers traités ; `graphify` reste rouge pour un motif **pré-existant**
+  (Configuration Cache `ScanWorkspaceTask`, déjà rouge sur l'adoption `0.0.31`).

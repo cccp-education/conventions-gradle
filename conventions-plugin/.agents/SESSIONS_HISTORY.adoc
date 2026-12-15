@@ -1230,3 +1230,17 @@ sans capture de `Project`. Releases `0.0.30` (Central `b26c659e`) et `0.0.31`
 (Portal 8 markers 200) ; rollout 36 fichiers / 23 dépôts. Preuves : conventions
 CI `49147064807` + `49148891422` vertes ; capsule fast tests `49149581615` verts
 sous CC+IP après propagation. Rapport `.agents/sessions/072-detekt-2-cc-ip.adoc`.
+
+== Session 073 — BOM-PROPAGATION : capteur + actuator (2026-12-15)
+
+Capteur `reportOutdatedWorkspaceBom` (opt-in, offline-safe, jamais dans `check`) et
+actuator `bumpWorkspaceBomConsumers` (dry-run, jamais git), dans le plugin indépendant
+`conventions-plugin` (pas de `buildSrc`). Domaine pur `WorkspaceBomPin` /
+`WorkspaceBomPropagation` + tests. Release `0.0.32` (CI `49543252775`, Central bundle
+`84d0bc20`, Portal, tag `v0.0.32`). Dogfood asciidoc : pin unique `0.0.227`, BOM+version
+dérivés (`14ad9e9`, CI `49545397316`). Rollout `0.0.31→0.0.32` (20 dépôts) +
+`0.0.29→0.0.32` (bakery/flow/jhipster) ; 429 CDN transitoires rerun verts ; `graphify`
+pré-existant rouge (CC `ScanWorkspaceTask`). Reste : `workspace-bom` (10 contrats +
+catalogue `0.0.29`) → release BOM `0.0.229`. Rapport
+`.agents/sessions/073-bom-propagation-sensor-actuator.adoc` + cadrage
+`.agents/CADRAGE_EPIC_BOM_PROPAGATION.adoc`.

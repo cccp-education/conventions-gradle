@@ -1,9 +1,23 @@
 = PROMPT_REPRISE — conventions-plugin
-:session: 073
-:date: 2026-12-13
-:etat: ✅ S-072 — **detekt 2.x** + compatibilité CC/IP activée + **Configuration Cache + Isolated Projects** posés sur tous les boroughs ; releases `0.0.30` (detekt/compat) et `0.0.31` (tâches CC-safe) ; rollout 0.0.29→0.0.31.
-:epic_actif: activation CC/IP cross-borough (GBL-017)
-:epic_suivant: re-runs CI consommateurs (propagation 0.0.31) ; `failOnSeverity=Error` + baselines detekt ; catalogue MEMPHIS `0.0.31`.
+:session: 074
+:date: 2026-12-15
+:etat: ✅ S-073 — **EPIC BOM-PROPAGATION** : capteur `reportOutdatedWorkspaceBom` + actuator `bumpWorkspaceBomConsumers` dans le plugin indépendant (domaine pur + tests) ; release `0.0.32` (Central `84d0bc20` + Portal, tag `v0.0.32`). Dogfood asciidoc (BOM+version dérivés du catalogue). Rollout `0.0.31→0.0.32` (20 dépôts) + `0.0.29→0.0.32` (bakery/flow/jhipster).
+:epic_actif: aucun
+:epic_suivant: bump conventions dans `workspace-bom` (10 contrats en `0.0.31` + catalogue `conventions-plugin=0.0.29`) → release BOM `0.0.229` ; CI `graphify` pré-existante rouge (CC `ScanWorkspaceTask`).
+
+== Session 073 — BOM-PROPAGATION : capteur + actuator (2026-12-15)
+
+* `reportOutdatedWorkspaceBom` (capteur, opt-in, offline-safe) et
+  `bumpWorkspaceBomConsumers` (actuator, dry-run, jamais git) dans le plugin
+  indépendant — **pas** de `buildSrc`. Domaine pur `WorkspaceBomPin` /
+  `WorkspaceBomPropagation` + tests.
+* Release `0.0.32` : CI `49543252775`, Central bundle `84d0bc20`, Portal, tag `v0.0.32`.
+* Dogfood asciidoc (`14ad9e9`) : pin unique `0.0.227`, BOM+version dérivés ;
+  CI `49545397316`.
+* Rollout `0.0.31→0.0.32` (20 dépôts) + `0.0.29→0.0.32` (bakery/flow/jhipster) ;
+  429 transitoires rerun verts ; `graphify` pré-existant rouge.
+* Rapport `.agents/sessions/073-bom-propagation-sensor-actuator.adoc` + cadrage
+  `.agents/CADRAGE_EPIC_BOM_PROPAGATION.adoc`.
 
 == Session 072 — detekt 2.x + Configuration Cache / Isolated Projects
 

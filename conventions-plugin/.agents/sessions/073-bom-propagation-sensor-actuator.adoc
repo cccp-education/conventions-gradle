@@ -1,0 +1,69 @@
+= Session 073 — BOM-PROPAGATION : capteur + actuator
+:date: 2026-12-15
+:statut: ✅ TERMINÉ
+:duree: 1 session
+:epic: BOM-PROPAGATION
+
+== Objectif
+
+Faire qu'une mise à jour du BOM se propage aux consommateurs **sans pins dupliqués
+qui dérivent**, avec un capteur (détection) et un actuator (bump) dans le plugin
+indépendant `conventions-plugin` (jamais dans un `buildSrc`).
+
+== Livré
+
+. **Domaine pur** (source `main`) :
+   * `build/WorkspaceBomPin.kt` — `normalize`, `compare` (numérique par segment,
+     segment manquant = `0`), `isOutdated`, `latestFromMetadata` (`<release>` sinon
+     max `<version>`).
+   * `build/WorkspaceBomPropagation.kt` — `rewrite(content, version)` : no-op
+     byte-identique si déjà à jour, signale les consommateurs non migrés.
+. **Tâches** :
+   * `build/WorkspaceBomUpgradeCheckTask.kt` → `reportOutdatedWorkspaceBom`
+     (opt-in `-PworkspaceBom.checkRemote=true`, strict `-PworkspaceBom.strict=true`,
+     offline-safe, **jamais** dans `check`).
+   * `build/WorkspaceBomPropagateTask.kt` → `bumpWorkspaceBomConsumers`
+     (opt-in `-PbumpConsumers.version`, `-PbumpConsumers.root`, dry-run par défaut
+     `-PbumpConsumers.apply=true`, **ne lance jamais git**).
+. **Registre** : appelées à côté de `ChannelVerificationTask.register` dans les
+   8 plugins de conventions (idempotent).
+. **Tests purs** : `WorkspaceBomPinTest` (6) + `WorkspaceBomPropagationTest` (5).
+5. **Release `0.0.32`** — CI verte `49543252775` (fix compare `5908160` révélé par
+   CI rouge `49542289372`), **Central** bundle `84d0bc20-5c9b-4e78-94e7-741a41f0e6c4`
+   (POM `conventions-plugin 0.0.32` 200, metadata `<release> 0.0.32`), **Portal**
+   markers 200, tag `v0.0.32`.
+
+== Dogfood US-1 — asciidoc-kernel
+
+`asciidoc-kernel-plugin` : pin unique `workspaceCatalogVersion=0.0.227`,
+plateforme BOM (`ws.versions.workspace.bom`) + version (`ws.versions.asciidoc.kernel`,
+override `-Pversion`) **dérivées**. BOM résolu `0.0.227`, version `0.1.5` ; CI
+verte `49545397316`. Le changement de POM (BOM `0.0.178 → 0.0.227`) prendra effet
+à la prochaine release de l'artefact (`0.1.6`).
+
+== Rollout `0.0.32`
+
+* **20 dépôts** `0.0.31 → 0.0.32` (23 fichiers `.kts`) : academy, api-key-pool,
+  asciidoc, bureau, capsule, codebase, codex, container-provision, conventions,
+  dashboard, document, graphify, hyperframes, image, planner, plantuml, readme,
+  review, slider, video-kernel.
+* **3 stragglers** `0.0.29 → 0.0.32` : bakery, flow, jhipster.
+* CI : 18 vertes (dont capsule Test+Full Tests, slider, bakery, jhipster après
+  rerun des 429 transitoires). `graphify` **rouge pré-existant** (CC
+  `ScanWorkspaceTask`, déjà rouge sur l'adoption `0.0.31` sur `2117851`/`ec8762d`).
+  Sans CI : bureau, container-provision, image, review.
+* **Incident** : push en rafale → HTTP 429 CDN sur 3 runs ; reruns verts.
+  Leçon : espacer les push d'un rollout.
+
+== Deferred
+
+* **`workspace-bom`** : 10 contrats N0 en `0.0.31` + catalogue
+  `conventions-plugin = 0.0.29`. Nécessite une release BOM (`0.0.229`) → session
+  workspace-bom dédiée (couplage catalogue↔release).
+
+== Preuves
+
+* conventions CI `49543252775` ✅ ; Central POM/metadata 200 ; Portal 200 ; tag `v0.0.32`.
+* asciidoc CI `49545397316` ✅ ; BOM résolu `0.0.227`.
+* `bumpWorkspaceBomConsumers` dogfoodé (consommateur jetable `includeBuild`),
+  dry-run : `WOULD BUMP bakery…/gradle.properties -> 0.0.227`.
