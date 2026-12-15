@@ -1240,7 +1240,7 @@ actuator `bumpWorkspaceBomConsumers` (dry-run, jamais git), dans le plugin indé
 `84d0bc20`, Portal, tag `v0.0.32`). Dogfood asciidoc : pin unique `0.0.227`, BOM+version
 dérivés (`14ad9e9`, CI `49545397316`). Rollout `0.0.31→0.0.32` (20 dépôts) +
 `0.0.29→0.0.32` (bakery/flow/jhipster) ; 429 CDN transitoires rerun verts ; `graphify`
-pré-existant rouge (CC `ScanWorkspaceTask`). Reste : `workspace-bom` (10 contrats +
-catalogue `0.0.29`) → release BOM `0.0.229`. Rapport
+pré-existant rouge (CC `ScanWorkspaceTask`). **`workspace-bom` `0.0.229`** publié
+(10 contrats + catalogue conventions `0.0.32`, Central bundle `fb26ae19`, repo1 200). Rapport
 `.agents/sessions/073-bom-propagation-sensor-actuator.adoc` + cadrage
 `.agents/CADRAGE_EPIC_BOM_PROPAGATION.adoc`.

@@ -55,11 +55,12 @@ verte `49545397316`. Le changement de POM (BOM `0.0.178 → 0.0.227`) prendra ef
 * **Incident** : push en rafale → HTTP 429 CDN sur 3 runs ; reruns verts.
   Leçon : espacer les push d'un rollout.
 
-== Deferred
+== Suivi — workspace-bom ✅ fait
 
-* **`workspace-bom`** : 10 contrats N0 en `0.0.31` + catalogue
-  `conventions-plugin = 0.0.29`. Nécessite une release BOM (`0.0.229`) → session
-  workspace-bom dédiée (couplage catalogue↔release).
+* **`workspace-bom`** : 10 contrats N0 `0.0.31 → 0.0.32`, catalogue
+  `conventions-plugin 0.0.29 → 0.0.32`, release **BOM/catalogue `0.0.229`**
+  (commit `db36a64`, CI `49559459416`, Central bundle `fb26ae19`, propagation
+  repo1 POM/catalogue 200, metadata `<release> 0.0.229`).
 
 == Preuves
 

@@ -67,8 +67,9 @@ retries de `setup-gradle`.
 
 == Reste (suivi)
 
-* **`workspace-bom`** : 10 contrats N0 épinglent encore `0.0.31`, et le catalogue
-  déclare `conventions-plugin = 0.0.29`. Le bump exige une **release BOM** dédiée
-  (`0.0.229`) — laissé à une session workspace-bom (couplage catalogue↔release).
+* **`workspace-bom`** ✅ : 10 contrats N0 `0.0.31 → 0.0.32`, catalogue
+  `conventions-plugin 0.0.29 → 0.0.32`, release **BOM/catalogue `0.0.229`**
+  publiée (commit `db36a64`, CI `49559459416`, Central bundle `fb26ae19`,
+  propagation repo1 200).
 * Stragglers traités ; `graphify` reste rouge pour un motif **pré-existant**
   (Configuration Cache `ScanWorkspaceTask`, déjà rouge sur l'adoption `0.0.31`).

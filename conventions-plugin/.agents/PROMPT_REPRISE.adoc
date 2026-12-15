@@ -3,7 +3,7 @@
 :date: 2026-12-15
 :etat: ✅ S-073 — **EPIC BOM-PROPAGATION** : capteur `reportOutdatedWorkspaceBom` + actuator `bumpWorkspaceBomConsumers` dans le plugin indépendant (domaine pur + tests) ; release `0.0.32` (Central `84d0bc20` + Portal, tag `v0.0.32`). Dogfood asciidoc (BOM+version dérivés du catalogue). Rollout `0.0.31→0.0.32` (20 dépôts) + `0.0.29→0.0.32` (bakery/flow/jhipster).
 :epic_actif: aucun
-:epic_suivant: bump conventions dans `workspace-bom` (10 contrats en `0.0.31` + catalogue `conventions-plugin=0.0.29`) → release BOM `0.0.229` ; CI `graphify` pré-existante rouge (CC `ScanWorkspaceTask`).
+:epic_suivant: aucun ; `workspace-bom` `0.0.229` publié (conventions `0.0.32`, 10 contrats) ; CI `graphify` pré-existante rouge (CC `ScanWorkspaceTask`).
 
 == Session 073 — BOM-PROPAGATION : capteur + actuator (2026-12-15)
 
