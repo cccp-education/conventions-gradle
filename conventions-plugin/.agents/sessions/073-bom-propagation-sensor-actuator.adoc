@@ -49,8 +49,8 @@ verte `49545397316`. Le changement de POM (BOM `0.0.178 → 0.0.227`) prendra ef
   review, slider, video-kernel.
 * **3 stragglers** `0.0.29 → 0.0.32` : bakery, flow, jhipster.
 * CI : 18 vertes (dont capsule Test+Full Tests, slider, bakery, jhipster après
-  rerun des 429 transitoires). `graphify` **rouge pré-existant** (CC
-  `ScanWorkspaceTask`, déjà rouge sur l'adoption `0.0.31` sur `2117851`/`ec8762d`).
+  rerun des 429 transitoires). `graphify` **corrigé** en transverse : CC
+  `ScanWorkspaceTask` (champ `ObjectMapper`), commit `e1a0de2`, CI `49563447393`.
   Sans CI : bureau, container-provision, image, review.
 * **Incident** : push en rafale → HTTP 429 CDN sur 3 runs ; reruns verts.
   Leçon : espacer les push d'un rollout.
