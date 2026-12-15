@@ -17,6 +17,8 @@ open class FunctionalTestConventionsPlugin : Plugin<Project> {
         // GBL-014 / S-052 — every convention exposes the channel gate
         // (idempotent, so pairing it with another convention is harmless).
         ChannelVerificationTask.register(project)
+        WorkspaceBomUpgradeCheckTask.register(project)
+        WorkspaceBomPropagateTask.register(project)
 
         val extension = project.extensions.create(
             "functionalTestConventions",

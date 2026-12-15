@@ -73,6 +73,8 @@ class PublishingConventionsPlugin : Plugin<Project> {
         )
 
         ChannelVerificationTask.register(project)
+        WorkspaceBomUpgradeCheckTask.register(project)
+        WorkspaceBomPropagateTask.register(project)
         guardCentralOnlyTasks(project)
 
         project.afterEvaluate {

@@ -25,6 +25,8 @@ class LintConventionsPlugin : Plugin<Project> {
         // (a build applying `.publishing` and `.lint` gets exactly one task).
         // The `check` wiring keeps its transition rule (explicit `-Pchannel`).
         ChannelVerificationTask.register(project)
+        WorkspaceBomUpgradeCheckTask.register(project)
+        WorkspaceBomPropagateTask.register(project)
 
         // MEM-WARN-ZERO US-7 — static guard against build-script APIs deprecated
         // in Gradle 9.6 (Gradle 10 removes them). Scans the sibling Kotlin DSL

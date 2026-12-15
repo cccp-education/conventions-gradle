@@ -12,6 +12,8 @@ open class KoverConventionsPlugin : Plugin<Project> {
         // GBL-014 / S-052 — `.kover` alone (on a coverage job) must still expose
         // the channel gate.
         ChannelVerificationTask.register(project)
+        WorkspaceBomUpgradeCheckTask.register(project)
+        WorkspaceBomPropagateTask.register(project)
 
         val extension = project.extensions.create(
             "koverConventions",

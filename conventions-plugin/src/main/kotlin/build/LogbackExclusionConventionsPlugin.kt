@@ -20,6 +20,8 @@ open class LogbackExclusionConventionsPlugin : Plugin<Project> {
         // GBL-014 / S-052 — every convention exposes the channel gate
         // (idempotent, so pairing it with another convention is harmless).
         ChannelVerificationTask.register(project)
+        WorkspaceBomUpgradeCheckTask.register(project)
+        WorkspaceBomPropagateTask.register(project)
 
         project.configurations.configureEach { config ->
             if (config.name in EXCLUDED_CONFIGURATIONS) {

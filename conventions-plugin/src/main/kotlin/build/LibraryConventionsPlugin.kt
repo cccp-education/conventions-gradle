@@ -25,6 +25,8 @@ class LibraryConventionsPlugin : Plugin<Project> {
         // `.publishing`) but is often built with `.library` alone; the channel
         // gate must not depend on the publication convention being applied.
         ChannelVerificationTask.register(project)
+        WorkspaceBomUpgradeCheckTask.register(project)
+        WorkspaceBomPropagateTask.register(project)
 
         project.pluginManager.apply("java-library")
         project.pluginManager.apply("maven-publish")

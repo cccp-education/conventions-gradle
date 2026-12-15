@@ -11,6 +11,8 @@ class GradlePluginConventionsPlugin : Plugin<Project> {
         // GBL-014 / S-052 — a plugin build keeps its channel gate even when it
         // does not apply `.lint`/`.publishing`.
         ChannelVerificationTask.register(project)
+        WorkspaceBomUpgradeCheckTask.register(project)
+        WorkspaceBomPropagateTask.register(project)
 
         project.pluginManager.apply("java-gradle-plugin")
         project.pluginManager.apply("maven-publish")
