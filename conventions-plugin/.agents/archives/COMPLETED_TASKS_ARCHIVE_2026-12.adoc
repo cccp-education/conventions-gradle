@@ -189,3 +189,11 @@ Surveillance adoption `0.0.27` ; suivi Portal `education.cccp.*`.
 * Compatibilité Portal CC/IP `true` ; CC + IP activés sur tous les boroughs.
 * Tâches de vérification rendues CC-safe ; releases `0.0.30` + `0.0.31` ; rollout 0.0.29→0.0.31.
 * Rapport `.agents/sessions/072-detekt-2-cc-ip.adoc`.
+
+== Session 073 — 2026-12-15 — BOM-PROPAGATION (capteur + actuator)
+
+* Capteur `reportOutdatedWorkspaceBom` + actuator `bumpWorkspaceBomConsumers` dans le plugin indépendant (domaine pur `WorkspaceBomPin`/`WorkspaceBomPropagation`, 11 unit) — pas de `buildSrc`.
+* Release `0.0.32` (Central bundle `84d0bc20` + Portal, tag `v0.0.32`) ; CI verte `49543252775`.
+* Dogfood asciidoc (pin unique + dérivation) ; rollout `0.0.31→0.0.32` (20 dépôts) + `0.0.29→0.0.32` (bakery/flow/jhipster) ; `graphify` CC corrigé.
+* Catalogue MEMPHIS `0.0.229` (10 contrats + `conventions-plugin 0.0.32`).
+* Rapport `.agents/sessions/073-bom-propagation-sensor-actuator.adoc`.

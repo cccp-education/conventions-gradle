@@ -468,3 +468,13 @@ CI du commit poussé.
 
 **Preuve** : `help` + `ktlintKotlinScriptCheck` en local (Local = Build) ;
 CI conventions verte `46752069914` (compiles ×3, UT, FT, BDD).
+
+== Session 073 — BOM-PROPAGATION (capteur + actuator)
+
+**Tests unitaires (domaine pur)** : 11 tests
+- `WorkspaceBomPinTest` (6) : `normalize` (préfixe `v`), `compare` (numérique par segment, `0.1 == 0.1.0`), `isOutdated`, `latestFromMetadata` (`<release>`, max `<version>`, `null`).
+- `WorkspaceBomPropagationTest` (5) : rewrite stale, no-op byte-identique, espaces préservés, non-migré détecté, ni pin ni littéral.
+
+**Tâches** (opt-in, hors `check`) : `reportOutdatedWorkspaceBom` (capteur, offline-safe), `bumpWorkspaceBomConsumers` (actuator dry-run, jamais git) — dogfood dry-run sur `foundry/public`.
+
+**Preuve** : CI `49543252775` verte après fix `compare` (`5908160`).
