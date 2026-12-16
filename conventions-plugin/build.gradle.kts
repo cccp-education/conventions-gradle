@@ -226,6 +226,13 @@ gradlePlugin {
             implementationClass = "build.CucumberConventionsPlugin"
             tags = listOf("cccp", "conventions", "cucumber", "bdd")
         }
+        register("smoke") {
+            id = "education.cccp.build.smoke"
+            displayName = "Deliverable Smoke Conventions"
+            description = "Registers the deliverable smoke: smokeTest (@Tag, never in check), writeSmokeReport (build/smoke/report.json, written even on failure), verifySmokeCoverage (declared deliverable must have a tagged test)"
+            implementationClass = "build.SmokeConventionsPlugin"
+            tags = listOf("cccp", "conventions", "smoke", "deliverable")
+        }
         register("library") {
             id = "education.cccp.build.library"
             displayName = "Library Conventions"
