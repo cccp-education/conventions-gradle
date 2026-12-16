@@ -227,3 +227,14 @@ tâches de cadrage évite qu'elles réapparaissent comme « à faire ».
 === Motif
 US-1 de GBL-017 livrée (logique N0, donnée au workspace) et premier incrément de
 CNV-20 livré ; l'archivage évite qu'ils réapparaissent comme « à faire ».
+
+== Session 077 — 2026-12-16 — release `0.0.35` + pilote CNV-20
+
+=== Fait
+* `conventions-plugin 0.0.35` publié (Central `0b5c0594`, Portal, tag `v0.0.35`).
+* Adoption pilote `verifyPublishedPin` par codex (`f49c89a`, `25e75b1`), CI verte.
+* `printNextVersion` publié (read-only).
+
+=== Motif
+Premier incrément de CNV-20 servi et consommé ; l'archivage évite qu'il
+réapparaisse comme « à faire ».

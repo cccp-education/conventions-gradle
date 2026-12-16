@@ -1,0 +1,37 @@
+= Session 077 — Release `conventions-plugin 0.0.35` (CNV-20 US-1/US-3)
+:session: 077
+:date: 2026-12-16
+:epic: CNV-20 V1 (US-1/US-3) — GBL-018
+:statut: ✅ publié et consommé (pilote codex)
+
+== Fait
+
+* Bump `0.0.34 → 0.0.35` (`build.gradle.kts`), `publishToMavenLocal` signé.
+* **Central** nmcp AUTOMATIC bundle `0b5c0594-9197-4ffc-84c1-71aa50c3a51f`,
+  **Portal** `publishPlugins` OK, tag annoté **`v0.0.35`**.
+* Propagation repo1 confirmée :
+  `education.cccp.build:conventions-plugin:0.0.35` **200** + marker 200.
+* Commit `6a766b2` (bump) poussé sur `main`.
+
+== Contenu servi par `0.0.35`
+
+* `verifyPublishedPin` (CNV-20 US-1, opt-in) : échoue sur tout littéral de version
+  périmé d'un artefact interne (coordonnée Central, coordonnée JitPack, shim
+  `useModule`, `id(...) version "x"`) ; la version attendue est **injectée** par le
+  consommateur.
+* `printNextVersion` (CNV-20 US-3, opt-in) : prochain patch du catalogue +
+  littéraux à toucher (lecture seule).
+
+== Preuves
+
+* repo1 200 (POM plugin + marker).
+* Consommé par `codex-gradle` : `PUBLISHED PIN OK: codex-plugin == 0.0.12`
+  (pilote, commit codex `f49c89a`), CI codex verte `49865547906`.
+
+== Reste
+
+* `CNV-20.2` (`verifyPublishedPom`) non commencée.
+* Rollout `0.0.35` sur les 23 dépôts (session dédiée) — seul codex est à `0.0.35`.
+* Adoption complète (supprimer la copie `*PluginPublicationTest` de codex) : la
+  garde générique couvre les littéraux, la copie couvre encore la dérivation de
+  version et le pin de plateforme — arbitrage à faire en US suivante.

@@ -1,5 +1,5 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 077
+:session: 078
 :date: 2026-12-16
 :max-lines: 70
-:etat: ✅ S-076 — convention `education.cccp.build.sources` (GBL-017-1, Kotlin, N0) livrée + release `0.0.34` (Central `844f8daa`, PUBLISHED, Portal, tag `v0.0.34`) + CNV-20 US-1 (`verifyPublishedPin`) et US-3 (`printNextVersion`) dans `main` (`760da95`) ; CI verte `49855183960`.
+:etat: ✅ S-077 — release `0.0.35` (CNV-20 US-1 `verifyPublishedPin` + US-3 `printNextVersion`) : Central `0b5c0594` PUBLISHED, Portal, tag `v0.0.35`, repo1 200 ; **adoptée par codex** (`PUBLISHED PIN OK`), CI codex verte `49865547906`.

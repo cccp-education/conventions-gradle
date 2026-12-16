@@ -1293,3 +1293,18 @@ Central/JitPack/`useModule`/plugin-id) et **US-3** `printNextVersion` (read-only
 `verifyPublishedPom` non commencée. Reste : release `0.0.35` + catalogue `0.0.234`,
 adoption pilote, rollout 23 dépôts. Rapport
 `.agents/sessions/076-sources-convention-cnv20.adoc`.
+
+== Session 077 — Release `0.0.35` (CNV-20 US-1/US-3) (2026-12-16)
+
+Bump `conventions-plugin 0.0.34 → 0.0.35` et publication : Central nmcp AUTOMATIC
+bundle `0b5c0594-9197-4ffc-84c1-71aa50c3a51f` PUBLISHED, Portal `publishPlugins` OK,
+tag annoté `v0.0.35` ; propagation repo1 200 (`education.cccp.build:conventions-plugin:0.0.35`
++ marker). Contenu : `verifyPublishedPin` (US-1, opt-in, version injectée, littéraux
+Central/JitPack/`useModule`/plugin-id périmés) et `printNextVersion` (US-3, read-only).
+**Adoption pilote codex** : pins `0.0.33 → 0.0.35`, `publishedPinArtifact =
+"codex-plugin"`, `publishedPinExpectedVersion = ws.versions.codex.plugin.get()`,
+`publishedPinPluginId = "education.cccp.codex"` ; `PUBLISHED PIN OK` en local ;
+premier CI rouge sur une règle ktlint réelle (`chain-method-continuation`) corrigé
+(`25e75b1`), CI codex verte `49865547906`. `CodexPluginPublicationTest` conservé
+(dérivation + platform pin non couverts par la garde générique). Rapport
+`.agents/sessions/077-release-0.0.35-cnv20.adoc`.
