@@ -478,3 +478,23 @@ CI conventions verte `46752069914` (compiles ×3, UT, FT, BDD).
 **Tâches** (opt-in, hors `check`) : `reportOutdatedWorkspaceBom` (capteur, offline-safe), `bumpWorkspaceBomConsumers` (actuator dry-run, jamais git) — dogfood dry-run sur `foundry/public`.
 
 **Preuve** : CI `49543252775` verte après fix `compare` (`5908160`).
+
+== Session 074 — GBL-019 US-1 (convention smoke)
+
+**Tests unitaires (domaine pur)** : 24 tests
+- `SmokeChecksFileTest` (9) : artifact/duration, commentaires, CRLF, ligne
+  malformée, verdict inconnu, clé inconnue, doublon d'artifact, durée non
+  numérique, contenu vide.
+- `SmokeReportTest` (9) : verdict dérivé (PASS/FAIL/vide), artifact vide rejeté,
+  ids dupliqués rejetés, id vide rejeté, JSON déterministe et trié, verdict et
+  versions présents, échappement `"`/`\`/`\n`.
+- `SmokeCoverageTest` (6) : tag simple, `@Tag(value = …)`, tag absent, autre tag,
+  source set vide, tag en commentaire non compté.
+
+**Functional tests (TestKit)** : 6 tests
+- `SmokeConventionsFunctionalTest` : tâches enregistrées et hors `check` ;
+  couverture sans test taggé → échec ; rapport PASS ; rapport **FAIL écrit quand
+  même** ; checks manquant → message actionnable ; checks malformé → échec.
+
+**Preuve** : `compile*` + `validatePlugins` + `assemble` VERTS (Local = Build) ;
+exécution et CI au push du commit `074`.

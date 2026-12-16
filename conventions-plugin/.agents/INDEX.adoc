@@ -5,6 +5,7 @@
 
 _Regles absolues_ : voir `AGENT.adoc` section "Regles Absolues"
 
+_Derniere mise a jour_ : 2026-12-16 — Session 074 — **GBL-019 US-1 : convention `education.cccp.build.smoke`** livrée (code livré, preuve CI en attente). `smokeTest` (`@Tag("smoke")`, **hors `check`**), `writeSmokeReport` (`build/smoke/report.json` écrit **même en échec**), `verifySmokeCoverage`, lifecycle `smoke`. Domaine pur `SmokeCheck`/`SmokeReport` (verdict dérivé, JSON déterministe)/`SmokeChecksFile` (TSV strict)/`SmokeCoverage` (scan local, commentaires masqués). RED prouvé par compilation (4 symboles), `compile*` + `validatePlugins` + `assemble` VERTS, CC stocké. Reste : CI du push, bump `0.0.33` + publication, pilotes `document`/`capsule`/`codex`. `PROMPT_REPRISE` opératoire = racine du plugin (`.agents/` = pointeur).
 _Derniere mise a jour_ : 2026-12-15 — Session 073 — **EPIC BOM-PROPAGATION** : capteur `reportOutdatedWorkspaceBom` + actuator `bumpWorkspaceBomConsumers` dans le plugin indépendant (domaine pur + tests) ; release `0.0.32` (Central `84d0bc20` + Portal, tag `v0.0.32`) ; rollout `0.0.31→0.0.32` (20 dépôts) + `0.0.29→0.0.32` (bakery/flow/jhipster). Rapport `.agents/sessions/073-bom-propagation-sensor-actuator.adoc`._
 _Derniere mise a jour_ : 2026-12-13 — Session 072 — **detekt 2.x + Configuration Cache/Isolated Projects activés** : `dev.detekt:2.0.0-alpha.8`, compatibilité Portal `configurationCache=true`/`isolatedProjects=true` par défaut, CC+IP posés sur tous les boroughs ; tâches de vérification rendues CC-safe ; releases `0.0.30`/`0.0.31` ; rollout 0.0.29→0.0.31 (36 fichiers / 23 dépôts). Rapport `.agents/sessions/072-detekt-2-cc-ip.adoc`._
 
@@ -422,6 +423,14 @@ _Toute modification du code source du plugin DOIT etre suivie de `./gradlew -q p
 
 |===
 | EPIC | Description | Statut | Priorite
+| CNV-20 | **Factorisation des gardes de gouvernance (GBL-018)** — `*PluginPublicationTest` ≥ 8 copies, POM ≥ 2, bloc `settings.gradle.kts` 57, shards Cucumber 5, dérivation de version ; **logique en N0, donnée au borough** (`D5-RACE`) ; V1 maintenant (`verifyPublishedPin`, `verifyPublishedPom`, `printNextVersion`), V2 après GBL-017 (`verifyBumpMatchesSurface`, `CucumberShardPartition`, `workspaceVersion`, settings plugin), V3 verrou | CADRÉ (S-071, 8 US ≈ 22 pts) | P0 (V1)
+| CNV-20.1 | `verifyPublishedPin` (extension DSL, version publiée injectée) | À FAIRE (V1) | P0
+| CNV-20.2 | `verifyPublishedPom` (`dependencyManagement` → `workspace-bom`) | À FAIRE (V1) | P0
+| CNV-20.3 | `printNextVersion`/`nextVersion` (lecture seule) | À FAIRE (V1) | P1
+| CNV-20.4 | `verifyBumpMatchesSurface` + `surface.txt` | À FAIRE (V2, après GBL-017) | P1
+| CNV-20.5 | `CucumberShardPartition` + `verifyShardCoverage` | À FAIRE (V2) | P1
+| CNV-20.6 | Settings plugin `education.cccp.build.workspace` | À FAIRE (V2) | P1
+| CNV-20.7 | Verrou anti-régression + surcoût `check` | À FAIRE (V3) | P2
 | CNV-0 | Bootstrap gouvernance — .agents/, AGENT.adoc, INDEX.adoc, BACKLOG, code review globale | ✅ TERMINE | P0
 | CNV-1 | `cccp.build.gradle-plugin` — java-gradle-plugin + kotlin-jvm + test JUnit + withSourcesJar | ✅ TERMINE | P0
 | CNV-2 | `cccp.build.publishing` — POM Maven Central + signing conditionnel + relocation | ✅ TERMINE | P0

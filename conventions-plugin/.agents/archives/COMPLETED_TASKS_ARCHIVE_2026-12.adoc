@@ -197,3 +197,20 @@ Surveillance adoption `0.0.27` ; suivi Portal `education.cccp.*`.
 * Dogfood asciidoc (pin unique + dérivation) ; rollout `0.0.31→0.0.32` (20 dépôts) + `0.0.29→0.0.32` (bakery/flow/jhipster) ; `graphify` CC corrigé.
 * Catalogue MEMPHIS `0.0.229` (10 contrats + `conventions-plugin 0.0.32`).
 * Rapport `.agents/sessions/073-bom-propagation-sensor-actuator.adoc`.
+
+== Session 074 — 2026-12-16 — cadrages GBL-019-0 et CNV-20.0
+
+=== Fait
+* **GBL-019-0** (cadrage racine `CADRAGE_EPIC_GBL_019_SMOKE_LIVRABLE.adoc`) : la
+  boucle s'arrête au build ; `USAGE` et `SIGNAL` manquent. 6 incidents « CI vert,
+  livrable cassé » mesurés. 9 décisions, propriétés par borough, anti-faux-vert,
+  KPIs, risques.
+* **CNV-20.0** (`.agents/CADRAGE_EPIC_CNV_20_GUARD_FACTORISATION.adoc`) :
+  factorisation des gardes de gouvernance ; mesure (pin ≥ 8 copies, POM ≥ 2,
+  settings 57, shards Cucumber 5) ; principe logique N0 / donnée au borough ;
+  vagues V1 (maintenant) / V2 (après GBL-017-2b/3) / V3.
+* Session 074 : US-1 de GBL-019 livrée en code (preuve CI en attente).
+
+=== Motif
+Les deux EPICs sont cadrés et le premier incrément est livré ; l'archivage des
+tâches de cadrage évite qu'elles réapparaissent comme « à faire ».

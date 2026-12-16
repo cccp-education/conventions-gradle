@@ -1,0 +1,72 @@
+= Session 074 — GBL-019 US-1 : convention « smoke de livrable »
+:session: 074
+:date: 2026-12-16
+:epic: GBL-019 (owner MEMPHIS) — US-1 hébergée par conventions-gradle
+:statut: 🟡 code livré, preuve CI en attente
+
+== Contexte
+
+Demande pilote : après avoir cadré GBL-017 (boucle de dev découplée de la
+publication), une prise de distance a révélé que la boucle s'arrête au build :
+les étages **USAGE** et **SIGNAL** n'existent pas. Six incidents « CI vert,
+livrable cassé » sont documentés (S-220, S-100, S-031, S-272, CAP-AUDIO/CAP-MP4,
+`plan.json` jamais exécuté). EPIC **GBL-019** cadré, owner MEMPHIS
+(`MEM-SMOKE-LIVRABLE`), US-1 (la mécanique) hébergée par `conventions-gradle`.
+
+== Fait
+
+Nouvelle convention `education.cccp.build.smoke` :
+
+* `SmokeCheck` — une propriété assertée (`id`, `passed`, `detail`), id non vide.
+* `SmokeReport` — verdict **dérivé** (liste vide = `FAIL`), ids uniques,
+  `toJson()` **déterministe** (tri des checks et des versions, échappement,
+  aucun horodatage) + `versions{conventions, …}`.
+* `SmokeChecksFile` — parseur TSV **strict** (`artifact=`, `durationMs=`,
+  `PASS|FAIL<TAB>id<TAB>detail`) ; ligne malformée, verdict inconnu, clé inconnue,
+  doublon → **erreur**, jamais ignorée ; CRLF toléré.
+* `SmokeCoverage` — scan **local** du projet, commentaires masqués (un `@Tag`
+  en commentaire ne satisfait pas la garde) ; supporte `@Tag("smoke")` et
+  `@Tag(value = "smoke")`.
+* `SmokeConventionsExtension` — `deliverable`, `tag`, `sourceSetName`,
+  `checksFile`, `reportFile`, `coverageSources`.
+* `WriteSmokeReportTask` — écrit `build/smoke/report.json` **avant** d'échouer ;
+  `@InputFiles` tolérant (leçon S-221 : un `@InputFile` inconditionnel échoue en
+  validation) ; jamais UP-TO-DATE, jamais cachable (un `FAIL` antérieur ne doit
+  pas être sauté).
+* `VerifySmokeCoverageTask` — échec actionnable si le livrable déclaré n'a aucun
+  test taggé.
+* `SmokeConventionsPlugin` — `smokeTest` (`includeTags`, **hors `check`**),
+  `writeSmokeReport`, lifecycle `smoke`, `verifySmokeCoverage` (câblée à `check`
+  seulement si `deliverable` est déclaré) ; applique la convention
+  `.functional-test` (idempotent, par classe).
+
+== Preuves (Local = Build, Tests = CI)
+
+* **RED prouvé par compilation** : `compileTestKotlin` échoue sur
+  `Unresolved reference 'SmokeChecksFile'`, `'SmokeReport'`, `'SmokeCheck'`,
+  `'SmokeCoverage'`.
+* **GREEN** : `compileKotlin compileTestKotlin compileFunctionalTestKotlin` VERT.
+* `validatePlugins` + `assemble` VERTS ; Configuration Cache **stocké**.
+* Descripteur `META-INF/gradle-plugins/education.cccp.build.smoke.properties`
+  généré.
+* Tests ajoutés (exécution CI) : `SmokeChecksFileTest` (9), `SmokeReportTest` (9),
+  `SmokeCoverageTest` (6), `SmokeConventionsFunctionalTest` (6).
+
+== Décisions de mise en œuvre
+
+* **Aucune nouvelle source set** : le smoke est un test `@Tag("smoke")` dans
+  `functionalTest`, exclu de `functionalTest`/`check` et exécuté par `smokeTest`
+  (patron `unitOllama` S-279).
+* **Aucun partage de classe plugin→test** : le test écrit un TSV, la tâche le
+  parse (le test n'a pas le plugin sur son classpath de compilation).
+* **Rapport en échec** : `writeSmokeReport` écrit puis jette ; un smoke muet est
+  inutile (D7 du cadrage).
+* **Garde locale** : `verifySmokeCoverage` ne lit que le projet courant
+  (leçon D5-RACE).
+
+== Reste
+
+* CI du push (job `Test` : 24 tests) — preuve de validité.
+* Bump `0.0.33` (nouvel id de plugin = changement de surface) + publication
+  Central/Portal + catalogue MEMPHIS + rollout.
+* Pilotes `document` / `capsule` / `codex` (US-2/3/4) après `0.0.33` publié.

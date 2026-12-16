@@ -1244,3 +1244,20 @@ corrigé (CC `ScanWorkspaceTask`, `e1a0de2`, CI `49563447393`). **`workspace-bom
 (10 contrats + catalogue conventions `0.0.32`, Central bundle `fb26ae19`, repo1 200). Rapport
 `.agents/sessions/073-bom-propagation-sensor-actuator.adoc` + cadrage
 `.agents/CADRAGE_EPIC_BOM_PROPAGATION.adoc`.
+
+== Session 074 — GBL-019 US-1 : convention « smoke de livrable » (2026-12-16)
+
+Nouvelle convention `education.cccp.build.smoke` : `smokeTest` (`@Tag("smoke")`,
+exclu de `functionalTest`/`check`, patron `unitOllama` S-279), `writeSmokeReport`
+(`build/smoke/report.json`, écrit **avant** l'échec, `@InputFiles` tolérant
+S-221, jamais UP-TO-DATE), `verifySmokeCoverage` (le livrable déclaré doit avoir
+un test taggé ; scan local, commentaires masqués), lifecycle `smoke`. Domaine pur
+`SmokeCheck` / `SmokeReport` (verdict **dérivé**, ids uniques, JSON déterministe)
+/ `SmokeChecksFile` (TSV strict : ligne malformée = erreur) / `SmokeCoverage`.
+RED prouvé par compilation (`Unresolved reference` ×4) ; `compileKotlin`
+`compileTestKotlin` `compileFunctionalTestKotlin` VERT ; `validatePlugins` +
+`assemble` VERTS (CC stocké) ; descripteur `education.cccp.build.smoke` généré.
+Tests (CI) : 9 + 9 + 6 unitaires, 6 TestKit. Aucun partage de classe plugin→test
+(le test écrit un TSV). Reste : CI du push, bump `0.0.33`, pilotes
+`document`/`capsule`/`codex`. Rapport
+`.agents/sessions/074-gbl-019-us1-smoke-convention.adoc`.

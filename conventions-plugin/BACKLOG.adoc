@@ -5,6 +5,7 @@
 :icons: font
 :sectnums:
 
+_Derniere mise a jour_ : 2026-12-16 — **EPIC `CNV-20` CADRÉ (GBL-018, factorisation des gardes de gouvernance)** : les gardes de release sont recopiées par borough (`*PluginPublicationTest` ≥ 8, caractérisation de POM ≥ 2, bloc `settings.gradle.kts` 57, `CucumberShard*CoverageTest` 5, dérivation de version). Principe **logique en N0, donnée au borough** (jamais de lecture d'un dépôt voisin, `D5-RACE` S-029). V1 *maintenant* (`verifyPublishedPin`, `verifyPublishedPom`, `printNextVersion`, 9 pts) ; V2 *après GBL-017-2/3* (surface, `CucumberShardPartition`, `workspaceVersion`, settings plugin `build.workspace`, 11 pts) ; V3 verrou (2 pts). 8 US ≈ 22 pts. Distinct de `CNV-19` (lignes de build ; `US-19.6` CADUQUE au ROI). Cadrage `.agents/CADRAGE_EPIC_CNV_20_GUARD_FACTORISATION.adoc`. Amendement `GBL-017` D13.
 _Derniere mise a jour_ : 2026-12-11 — S-070 ✅ **release `0.0.27`** (garde compatibilité `publishPlugins`) + rollout 36 fichiers / 23 dépôts + catalogue MEMPHIS `0.0.175`. Antérieur : S-066 ✅ CNV-19 CLOS ; S-058 ✅ CNV-18 TERMINÉ.
 
 '''
@@ -958,7 +959,7 @@ _Audit S-059 : 33 builds `foundry/public` = **6 750 l.**, dont **~1 200 l.
 | CNV-19.2 | Adoption runners Cucumber (codex 11, academy 10, workspace-bom 5) | 5 | 🟡 S-059/060 (codex ✅ −167 l., academy ✅ −154 l. ; workspace-bom → 19.2b)
 | CNV-19.3 | Purge `compatibility {}` redondants (plantuml `true` via extension) | 2 | ✅ S-059/060 (12/12)
 | CNV-19.4 | `pomName`/`pomDescription` + défaut `website`/`vcsUrl` | 3 | ✅ S-060/061 + 19.4b (14/18 + 4 migrés + 2 exceptions)
-| CNV-19.4b | Adoption de la convention par TOUS les builds de plugin | 3 | ✅ S-063/064 (4/6 + 2 exceptions) |
+| CNV-19.4b | Adoption de la convention par TOUS les builds de plugin | 3 | ✅ S-063/064 (4/6 + 2 exceptions)
 | CNV-19.5 | Purge `repositories {}` / config `Test` / `signing` | 3 | ✅ S-062/065
 | CNV-19.6 | Garde anti-régression | 2 | ✅ CADUQUE (S-066)
 |===
@@ -968,6 +969,149 @@ _Audit S-059 : 33 builds `foundry/public` = **6 750 l.**, dont **~1 200 l.
 `gradlePlugin.plugins` (id/implementationClass/displayName/description/tags),
 `dependencies`, extensions DSL métier, `node`, `asciidoctor`, `playwright`,
 seuils Kover spécifiques.
+
+'''
+
+== 🟡 CADRÉ — CNV-20 : factorisation des gardes de gouvernance (GBL-018)
+
+_Déclencheur (2026-12-16)_ : découvert au cadrage de `GBL-017` (boucle de dev
+découplée de la publication). La même logique de garde est **recopiée** dans
+presque chaque build ; chaque session de bump doit corriger N copies.
+
+_Mesure_ : `*PluginPublicationTest` **≥ 8** (codex, bakery, graphify, codebase,
+plantuml, planner, readme, capsule) ; caractérisation de POM **≥ 2** (codebase,
+capsule) + `PomMetadataHygiene` ; bloc `settings.gradle.kts` (pluginManagement,
+canal, catalogue `from(files)`, nmcp `?: ""`) **57** ; partition + garde de
+shards Cucumber **5** ; dérivation de version (tous les N2) ; garde de surface à
+naître.
+
+_Principe_ : **logique en N0, donnée au borough**. La version publiée est
+**injectée** par Gradle, jamais lue dans un dépôt voisin (`D5-RACE`, graphify
+S-029). Une garde N0 ne lit jamais le working tree d'un autre dépôt.
+
+_Distinction `CNV-19`_ : `CNV-19` réduisait les **lignes de build** et son
+`US-19.6` « garde d'hygiène » a été **CADUQUE au ROI** (S-066). Ici, chaque garde
+remplace une copie **qui existe déjà et échoue** (pin drift, POM périmé).
+
+_Vagues_ : **V1 maintenant** (aucune API de build modifiée, la convention ajoute
+une tâche) ; **V2 après `GBL-017-2b/3`** (aujourd'hui chaque extraction coûte une
+release + repin ×26 — rollout `0.0.27` = 36 fichiers / 23 dépôts, S-070 ; la
+substitution par source rend l'extraction gratuite) ; **V3 verrou**.
+
+[cols="1,5,1,2", options="header"]
+|===
+| US | Contenu | Pts | Vague
+
+| CNV-20.0
+| Audit + cadrage (inventaire, split logique/donnée, vagues, pièges)
+| 1
+| V0 ✅ (2026-12-16)
+
+| CNV-20.1
+| `verifyPublishedPin` : extension DSL (alias, marker, coordonnées), version
+  publiée injectée par Gradle, UT + TestKit, RED prouvé par la copie remplacée
+| 3
+| V1
+
+| CNV-20.2
+| `verifyPublishedPom` : assertion `dependencyManagement` → `workspace-bom`,
+  coordonnées, marker ; UT + FT (POM réel)
+| 3
+| V1
+
+| CNV-20.3
+| `printNextVersion`/`nextVersion` (lecture seule) : prochaine version + pins à
+  réaligner, intégré à la procédure de clôture
+| 2
+| V1
+
+| CNV-20.4
+| `verifyBumpMatchesSurface` + `surface.txt` (consomme GBL-017-4)
+| 3
+| V2
+
+| CNV-20.5
+| `CucumberShardPartition` + `verifyShardCoverage`
+| 3
+| V2
+
+| CNV-20.6
+| Settings plugin `education.cccp.build.workspace` ; pilote 2 dépôts ; amorçage
+  par shim `useModule`
+| 5
+| V2
+
+| CNV-20.7
+| Verrou anti-régression + mesure du surcoût `check` (cible ≤ +5 s)
+| 2
+| V3
+|===
+
+*Total* : 8 US, **≈ 22 pts** (V1 = 9, V2 = 11, V3 = 2).
+
+*Pièges* : `conventions` est **publié** (stabilité d'API, TestKit, Kover,
+markers) ; une tâche ajoutée s'exécute sur **tous** les `check` ; la **donnée
+reste au borough** ; le shim `useModule` est l'amorçage obligatoire du settings
+plugin ; **V2 conditionnée** par `GBL-017` (sinon release + repin ×26 par US).
+
+*KPIs* : garde de pin ≥ 8 → **1** ; POM ≥ 2 → **1** ; settings 57 → **≤ 5** ;
+pin drift / session → **0** ; surcoût `check` ≤ +5 s.
+
+*Relation `GBL-017`* : **D13** — aucune garde ad-hoc dans le parapluie ; les
+gardes *par artefact* deviennent des capacités de `conventions` (CNV-20), celles
+du settings généré restent dans le parapluie, celles de la donnée du workspace
+dans `workspace-bom`.
+
+Cadrage : `.agents/CADRAGE_EPIC_CNV_20_GUARD_FACTORISATION.adoc`.
+
+== 🟡 GBL-019 US-1 — tâche `smokeTest` (smoke de livrable)
+
+_US hébergée (EPIC global `GBL-019`, owner MEMPHIS `MEM-SMOKE-LIVRABLE`). Cadrage
+racine : `CADRAGE_EPIC_GBL_019_SMOKE_LIVRABLE.adoc`. Même principe que `CNV-20` :
+**mécanique en N0, assertion au borough**._
+
+*Contexte* : le CI prouve « rien n'est cassé », pas « ça produit » — six incidents
+documentés de « vert mais cassé » (S-220 `generateCompositeContext` jamais
+exécuté, S-031 HyperFrames 1 s, S-272 `pages` absent, `NoOp` processors validant
+le câblage, `plan.json` jamais exécuté).
+
+*Livrable* :
+
+* tâche `smokeTest` — `includeTags("smoke")`, **exclue** de `functionalTest` et de
+  `check` (patron `unitOllama` S-279) ; jamais de smoke dans `check` avant la
+  promotion (US-7 de GBL-019) ;
+* domaine pur `SmokeReport` + `DeliverableCheck` (`fun interface`) — la convention
+  fournit la mécanique, le borough fournit l'assertion (propriété d'usage) ;
+* écrivain `build/smoke/report.json` — **écrit même en échec** ; contient
+  `artifact`, `checks[]`, `verdict`, `durationMs`, `versions{lockSha, plugin}` ;
+* garde `verifySmokeCoverage` — tout borough déclarant un livrable doit avoir
+  ≥ 1 test `@Tag("smoke")` ; l'oubli devient une erreur de build. Câblée à
+  `check` et exposée à `workspaceGuards` (GBL-017).
+
+*Interdits* : `assumeTrue` de complaisance (un smoke qui ne peut pas tourner
+échoue avec une raison actionnable, ou est hors périmètre déclaré) ; assertion
+« le fichier existe » ; LLM réel ou réseau.
+
+**US-1 = 4 pts, bloquante** pour les pilotes `document` / `capsule` / `codex`.
+
+_État (code livré, preuve CI en attente)_ :
+
+* **RED prouvé par compilation** : `compileTestKotlin` échoue sur les symboles
+  absents (`Unresolved reference 'SmokeChecksFile'`, `'SmokeReport'`,
+  `'SmokeCheck'`, `'SmokeCoverage'`).
+* **GREEN** : `compileKotlin compileTestKotlin compileFunctionalTestKotlin`
+  VERT ; `validatePlugins` + `assemble` VERTS (Configuration Cache stocké).
+* Livré en `src/main/kotlin/build` : `SmokeCheck`, `SmokeReport` (verdict dérivé,
+  JSON déterministe, ids uniques), `SmokeChecksFile` (parseur strict TSV),
+  `SmokeCoverage` (scan local, commentaires masqués), `SmokeConventionsExtension`,
+  `WriteSmokeReportTask` (rapport écrit **avant** l'échec, `@InputFiles`
+  tolérant), `VerifySmokeCoverageTask`, `SmokeConventionsPlugin`.
+* Tests : `SmokeChecksFileTest` (9), `SmokeReportTest` (9), `SmokeCoverageTest`
+  (6), `SmokeConventionsFunctionalTest` (6) — **exécution = CI** (règle EAGER).
+* Descripteur `education.cccp.build.smoke` généré (`build/pluginDescriptors`).
+* **Reste** : bump `0.0.33` (nouvel id de plugin = changement de surface),
+  publication Central + Portal, catalogue MEMPHIS, rollout ; preuve CI du job
+  `Test`.
 
 '''
 
