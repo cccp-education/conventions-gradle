@@ -498,3 +498,23 @@ CI conventions verte `46752069914` (compiles ×3, UT, FT, BDD).
 
 **Preuve** : `compile*` + `validatePlugins` + `assemble` VERTS (Local = Build) ;
 exécution et CI au push du commit `074`.
+
+== Session 076 — convention `sources` + CNV-20 US-1/US-3
+
+**Tests unitaires** : 27 tests
+- `SourceManifestAuditTest` (17) : parse valide, `version` interdit, champ inconnu,
+  champ manquant, entrée dupliquée, layer/mode/repo/subdir invalides, alias hors
+  catalogue, alias interne manquant, extraction des alias, lock épinglé, ref de
+  branche refusée, entrée de lock inconnue, lock vide.
+- `PublishedPinAuditTest` (10) : littéraux conformes, coordonnée Central/JitPack
+  périmée, shim `useModule`, `id(...) version`, numéro de ligne, artefact absent,
+  `nextPatch` (avec/sans préfixe `v`, non numérique), `versionOf` (`[versions]` seul).
+
+**Functional tests (TestKit)** : 9 tests
+- `SourcesConventionsFunctionalTest` (5) : tâches enregistrées, manifeste + lock
+  cohérents, `version` interdit, ref de branche, alias interne manquant.
+- `PublishedPinConventionsFunctionalTest` (4) : tâche enregistrée, littéral
+  conforme, littéral périmé, `printNextVersion` (prochain patch + fichiers).
+
+**Preuve** : `compile*` + `validatePlugins` + `assemble` VERTS (Local = Build) ;
+CI conventions `49855183960` verte.

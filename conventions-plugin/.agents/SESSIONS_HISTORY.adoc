@@ -1274,3 +1274,22 @@ OK ; tag annoté `v0.0.33` + push `main`/tag ; commit `fb5477f`. CI
 JAR `conventions-plugin 0.0.33`. Rollout complet **non fait** (23 dépôts encore
 en `0.0.32`) : seuls les 3 pilotes GBL-019 ont été repinés. `CNV-20 V1` non
 commencé. Rapport `.agents/sessions/075-release-0.0.33-smoke.adoc`.
+
+== Session 076 — convention `sources` + CNV-20 US-1/US-3 (2026-12-16)
+
+Correction de cap pilote : pas de `buildSrc`, pas de Java. Le prototype Java
+(`buildSrc/src/main/java/sources`) est supprimé ; la logique est réécrite **en
+Kotlin** dans `conventions-gradle` (`education.cccp.build.sources`) et les données
+restent dans `workspace-bom` (`sources.yml`, `sources.lock.yml`) — doctrine GBL-018.
+Convention : `SourceManifest` (parseur strict d'un sous-ensemble YAML, `version`
+interdit dans une entrée), `SourceLock` (SHA/tag, jamais de branche),
+`SourceManifestAudit` (invariants + couverture bidirectionnelle du `[versions]`),
+`verifySourceManifest` + `verifySourceRefsPinned` câblés à `check` ; 17 unit +
+5 TestKit. Release **`0.0.34`** (Central `844f8daa…` PUBLISHED, Portal, tag
+`v0.0.34`) ; preuve consommateur dans `workspace-bom` (`SOURCES OK: 27`).
+CNV-20 V1 : **US-1** `verifyPublishedPin` (opt-in, version injectée ; littéraux
+Central/JitPack/`useModule`/plugin-id) et **US-3** `printNextVersion` (read-only) ;
+10 unit + 4 TestKit ; commit `760da95`, CI `49855183960` verte. US-2
+`verifyPublishedPom` non commencée. Reste : release `0.0.35` + catalogue `0.0.234`,
+adoption pilote, rollout 23 dépôts. Rapport
+`.agents/sessions/076-sources-convention-cnv20.adoc`.

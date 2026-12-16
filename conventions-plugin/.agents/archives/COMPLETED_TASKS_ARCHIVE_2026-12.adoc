@@ -214,3 +214,16 @@ Surveillance adoption `0.0.27` ; suivi Portal `education.cccp.*`.
 === Motif
 Les deux EPICs sont cadrés et le premier incrément est livré ; l'archivage des
 tâches de cadrage évite qu'elles réapparaissent comme « à faire ».
+
+== Session 076 — 2026-12-16 — convention `sources` (GBL-017-1) + CNV-20 US-1/US-3
+
+=== Fait
+* `education.cccp.build.sources` (Kotlin, N0) : `verifySourceManifest` +
+  `verifySourceRefsPinned`, câblés à `check` ; 17 unit + 5 TestKit.
+* Release `0.0.34` (Central `844f8daa`, Portal, tag `v0.0.34`).
+* CNV-20 US-1 `verifyPublishedPin` + US-3 `printNextVersion` (10 unit + 4 TestKit).
+* Correction pilote : aucun code dans `buildSrc`, aucun Java.
+
+=== Motif
+US-1 de GBL-017 livrée (logique N0, donnée au workspace) et premier incrément de
+CNV-20 livré ; l'archivage évite qu'ils réapparaissent comme « à faire ».

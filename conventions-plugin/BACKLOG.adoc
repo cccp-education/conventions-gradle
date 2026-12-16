@@ -1049,6 +1049,13 @@ substitution par source rend l'extraction gratuite) ; **V3 verrou**.
 
 *Total* : 8 US, **≈ 22 pts** (V1 = 9, V2 = 11, V3 = 2).
 
+_État (S-076)_ : **V1 partielle** — `CNV-20.0` ✅ (cadrage), `CNV-20.1`
+(`verifyPublishedPin`) et `CNV-20.3` (`printNextVersion`) **code livré** dans
+`main` (`760da95`, CI `49855183960`), **release `0.0.35` en attente** (le code est
+postérieur à `0.0.34`). `CNV-20.2` (`verifyPublishedPom`) non commencée. La
+preuve de factorisation exige l'adoption pilote (codex ou bakery) : supprimer la
+copie `*PluginPublicationTest` correspondante.
+
 *Pièges* : `conventions` est **publié** (stabilité d'API, TestKit, Kover,
 markers) ; une tâche ajoutée s'exécute sur **tous** les `check` ; la **donnée
 reste au borough** ; le shim `useModule` est l'amorçage obligatoire du settings

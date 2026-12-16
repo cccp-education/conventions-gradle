@@ -1,36 +1,5 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 076
+:session: 077
 :date: 2026-12-16
 :max-lines: 70
-:etat: ✅ S-075 — **release `conventions-plugin 0.0.33`** (convention `smoke` servie Central + Portal, tag `v0.0.33`, CI `49822732404` verte).
-:epic_actif: GBL-019 (3 pilotes repinés `0.0.33`) + CNV-20 (cadré, V1 non commencée)
-:epic_suivant: CNV-20 V1 (`verifyPublishedPin`/`verifyPublishedPom`/`printNextVersion`) → release `0.0.34` ; puis rollout `0.0.33` des 23 dépôts
-
-== Session 075 — Release `0.0.33` (2026-12-16)
-
-* `version = 0.0.33` ; compiles + `validatePlugins` + `assemble` +
-  `publishToMavenLocal` VERTS.
-* **Central** bundle `e03fcf6e-b753-46c2-8633-246f469fc859` (AUTOMATIC) ;
-  **Portal** `publishPlugins` OK ; tag `v0.0.33` ; commit `fb5477f`.
-* CI `49822732404` **verte** (4 min).
-* Propagation repo1 **200** : marker `education.cccp.build.smoke` 0.0.33,
-  POM + JAR `conventions-plugin 0.0.33`.
-* Constat : `0.0.32` ne servait pas le marker `smoke` → le bump était
-  obligatoire (pas cosmétique).
-* Rapport `.agents/sessions/075-release-0.0.33-smoke.adoc`.
-
-== Reste immédiat
-
-1. **CNV-20 V1** (`.agents/CADRAGE_EPIC_CNV_20_GUARD_FACTORISATION.adoc`) :
-   `verifyPublishedPin`, `verifyPublishedPom`, `printNextVersion` — RED prouvé
-   par compilation puis compile verte, **release `0.0.34`** (ne pas commencer
-   sans le temps de publier).
-2. **Rollout `0.0.33`** : 23 dépôts encore pinnés `0.0.32` (session dédiée) ;
-   seuls `document`, `capsule`, `codex` sont en `0.0.33` (pilotes GBL-019).
-
-== Règles dures
-
-* Local = Build, Tests = CI (aucun test local dans ce dépôt).
-* Aucun `git add -A` (arbre partagé) ; ne jamais commiter de secret.
-* `PROMPT_REPRISE` opératoire = ce fichier (racine du plugin) ;
-  `.agents/PROMPT_REPRISE.adoc` = pointeur.
+:etat: ✅ S-076 — convention `education.cccp.build.sources` (GBL-017-1, Kotlin, N0) livrée + release `0.0.34` (Central `844f8daa`, PUBLISHED, Portal, tag `v0.0.34`) + CNV-20 US-1 (`verifyPublishedPin`) et US-3 (`printNextVersion`) dans `main` (`760da95`) ; CI verte `49855183960`.

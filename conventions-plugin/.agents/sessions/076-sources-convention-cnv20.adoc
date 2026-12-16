@@ -1,0 +1,72 @@
+= Session 076 — Convention `sources` + CNV-20 US-1/US-3
+:session: 076
+:date: 2026-12-16
+:epic: GBL-017 US-1 (hébergée) + CNV-20 V1 (US-1/US-3)
+:statut: ✅ code livré, CI verte ; release `0.0.35` en attente
+
+== Contexte
+
+GBL-017-1 (manifeste de provenance + lock) devait d'abord être prototypé. Un
+premier jet en **Java dans `buildSrc`** a été refusé par le pilote : « je ne veux
+pas coder en Java, et pas de code dans `buildSrc` ; transférer dans le code d'un
+borough existant qui expose des tâches ». Le code a donc été **supprimé** puis
+réécrit **en Kotlin** dans `conventions-gradle` (N0), qui expose déjà les gardes
+(`verifyChannel`, `auditConventionsAdoption`, `smokeTest`…) ; les **données**
+(`sources.yml`, `sources.lock.yml`) restent dans `workspace-bom`, l'autorité
+workspace. C'est exactement la doctrine GBL-018 : logique N0, donnée au borough.
+
+== Fait
+
+=== Convention `education.cccp.build.sources` (US-1 de GBL-017)
+
+* `build.sources.SourceManifest` — parseur **strict** d'un sous-ensemble YAML
+  (entrée à 2 espaces, champs à 4) ; un champ `version` dans une entrée est
+  **refusé** (D2 : le catalogue possède les versions).
+* `build.sources.SourceLock` — refs = SHA 40 hex ou tag `vX.Y.Z`, jamais une
+  branche.
+* `build.sources.SourceManifestAudit` — invariants (group, layer, mode, repo
+  `cccp-education`, subdir relatif) + couverture **bidirectionnelle** avec le
+  `[versions]` du catalogue.
+* `VerifySourceManifestTask`, `VerifySourceRefsPinnedTask`, câblés à `check`
+  par `SourcesConventionsPlugin` (le plugin applique `base` pour `check`).
+* Tests : **17 unitaires** Kotlin + **5 TestKit** (portés depuis le prototype,
+  comportement identique).
+
+=== Release `conventions-plugin 0.0.34`
+
+* Bump `0.0.33 → 0.0.34`, `publishToMavenLocal` signé, **Central** bundle
+  `844f8daa-bf34-43e7-8f7d-f635135ef280` **PUBLISHED**, **Portal** OK, tag
+  `v0.0.34`.
+* Coordonnée réelle vérifiée : `education.cccp.build:conventions-plugin:0.0.34`
+  (**200** sur repo1) + marker `education.cccp.build.sources` 200.
+* Preuve consommateur : appliquée dans `workspace-bom` (résolue depuis Central)
+  → `SOURCES OK: 27 internal artefacts`, `SOURCES LOCK OK: 0 pinned source(s)`.
+
+=== CNV-20 V1 — US-1 et US-3 (commit `760da95`)
+
+* `verifyPublishedPin` (opt-in via `publishedPinArtifact` +
+  `publishedPinExpectedVersion`, version **injectée** par le consommateur) :
+  échoue sur tout littéral périmé — coordonnée Central, coordonnée JitPack, shim
+  `useModule`, `id(...) version "x"`.
+* `printNextVersion` (opt-in via `nextVersionAlias`) : prochain patch du catalogue
+  + la liste des littéraux à toucher (lecture seule).
+* Domaine pur `PublishedPinAudit` ; **10 unit** + **4 TestKit**.
+* **CI conventions verte `49855183960`**.
+
+== Preuves
+
+* CI conventions `49855183960` (success) sur `760da95`.
+* CI workspace-bom `49857943608` (success) sur le câblage de la convention.
+* Central `844f8daa…` PUBLISHED ; repo1 200 sur le POM et le marker.
+
+== Reste
+
+* **Release `0.0.35`** : le code CNV-20 (`760da95`) est dans `main` mais `0.0.34`
+  était déjà publié avant lui → non consommable en l'état. Puis catalogue MEMPHIS
+  `0.0.234`.
+* **US-2 `verifyPublishedPom`** non commencée (parse XML du POM + câblage
+  `generatePomFileFor…`).
+* **Adoption pilote** de `verifyPublishedPin` par un borough (codex ou bakery) :
+  supprimer la copie `*PluginPublicationTest` correspondante — seule preuve que
+  la factorisation tient sur un vrai consommateur.
+* Rollout `0.0.34/0.0.35` sur les 23 dépôts (session dédiée).
