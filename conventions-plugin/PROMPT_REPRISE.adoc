@@ -1,45 +1,36 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 075
+:session: 076
 :date: 2026-12-16
 :max-lines: 70
-:etat: 🟡 S-074 — **GBL-019 US-1** : convention `education.cccp.build.smoke` livrée (code livré, `compile`/`validatePlugins`/`assemble` VERTS ; preuve CI en attente).
-:epic_actif: GBL-019 US-1 (hébergée) + CNV-20 (cadré, V1 immédiate)
-:epic_suivant: CI du push `074`, puis bump `0.0.33` + publication, puis pilotes smoke `document`/`capsule`/`codex`
+:etat: ✅ S-075 — **release `conventions-plugin 0.0.33`** (convention `smoke` servie Central + Portal, tag `v0.0.33`, CI `49822732404` verte).
+:epic_actif: GBL-019 (3 pilotes repinés `0.0.33`) + CNV-20 (cadré, V1 non commencée)
+:epic_suivant: CNV-20 V1 (`verifyPublishedPin`/`verifyPublishedPom`/`printNextVersion`) → release `0.0.34` ; puis rollout `0.0.33` des 23 dépôts
 
-== Session 074 — GBL-019 US-1 : smoke de livrable (2026-12-16)
+== Session 075 — Release `0.0.33` (2026-12-16)
 
-* Nouvelle convention `education.cccp.build.smoke` : `smokeTest`
-  (`@Tag("smoke")`, **hors `check`**), `writeSmokeReport`
-  (`build/smoke/report.json`, écrit **même en échec**), `verifySmokeCoverage`
-  (le livrable déclaré doit avoir un test taggé), lifecycle `smoke`.
-* Domaine pur : `SmokeCheck`, `SmokeReport` (verdict dérivé, JSON déterministe,
-  ids uniques), `SmokeChecksFile` (TSV strict), `SmokeCoverage` (scan local,
-  commentaires masqués).
-* RED prouvé par compilation (4 symboles absents) ; `compileKotlin`
-  `compileTestKotlin` `compileFunctionalTestKotlin` VERT ; `validatePlugins` +
-  `assemble` VERTS ; CC stocké. Descripteur `education.cccp.build.smoke` généré.
-* Tests (CI) : 9 + 9 + 6 unitaires, 6 TestKit.
-* Rapport `.agents/sessions/074-gbl-019-us1-smoke-convention.adoc`.
+* `version = 0.0.33` ; compiles + `validatePlugins` + `assemble` +
+  `publishToMavenLocal` VERTS.
+* **Central** bundle `e03fcf6e-b753-46c2-8633-246f469fc859` (AUTOMATIC) ;
+  **Portal** `publishPlugins` OK ; tag `v0.0.33` ; commit `fb5477f`.
+* CI `49822732404` **verte** (4 min).
+* Propagation repo1 **200** : marker `education.cccp.build.smoke` 0.0.33,
+  POM + JAR `conventions-plugin 0.0.33`.
+* Constat : `0.0.32` ne servait pas le marker `smoke` → le bump était
+  obligatoire (pas cosmétique).
+* Rapport `.agents/sessions/075-release-0.0.33-smoke.adoc`.
 
 == Reste immédiat
 
-1. CI du push (job `Test`) — preuve de validité (aucun test local).
-2. Bump `0.0.33` + release Central/Portal + catalogue MEMPHIS + rollout
-   (nouvel id de plugin = changement de surface).
-3. Pilotes smoke : `document` (PDF/EPUB), `capsule` (MP4/ffprobe), `codex`
-   (chunks/jointure) — un borough par session.
-
-== Cadrages actifs
-
-* `CADRAGE_EPIC_GBL_019_SMOKE_LIVRABLE.adoc` (racine du workspace) — EPIC
-  GBL-019, US-1 ici, US-2/3/4 chez les boroughs.
-* `.agents/CADRAGE_EPIC_CNV_20_GUARD_FACTORISATION.adoc` — EPIC `CNV-20`
-  (factorisation des gardes, V1 `verifyPublishedPin`/`verifyPublishedPom`/
-  `printNextVersion` immédiate).
+1. **CNV-20 V1** (`.agents/CADRAGE_EPIC_CNV_20_GUARD_FACTORISATION.adoc`) :
+   `verifyPublishedPin`, `verifyPublishedPom`, `printNextVersion` — RED prouvé
+   par compilation puis compile verte, **release `0.0.34`** (ne pas commencer
+   sans le temps de publier).
+2. **Rollout `0.0.33`** : 23 dépôts encore pinnés `0.0.32` (session dédiée) ;
+   seuls `document`, `capsule`, `codex` sont en `0.0.33` (pilotes GBL-019).
 
 == Règles dures
 
-* Local = Build, Tests = CI ; défaut canal `central`.
-* Additif/rétro-compatible ; jamais `true` sans preuve.
-* Ne pas toucher `foundry/private/**`, `office/**`, `configuration/`.
-* `smokeTest` n'entre **jamais** dans `check` avant la promotion GBL-019 US-7.
+* Local = Build, Tests = CI (aucun test local dans ce dépôt).
+* Aucun `git add -A` (arbre partagé) ; ne jamais commiter de secret.
+* `PROMPT_REPRISE` opératoire = ce fichier (racine du plugin) ;
+  `.agents/PROMPT_REPRISE.adoc` = pointeur.

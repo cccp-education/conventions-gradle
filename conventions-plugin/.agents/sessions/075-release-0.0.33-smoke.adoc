@@ -1,0 +1,56 @@
+= Session 075 — Release `conventions-plugin 0.0.33` (smoke convention)
+:session: 075
+:date: 2026-12-16
+:epic: GBL-019 (owner MEMPHIS) — US-1 publiée
+:statut: ✅ TERMINÉ (bump + Central + Portal + tag + CI verte)
+
+== Contexte
+
+Ouverture de la session d'ingénierie GBL-019-2/3/4 : les trois pilotes
+(`document`, `capsule`, `codex`) consomment la convention `education.cccp.build.smoke`
+livrée en S-074 mais **pas encore publiée**. Un nouvel id de plugin est un
+changement de surface : il exige une nouvelle version (`0.0.33`) servie sur les
+deux canaux (Central + Portal) avant tout repin consommateur.
+
+Écart constaté à l'ouverture : `0.0.32` est publiée **sans** le marker `smoke`
+(`education/cccp/build/` sur repo1 ne contient pas de répertoire `smoke/`). La
+version `0.0.33` est donc bien la première à servir `education.cccp.build.smoke`.
+
+== Fait
+
+. `conventions-plugin/build.gradle.kts` : `version = versionProperty.getOrElse("0.0.33")`.
+. `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins assemble` VERTS.
+. `publishToMavenLocal` VERT (signature GPG locale).
+. **Central** : `publishAggregationToCentralPortal --no-daemon` → bundle
+  **`e03fcf6e-b753-46c2-8633-246f469fc859`** (AUTOMATIC).
+. **Portal** : `publishPlugins` → `BUILD SUCCESSFUL` (compte `cccp-education`).
+. Tag annoté `v0.0.33`, `git push origin main` + `git push origin v0.0.33`.
+. Commit `fb5477f` — `build: bump conventions-plugin 0.0.33 (GBL-019 smoke convention)`.
+
+== Preuves
+
+* CI conventions-gradle run **`49822732404`** (commit `fb5477f`) : **success** (4 min).
+* Propagation repo1 HTTP 200 (vérifiée à chaud, ~35 min après l'upload) :
+  * `education/cccp/build/smoke/education.cccp.build.smoke.gradle.plugin/0.0.33/*.pom` → **200**
+  * `education/cccp/build/conventions-plugin/0.0.33/conventions-plugin-0.0.33.pom` → **200**
+  * `…/conventions-plugin-0.0.33.jar` → **200**
+* Portal : marker `education.cccp.build.smoke:0.0.33` → **200** dès la fin de
+  `publishPlugins` (servi avant Central).
+
+== Décisions / constats
+
+* **`0.0.32` ne servait pas `smoke`** — vérifié sur repo1 (absence du répertoire
+  `education/cccp/build/smoke/`). Le bump est donc obligatoire, pas cosmétique.
+* Le marker Central arrive **après** le Portal : les consommateurs dont
+  `pluginManagement` déclare `gradlePluginPortal()` résolvent la convention sans
+  attendre la propagation Central.
+* `workspace-bom` (`0.0.231`) repiné dans la même session : voir
+  `workspace-bom/.agents/sessions/424-*`.
+
+== Reste
+
+* **Rollout complet** : les 23 dépôts consommateurs restent pinnés `0.0.32`
+  (session dédiée). Seuls les **3 pilotes** GBL-019 ont été repinés `0.0.33`
+  (`document`, `capsule`, `codex`).
+* `CNV-20 V1` (`verifyPublishedPin`, `verifyPublishedPom`, `printNextVersion`) :
+  **non commencé** (budget de session épuisé par la release + les pilotes).

@@ -1261,3 +1261,16 @@ Tests (CI) : 9 + 9 + 6 unitaires, 6 TestKit. Aucun partage de classe plugin→te
 (le test écrit un TSV). Reste : CI du push, bump `0.0.33`, pilotes
 `document`/`capsule`/`codex`. Rapport
 `.agents/sessions/074-gbl-019-us1-smoke-convention.adoc`.
+
+== Session 075 — Release `conventions-plugin 0.0.33` (2026-12-16)
+
+Publication de la convention `education.cccp.build.smoke` (nouvel id de plugin =
+changement de surface). Écart constaté : `0.0.32` **ne servait pas** le marker
+`smoke` sur repo1. `version = 0.0.33` ; `compile*`/`validatePlugins`/`assemble`
+VERTS ; `publishToMavenLocal` VERT ; **Central** bundle
+`e03fcf6e-b753-46c2-8633-246f469fc859` (AUTOMATIC) ; **Portal** `publishPlugins`
+OK ; tag annoté `v0.0.33` + push `main`/tag ; commit `fb5477f`. CI
+`49822732404` **verte**. Propagation repo1 200 : marker `smoke` 0.0.33, POM et
+JAR `conventions-plugin 0.0.33`. Rollout complet **non fait** (23 dépôts encore
+en `0.0.32`) : seuls les 3 pilotes GBL-019 ont été repinés. `CNV-20 V1` non
+commencé. Rapport `.agents/sessions/075-release-0.0.33-smoke.adoc`.
