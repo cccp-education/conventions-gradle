@@ -73,7 +73,14 @@ class SmokeReportTest {
 
         assertEquals(once, twice)
         assertTrue(once.indexOf("epub-valid") < once.indexOf("pdf-pages"), once)
-        assertEquals(SmokeReport("pdf", listOf(failing, passing)).toJson(), once)
+        val reordered =
+            SmokeReport(
+                artifact = "pdf",
+                checks = listOf(failing, passing),
+                durationMs = 1234L,
+                versions = mapOf("conventions" to "0.0.32"),
+            )
+        assertEquals(reordered.toJson(), once)
     }
 
     @Test
