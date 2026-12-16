@@ -1,5 +1,7 @@
 package build
 
+import build.publishing.PrintNextVersionTask
+import build.publishing.VerifyPublishedPinTask
 import org.gradle.api.Action
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
@@ -60,6 +62,29 @@ open class PublishingConventionsExtension @Inject constructor() {
      * from(components["java"]) } } }`).
      */
     var createMavenPublication: Boolean = false
+
+    /**
+     * CNV-20 US-1 — the published artefact this build pins, and the version the
+     * catalogue currently publishes. Both `null` (default) means no guard: the
+     * task exists only for consumers that opt in. `publishedPinExpectedVersion`
+     * must be injected by the consumer (catalogue or property), never read from a
+     * neighbour repository.
+     */
+    var publishedPinArtifact: String? = null
+
+    var publishedPinExpectedVersion: String? = null
+
+    /** Plugin id whose `version "x"` literal must match, when the build declares it. */
+    var publishedPinPluginId: String? = null
+
+    /** Files scanned for stale literals (relative to the project directory). */
+    var publishedPinFiles: List<String> =
+        listOf("build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradle/libs.versions.toml")
+
+    /** CNV-20 US-3 — alias of `[versions]` whose next patch is printed by `printNextVersion`. */
+    var nextVersionAlias: String? = null
+
+    var versionCatalogue: String = "gradle/libs.versions.toml"
 }
 
 class PublishingConventionsPlugin : Plugin<Project> {
@@ -80,6 +105,53 @@ class PublishingConventionsPlugin : Plugin<Project> {
         project.afterEvaluate {
             configurePublishing(project, extension)
             configureSigning(project)
+            configurePublishedPin(project, extension)
+        }
+    }
+
+    /**
+     * CNV-20 US-1/US-3 — opt-in: `verifyPublishedPin` (no stale literal for the
+     * declared artefact) and `printNextVersion` (read-only next patch + literals
+     * to touch). No data, no task: a consumer that does not opt in is unchanged.
+     */
+    private fun configurePublishedPin(
+        project: Project,
+        extension: PublishingConventionsExtension,
+    ) {
+        val artifact = extension.publishedPinArtifact
+        val expected = extension.publishedPinExpectedVersion
+        if (artifact != null && expected != null) {
+            val verify =
+                project.tasks.register("verifyPublishedPin", VerifyPublishedPinTask::class.java) { task ->
+                    task.group = "verification"
+                    task.description =
+                        "CNV-20 — no stale literal version for '$artifact' (expected $expected)"
+                    task.sources.from(extension.publishedPinFiles.map { project.file(it) })
+                    task.artifact.set(artifact)
+                    task.expectedVersion.set(expected)
+                    extension.publishedPinPluginId?.let { id -> task.pluginId.set(id) }
+                }
+            project.tasks.matching { it.name == "check" }.configureEach { checkTask ->
+                checkTask.dependsOn(verify)
+            }
+        } else if (artifact != null || expected != null) {
+            error(
+                "publishingConventions: publishedPinArtifact and publishedPinExpectedVersion " +
+                    "must be set together (CNV-20)",
+            )
+        }
+
+        val alias = extension.nextVersionAlias
+        if (alias != null) {
+            project.tasks.register("printNextVersion", PrintNextVersionTask::class.java) { task ->
+                task.group = "help"
+                task.description = "CNV-20 — next patch of '$alias' and the build literals to update"
+                task.catalogue.set(project.layout.projectDirectory.file(extension.versionCatalogue))
+                task.alias.set(alias)
+                task.sources.from(extension.publishedPinFiles.map { project.file(it) })
+                extension.publishedPinArtifact?.let { name -> task.artifact.set(name) }
+                extension.publishedPinPluginId?.let { id -> task.pluginId.set(id) }
+            }
         }
     }
 
