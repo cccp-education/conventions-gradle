@@ -226,6 +226,13 @@ gradlePlugin {
             implementationClass = "build.CucumberConventionsPlugin"
             tags = listOf("cccp", "conventions", "cucumber", "bdd")
         }
+        register("sources") {
+            id = "education.cccp.build.sources"
+            displayName = "Workspace Sources Conventions"
+            description = "Registers verifySourceManifest (provenance manifest vs version catalogue) and verifySourceRefsPinned (SHA or tag, never a branch) for the workspace authority"
+            implementationClass = "build.sources.SourcesConventionsPlugin"
+            tags = listOf("cccp", "conventions", "sources", "provenance")
+        }
         register("smoke") {
             id = "education.cccp.build.smoke"
             displayName = "Deliverable Smoke Conventions"
