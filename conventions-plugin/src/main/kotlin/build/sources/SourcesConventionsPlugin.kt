@@ -131,6 +131,8 @@ open class SourcesConventionsPlugin : Plugin<Project> {
                     },
                 )
                 task.affectedFile.set(project.layout.projectDirectory.file(extension.affectedOutput))
+                // The .git HEADs are not declared inputs: a moved source must always re-run.
+                task.outputs.upToDateWhen { false }
             }
 
         project.tasks.register(COMPOSITE_TASK, GenerateWorkspaceCompositeTask::class.java) { task ->

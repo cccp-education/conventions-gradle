@@ -8,6 +8,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputFile
@@ -41,7 +42,7 @@ abstract class GenerateWorkspaceAffectedTask : DefaultTask() {
     abstract val workspaceRoot: DirectoryProperty
 
     /** `-Pworkspace.affected=a,b` — explicit selection (US-2b seam, US-3 closure). */
-    @get:Internal
+    @get:Input
     abstract val explicitAffected: ListProperty<String>
 
     @get:OutputFile
