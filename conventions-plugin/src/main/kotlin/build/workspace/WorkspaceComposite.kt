@@ -245,10 +245,10 @@ object WorkspaceComposite {
             appendLine("}")
             appendLine()
             appendLine("// ── GBL-017 US-3 — graph guards (they depend on the generated subgraph, D13) ──")
-            appendLine("val workspaceLayers = mapOf(")
+            appendLine("val workspaceLayers = mapOf<String, Int>(")
             plan.includes.forEach { appendLine("    \"${it.alias}\" to ${WorkspaceGraph.layerRank(it.layer)},") }
             appendLine(")")
-            appendLine("val workspaceEdges = listOf(")
+            appendLine("val workspaceEdges = listOf<Pair<String, String>>(")
             plan.edges.forEach { appendLine("    \"${it.from}\" to \"${it.to}\",") }
             appendLine(")")
             appendLine()
