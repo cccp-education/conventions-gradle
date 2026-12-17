@@ -1,0 +1,58 @@
+= Session 078 — `build.workspace` refusé : l'autorité migre dans `build.sources` (0.0.36)
+:session: 078
+:date: 2026-12-17
+:epic: GBL-017 (`MEM-SOURCE-LOOP`) — US-2 (générateur de parapluie) + GBL-018
+:statut: ✅ livré — release `0.0.36` (Central + Portal), CI verte `50031654394`
+
+== Contexte
+
+`workspace-bom` (MEMPHIS S-428) devait générer son parapluie composite
+(`workspaceComposite`) et possédait encore un **`buildSrc`** (tâches catalogue
+GBL-014-3). Directive pilote : **aucun `buildSrc`**, la logique va dans le plugin
+**existant** qui lui convient. Un premier essai de plugin `build.workspace` a été
+écarté au profit de l'élargissement du plugin existant.
+
+== Fait
+
+`education.cccp.build.sources` devient la convention de l'**autorité workspace**
+(elle l'était déjà pour la provenance US-1) :
+
+* `build/catalogue/` — port **Kotlin** du code Java de `workspace-bom/buildSrc` :
+  `CatalogueProjection` (JitPack → Central) + `generateCentralCatalogue`
+  (`@CacheableTask`), `verifyCatalogueChannels` et `verifyBomChannel`
+  (`@DisableCachingByDefault`), gardes câblées à `check`.
+* `build/workspace/` — `WorkspaceComposite` (modèle pur + 3 renderers
+  déterministes) et `GenerateWorkspaceCompositeTask` ; le manifeste est lu avec
+  le `SourceManifest` **déjà présent** (un seul parseur).
+* `SourcesConventionsExtension` — `manifest`, `lock`, `jitpackCatalogue`,
+  `centralCatalogue`, `catalogue`, `workspaceRoot`, `compositeOutput`, `bomPom` ;
+  canal = propriété GBL-014 (`-Pchannel`).
+* Tests : **4 unit** projection + **11 unit** parapluie + **2 fonctionnels**
+  (génération, réutilisation du Configuration Cache).
+
+Le `validatePlugins` du plugin a imposé — et révélé — une exigence : toute tâche
+publiée doit déclarer sa politique de cache (`@CacheableTask` ou
+`@DisableCachingByDefault(because = …)`). Corrigé au commit `aff69db`.
+
+== Preuves
+
+* CI `Test` **verte `50031654394`** (commit `aff69db`, 4m29s) : `validatePlugins`
+  + unit + functional + Cucumber.
+* Release `0.0.36` : `publishToMavenLocal`, Central (nmcp, AUTOMATIC), Portal ;
+  propagation repo1 **200** (module + marker `sources`).
+* Consommateur `workspace-bom` : `WORKSPACE COMPOSITE OK: 28 included build(s)
+  (15 plugin(s))`, `CATALOGUE OK`, `BOM OK` ; son CI `runAllTests` est verte
+  (`50035326894`) avec les tâches fournies par ce plugin.
+
+== Notes
+
+* L'extension `sources` reste **rétro-compatible** (champs ajoutés, défauts
+  workspace-bom) ; seul MEMPHIS applique ce plugin.
+* `generateCentralCatalogue` et `verifyCatalogueChannels` sont indépendants :
+  générer avant de vérifier.
+* Le catalogue `workspace-bom 0.0.235` qui déclare `0.0.36` est un **candidat
+  train** (GBL-017 D12) — non publié par MEMPHIS.
+
+== Commits
+
+* `bc68a96` — logique + tests ; `aff69db` — politique de cache (validatePlugins).

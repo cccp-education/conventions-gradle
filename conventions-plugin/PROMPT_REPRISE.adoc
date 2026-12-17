@@ -1,5 +1,40 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 078
-:date: 2026-12-16
+:session: 079
+:date: 2026-12-17
 :max-lines: 70
-:etat: ✅ S-077 — release `0.0.35` (CNV-20 US-1 `verifyPublishedPin` + US-3 `printNextVersion`) : Central `0b5c0594` PUBLISHED, Portal, tag `v0.0.35`, repo1 200 ; **adoptée par codex** (`PUBLISHED PIN OK`), CI codex verte `49865547906`.
+:etat: ✅ S-078 — release `0.0.36` : la logique de l'autorité workspace est **dans le plugin** `education.cccp.build.sources` (portage Kotlin `build.catalogue` + générateur de parapluie `build.workspace`), `buildSrc` de `workspace-bom` **supprimé** (directive pilote). Central + Portal, propagation repo1 200 (module + marker), CI verte `50031654394` ; consommateur `workspace-bom` CI verte `50035326894`.
+
+== Règle de structure (directive pilote S-428)
+
+**Aucun `buildSrc`** dans les boroughs. Toute logique de build vit dans ce plugin
+(`education.cccp.build.*`, `build/` packages) ; le borough ne porte que la
+**donnée** (chemins, extensions, publications). Toute tâche exposée par un plugin
+doit déclarer sa politique de cache (`@CacheableTask` ou
+`@DisableCachingByDefault(because = …)`) — `validatePlugins` l'exige (leçon S-078).
+
+== Convention `sources` = autorité workspace (élargie S-078)
+
+* Gardes de provenance (S-076) : `verifySourceManifest`, `verifySourceRefsPinned`.
+* Catalogue (porté de `buildSrc` S-078) : `generateCentralCatalogue` (cacheable),
+  `verifyCatalogueChannels`, `verifyBomChannel` (toujours exécutées, câblées à
+  `check`). `generateCentralCatalogue` et `verifyCatalogueChannels` sont
+  **indépendants** : générer avant de vérifier.
+* Parapluie GBL-017 US-2 : `workspaceComposite` (producteur, hors `check`,
+  toujours régénéré) — `build/workspace-composite/{settings,build,workspace-init}`.
+  Il réutilise le `SourceManifest` strict (un seul parseur).
+
+== Prochaine mission suggérée
+
+* CNV-20 V2 reste conditionnée par GBL-017-2b/3 (settings plugin
+  `education.cccp.build.workspace` : pluginManagement, canal, catalogue, DRM) —
+  à cadrer quand MEMPHIS aura prouvé la substitution par source.
+* Consommateurs : seul `workspace-bom` applique `build.sources` ; un rollout
+  (autres boroughs) exigerait une décision pilote (le catalogue `workspace-bom
+  0.0.235` déclarant `0.0.36` est un **candidat train**, GBL-017 D12).
+
+== Règles actives
+
+* Local = Build, Tests = CI (CI `Test` sur push : `ci/run.sh test`).
+* Une session ne publie jamais (GBL-017 D12) ; exception assumée S-078 :
+  `0.0.36` était nécessaire pour que la convention soit applicable.
+* Clôture 6 étapes ; zéro secret ; English only dans le code.
