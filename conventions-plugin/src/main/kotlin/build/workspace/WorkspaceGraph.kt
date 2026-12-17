@@ -36,8 +36,13 @@ object WorkspaceGraph {
          * consumes the seeds, to integrate them), each direction taken
          * separately: the dependents of a *dependency* are not affected.
          */
-        fun closureOf(seeds: Set<String>): Set<String> =
-            seeds + directional(seeds, ::dependencies) + directional(seeds, ::dependents)
+        fun closureOf(seeds: Set<String>): Set<String> {
+            // Integrate the consumers of what moved, then build everything those
+            // consumers need: the subgraph must be closed under dependencies or the
+            // umbrella cannot build (verifyNoRemoteInternalResolution is the proof).
+            val integrated = seeds + directional(seeds, ::dependents)
+            return integrated + directional(integrated, ::dependencies)
+        }
 
         private fun directional(seeds: Set<String>, next: (String) -> Set<String>): Set<String> {
             val seen = linkedSetOf<String>()

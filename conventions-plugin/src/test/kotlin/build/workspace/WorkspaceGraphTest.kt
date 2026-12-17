@@ -86,7 +86,22 @@ class WorkspaceGraphTest {
                 root,
             )
 
+        // a needs b; c also needs b but c does not consume a: it is not integrated.
         assertEquals(setOf("a-plugin", "b-plugin"), graph.closureOf(setOf("a-plugin")))
+    }
+
+    @Test
+    fun `the closure builds the consumers, so it includes their dependencies`() {
+        build("b-plugin", "")
+        build("c-plugin", "dependencies { implementation(libs.b.plugin) + implementation(libs.d.plugin) }")
+        build("d-plugin", "")
+        val graph =
+            WorkspaceGraph.scan(
+                manifest(entry("b-plugin", "N1"), entry("c-plugin", "N2"), entry("d-plugin", "N1")),
+                root,
+            )
+
+        assertEquals(setOf("b-plugin", "c-plugin", "d-plugin"), graph.closureOf(setOf("b-plugin")))
     }
 
     @Test
