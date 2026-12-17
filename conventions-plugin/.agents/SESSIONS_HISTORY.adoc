@@ -6,6 +6,13 @@
 '''
 
 
+== Session 081 — 2026-12-17
+Type:: build logic + release
+Code:: GBL-020 D20.1→D20.5 · GBL-021 D21.1→D21.4
+Titre:: Boucle locale (mode source, `workspaceVerify` 3 s, goldens, tests scoped), train (plan/runbook, `verifyTrainLockMatchesTags`, `awaitPropagation`), surface partagée, CI scopée
+Statut:: ✅ livré ; ⚠️ `0.0.48` non propagée (uploads `-q` + déploiements concurrents) — leçon « jamais `-q` », sonde = porte de train
+Rapport:: `.agents/sessions/081-boucle-locale-train-surface.adoc`
+
 == Session 007 — 2026-06-27
 Type:: dev
 Code:: CNV-6
