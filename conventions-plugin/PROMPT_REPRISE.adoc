@@ -1,46 +1,44 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 081
+:session: 082
 :date: 2026-12-17
 :max-lines: 70
-:etat: ✅ S-080 — **GBL-017 US-3/4/5** : graphe de dépendances + fermeture directionnelle, lock, gardes de graphe (US-3) ; garde de surface (US-4, génération à faire) ; plan de train + `release.lock.yml` (US-5, publication à faire). Releases `0.0.43`→`0.0.46` (CI verte `50069346176`).
+:etat: ✅ S-081 — boucle locale (mode source, `workspaceVerify` 3 s, goldens, tests scoped), train (plan/runbook/`verifyTrainLockMatchesTags`/`awaitPropagation`), surface, CI scopée. ⚠️ **0.0.48 non propagée** (uploads `-q` + déploiements concurrents) — voir l'incident.
 
-== Règle de structure (directive pilote S-428)
+== Incident de publication (S-081/S-432)
 
-**Aucun `buildSrc`** ; la logique vit ici, le borough porte la donnée. Toute
-tâche publiée déclare sa politique de cache (`validatePlugins`).
+`0.0.44, 0.0.45, 0.0.47, 0.0.48` ne sont **pas servies** par repo1 (les servies
+s'arrêtent à `0.0.46`). Cause : `publishAggregationToCentralPortal` lancé en `-q`,
+relancé pendant qu'un déploiement était en vol (doublon refusé par Nmcp).
 
-== État de la convention `sources` (autorité workspace)
+* **Jamais `-q`** ; consigner le bundle et le statut.
+* **`awaitPropagation`** est la porte de fin de train (POM 200 obligatoire).
+* Ne pas tagger/recommiter une version non servie ; vérifier avant le prochain train.
 
-* Provenance (S-076) + catalogue (S-078, `generateCentralCatalogue` avant
-  `verifyCatalogueChannels`).
-* Parapluie (US-2/2b) : `workspaceAffected`, `workspaceComposite` (4 fichiers),
-  `workspaceGuards` (`verifyNoRemoteInternalResolution`, `verifyLayerMonotonicity`,
-  `verifyDagAcyclic`), `workspaceIntegration`, init D8.
-* US-3 : `WorkspaceGraph` (arêtes des build files, **commentaires retirés**,
-  fermeture **directionnelle**), `workspaceLock`.
-* US-4 : `WorkspaceSurface` + `verifyBumpMatchesSurface` (opt-in).
-* US-5 : `workspaceTrainPlan` (ne publie pas).
+== Mission (S-082)
+
+. Vérifier `0.0.48` (sonde) ; si le déploiement en vol a échoué, **une** ré-upload
+   sans `-q`, puis tag.
+. Préparer le prochain train `0.0.49` : sonde + surface partagée + fixtures
+   (mode source pour itérer, une release pour la vague).
+. `surface.txt` par borough (US-4) ; checklists « une session ne publie jamais ».
+
+== État de la convention `sources`
+
+* Provenance + catalogue ; parapluie (US-2/2b/3) ; `workspaceLock` ; gardes de
+  graphe ; `workspaceVerify` + `loop-report` ; `workspaceTrainPlan`/runbook ;
+  `verifyTrainLockMatchesTags` ; `awaitPropagation` ; `printSurface`.
 
 == Pièges acquis
 
-1. Un commentaire n'est pas une arête ; la fermeture = affectés + consommateurs,
-   puis dépendances de cet ensemble (jamais l'inverse mixé).
-2. Sonde : usage/category/libraryElements/**bundling=external**/
-   **targetJvmEnvironment=standard-jvm**.
-3. Conteneurs générés typés (`listOf<Pair<String,String>>()`) — un build sans
-   arête doit compiler.
-4. `-P` de sélection = `@Input`, tâche toujours exécutée ; `-I` absolu.
-5. `workspaceLock` à réaligner après un run vert (base de diff) ; sinon tout est
-   affecté.
+. Fermeture **directionnelle** (affectés → consommateurs → dépendances).
+. Sonde de résolution : attributs complets (bundling external, targetJvm standard).
+. Conteneurs générés typés ; commentaires ne sont pas des arêtes.
+. `-P` de sélection = `@Input`, tâche toujours exécutée ; `-I` absolu.
+. `workspaceLock` réaligné après un run vert (base de diff).
+. Mode source : jamais en CI/train (gardes).
 
-== Prochaine mission suggérée
+== Règles actives
 
-* US-5 réel (publication groupée + propagation + `verifyTrainLockMatchesTags`) —
-  c'est le train qui publie (D12).
-* US-4 : génération `surface.txt` par borough (CNV-20.4).
-* Matrice CI du sous-graphe (US-3 fin).
-
-== Règles actives (S-430)
-
-* **CI manuelle** (`gh workflow run test.yml --repo …`) ; doc hors CI.
-* Aucun bump par session ; une release par US ; le train publie.
+* CI **manuelle** (`gh workflow run test.yml --repo …`) ; scope `all|unit|build-logic`.
+* Une release par US/vague ; budget (`conventions` ≤ 1/semaine hors train).
+* Local = Build ; tests scoped autorisés pour la build logic (`-Ptest.scope`).

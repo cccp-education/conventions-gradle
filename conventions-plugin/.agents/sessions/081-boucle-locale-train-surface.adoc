@@ -1,0 +1,54 @@
+= Session 081 — boucle locale, train et surface (0.0.47 → 0.0.48)
+:session: 081
+:date: 2026-12-17
+:epic: GBL-020 (`MEM-LOCAL-LOOP`) + GBL-021 (`MEM-RELEASE-BUDGET`)
+:statut: ✅ livré — mais **propagation 0.0.48 non aboutie** (incident consigné)
+
+== Contexte
+
+Après S-080 (US-3/4/5), la boucle restait **lente** : la publication était la
+primitive d'itération (4 releases en S-430). Décision pilote : mode source, porte
+locale, budget de release (cadrage racine GBL-020/021).
+
+== Fait
+
+* **Mode source (D20.1)** : `workspace-bom` résout `conventions` par
+  `pluginManagement.includeBuild` sous `-Pbuild.conventions=source` ; gardes
+  CI/train ; substitution agnostique de la version.
+* **`workspaceVerify` (D20.2)** : fixture jetable (autorité + 2 sources avec
+  arête) + gardes + compile, **3 s à chaud** ; `prepareWorkspaceVerify` +
+  `WorkspaceVerifyFixture` extrait ; `workspaceLoopReport` (`loop-report.json` :
+  durée, fermeture, lock).
+* **Goldens (D20.3)** : `workspace-init`, `gradle.properties`, puis `settings` /
+  `build` normalisés (`<ROOT>`).
+* **Tests scoped (D20.4)** : `-Ptest.scope=<préfixe>` (obligatoire, wildcard
+  refusé, échec si aucun match).
+* **Train (D21.2)** : `workspaceTrainPlan` + `release.lock.yml` +
+  `release-runbook.md` ordonné N0→N4 ; `WorkspaceTrain.verifyLock` +
+  `verifyTrainLockMatchesTags` ; **`awaitPropagation`** (sonde unique repo1,
+  `propagation.json`, timeout/base surchargeables).
+* **Surface (D21.3)** : `SurfaceTaskRegistrar` partagé `publishing`+`sources`,
+  surface **sans version**, groupes de tâches du workspace seulement.
+* **CI scopée (D21.4)** : `test.yml` `scope: all|unit|build-logic` (run
+  `50084834163` vert en `unit`).
+* Tests : `WorkspaceAffected/Graph/Train/Surface/LoopReport/PropagationProbe`
+  (+ fixtures) — `test -Ptest.scope=build` **285 tests, 0 échec**.
+
+== Incident (à traiter au réveil)
+
+`awaitPropagation` a montré que `0.0.44, 0.0.45, 0.0.47, 0.0.48` ne sont **pas
+servies** par repo1 (les servies s'arrêtent à `0.0.46`). Cause : publications
+lancées en **`-q`** et agrégations relancées pendant un déploiement en vol
+(`Nmcp` refuse le doublon). Règle : **jamais `-q`**, consigner bundle + statut,
+`awaitPropagation` = porte de fin de train.
+
+== Releases
+
+`0.0.47` (non servie) et `0.0.48` (uploadée, en vol/dupliquée à la clôture),
+tags `v0.0.48`. **Ne pas tagger ni republier avant la résolution** du déploiement.
+
+== Suite
+
+* Vérifier/relancer `0.0.48` (une ré-upload sans `-q` si échec), puis prochain
+  train `0.0.49` (sonde + surface partagée + correctifs de cette session).
+* US-4 : générer `surface.txt` par borough ; US-6 : checklists.
