@@ -46,6 +46,9 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** The throw-away fixture of the local loop gate (`workspaceVerify`, D20.2). */
     var verifyFixture: String = "build/workspace-verify"
 
+    /** `alias tag` lines used by `verifyTrainLockMatchesTags` (D21.2). */
+    var trainTags: String = "build/workspace/tags.txt"
+
     /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
     var surfaceCurrent: String? = null
 

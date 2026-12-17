@@ -329,3 +329,20 @@ if (!jitpackBuild && (isPublishing || !isCi) && !version.toString().endsWith("-S
         sign(publishing.publications)
     }
 }
+
+// ── GBL-020 D20.4 — scoped local tests for build logic ───────────────────────
+// The full suites stay in CI. A contributor iterating on `build.*` may run a
+// focused subset: `./gradlew test -Ptest.scope=build.workspace`. The scope is
+// mandatory when used: a wildcard or a scope matching nothing fails (a typo must
+// not look like a green run).
+providers.gradleProperty("test.scope").orNull?.let { scope ->
+    require(scope.isNotBlank() && scope != "*" && !scope.contains("**")) {
+        "test.scope must be a package/class prefix (got '$scope'); the full suite is a CI act"
+    }
+    tasks.withType<Test>().configureEach {
+        filter {
+            includeTestsMatching("$scope.*")
+            isFailOnNoMatchingTests = true
+        }
+    }
+}

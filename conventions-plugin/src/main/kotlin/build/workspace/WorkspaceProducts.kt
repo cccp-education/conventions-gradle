@@ -183,3 +183,49 @@ object WorkspaceSurface {
         return Verdict(ok = true, findings = emptyList(), warnings = emptyList())
     }
 }
+
+/** GBL-021 D21.2 — the train lock must match the tags actually pushed. */
+@DisableCachingByDefault(because = "Compares two small manifests; cheap and always evaluated.")
+abstract class VerifyTrainLockTask : DefaultTask() {
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val lock: RegularFileProperty
+
+    /** Lines `alias tag` (or `alias=tag`), produced by a `git ls-remote --tags` step. */
+    @get:Internal
+    abstract val tags: RegularFileProperty
+
+    init {
+        outputs.upToDateWhen { false }
+    }
+
+    @TaskAction
+    fun verify() {
+        val lockFile = lock.get().asFile
+        if (!lockFile.isFile) {
+            throw GradleException("no train lock at ${lockFile.path} — run workspaceTrainPlan first")
+        }
+        val tagsFile = tags.get().asFile
+        val tags =
+            if (tagsFile.isFile) {
+                tagsFile.readLines()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() && !it.startsWith("#") }
+                    .mapNotNull { line ->
+                        val parts = line.replace("=", " ").split(Regex("\\s+")).filter { it.isNotEmpty() }
+                        if (parts.size >= 2) parts[0] to parts[1] else null
+                    }.toMap()
+            } else {
+                emptyMap()
+            }
+        val findings = WorkspaceTrain.verifyLock(lockFile.readText(), tags)
+        if (findings.isNotEmpty()) {
+            throw GradleException(
+                "GBL-021 — the train lock does not match the pushed tags (${findings.size} finding(s)):\n" +
+                    findings.joinToString("\n") { "  - $it" },
+            )
+        }
+        logger.lifecycle("TRAIN LOCK OK: ${tags.size} tag(s) match the lock")
+    }
+}

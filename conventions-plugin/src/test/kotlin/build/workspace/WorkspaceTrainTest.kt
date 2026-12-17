@@ -71,3 +71,42 @@ class WorkspaceTrainTest {
         assertTrue(plan.errors.any { it.contains("no version") }, plan.errors.toString())
     }
 }
+
+    @Test
+    fun `the lock matches the pushed tags`() {
+        val lock =
+            """
+            version: 1
+            train: t1
+            artifacts:
+              a:
+                layer: N0
+                coordinate: education.cccp:a:0.0.1
+                tag: v0.0.1
+                ref: ${"a".repeat(40)}
+            """.trimIndent() + "\n"
+
+        assertTrue(WorkspaceTrain.verifyLock(lock, mapOf("a" to "v0.0.1")).isEmpty())
+    }
+
+    @Test
+    fun `a missing, mismatching or unresolved tag is a finding`() {
+        val lock =
+            """
+            version: 1
+            train: t1
+            artifacts:
+              a:
+                tag: v0.0.1
+                ref: to-resolve
+              b:
+                tag: v0.0.2
+                ref: ${"b".repeat(40)}
+            """.trimIndent() + "\n"
+
+        val findings = WorkspaceTrain.verifyLock(lock, mapOf("b" to "v9.9.9"))
+
+        assertTrue(findings.any { it.contains("'a': ref is still") }, findings.toString())
+        assertTrue(findings.any { it.contains("'a': no pushed tag") }, findings.toString())
+        assertTrue(findings.any { it.contains("'b': lock says v0.0.2, pushed v9.9.9") }, findings.toString())
+    }

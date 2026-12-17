@@ -61,6 +61,34 @@ object WorkspaceTrain {
         )
     }
 
+
+    /**
+     * GBL-021 D21.2 — `release.lock.yml` vs the tags actually pushed. The HTTP
+     * proof (200 on POM/JAR) is a CI concern; here the lock must name a real tag
+     * per artefact, and the ref must not be `to-resolve`.
+     */
+    fun verifyLock(lockText: String, tags: Map<String, String>): List<String> {
+        val findings = mutableListOf<String>()
+        var alias: String? = null
+        val seen = mutableMapOf<String, String>()
+        lockText.lineSequence().forEach { raw ->
+            val line = raw.trim()
+            when {
+                line.startsWith("  ") && line.endsWith(":") -> alias = line.removePrefix("  ").removeSuffix(":")
+                line.startsWith("tag:") -> alias?.let { seen[it] = line.removePrefix("tag:").trim() }
+                line.startsWith("ref:") ->
+                    if (line.removePrefix("ref:").trim() == "to-resolve") {
+                        findings += "'$alias': ref is still 'to-resolve'"
+                    }
+            }
+        }
+        seen.forEach { (name, tag) ->
+            val pushed = tags[name]
+            if (pushed == null) findings += "'$name': no pushed tag recorded"
+            else if (pushed != tag) findings += "'$name': lock says $tag, pushed $pushed"
+        }
+        return findings.sorted()
+    }
     /** `release.lock.yml` — immutable manifest of the train (D11, §15.4). */
     fun render(plan: Plan, train: String): String =
         buildString {

@@ -9,6 +9,7 @@ import build.workspace.GenerateWorkspaceLockTask
 import build.workspace.GenerateWorkspaceTrainPlanTask
 import build.workspace.PrepareWorkspaceVerifyTask
 import build.workspace.VerifyBumpMatchesSurfaceTask
+import build.workspace.VerifyTrainLockTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
@@ -181,6 +182,13 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.lockFile.set(project.layout.projectDirectory.file(extension.trainOutput))
         }
 
+        project.tasks.register(VERIFY_TRAIN_TASK, VerifyTrainLockTask::class.java) { task ->
+            task.group = VERIFICATION_GROUP
+            task.description = "GBL-021 D21.2 — release.lock.yml matches the pushed tags"
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.tags.set(project.layout.projectDirectory.file(extension.trainTags))
+        }
+
         val current = extension.surfaceCurrent
         val published = extension.surfacePublished
         val publishedVersion = extension.surfacePublishedVersion
@@ -243,6 +251,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val SURFACE_TASK = "verifyBumpMatchesSurface"
         const val PREPARE_VERIFY_TASK = "prepareWorkspaceVerify"
         const val VERIFY_TASK = "workspaceVerify"
+        const val VERIFY_TRAIN_TASK = "verifyTrainLockMatchesTags"
         const val POM_TASK = "generatePomFileForMavenPublication"
         const val VERIFICATION_GROUP = "verification"
         const val CATALOGUE_GROUP = "catalogue"

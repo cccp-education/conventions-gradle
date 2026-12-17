@@ -51,6 +51,24 @@ class WorkspaceCompositeTest {
     }
 
     @Test
+    fun `settings and build match their golden files (fixture with an edge)`() {
+        val root = java.nio.file.Files.createTempDirectory("ws-verify").toFile()
+        root.deleteOnExit()
+        val plan = WorkspaceVerifyFixture.write(root)
+        val normalizedRoot = root.absolutePath.replace('\\', '/')
+        val catalogue = File(root, "catalogue.toml")
+
+        val settings = WorkspaceComposite.renderSettings(plan, catalogue).replace(normalizedRoot, "<ROOT>")
+        val buildScript = WorkspaceComposite.renderBuild(plan).replace(normalizedRoot, "<ROOT>")
+
+        assertEquals(golden("settings.gradle.kts"), settings.trimEnd())
+        assertEquals(golden("build.gradle.kts"), buildScript.trimEnd())
+    }
+
+    private fun golden(name: String): String =
+        javaClass.getResource("/golden/$name")!!.readText().trimEnd()
+
+    @Test
     fun `derives include paths from repo and subdir, authority first`() {
         build("workspace-bom")
         build("codex-gradle/codex-plugin")
