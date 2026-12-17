@@ -1,10 +1,10 @@
 name: Test
 
 on:
-  push:
-    branches: [main, master]
-  pull_request:
-    branches: [main, master]
+  # CI governance (S-430): validation is MANUAL. A convention change is consumed
+  # locally (publishToMavenLocal + a consumer build); CI is a gate, not a loop step.
+  #   gh workflow run test.yml --repo cccp-education/conventions-gradle
+  # The image build (ci-image.yml) keeps its path-filtered push trigger.
   workflow_dispatch:
 
 env:

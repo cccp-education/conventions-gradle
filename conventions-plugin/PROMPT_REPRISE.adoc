@@ -39,6 +39,10 @@ publiée déclare sa politique de cache (`@CacheableTask` /
   vert, matrice CI du sous-graphe, `verifyLayerMonotonicity` + `verifyDagAcyclic`.
 * CNV-20 V2 (settings plugin `build.workspace`) reste conditionnée par US-3.
 
+== CI — déclenchement manuel (S-430)
+
+`test.yml` ne se déclenche plus sur `push` : `gh workflow run test.yml --repo cccp-education/conventions-gradle`. Itérer en local (`publishToMavenLocal` + consommateur), **une** release par US. Détail : `CODE_REVIEW_CI_GOVERNANCE.adoc` (racine).
+
 == Règles actives
 
 * Local = Build, Tests = CI (`ci/run.sh test`).
