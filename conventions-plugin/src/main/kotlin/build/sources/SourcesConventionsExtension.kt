@@ -3,12 +3,37 @@ package build.sources
 import javax.inject.Inject
 
 /**
- * GBL-017 US-1 — paths of the provenance manifest, the version catalogue and the
- * resolution lock. Defaults fit the workspace authority (`workspace-bom`); a
- * consumer overrides them only for an unusual layout.
+ * GBL-017 — paths of the workspace authority: the provenance manifest, its lock,
+ * the two catalogue projections, the composite umbrella and the BOM POM checked
+ * per channel. Defaults fit `workspace-bom`; a consumer overrides them only for
+ * an unusual layout.
+ *
+ * The publication channel is not a field: it is the GBL-014 build property
+ * (`-Pchannel`, default `central`), read by the plugin itself.
  */
 open class SourcesConventionsExtension @Inject constructor() {
+
+    /** `sources.yml` — provenance only, never a version (D2). */
     var manifest: String = "sources.yml"
+
+    /** Historical (JitPack) catalogue — the single source of versions. */
+    var jitpackCatalogue: String = "gradle/libs.versions.toml"
+
+    /** Generated Central projection of the catalogue (also the `ws` source of the umbrella). */
+    var centralCatalogue: String = "gradle/central/libs.versions.toml"
+
+    /** The catalogue audited by `verifySourceManifest` (versions, source of truth). */
     var catalogue: String = "gradle/libs.versions.toml"
+
+    /** `sources.lock.yml` — the resolution lock (D3). */
     var lock: String = "sources.lock.yml"
+
+    /** Parent of the authority build; composite include paths are derived from it. */
+    var workspaceRoot: String = ".."
+
+    /** Where the umbrella is generated (always rewritten, never versioned). */
+    var compositeOutput: String = "build/workspace-composite"
+
+    /** The BOM POM checked for coordinate mixing (`verifyBomChannel`). */
+    var bomPom: String = "build/publications/maven/pom-default.xml"
 }

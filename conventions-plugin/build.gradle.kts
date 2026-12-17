@@ -22,7 +22,7 @@ if (jitpackBuild && !versionProperty.isPresent) {
             "Refusing to publish an artefact whose version does not match the git tag.",
     )
 }
-version = versionProperty.getOrElse("0.0.35")
+version = versionProperty.getOrElse("0.0.36")
 
 java {
     sourceCompatibility = JavaVersion.VERSION_25
@@ -229,9 +229,9 @@ gradlePlugin {
         register("sources") {
             id = "education.cccp.build.sources"
             displayName = "Workspace Sources Conventions"
-            description = "Registers verifySourceManifest (provenance manifest vs version catalogue) and verifySourceRefsPinned (SHA or tag, never a branch) for the workspace authority"
+            description = "Workspace authority: provenance (verifySourceManifest, verifySourceRefsPinned), catalogue channel projection + guards (generateCentralCatalogue, verifyCatalogueChannels, verifyBomChannel) and the generated composite umbrella (workspaceComposite, GBL-017)"
             implementationClass = "build.sources.SourcesConventionsPlugin"
-            tags = listOf("cccp", "conventions", "sources", "provenance")
+            tags = listOf("cccp", "conventions", "workspace", "sources", "provenance", "catalogue", "composite")
         }
         register("smoke") {
             id = "education.cccp.build.smoke"

@@ -1,0 +1,260 @@
+package build.workspace
+
+import build.sources.SourceManifest
+import java.io.File
+
+/**
+ * GBL-017 US-2 — pure model and renderers of the composite umbrella.
+ *
+ * The umbrella is a **product**, never a source (§15.1): written to
+ * `build/workspace-composite/` on demand and always regenerated, so it cannot
+ * drift. Three files are emitted:
+ *
+ *  * `settings.gradle.kts` — the substituted subgraph (`includeBuild` per source),
+ *    `mavenCentral { excludeGroup("education.cccp") }` (D6, structural) and the
+ *    `ws` catalogue re-pointed on the working tree (D9);
+ *  * `build.gradle.kts` — a minimal aggregator (`workspaceIntegration`), no
+ *    business logic;
+ *  * `workspace-init.gradle.kts` — the `taskGraph` guard (D8: no publication in
+ *    integration mode), applied with `-I`.
+ *
+ * The provenance is read with [SourceManifest] — the strict model that owns the
+ * catalogue↔manifest audit (`verifySourceManifest`) — so the generator and the
+ * guard can never disagree about what the manifest says.
+ */
+object WorkspaceComposite {
+
+    /** The authority build is always part of the composite (GBL-017 D5). */
+    const val AUTHORITY_BUILD: String = "workspace-bom"
+
+    private val RULE = "// " + "─".repeat(73)
+
+    data class Include(
+        val alias: String,
+        val buildName: String,
+        val directory: File,
+        val layer: String,
+        val isPlugin: Boolean,
+    )
+
+    data class Plan(
+        val includes: List<Include>,
+        val warnings: List<String>,
+        val errors: List<String>,
+    ) {
+        val plugins: List<Include> get() = includes.filter { it.isPlugin }
+    }
+
+    /**
+     * Derives the include set from the provenance manifest.
+     *
+     *  * `mode: artifact` — excluded (bisect escape hatch, D7; never the default).
+     *  * `mode: source` — must exist locally, else a **finding** (fail loud).
+     *  * `mode: auto` — included when checked out, skipped with a warning otherwise
+     *    (a remote fallback is impossible in integration mode, D6).
+     *
+     * The path is derived (`<root>/<repo>/<subdir>`), never stored (manifest
+     * invariant b).
+     */
+    fun plan(manifest: SourceManifest, root: File): Plan {
+        val errors = manifest.errors.toMutableList()
+        val warnings = mutableListOf<String>()
+        val byDirectory = linkedMapOf<String, Include>()
+
+        if (!root.isDirectory) errors += "workspace root is not a directory: ${root.path}"
+
+        manifest.entries.values.sortedBy { it.alias }.forEach { entry ->
+            if (entry.mode == "artifact") return@forEach
+
+            val repoDir = File(root, entry.repo.substringAfterLast('/'))
+            val directory =
+                if (entry.subdir.isBlank() || entry.subdir == repoDir.name) {
+                    repoDir
+                } else {
+                    File(repoDir, entry.subdir)
+                }
+            val hasBuild = File(directory, "settings.gradle.kts").isFile
+            when (entry.mode) {
+                "source" -> {
+                    if (!hasBuild) {
+                        errors +=
+                            "source '${entry.alias}' has no build at ${slash(directory)} " +
+                                "(clone the borough, or point it with a sources.local.yml override)"
+                    }
+                }
+                "auto" -> {
+                    if (!hasBuild) {
+                        warnings +=
+                            "auto source '${entry.alias}' is not checked out at ${slash(directory)} — skipped " +
+                                "(integration mode forbids a remote fallback, D6)"
+                        return@forEach
+                    }
+                }
+                else -> errors += "'${entry.alias}': unsupported mode '${entry.mode}'"
+            }
+
+            val key = directory.canonicalPath
+            val buildName = directory.name
+            if (byDirectory.containsKey(key)) return@forEach
+            val clash = byDirectory.values.firstOrNull { it.buildName == buildName }
+            if (clash != null) {
+                errors +=
+                    "duplicate build name '$buildName' for '${entry.alias}' (${slash(directory)}) " +
+                        "and '${clash.alias}' (${slash(clash.directory)})"
+                return@forEach
+            }
+            byDirectory[key] =
+                Include(
+                    alias = entry.alias,
+                    buildName = buildName,
+                    directory = directory,
+                    layer = entry.layer,
+                    isPlugin = entry.name.endsWith("-plugin"),
+                )
+        }
+
+        val authority = File(root, AUTHORITY_BUILD)
+        if (!File(authority, "settings.gradle.kts").isFile) {
+            errors += "the authority build is missing: ${slash(authority)} (GBL-017 D5)"
+        } else {
+            byDirectory.putIfAbsent(
+                authority.canonicalPath,
+                Include(
+                    alias = AUTHORITY_BUILD,
+                    buildName = AUTHORITY_BUILD,
+                    directory = authority,
+                    layer = "N0",
+                    isPlugin = false,
+                ),
+            )
+        }
+
+        // Deterministic order: the authority first, then by build name.
+        val includes =
+            byDirectory.values
+                .sortedWith(compareBy({ it.buildName != AUTHORITY_BUILD }, { it.buildName }))
+        return Plan(includes = includes, warnings = warnings, errors = errors)
+    }
+
+    /** `settings.gradle.kts` — the substituted subgraph, the exclusion and the re-pointed catalogue. */
+    fun renderSettings(plan: Plan, catalogue: File): String =
+        buildString {
+            header(
+                "settings.gradle.kts",
+                "Mode: integration — every internal artefact is built from source (GBL-017 D1).",
+            )
+            appendLine("@file:Suppress(\"UnstableApiUsage\")")
+            appendLine()
+            appendLine("pluginManagement {")
+            appendLine("    repositories {")
+            appendLine("        gradlePluginPortal()")
+            appendLine("        mavenCentral()")
+            appendLine("    }")
+            appendLine("}")
+            appendLine()
+            appendLine("dependencyResolutionManagement {")
+            appendLine("    // GBL-017 D6 — structural lock: Central is declared WITHOUT the internal")
+            appendLine("    // group, so resolving an `education.cccp` artefact from a remote repository")
+            appendLine("    // is impossible here, not merely discouraged.")
+            appendLine("    repositories {")
+            appendLine("        mavenCentral {")
+            appendLine("            content {")
+            appendLine("                excludeGroup(\"education.cccp\")")
+            appendLine("            }")
+            appendLine("        }")
+            appendLine("    }")
+            appendLine("    versionCatalogs {")
+            appendLine("        // GBL-017 D9 — the `ws` catalogue is re-pointed on the *working tree*:")
+            appendLine("        // the published pins become inert, third-party versions come from source.")
+            appendLine("        create(\"ws\") {")
+            appendLine("            from(files(\"${escape(slash(catalogue))}\"))")
+            appendLine("        }")
+            appendLine("    }")
+            appendLine("}")
+            appendLine()
+            appendLine("rootProject.name = \"workspace-composite\"")
+            appendLine()
+            appendLine("// GBL-017 D5 — the authority is always part of the composite.")
+            plan.includes
+                .filter { it.buildName == AUTHORITY_BUILD }
+                .forEach { appendLine("includeBuild(\"${escape(slash(it.directory))}\")") }
+            appendLine()
+            appendLine("// ── Source substitution (D1): version-agnostic, it kills the stale artefact ──")
+            plan.includes
+                .filter { it.buildName != AUTHORITY_BUILD }
+                .forEach { appendLine("includeBuild(\"${escape(slash(it.directory))}\")") }
+        }
+
+    /** `build.gradle.kts` — a minimal aggregator, no business logic (§15.1). */
+    fun renderBuild(plan: Plan): String =
+        buildString {
+            header(
+                "build.gradle.kts",
+                "Minimal aggregator — no business logic (GBL-017 §15.1).",
+            )
+            appendLine("plugins { base }")
+            appendLine()
+            appendLine("// GBL-017 §15.2 — `workspaceIntegration` runs `:check` in each affected")
+            appendLine("// borough build, from source. Guards (`workspaceGuards`) arrive with US-2b.")
+            appendLine("val workspaceIntegration = tasks.register(\"workspaceIntegration\") {")
+            appendLine("    group = \"workspace\"")
+            appendLine(
+                "    description = \"GBL-017 — checks the affected subgraph from source; never publishes (D8).\"",
+            )
+            appendLine("}")
+            appendLine()
+            appendLine("listOf(")
+            plan.plugins.forEach { appendLine("    \"${it.buildName}\",") }
+            appendLine(").forEach { included ->")
+            appendLine(
+                "    workspaceIntegration.configure { dependsOn(gradle.includedBuild(included).task(\":check\")) }",
+            )
+            appendLine("}")
+        }
+
+    /** `workspace-init.gradle.kts` — the task-graph guard (D8), applied with `-I`. */
+    fun renderInit(): String =
+        buildString {
+            header(
+                "workspace-init.gradle.kts",
+                "GBL-017 D8 — no publication in integration mode (a task-graph guard, not a log filter).",
+            )
+            appendLine("val workspaceMode = providers.gradleProperty(\"workspace.mode\").getOrElse(\"integration\")")
+            appendLine()
+            appendLine("require(workspaceMode in setOf(\"integration\", \"release\", \"artifact\")) {")
+            appendLine(
+                "    \"Unknown workspace mode '\$workspaceMode'. Expected integration, release or artifact \" +",
+            )
+            appendLine("        \"(-Pworkspace.mode, GBL-017 D7).\"")
+            appendLine("}")
+            appendLine()
+            appendLine("if (workspaceMode == \"integration\") {")
+            appendLine("    gradle.taskGraph.whenReady {")
+            appendLine("        val forbidden = allTasks.filter { it.name.startsWith(\"publish\") }")
+            appendLine("        if (forbidden.isNotEmpty()) {")
+            appendLine("            throw org.gradle.api.GradleException(")
+            appendLine("                \"GBL-017 D8 — publication is forbidden in integration mode: \" +")
+            appendLine("                    forbidden.joinToString { it.path } +")
+            appendLine("                    \". A session never publishes; only a train does (D12). \" +")
+            appendLine(
+                "                    \"Drop -I workspace-init.gradle.kts (or pass -Pworkspace.mode=release) to publish.\",",
+            )
+            appendLine("            )")
+            appendLine("        }")
+            appendLine("    }")
+            appendLine("}")
+        }
+
+    private fun StringBuilder.header(fileName: String, detail: String) {
+        appendLine(RULE)
+        appendLine("// GENERATED by `workspaceComposite` (GBL-017 D4) — DO NOT EDIT.")
+        appendLine("// Regenerate: ./gradlew workspaceComposite  (always rewritten, never versioned)")
+        appendLine("// $detail")
+        appendLine("// $fileName")
+        appendLine(RULE)
+    }
+
+    private fun slash(file: File): String = file.absolutePath.replace('\\', '/')
+
+    private fun escape(text: String): String = text.replace("\\", "\\\\").replace("\"", "\\\"")
+}

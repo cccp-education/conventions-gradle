@@ -1,16 +1,27 @@
 package build.sources
 
+import build.catalogue.GenerateCentralCatalogueTask
+import build.catalogue.VerifyBomChannelTask
+import build.catalogue.VerifyCatalogueChannelsTask
+import build.workspace.GenerateWorkspaceCompositeTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
 /**
- * GBL-017 US-1 — the provenance convention: `verifySourceManifest` (structural +
- * bidirectional catalogue coverage) and `verifySourceRefsPinned` (SHA or tag,
- * never a branch), wired to `check`.
+ * GBL-017 — the **workspace-authority** convention (applied by `workspace-bom`).
  *
- * Applied by the workspace authority (`workspace-bom`), which owns the data
- * (`sources.yml`, `sources.lock.yml`); the logic lives here, in N0, so it is
- * versioned, published and tested once instead of being copied (GBL-018).
+ * It carries every piece of build logic the authority needs, so the borough never
+ * needs a `buildSrc` (pilot directive, S-428) and the logic is versioned, published
+ * and tested once (GBL-018: logic in N0, data at the borough):
+ *
+ *  * `verifySourceManifest` / `verifySourceRefsPinned` — provenance guards (US-1);
+ *  * `generateCentralCatalogue` — the Central projection of the catalogue;
+ *  * `verifyCatalogueChannels` — catalogue drift + coordinate mixing (both channels);
+ *  * `verifyBomChannel` — the generated BOM POM carries only its channel;
+ *  * `workspaceComposite` — **generates** the composite umbrella (US-2) from
+ *    `sources.yml` + the working-tree catalogue; a producer, never in `check`.
+ *
+ * The channel is the GBL-014 build property (`-Pchannel`, default `central`).
  */
 open class SourcesConventionsPlugin : Plugin<Project> {
 
@@ -20,6 +31,12 @@ open class SourcesConventionsPlugin : Plugin<Project> {
 
         val extension =
             project.extensions.create("sourcesConventions", SourcesConventionsExtension::class.java)
+
+        // GBL-014 — the publication channel is a build property, never a branch.
+        val channel = project.providers.gradleProperty("channel").getOrElse("central")
+        require(channel == "central" || channel == "jitpack") {
+            "Unknown publication channel '$channel'. Expected 'central' or 'jitpack' (-Pchannel)."
+        }
 
         project.afterEvaluate {
             val manifest = project.layout.projectDirectory.file(extension.manifest)
@@ -47,12 +64,80 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             project.tasks.matching { it.name == "check" }.configureEach { checkTask ->
                 checkTask.dependsOn(verifyManifest, verifyPinned)
             }
+
+            configureCatalogue(project, extension, channel)
+            configureComposite(project, extension)
+        }
+    }
+
+    /** GBL-014-3 — the channel projection of the catalogue and its guards. */
+    private fun configureCatalogue(
+        project: Project,
+        extension: SourcesConventionsExtension,
+        channel: String,
+    ) {
+        val jitpack = project.layout.projectDirectory.file(extension.jitpackCatalogue)
+        val central = project.layout.projectDirectory.file(extension.centralCatalogue)
+
+        project.tasks.register(GENERATE_CATALOGUE_TASK, GenerateCentralCatalogueTask::class.java) { task ->
+            task.group = CATALOGUE_GROUP
+            task.description = "GBL-014-3 — projects the Central version catalog from the JitPack catalogue"
+            task.jitpackCatalogue.set(jitpack)
+            task.centralCatalogue.set(central)
+        }
+
+        val verifyChannels =
+            project.tasks.register(VERIFY_CHANNELS_TASK, VerifyCatalogueChannelsTask::class.java) { task ->
+                task.group = VERIFICATION_GROUP
+                task.description =
+                    "GBL-014-3 — checks catalogue drift and forbids coordinate mixing between channels"
+                task.jitpackCatalogue.set(jitpack)
+                task.centralCatalogue.set(central)
+            }
+
+        project.tasks.matching { it.name == "check" }.configureEach { it.dependsOn(verifyChannels) }
+
+        // GBL-014-3b — only meaningful where a BOM POM is produced (`maven-publish`).
+        if (project.tasks.names.contains(POM_TASK)) {
+            val verifyBom =
+                project.tasks.register(VERIFY_BOM_TASK, VerifyBomChannelTask::class.java) { task ->
+                    task.group = VERIFICATION_GROUP
+                    task.description =
+                        "GBL-014-3b — the generated BOM POM must only contain the selected channel's coordinates"
+                    task.dependsOn(POM_TASK)
+                    task.pom.set(project.layout.projectDirectory.file(extension.bomPom))
+                    task.channel.set(channel)
+                }
+            project.tasks.matching { it.name == "check" }.configureEach { it.dependsOn(verifyBom) }
+        }
+    }
+
+    /** GBL-017 US-2 — the umbrella generator: a product, never a source (§15.1). */
+    private fun configureComposite(project: Project, extension: SourcesConventionsExtension) {
+        val catalogue = project.layout.projectDirectory.file(extension.centralCatalogue)
+        project.tasks.register(COMPOSITE_TASK, GenerateWorkspaceCompositeTask::class.java) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description =
+                "GBL-017 US-2 — generates build/workspace-composite (settings, build, init) from sources.yml"
+            task.manifest.set(project.layout.projectDirectory.file(extension.manifest))
+            task.catalogue.set(catalogue)
+            task.workspaceRoot.set(project.layout.projectDirectory.dir(extension.workspaceRoot))
+            task.outputDirectory.set(project.layout.projectDirectory.dir(extension.compositeOutput))
+            // §15.1 — always regenerated, never versioned: no staleness possible.
+            task.outputs.upToDateWhen { false }
         }
     }
 
     private companion object {
         const val VERIFY_MANIFEST_TASK = "verifySourceManifest"
         const val VERIFY_PINNED_TASK = "verifySourceRefsPinned"
+        const val GENERATE_CATALOGUE_TASK = "generateCentralCatalogue"
+        const val VERIFY_CHANNELS_TASK = "verifyCatalogueChannels"
+        const val VERIFY_BOM_TASK = "verifyBomChannel"
+        const val COMPOSITE_TASK = "workspaceComposite"
+        const val POM_TASK = "generatePomFileForMavenPublication"
         const val VERIFICATION_GROUP = "verification"
+        const val CATALOGUE_GROUP = "catalogue"
+        const val WORKSPACE_GROUP = "workspace"
     }
 }
