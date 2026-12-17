@@ -6,6 +6,16 @@ on:
   #   gh workflow run test.yml --repo cccp-education/conventions-gradle
   # The image build (ci-image.yml) keeps its path-filtered push trigger.
   workflow_dispatch:
+    inputs:
+      scope:
+        description: "all = full gate; unit = JUnit only; build-logic = build.workspace tests only"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - unit
+          - build-logic
 
 env:
   GRADLE_OPTS: -Dorg.gradle.daemon=false
@@ -32,4 +42,11 @@ jobs:
       # GBL-013 US-4 — the adapter carries no logic: the runtime image provides
       # JDK 25 (no setup-java) and `ci/run.sh test` runs the build (S-341 contract).
       - name: Build and Test
-        run: ci/run.sh test
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ inputs.scope }}" in
+            unit) ./gradlew -p conventions-plugin test --no-daemon ;;
+            build-logic) ./gradlew -p conventions-plugin test -Ptest.scope=build.workspace --no-daemon ;;
+            *) ci/run.sh test ;;
+          esac

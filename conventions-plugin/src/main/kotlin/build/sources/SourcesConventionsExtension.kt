@@ -49,6 +49,9 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** `alias tag` lines used by `verifyTrainLockMatchesTags` (D21.2). */
     var trainTags: String = "build/workspace/tags.txt"
 
+    /** The loop sample written after each `workspaceVerify` (D20.5). */
+    var loopReport: String = "build/workspace/loop-report.json"
+
     /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
     var surfaceCurrent: String? = null
 

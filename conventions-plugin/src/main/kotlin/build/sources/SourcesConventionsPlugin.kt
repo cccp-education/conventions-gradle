@@ -8,6 +8,7 @@ import build.workspace.GenerateWorkspaceCompositeTask
 import build.workspace.GenerateWorkspaceLockTask
 import build.workspace.GenerateWorkspaceTrainPlanTask
 import build.workspace.PrepareWorkspaceVerifyTask
+import build.workspace.WriteWorkspaceLoopReportTask
 import build.workspace.VerifyBumpMatchesSurfaceTask
 import build.workspace.VerifyTrainLockTask
 import org.gradle.api.Plugin
@@ -208,9 +209,11 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         }
     }
 
-    /** GBL-020 D20.2 — the local loop gate (no publication, no CI). */
+    /** GBL-020 D20.2/D20.5 — the local loop gate and its measurement. */
     private fun configureVerify(project: Project, extension: SourcesConventionsExtension) {
         val fixture = project.layout.projectDirectory.dir(extension.verifyFixture)
+        val startFile = project.layout.buildDirectory.file("workspace/verify-start.txt")
+        val endFile = project.layout.buildDirectory.file("workspace/verify-end.txt")
         val prepare =
             project.tasks.register(PREPARE_VERIFY_TASK, PrepareWorkspaceVerifyTask::class.java) { task ->
                 task.group = WORKSPACE_GROUP
@@ -219,12 +222,32 @@ open class SourcesConventionsPlugin : Plugin<Project> {
                 task.outputs.upToDateWhen { false }
             }
 
+        val report =
+            project.tasks.register(LOOP_REPORT_TASK, WriteWorkspaceLoopReportTask::class.java) { task ->
+                task.group = WORKSPACE_GROUP
+                task.description = "GBL-020 D20.5 — writes the loop sample (verify duration, closure, lock)"
+                task.affected.set(project.layout.projectDirectory.file(extension.affectedOutput))
+                task.lock.set(project.layout.projectDirectory.file(extension.lock))
+                task.startFile.set(startFile)
+                task.endFile.set(endFile)
+                task.report.set(project.layout.projectDirectory.file(extension.loopReport))
+                task.outputs.upToDateWhen { false }
+            }
+
         project.tasks.register(VERIFY_TASK, org.gradle.api.tasks.Exec::class.java) { task ->
             task.group = WORKSPACE_GROUP
             task.description =
                 "GBL-020 — local gate: generate/guard/compile the fixture umbrella (seconds, no publication)"
             task.dependsOn(prepare)
+            task.finalizedBy(report)
             task.workingDir = project.layout.projectDirectory.asFile
+            val start = startFile.get().asFile
+            val end = endFile.get().asFile
+            task.doFirst {
+                start.parentFile.mkdirs()
+                start.writeText(System.currentTimeMillis().toString())
+            }
+            task.doLast { end.writeText(System.currentTimeMillis().toString()) }
             task.commandLine(
                 project.layout.projectDirectory.file("gradlew").asFile.absolutePath,
                 "-p",
@@ -251,6 +274,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val SURFACE_TASK = "verifyBumpMatchesSurface"
         const val PREPARE_VERIFY_TASK = "prepareWorkspaceVerify"
         const val VERIFY_TASK = "workspaceVerify"
+        const val LOOP_REPORT_TASK = "workspaceLoopReport"
         const val VERIFY_TRAIN_TASK = "verifyTrainLockMatchesTags"
         const val POM_TASK = "generatePomFileForMavenPublication"
         const val VERIFICATION_GROUP = "verification"
