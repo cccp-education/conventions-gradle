@@ -74,6 +74,27 @@ class WorkspaceCompositeTest {
     }
 
     @Test
+    fun `the alias carries the plugin role, not the artefact name`() {
+        build("workspace-bom")
+        build("api-key-pool-gradle/api-key-pool-plugin")
+
+        val plan =
+            planOf(
+                entry(
+                    "api-key-pool-plugin",
+                    name = "api-key-pool",
+                    repo = "https://github.com/cccp-education/api-key-pool-gradle",
+                    layer = "N0",
+                ),
+            )
+
+        assertTrue(plan.errors.isEmpty(), plan.errors.toString())
+        val include = plan.includes.single { it.buildName == "api-key-pool-plugin" }
+        assertEquals("api-key-pool", include.name)
+        assertTrue(include.isPlugin, "api-key-pool is a plugin although its name has no suffix")
+    }
+
+    @Test
     fun `includes the authority exactly once even when its contracts are declared`() {
         build("workspace-bom")
         build("workspace-bom/agent-contracts")
@@ -220,6 +241,7 @@ class WorkspaceCompositeTest {
         assertTrue(buildScript.contains("workspaceGuards"), buildScript)
         assertTrue(buildScript.contains("verifyNoRemoteInternalResolution"), buildScript)
         assertTrue(buildScript.contains("internalProbe(\"education.cccp:codex-plugin:0.0.1\")"), buildScript)
+        assertTrue(buildScript.contains("BUNDLING_ATTRIBUTE"), "the probe must request the external variant: $buildScript")
         assertTrue(buildScript.contains("internalProbe(\"education.cccp:agent-contracts:0.0.1\")"), buildScript)
         assertFalse(buildScript.contains("internalProbe(\"education.cccp:workspace-bom"), "a platform has no artifact: $buildScript")
         assertTrue(buildScript.contains("workspaceIntegration"), buildScript)

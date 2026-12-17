@@ -135,7 +135,8 @@ object WorkspaceComposite {
                     buildName = buildName,
                     directory = directory,
                     layer = entry.layer,
-                    isPlugin = entry.name.endsWith("-plugin"),
+                    // The alias carries the role: an artefact name may not (api-key-pool is a plugin).
+                    isPlugin = entry.alias.endsWith("-plugin"),
                 )
         }
 
@@ -245,6 +246,13 @@ object WorkspaceComposite {
             appendLine("val internalProbe by configurations.creating {")
             appendLine("    isCanBeConsumed = false")
             appendLine("    isCanBeResolved = true")
+            // Some third-party plugins publish a shadowed variant: request the external one.
+            appendLine("    attributes {")
+            appendLine("        attribute(")
+            appendLine("            org.gradle.api.attributes.Bundling.BUNDLING_ATTRIBUTE,")
+            appendLine("            objects.named(org.gradle.api.attributes.Bundling::class.java, org.gradle.api.attributes.Bundling.EXTERNAL),")
+            appendLine("        )")
+            appendLine("    }")
             appendLine("}")
             appendLine()
             appendLine("dependencies {")
