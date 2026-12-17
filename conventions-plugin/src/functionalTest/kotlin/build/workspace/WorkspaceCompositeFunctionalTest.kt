@@ -94,6 +94,11 @@ class WorkspaceCompositeFunctionalTest {
         writeProject()
         runner("workspaceComposite").build()
 
+        // The umbrella configures the included authority build. The fixture must not
+        // need the plugin under test there (a plain GradleRunner has no injected
+        // plugin classpath): a java-platform exposes the same component, offline.
+        File(authority, "build.gradle.kts").writeText("plugins { `java-platform` }\ngroup = \"education.cccp\"\n")
+
         val guarded =
             GradleRunner.create()
                 .withProjectDir(authority.resolve("build/workspace-composite"))

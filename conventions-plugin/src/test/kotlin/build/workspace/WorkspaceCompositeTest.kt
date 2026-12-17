@@ -142,7 +142,10 @@ class WorkspaceCompositeTest {
     fun `a missing catalogue version is a finding`() {
         build("workspace-bom")
         build("codex-gradle/codex-plugin")
-        val parsed = SourceManifest.parse(manifest(entry("codex-plugin")))
+        val parsed =
+            SourceManifest.parse(
+                manifest(entry("codex-plugin", repo = "https://github.com/cccp-education/codex-gradle")),
+            )
 
         val plan = WorkspaceComposite.plan(parsed, root, emptyMap())
 
