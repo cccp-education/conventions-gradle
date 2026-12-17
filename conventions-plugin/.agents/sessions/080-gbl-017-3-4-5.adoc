@@ -1,0 +1,48 @@
+= Session 080 — GBL-017 US-3/4/5 : graphe, lock, train, surface (0.0.43→0.0.46)
+:session: 080
+:date: 2026-12-17
+:epic: GBL-017 (`MEM-SOURCE-LOOP`) — US-3 ✅, US-4 🟡, US-5 🟡
+:statut: ✅ livré — CI verte (dispatch manuel `50069346176`), 4 releases
+
+== Fait
+
+* **US-3** : `build.workspace.WorkspaceGraph` (arêtes scannées dans les build
+  files — accesseurs `libs.*`/`ws.*`, coordonnées ; **commentaires retirés** ;
+  fermeture **directionnelle** : affectés → consommateurs → dépendances des
+  consommateurs), `WorkspaceLock` + `workspaceLock` (lock depuis les `.git` HEAD),
+  gardes générées `verifyLayerMonotonicity` / `verifyDagAcyclic` (D13), rapport
+  `affected.json` enrichi (`closure`, `edges`).
+* **US-4** : `WorkspaceSurface` (surface normalisée triée ; changement sans bump ⇒
+  échec, bump sans changement ⇒ warning) + `verifyBumpMatchesSurface` (opt-in via
+  `surfaceCurrent`/`surfacePublished` + versions).
+* **US-5** : `WorkspaceTrain` + `workspaceTrainPlan` (`release.lock.yml` ordonné
+  N0→N4, coordonnée/tag/ref) — **ne publie jamais**.
+* Sonde de résolution : attributs complets `usage/category/libraryElements/
+  bundling=external/targetJvmEnvironment=standard-jvm` (sans eux, Guava et les
+  variantes shadowées sont ambiguës).
+
+== Incidents (tous révélés par les gardes, corrigés)
+
+1. arêtes fantômes depuis les **commentaires** (cycle `codebase↔codex` inexistant) ;
+2. fermeture bidirectionnelle mélangée (tirait tous les consommateurs d'une
+   dépendance découverte) ;
+3. `listOf()` non typé ⇒ build généré non compilable quand le sous-graphe n'a
+   aucune arête ;
+4. attributs de variante insuffisants (Guava android/jre, ktlint shadowed).
+
+== Preuves
+
+* MEMPHIS S-430 : `codebase@HEAD^` ⇒ 1/27 → **24 builds / 11 plugins**, gardes
+  vertes, `:codex-plugin:compileKotlin` 4m01s ; lock réaligné ⇒ 0 affecté.
+* CI `Test` verte (dispatch manuel **`50069346176`**), 0 warning.
+
+== Note de gouvernance
+
+4 releases pour une vague (`0.0.43→0.0.46`) : les gardes ont chacune révélé un
+défaut réel, mais la cible S-430 est **une release par US** — c'est le train
+(US-5 réel) qui doit supprimer ce coût.
+
+== Commits
+
+`WorkspaceGraph`/`WorkspaceLock`/`WorkspaceTrain`/`WorkspaceSurface` + tâches,
+tests (6+3+4), corrections successives.
