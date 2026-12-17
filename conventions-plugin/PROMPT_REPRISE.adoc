@@ -1,40 +1,47 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 079
+:session: 080
 :date: 2026-12-17
 :max-lines: 70
-:etat: ✅ S-078 — release `0.0.36` : la logique de l'autorité workspace est **dans le plugin** `education.cccp.build.sources` (portage Kotlin `build.catalogue` + générateur de parapluie `build.workspace`), `buildSrc` de `workspace-bom` **supprimé** (directive pilote). Central + Portal, propagation repo1 200 (module + marker), CI verte `50031654394` ; consommateur `workspace-bom` CI verte `50035326894`.
+:etat: ✅ S-079 — **GBL-017-2b** : la convention `sources` exécute le parapluie — `workspaceAffected` (lock vs `.git` HEAD), sous-graphe **filtré** + `gradle.properties` généré, `workspaceGuards` + `verifyNoRemoteInternalResolution`, `workspaceIntegration`, D8 durci. Releases `0.0.37`→`0.0.42` (Central + Portal) ; pilote MEMPHIS vert (`workspaceGuards` 2m10s, `:codex-plugin:compileKotlin` 1m33s depuis la source).
 
 == Règle de structure (directive pilote S-428)
 
-**Aucun `buildSrc`** dans les boroughs. Toute logique de build vit dans ce plugin
-(`education.cccp.build.*`, `build/` packages) ; le borough ne porte que la
-**donnée** (chemins, extensions, publications). Toute tâche exposée par un plugin
-doit déclarer sa politique de cache (`@CacheableTask` ou
-`@DisableCachingByDefault(because = …)`) — `validatePlugins` l'exige (leçon S-078).
+**Aucun `buildSrc`.** Toute logique de build vit dans ce plugin ; le borough
+ne porte que la **donnée** (chemins, extensions, publications). Toute tâche
+publiée déclare sa politique de cache (`@CacheableTask` /
+`@DisableCachingByDefault(because = …)`) — `validatePlugins` l'exige.
 
-== Convention `sources` = autorité workspace (élargie S-078)
+== Convention `sources` = autorité workspace (état)
 
-* Gardes de provenance (S-076) : `verifySourceManifest`, `verifySourceRefsPinned`.
-* Catalogue (porté de `buildSrc` S-078) : `generateCentralCatalogue` (cacheable),
-  `verifyCatalogueChannels`, `verifyBomChannel` (toujours exécutées, câblées à
-  `check`). `generateCentralCatalogue` et `verifyCatalogueChannels` sont
-  **indépendants** : générer avant de vérifier.
-* Parapluie GBL-017 US-2 : `workspaceComposite` (producteur, hors `check`,
-  toujours régénéré) — `build/workspace-composite/{settings,build,workspace-init}`.
-  Il réutilise le `SourceManifest` strict (un seul parseur).
+* Provenance : `verifySourceManifest`, `verifySourceRefsPinned`.
+* Catalogue : `generateCentralCatalogue`, `verifyCatalogueChannels`,
+  `verifyBomChannel` (générer **avant** de vérifier : tâches indépendantes).
+* GBL-017 US-2/2b : `workspaceAffected` (diff lock/HEAD, `-Pworkspace.affected`),
+  `workspaceComposite` (parapluie filtré, 4 fichiers dont `gradle.properties`),
+  gardes **générées** `workspaceGuards`/`verifyNoRemoteInternalResolution`/
+  `workspaceIntegration`, et le script d'init D8 (publication interdite ;
+  `-Pworkspace.mode=release` = train).
+
+== Pièges acquis (S-079)
+
+1. Une sélection `-P` doit être `@Input` ; une tâche lisant `.git` doit toujours
+   s'exécuter (pas d'UP-TO-DATE).
+2. Sonde de résolution : `bundling=external` (variantes shadowées) et filtre sur
+   le **groupe interne** (les transitifs tiers sont attendus).
+3. Libs de build logic sur le **Plugin Portal** ⇒ `gradlePluginPortal` dans le DRM
+   du parapluie, groupe interne exclu partout.
+4. Rôle de plugin = **alias** (`-plugin`), pas le nom d'artefact (`api-key-pool`).
+5. `-I` ne couvre pas les builds inclus ⇒ D8 lit `startParameter.taskNames`.
 
 == Prochaine mission suggérée
 
-* CNV-20 V2 reste conditionnée par GBL-017-2b/3 (settings plugin
-  `education.cccp.build.workspace` : pluginManagement, canal, catalogue, DRM) —
-  à cadrer quand MEMPHIS aura prouvé la substitution par source.
-* Consommateurs : seul `workspace-bom` applique `build.sources` ; un rollout
-  (autres boroughs) exigerait une décision pilote (le catalogue `workspace-bom
-  0.0.235` déclarant `0.0.36` est un **candidat train**, GBL-017 D12).
+* Attendre US-3 (MEMPHIS) : fermeture transitive réelle, lock alimenté par un run
+  vert, matrice CI du sous-graphe, `verifyLayerMonotonicity` + `verifyDagAcyclic`.
+* CNV-20 V2 (settings plugin `build.workspace`) reste conditionnée par US-3.
 
 == Règles actives
 
-* Local = Build, Tests = CI (CI `Test` sur push : `ci/run.sh test`).
-* Une session ne publie jamais (GBL-017 D12) ; exception assumée S-078 :
-  `0.0.36` était nécessaire pour que la convention soit applicable.
-* Clôture 6 étapes ; zéro secret ; English only dans le code.
+* Local = Build, Tests = CI (`ci/run.sh test`).
+* Une session ne publie jamais (GBL-017 D12) ; exception assumée : les releases de
+  la convention sont nécessaires pour l'appliquer (0.0.37→0.0.42 en S-079).
+* Zéro warning de compilation (S-078 : 0 dans le log CI).

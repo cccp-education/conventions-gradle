@@ -1,0 +1,54 @@
+= Session 079 — GBL-017-2b : exécution d'intégration, gardes et pilote
+:session: 079
+:date: 2026-12-17
+:epic: GBL-017 (`MEM-SOURCE-LOOP`) — US-2b
+:statut: ✅ livré — releases `0.0.37` → `0.0.42`, CI vertes, pilote réel vert
+
+== Fait
+
+La convention `education.cccp.build.sources` (autorité workspace) porte
+désormais l'exécution du parapluie composite :
+
+* `workspaceAffected` — diff `sources.lock.yml` vs `.git` HEAD de chaque source
+  (`build.workspace.GitHead`, pur : HEAD symbolique, ref lâche, `packed-refs`,
+  **aucun process**) ; lock vide ⇒ tout affecté ; HEAD illisible ⇒ affecté ;
+  `-Pworkspace.affected=a,b` explicite ; rapport `build/workspace/affected.json`.
+* `workspaceComposite` — consomme le rapport (input optionnel), **filtre** le
+  sous-graphe (affecté + plancher N0), génère un 4e fichier `gradle.properties`
+  (`-Xmx2g -XX:MaxMetaspaceSize=1g`, mesure MEMPHIS S-428), et un `build.gradle.kts`
+  qui porte `workspaceGuards`, `verifyNoRemoteInternalResolution` (sonde
+  `internalProbe`, attribut `bundling=external`, substitution projet exigée pour
+  chaque coordonnée interne) et `workspaceIntegration`.
+* Script d'init : D8 refuse les tâches **demandées** `publish*`
+  (`startParameter.taskNames`) **et** celles du graphe ; `-Pworkspace.mode=release`
+  reste l'échappatoire du train.
+* `CatalogueProjection.versions` (lecture `[versions]` pour la sonde).
+
+== Incidents corrigés (tous révélés par le pilote réel)
+
+1. `-Pworkspace.affected` était `@Internal` → UP-TO-DATE ⇒ filtrage ignoré.
+   Corrigé : `@Input` + tâche toujours exécutée (les HEAD ne sont pas des inputs).
+2. `runtimeElements` vs `shadowRuntimeElements` (ktlint-gradle) → attribut
+   `bundling=external` sur la sonde.
+3. Libs tierces de build logic sur le Plugin Portal → `gradlePluginPortal` dans le
+   DRM du parapluie (groupe interne exclu partout).
+4. La sonde comptait tous les transitifs tiers comme internes → filtre sur
+   `education.cccp`.
+5. `api-key-pool` : nom d'artefact sans suffixe `-plugin` → rôle porté par l'alias.
+6. D8 ne voyait pas les tâches des builds inclus → seconde porte `startParameter`.
+
+== Preuves
+
+* CI `Test` vertes : `50041901350`, `50044905721`, `50046710104`, `50049058501`,
+  `50051381083` (les 3 dernières : politique de cache, bundling, filtre interne,
+  D8 `startParameter`).
+* Pilote MEMPHIS S-429 : `workspaceGuards` (16 builds) vert 2m10s ;
+  `:codex-plugin:compileKotlin` vert 1m33s **depuis la source** ;
+  `:codebase-plugin:publishToMavenLocal` refusé (D8), accepté en `release`.
+* Zéro warning de compilation (suite S-078 : suppression des 3 warnings).
+
+== Reste
+
+* US-3 (MEMPHIS) : fermeture transitive réelle, lock alimenté, matrice CI,
+  `verifyLayerMonotonicity` + `verifyDagAcyclic`.
+* `sources.local.yml` (surcharge) non implémenté.
