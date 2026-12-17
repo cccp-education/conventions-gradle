@@ -334,6 +334,14 @@ object WorkspaceComposite {
             appendLine("}")
             appendLine()
             appendLine("if (workspaceMode == \"integration\") {")
+            // Included-build tasks are not all in the root graph: the command line is the
+            // second, deterministic door (a task name cannot hide from startParameter).
+            appendLine("    val requested = gradle.startParameter.taskNames")
+            appendLine("    val requestedPublishing = requested.filter { it.substringAfterLast(':').startsWith(\"publish\") }")
+            appendLine("    require(requestedPublishing.isEmpty()) {")
+            appendLine("        \"GBL-017 D8 — publication is forbidden in integration mode: \$requestedPublishing. \" +")
+            appendLine("            \"Pass -Pworkspace.mode=release to publish from a train.\"")
+            appendLine("    }")
             appendLine("    gradle.taskGraph.whenReady {")
             appendLine("        val forbidden = allTasks.filter { it.name.startsWith(\"publish\") }")
             appendLine("        if (forbidden.isNotEmpty()) {")

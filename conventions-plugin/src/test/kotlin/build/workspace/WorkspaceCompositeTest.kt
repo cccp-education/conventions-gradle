@@ -260,6 +260,7 @@ class WorkspaceCompositeTest {
 
         assertTrue(init.contains("workspace.mode"), init)
         assertTrue(init.contains("gradle.taskGraph.whenReady"), init)
+        assertTrue(init.contains("gradle.startParameter.taskNames"), init)
         assertTrue(init.contains("startsWith(\"publish\")"), init)
         assertTrue(init.contains("setOf(\"integration\", \"release\", \"artifact\")"), init)
         assertTrue(init.contains("\$workspaceMode"), "the generated script must interpolate at runtime: $init")
