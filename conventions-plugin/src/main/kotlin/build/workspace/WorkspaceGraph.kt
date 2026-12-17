@@ -31,15 +31,21 @@ object WorkspaceGraph {
 
         fun dependents(alias: String): Set<String> = edges.filter { it.to == alias }.map { it.from }.toSet()
 
-        /** Forward (dependencies) ∪ reverse (dependents), transitively closed. */
-        fun closureOf(seeds: Set<String>): Set<String> {
+        /**
+         * Forward closure (what the seeds need to build) ∪ reverse closure (who
+         * consumes the seeds, to integrate them), each direction taken
+         * separately: the dependents of a *dependency* are not affected.
+         */
+        fun closureOf(seeds: Set<String>): Set<String> =
+            seeds + directional(seeds, ::dependencies) + directional(seeds, ::dependents)
+
+        private fun directional(seeds: Set<String>, next: (String) -> Set<String>): Set<String> {
             val seen = linkedSetOf<String>()
             val queue = ArrayDeque(seeds)
             while (queue.isNotEmpty()) {
                 val current = queue.removeFirst()
                 if (!seen.add(current)) continue
-                dependencies(current).forEach { if (it !in seen) queue.addLast(it) }
-                dependents(current).forEach { if (it !in seen) queue.addLast(it) }
+                next(current).forEach { if (it !in seen) queue.addLast(it) }
             }
             return seen
         }
@@ -59,7 +65,7 @@ object WorkspaceGraph {
                 if (source.subdir.isBlank() || source.subdir == repoDir.name) repoDir else File(repoDir, source.subdir)
             val files = listOf(File(directory, "build.gradle.kts"), File(directory, "settings.gradle.kts"))
             val text =
-                files.filter { it.isFile }.joinToString("\n") { it.readText() }
+                stripComments(files.filter { it.isFile }.joinToString("\n") { it.readText() })
             if (text.isEmpty()) {
                 warnings += "no build file for '${source.alias}' at ${directory.path} — no edges derived"
                 return@forEach
@@ -107,6 +113,13 @@ object WorkspaceGraph {
     fun layerRank(layer: String): Int = layer.removePrefix("N").toIntOrNull() ?: -1
 
     fun layerName(rank: Int): String = "N$rank"
+
+
+    /** Comments mention other artefacts (history notes): they are not edges. */
+    private fun stripComments(text: String): String =
+        text.replace(Regex("""/\*.*?\*/""", RegexOption.DOT_MATCHES_ALL), " ")
+            .lineSequence()
+            .joinToString("\n") { it.substringBefore("//") }
 
     private fun mentions(text: String, candidate: SourceManifest.SourceEntry): Boolean {
         val dotted = candidate.alias.replace('-', '.')

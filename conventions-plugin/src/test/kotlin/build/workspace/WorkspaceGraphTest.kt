@@ -61,6 +61,35 @@ class WorkspaceGraphTest {
     }
 
     @Test
+    fun `a comment mentioning another artefact is not an edge`() {
+        build("codebase-plugin", "// historical: libs.codex.plugin was removed\ndependencies { api(libs.agent.contracts) }\n")
+        build("codex-plugin", "dependencies { implementation(libs.codebase.plugin) }\n")
+        build("agent-contracts", "")
+
+        val graph =
+            WorkspaceGraph.scan(
+                manifest(entry("codebase-plugin", "N1"), entry("codex-plugin", "N2"), entry("agent-contracts", "N0")),
+                root,
+            )
+
+        assertTrue(WorkspaceGraph.Edge("codebase-plugin", "codex-plugin") !in graph.edges, graph.edges.toString())
+    }
+
+    @Test
+    fun `the closure does not pull the consumers of a dependency`() {
+        build("a-plugin", "dependencies { api(libs.b.plugin) }\n")
+        build("b-plugin", "")
+        build("c-plugin", "dependencies { implementation(libs.b.plugin) }\n")
+        val graph =
+            WorkspaceGraph.scan(
+                manifest(entry("a-plugin", "N2"), entry("b-plugin", "N1"), entry("c-plugin", "N2")),
+                root,
+            )
+
+        assertEquals(setOf("a-plugin", "b-plugin"), graph.closureOf(setOf("a-plugin")))
+    }
+
+    @Test
     fun `layer inversion is a finding`() {
         build("a", "")
         build("b", "")
