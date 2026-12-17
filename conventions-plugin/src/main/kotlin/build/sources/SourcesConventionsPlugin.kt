@@ -7,6 +7,7 @@ import build.workspace.GenerateWorkspaceAffectedTask
 import build.workspace.GenerateWorkspaceCompositeTask
 import build.workspace.GenerateWorkspaceLockTask
 import build.workspace.GenerateWorkspaceTrainPlanTask
+import build.workspace.AwaitPropagationTask
 import build.workspace.PrepareWorkspaceVerifyTask
 import build.workspace.WriteWorkspaceLoopReportTask
 import build.workspace.VerifyBumpMatchesSurfaceTask
@@ -76,6 +77,8 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             configureComposite(project, extension)
             configureProducts(project, extension)
             configureVerify(project, extension)
+            configureAwaitPropagation(project, extension)
+            build.publishing.SurfaceTaskRegistrar.register(project)
         }
     }
 
@@ -262,6 +265,40 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         }
     }
 
+    /** GBL-021 D21.2 — the single propagation probe (`awaitPropagation`). */
+    private fun configureAwaitPropagation(project: Project, extension: SourcesConventionsExtension) {
+        project.tasks.register(AWAIT_TASK, AwaitPropagationTask::class.java) { task ->
+            task.group = PUBLISHING_GROUP
+            task.description =
+                "GBL-021 — polls repo1 until every train artefact answers 200 (one probe, read-only)"
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.coordinates.set(
+                project.providers.gradleProperty("workspace.propagation.coordinates").orElse("").map { value ->
+                    value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                },
+            )
+            task.baseUrl.set(
+                project.providers
+                    .gradleProperty("workspace.propagation.baseUrl")
+                    .orElse(extension.propagationBaseUrl),
+            )
+            task.timeoutSeconds.set(
+                project.providers
+                    .gradleProperty("workspace.propagation.timeoutSeconds")
+                    .map { it.toLong() }
+                    .orElse(extension.propagationTimeoutSeconds),
+            )
+            task.intervalSeconds.set(
+                project.providers
+                    .gradleProperty("workspace.propagation.intervalSeconds")
+                    .map { it.toLong() }
+                    .orElse(extension.propagationIntervalSeconds),
+            )
+            task.report.set(project.layout.projectDirectory.file(extension.propagationReport))
+            task.outputs.upToDateWhen { false }
+        }
+    }
+
     private companion object {
         const val VERIFY_MANIFEST_TASK = "verifySourceManifest"
         const val VERIFY_PINNED_TASK = "verifySourceRefsPinned"
@@ -276,10 +313,12 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val PREPARE_VERIFY_TASK = "prepareWorkspaceVerify"
         const val VERIFY_TASK = "workspaceVerify"
         const val LOOP_REPORT_TASK = "workspaceLoopReport"
+        const val AWAIT_TASK = "awaitPropagation"
         const val VERIFY_TRAIN_TASK = "verifyTrainLockMatchesTags"
         const val POM_TASK = "generatePomFileForMavenPublication"
         const val VERIFICATION_GROUP = "verification"
         const val CATALOGUE_GROUP = "catalogue"
         const val WORKSPACE_GROUP = "workspace"
+        const val PUBLISHING_GROUP = "publishing"
     }
 }

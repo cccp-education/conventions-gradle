@@ -55,6 +55,15 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** The loop sample written after each `workspaceVerify` (D20.5). */
     var loopReport: String = "build/workspace/loop-report.json"
 
+    /** The single propagation probe of a train (D21.2). */
+    var propagationBaseUrl: String = "https://repo1.maven.org/maven2"
+
+    var propagationTimeoutSeconds: Long = 900
+
+    var propagationIntervalSeconds: Long = 30
+
+    var propagationReport: String = "build/workspace/propagation.json"
+
     /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
     var surfaceCurrent: String? = null
 

@@ -18,7 +18,7 @@ object SurfaceManifest {
     ): String =
         buildString {
             appendLine("# GBL-021 — consumer surface (sorted, byte-stable)")
-            appendLine("coordinate: $coordinate")
+            appendLine("artifact: $coordinate")
             pluginIds.sorted().forEach { appendLine("plugin: $it") }
             publications.sorted().forEach { appendLine("publication: $it") }
             taskNames.sorted().forEach { appendLine("task: $it") }

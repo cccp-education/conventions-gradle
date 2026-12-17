@@ -10,7 +10,7 @@ class SurfaceManifestTest {
     fun `the surface is sorted and stable`() {
         val rendered =
             SurfaceManifest.render(
-                coordinate = "education.cccp:codex-plugin:0.0.12",
+                coordinate = "education.cccp:codex-plugin",
                 pluginIds = listOf("education.cccp.codex"),
                 publications = listOf("pluginMaven", "codexPluginMarkerMaven"),
                 taskNames = listOf("check", "assemble", "ingest"),
@@ -19,7 +19,7 @@ class SurfaceManifestTest {
         assertEquals(
             """
             # GBL-021 — consumer surface (sorted, byte-stable)
-            coordinate: education.cccp:codex-plugin:0.0.12
+            artifact: education.cccp:codex-plugin
             plugin: education.cccp.codex
             publication: codexPluginMarkerMaven
             publication: pluginMaven
