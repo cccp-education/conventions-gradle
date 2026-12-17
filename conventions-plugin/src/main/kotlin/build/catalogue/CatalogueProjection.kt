@@ -29,6 +29,16 @@ object CatalogueProjection {
         }
     }
 
+    /** The `[versions]` block as a map (alias -> version). */
+    fun versions(text: String): Map<String, String> =
+        sectionText(text, "versions")
+            .lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains('=') }
+            .associate { line ->
+                line.substringBefore('=').trim() to line.substringAfter('=').trim().removeSurrounding("\"")
+            }
+
     /** Every `module = "group:artifact"` coordinate, in file order. */
     fun moduleCoordinates(text: String): List<String> =
         MODULE_LINE.findAll(text).map { it.groupValues[2] }.toList()

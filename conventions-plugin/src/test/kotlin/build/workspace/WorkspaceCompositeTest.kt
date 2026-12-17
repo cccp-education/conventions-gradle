@@ -9,9 +9,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * GBL-017 US-2 — the umbrella generator: include derivation and deterministic
- * rendering of the three generated files. The manifest is read with the strict
- * [SourceManifest] (same model as `verifySourceManifest`).
+ * GBL-017 US-2/US-2b — the umbrella generator: include derivation (full and
+ * affected-narrowed), guards rendering and deterministic output. The manifest is
+ * read with the strict [SourceManifest] (same model as `verifySourceManifest`).
  */
 class WorkspaceCompositeTest {
 
@@ -43,8 +43,12 @@ class WorkspaceCompositeTest {
         appendLine("    mode: $mode")
     }
 
-    private fun plan(vararg entries: String): WorkspaceComposite.Plan =
-        WorkspaceComposite.plan(SourceManifest.parse(manifest(*entries)), root)
+    private fun planOf(vararg entries: String, affected: Set<String>? = null): WorkspaceComposite.Plan {
+        val parsed = SourceManifest.parse(manifest(*entries))
+        val versions =
+            parsed.entries.keys.associateWith { "0.0.1" } + (WorkspaceComposite.AUTHORITY_BUILD to "0.0.9")
+        return WorkspaceComposite.plan(parsed, root, versions, affected)
+    }
 
     @Test
     fun `derives include paths from repo and subdir, authority first`() {
@@ -53,7 +57,7 @@ class WorkspaceCompositeTest {
         build("video-kernel-gradle/youtube-auth-plugin")
 
         val plan =
-            plan(
+            planOf(
                 entry("youtube-auth-plugin", repo = "https://github.com/cccp-education/video-kernel-gradle"),
                 entry("codex-plugin", repo = "https://github.com/cccp-education/codex-gradle"),
             )
@@ -66,6 +70,7 @@ class WorkspaceCompositeTest {
         )
         assertTrue(plan.includes.first { it.buildName == "codex-plugin" }.isPlugin)
         assertFalse(plan.includes.first { it.buildName == "workspace-bom" }.isPlugin)
+        assertEquals("education.cccp:codex-plugin:0.0.1", plan.includes.first { it.buildName == "codex-plugin" }.coordinate)
     }
 
     @Test
@@ -74,7 +79,7 @@ class WorkspaceCompositeTest {
         build("workspace-bom/agent-contracts")
 
         val plan =
-            plan(
+            planOf(
                 entry(
                     "agent-contracts",
                     repo = "https://github.com/cccp-education/workspace-bom",
@@ -91,7 +96,7 @@ class WorkspaceCompositeTest {
     fun `a missing auto source is skipped with a warning`() {
         build("workspace-bom")
 
-        val plan = plan(entry("codex-plugin"))
+        val plan = planOf(entry("codex-plugin"))
 
         assertTrue(plan.errors.isEmpty(), plan.errors.toString())
         assertEquals(listOf("workspace-bom"), plan.includes.map { it.buildName })
@@ -102,7 +107,7 @@ class WorkspaceCompositeTest {
     fun `a missing source-mode artefact is a finding`() {
         build("workspace-bom")
 
-        val plan = plan(entry("codex-plugin", mode = "source"))
+        val plan = planOf(entry("codex-plugin", mode = "source"))
 
         assertTrue(plan.errors.any { it.contains("no build at") }, plan.errors.toString())
     }
@@ -112,7 +117,7 @@ class WorkspaceCompositeTest {
         build("workspace-bom")
         build("codex-gradle/codex-plugin")
 
-        val plan = plan(entry("codex-plugin", mode = "artifact"))
+        val plan = planOf(entry("codex-plugin", mode = "artifact"))
 
         assertTrue(plan.errors.isEmpty(), plan.errors.toString())
         assertEquals(listOf("workspace-bom"), plan.includes.map { it.buildName })
@@ -125,7 +130,7 @@ class WorkspaceCompositeTest {
         build("b-gradle/dup")
 
         val plan =
-            plan(
+            planOf(
                 entry("dup-a", name = "dup-a-plugin", repo = "https://github.com/cccp-education/a-gradle", subdir = "dup"),
                 entry("dup-b", name = "dup-b-plugin", repo = "https://github.com/cccp-education/b-gradle", subdir = "dup"),
             )
@@ -134,16 +139,36 @@ class WorkspaceCompositeTest {
     }
 
     @Test
-    fun `a manifest error is surfaced as a finding`() {
+    fun `a missing catalogue version is a finding`() {
         build("workspace-bom")
+        build("codex-gradle/codex-plugin")
+        val parsed = SourceManifest.parse(manifest(entry("codex-plugin")))
+
+        val plan = WorkspaceComposite.plan(parsed, root, emptyMap())
+
+        assertTrue(plan.errors.any { it.contains("no version in the catalogue") }, plan.errors.toString())
+    }
+
+    @Test
+    fun `an affected selection keeps the N0 floor and drops the other layers`() {
+        build("workspace-bom")
+        build("workspace-bom/agent-contracts")
+        build("codebase-gradle/codebase-plugin")
+        build("codex-gradle/codex-plugin")
+        build("bakery-gradle/bakery-plugin")
 
         val plan =
-            WorkspaceComposite.plan(
-                SourceManifest.parse(manifest(entry("codex-plugin").replace("    mode: auto\n", ""))),
-                root,
+            planOf(
+                entry("agent-contracts", repo = "https://github.com/cccp-education/workspace-bom", subdir = "agent-contracts", layer = "N0"),
+                entry("codebase-plugin", repo = "https://github.com/cccp-education/codebase-gradle", layer = "N1"),
+                entry("codex-plugin", repo = "https://github.com/cccp-education/codex-gradle"),
+                entry("bakery-plugin", repo = "https://github.com/cccp-education/bakery-gradle"),
+                affected = setOf("codex-plugin"),
             )
 
-        assertTrue(plan.errors.any { it.contains("missing required field") }, plan.errors.toString())
+        assertTrue(plan.errors.isEmpty(), plan.errors.toString())
+        // authority + N0 contracts + the affected source; the unrelated bakery is out.
+        assertEquals(listOf("workspace-bom", "agent-contracts", "codex-plugin"), plan.includes.map { it.buildName })
     }
 
     @Test
@@ -152,7 +177,7 @@ class WorkspaceCompositeTest {
         build("codex-gradle/codex-plugin")
         build("codebase-gradle/codebase-plugin")
         val plan =
-            plan(
+            planOf(
                 entry("codex-plugin", repo = "https://github.com/cccp-education/codex-gradle"),
                 entry("codebase-plugin", repo = "https://github.com/cccp-education/codebase-gradle", layer = "N1"),
             )
@@ -174,25 +199,25 @@ class WorkspaceCompositeTest {
     }
 
     @Test
-    fun `build wires check for plugin builds only, deterministically`() {
+    fun `build renders the resolution guard, the integration lifecycle and plugin edges only`() {
         build("workspace-bom")
         build("workspace-bom/agent-contracts")
         build("codex-gradle/codex-plugin")
         build("codebase-gradle/codebase-plugin")
         val plan =
-            plan(
-                entry(
-                    "agent-contracts",
-                    repo = "https://github.com/cccp-education/workspace-bom",
-                    subdir = "agent-contracts",
-                    layer = "N0",
-                ),
+            planOf(
+                entry("agent-contracts", repo = "https://github.com/cccp-education/workspace-bom", subdir = "agent-contracts", layer = "N0"),
                 entry("codex-plugin", repo = "https://github.com/cccp-education/codex-gradle"),
                 entry("codebase-plugin", repo = "https://github.com/cccp-education/codebase-gradle", layer = "N1"),
             )
 
         val buildScript = WorkspaceComposite.renderBuild(plan)
 
+        assertTrue(buildScript.contains("workspaceGuards"), buildScript)
+        assertTrue(buildScript.contains("verifyNoRemoteInternalResolution"), buildScript)
+        assertTrue(buildScript.contains("internalProbe(\"education.cccp:codex-plugin:0.0.1\")"), buildScript)
+        assertTrue(buildScript.contains("internalProbe(\"education.cccp:agent-contracts:0.0.1\")"), buildScript)
+        assertFalse(buildScript.contains("internalProbe(\"education.cccp:workspace-bom"), "a platform has no artifact: $buildScript")
         assertTrue(buildScript.contains("workspaceIntegration"), buildScript)
         assertTrue(buildScript.contains("\"codebase-plugin\","), buildScript)
         assertTrue(buildScript.contains("\"codex-plugin\","), buildScript)
@@ -215,14 +240,23 @@ class WorkspaceCompositeTest {
     }
 
     @Test
+    fun `gradle properties size the subgraph JVM`() {
+        val properties = WorkspaceComposite.renderGradleProperties()
+
+        assertTrue(properties.contains("org.gradle.jvmargs="), properties)
+        assertTrue(properties.contains("MaxMetaspaceSize=1g"), properties)
+    }
+
+    @Test
     fun `rendering is deterministic`() {
         build("workspace-bom")
         build("codex-gradle/codex-plugin")
-        val plan = plan(entry("codex-plugin"))
+        val plan = planOf(entry("codex-plugin"))
         val catalogue = root.resolve("libs.versions.toml")
 
         assertEquals(WorkspaceComposite.renderSettings(plan, catalogue), WorkspaceComposite.renderSettings(plan, catalogue))
         assertEquals(WorkspaceComposite.renderBuild(plan), WorkspaceComposite.renderBuild(plan))
         assertEquals(WorkspaceComposite.renderInit(), WorkspaceComposite.renderInit())
+        assertEquals(WorkspaceComposite.renderGradleProperties(), WorkspaceComposite.renderGradleProperties())
     }
 }

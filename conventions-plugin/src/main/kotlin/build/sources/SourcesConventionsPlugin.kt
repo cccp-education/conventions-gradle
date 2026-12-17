@@ -3,6 +3,7 @@ package build.sources
 import build.catalogue.GenerateCentralCatalogueTask
 import build.catalogue.VerifyBomChannelTask
 import build.catalogue.VerifyCatalogueChannelsTask
+import build.workspace.GenerateWorkspaceAffectedTask
 import build.workspace.GenerateWorkspaceCompositeTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -112,15 +113,33 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         }
     }
 
-    /** GBL-017 US-2 — the umbrella generator: a product, never a source (§15.1). */
+    /** GBL-017 US-2/US-2b — affected sources, then the umbrella: products, never sources. */
     private fun configureComposite(project: Project, extension: SourcesConventionsExtension) {
         val catalogue = project.layout.projectDirectory.file(extension.centralCatalogue)
+
+        val affectedTask =
+            project.tasks.register(AFFECTED_TASK, GenerateWorkspaceAffectedTask::class.java) { task ->
+                task.group = WORKSPACE_GROUP
+                task.description =
+                    "GBL-017 US-2b — computes the affected sources (sources.lock.yml vs .git HEAD)"
+                task.manifest.set(project.layout.projectDirectory.file(extension.manifest))
+                task.lock.set(project.layout.projectDirectory.file(extension.lock))
+                task.workspaceRoot.set(project.layout.projectDirectory.dir(extension.workspaceRoot))
+                task.explicitAffected.set(
+                    project.providers.gradleProperty("workspace.affected").orElse("").map { value ->
+                        value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                    },
+                )
+                task.affectedFile.set(project.layout.projectDirectory.file(extension.affectedOutput))
+            }
+
         project.tasks.register(COMPOSITE_TASK, GenerateWorkspaceCompositeTask::class.java) { task ->
             task.group = WORKSPACE_GROUP
             task.description =
-                "GBL-017 US-2 — generates build/workspace-composite (settings, build, init) from sources.yml"
+                "GBL-017 US-2 — generates build/workspace-composite (settings, build, init, properties) from sources.yml"
             task.manifest.set(project.layout.projectDirectory.file(extension.manifest))
             task.catalogue.set(catalogue)
+            task.affected.set(affectedTask.flatMap { it.affectedFile })
             task.workspaceRoot.set(project.layout.projectDirectory.dir(extension.workspaceRoot))
             task.outputDirectory.set(project.layout.projectDirectory.dir(extension.compositeOutput))
             // §15.1 — always regenerated, never versioned: no staleness possible.
@@ -135,6 +154,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val VERIFY_CHANNELS_TASK = "verifyCatalogueChannels"
         const val VERIFY_BOM_TASK = "verifyBomChannel"
         const val COMPOSITE_TASK = "workspaceComposite"
+        const val AFFECTED_TASK = "workspaceAffected"
         const val POM_TASK = "generatePomFileForMavenPublication"
         const val VERIFICATION_GROUP = "verification"
         const val CATALOGUE_GROUP = "catalogue"

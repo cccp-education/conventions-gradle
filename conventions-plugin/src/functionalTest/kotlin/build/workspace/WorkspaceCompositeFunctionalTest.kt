@@ -7,9 +7,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * GBL-017 US-2 — `workspaceComposite` through a real build: the plugin id is
- * resolved, the three files are generated from the manifest shape, and the task
- * is configuration-cache reusable (store then reuse).
+ * GBL-017 US-2/US-2b — `workspaceComposite` and its guards through a real build:
+ * the plugin id resolves, the files are generated from the manifest shape, the
+ * resolution guard passes when the source substitutes the coordinate, and the
+ * tasks are configuration-cache reusable.
  */
 class WorkspaceCompositeFunctionalTest {
 
@@ -17,6 +18,7 @@ class WorkspaceCompositeFunctionalTest {
     lateinit var root: File
 
     private val authority: File get() = root.resolve("workspace-bom")
+    private val plugin: File get() = root.resolve("codex-gradle/codex-plugin")
 
     private fun build(relative: String) {
         val directory = root.resolve(relative)
@@ -24,9 +26,15 @@ class WorkspaceCompositeFunctionalTest {
         File(directory, "settings.gradle.kts").writeText("rootProject.name = \"${directory.name}\"\n")
     }
 
-    private fun writeProject() {
+    private fun writeProject(group: String = "education.cccp") {
         build("workspace-bom")
         build("codex-gradle/codex-plugin")
+        File(plugin, "build.gradle.kts").writeText(
+            """
+            plugins { java }
+            group = "$group"
+            """.trimIndent(),
+        )
         File(authority, "build.gradle.kts").writeText(
             """
             plugins {
@@ -49,8 +57,8 @@ class WorkspaceCompositeFunctionalTest {
         )
         File(authority, "sources.lock.yml").writeText("version: 1\nartifacts: {}\n")
         File(authority, "gradle/central").mkdirs()
-        File(authority, "gradle/libs.versions.toml").writeText("[versions]\n")
-        File(authority, "gradle/central/libs.versions.toml").writeText("[versions]\n")
+        File(authority, "gradle/libs.versions.toml").writeText("[versions]\ncodex-plugin = \"0.0.12\"\n")
+        File(authority, "gradle/central/libs.versions.toml").writeText("[versions]\ncodex-plugin = \"0.0.12\"\n")
     }
 
     private fun runner(vararg arguments: String): GradleRunner =
@@ -60,20 +68,39 @@ class WorkspaceCompositeFunctionalTest {
             .withPluginClasspath()
 
     @Test
-    fun `generates settings build and init from the manifest`() {
+    fun `generates settings build init and properties from the manifest`() {
         writeProject()
 
         val result = runner("workspaceComposite").build()
 
         assertTrue(result.output.contains("WORKSPACE COMPOSITE OK"), result.output)
+        assertTrue(result.output.contains("WORKSPACE AFFECTED OK"), result.output)
         val output = authority.resolve("build/workspace-composite")
         val settings = File(output, "settings.gradle.kts").readText()
         assertTrue(settings.contains("excludeGroup(\"education.cccp\")"), settings)
         assertTrue(settings.contains("from(files(\"${authority.resolve("gradle/central/libs.versions.toml").absolutePath}\"))"), settings)
         assertTrue(settings.contains("includeBuild(\"${authority.absolutePath}\")"), settings)
-        assertTrue(settings.contains("includeBuild(\"${root.resolve("codex-gradle/codex-plugin").absolutePath}\")"), settings)
-        assertTrue(File(output, "build.gradle.kts").readText().contains("\"codex-plugin\","))
+        assertTrue(settings.contains("includeBuild(\"${plugin.absolutePath}\")"), settings)
+        val buildScript = File(output, "build.gradle.kts").readText()
+        assertTrue(buildScript.contains("internalProbe(\"education.cccp:codex-plugin:0.0.12\")"), buildScript)
+        assertTrue(buildScript.contains("verifyNoRemoteInternalResolution"), buildScript)
         assertTrue(File(output, "workspace-init.gradle.kts").readText().contains("workspace.mode"))
+        assertTrue(File(output, "gradle.properties").readText().contains("org.gradle.jvmargs="))
+        assertTrue(authority.resolve("build/workspace/affected.json").readText().contains("\"codex-plugin\""))
+    }
+
+    @Test
+    fun `the resolution guard passes when the source substitutes the coordinate`() {
+        writeProject()
+        runner("workspaceComposite").build()
+
+        val guarded =
+            GradleRunner.create()
+                .withProjectDir(authority.resolve("build/workspace-composite"))
+                .withArguments("workspaceGuards")
+                .build()
+
+        assertTrue(guarded.output.contains("Task :verifyNoRemoteInternalResolution"), guarded.output)
     }
 
     @Test

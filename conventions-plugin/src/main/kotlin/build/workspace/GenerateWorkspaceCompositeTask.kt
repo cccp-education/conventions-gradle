@@ -1,5 +1,7 @@
 package build.workspace
 
+import build.catalogue.CatalogueProjection
+import build.sources.SourceManifest
 import java.io.File
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
@@ -7,6 +9,7 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -14,12 +17,12 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * GBL-017 US-2 — generates the composite umbrella from the provenance manifest.
+ * GBL-017 US-2/US-2b — generates the composite umbrella from the provenance
+ * manifest (and, when present, the affected-sources report).
  *
- * A **producer** (group `workspace`), not a guard: deliberately outside `check`
- * (contract §15.2 — `check` depends only on `workspaceGuards`). It writes three
- * files into `build/workspace-composite/`, never touches a remote repository and
- * never runs the umbrella (US-2b).
+ * A **producer** (group `workspace`), never a guard and never in `check`. It
+ * writes four files into `build/workspace-composite/`, never touches a remote
+ * repository and never runs the umbrella.
  *
  * Always regenerated (`upToDateWhen { false }` is set at registration): the
  * umbrella is a product, never a source (§15.1), so staleness cannot exist.
@@ -27,7 +30,7 @@ import org.gradle.work.DisableCachingByDefault
  * Configuration-cache safe: only this task's own properties are read.
  */
 @DisableCachingByDefault(
-    because = "Always regenerated (GBL-017 §15.1): three file writes are cheaper than proving staleness.",
+    because = "Always regenerated (GBL-017 §15.1): four file writes are cheaper than proving staleness.",
 )
 abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
 
@@ -36,10 +39,16 @@ abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val manifest: RegularFileProperty
 
-    /** The channel-projected catalogue re-pointed as `ws` in the generated settings (D9). */
+    /** The channel-projected catalogue: versions and the `ws` source of the umbrella (D9). */
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val catalogue: RegularFileProperty
+
+    /** `build/workspace/affected.json` (US-2b) — narrows the subgraph when present. */
+    @get:Optional
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val affected: RegularFileProperty
 
     /** Parent of the authority build — include paths are derived from it, never stored. */
     @get:Internal
@@ -61,7 +70,24 @@ abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
             throw GradleException("workspaceComposite — the version catalogue is missing: ${catalogueFile.path}")
         }
 
-        val plan = WorkspaceComposite.plan(build.sources.SourceManifest.parse(manifestFile.readText()), root)
+        val affectedFile = affected.orNull?.asFile
+        val affectedAliases =
+            if (affectedFile != null && affectedFile.isFile) {
+                WorkspaceAffected.parseAffectedJson(affectedFile.readText())
+            } else {
+                null
+            }
+        if (affectedAliases != null) {
+            logger.lifecycle("workspaceComposite: narrowed to ${affectedAliases.size} affected source(s) + N0 floor")
+        }
+
+        val plan =
+            WorkspaceComposite.plan(
+                SourceManifest.parse(manifestFile.readText()),
+                root,
+                CatalogueProjection.versions(catalogueFile.readText()),
+                affectedAliases,
+            )
         if (plan.errors.isNotEmpty()) {
             throw GradleException(
                 "workspaceComposite cannot generate the umbrella (${plan.errors.size} finding(s)):\n" +
@@ -76,6 +102,7 @@ abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
         write(File(output, "settings.gradle.kts"), WorkspaceComposite.renderSettings(plan, catalogueFile))
         write(File(output, "build.gradle.kts"), WorkspaceComposite.renderBuild(plan))
         write(File(output, "workspace-init.gradle.kts"), WorkspaceComposite.renderInit())
+        write(File(output, "gradle.properties"), WorkspaceComposite.renderGradleProperties())
 
         logger.lifecycle(
             "WORKSPACE COMPOSITE OK: ${plan.includes.size} included build(s) " +

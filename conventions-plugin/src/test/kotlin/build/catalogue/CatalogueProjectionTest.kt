@@ -40,6 +40,15 @@ class CatalogueProjectionTest {
     }
 
     @Test
+    fun `reads the versions block as a map`() {
+        val versions = CatalogueProjection.versions(CatalogueProjection.project(jitpack))
+
+        assertEquals("0.0.234", versions["workspace-bom"])
+        assertEquals("2.5.0", versions["kotlin"])
+        assertEquals(3, versions.size)
+    }
+
+    @Test
     fun `projection is idempotent on a central catalogue`() {
         val central = CatalogueProjection.project(jitpack)
 

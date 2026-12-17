@@ -34,6 +34,9 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** Where the umbrella is generated (always rewritten, never versioned). */
     var compositeOutput: String = "build/workspace-composite"
 
+    /** The affected-sources report consumed by the umbrella (US-2b). */
+    var affectedOutput: String = "build/workspace/affected.json"
+
     /** The BOM POM checked for coordinate mixing (`verifyBomChannel`). */
     var bomPom: String = "build/publications/maven/pom-default.xml"
 }

@@ -4,19 +4,22 @@ import build.sources.SourceManifest
 import java.io.File
 
 /**
- * GBL-017 US-2 — pure model and renderers of the composite umbrella.
+ * GBL-017 US-2/US-2b — pure model and renderers of the composite umbrella.
  *
  * The umbrella is a **product**, never a source (§15.1): written to
  * `build/workspace-composite/` on demand and always regenerated, so it cannot
- * drift. Three files are emitted:
+ * drift. Four files are emitted:
  *
  *  * `settings.gradle.kts` — the substituted subgraph (`includeBuild` per source),
  *    `mavenCentral { excludeGroup("education.cccp") }` (D6, structural) and the
  *    `ws` catalogue re-pointed on the working tree (D9);
- *  * `build.gradle.kts` — a minimal aggregator (`workspaceIntegration`), no
- *    business logic;
+ *  * `build.gradle.kts` — the integration lifecycle (`workspaceGuards`,
+ *    `workspaceIntegration`) and the structural guard
+ *    `verifyNoRemoteInternalResolution` (D6), no business logic;
  *  * `workspace-init.gradle.kts` — the `taskGraph` guard (D8: no publication in
- *    integration mode), applied with `-I`.
+ *    integration mode), applied with `-I`;
+ *  * `gradle.properties` — the JVM sizing measured in S-428: configuring the
+ *    subgraph exceeds the default daemon metaspace.
  *
  * The provenance is read with [SourceManifest] — the strict model that owns the
  * catalogue↔manifest audit (`verifySourceManifest`) — so the generator and the
@@ -31,11 +34,16 @@ object WorkspaceComposite {
 
     data class Include(
         val alias: String,
+        val group: String,
+        val name: String,
+        val version: String,
         val buildName: String,
         val directory: File,
         val layer: String,
         val isPlugin: Boolean,
-    )
+    ) {
+        val coordinate: String get() = "$group:$name:$version"
+    }
 
     data class Plan(
         val includes: List<Include>,
@@ -43,6 +51,7 @@ object WorkspaceComposite {
         val errors: List<String>,
     ) {
         val plugins: List<Include> get() = includes.filter { it.isPlugin }
+        val substitutes: List<Include> get() = includes.filter { it.buildName != AUTHORITY_BUILD }
     }
 
     /**
@@ -53,10 +62,18 @@ object WorkspaceComposite {
      *  * `mode: auto` — included when checked out, skipped with a warning otherwise
      *    (a remote fallback is impossible in integration mode, D6).
      *
-     * The path is derived (`<root>/<repo>/<subdir>`), never stored (manifest
-     * invariant b).
+     * When [affected] is not null (US-2b), the composite is narrowed to the
+     * affected sources **plus every N0 entry** (contracts and conventions are the
+     * shared floor; the transitive closure proper is US-3, and
+     * `verifyNoRemoteInternalResolution` fails loudly if a needed source is
+     * missing). The path is derived (`<root>/<repo>/<subdir>`), never stored.
      */
-    fun plan(manifest: SourceManifest, root: File): Plan {
+    fun plan(
+        manifest: SourceManifest,
+        root: File,
+        versions: Map<String, String>,
+        affected: Set<String>? = null,
+    ): Plan {
         val errors = manifest.errors.toMutableList()
         val warnings = mutableListOf<String>()
         val byDirectory = linkedMapOf<String, Include>()
@@ -65,6 +82,7 @@ object WorkspaceComposite {
 
         manifest.entries.values.sortedBy { it.alias }.forEach { entry ->
             if (entry.mode == "artifact") return@forEach
+            if (affected != null && entry.alias !in affected && entry.layer != "N0") return@forEach
 
             val repoDir = File(root, entry.repo.substringAfterLast('/'))
             val directory =
@@ -93,6 +111,11 @@ object WorkspaceComposite {
                 else -> errors += "'${entry.alias}': unsupported mode '${entry.mode}'"
             }
 
+            val version = versions[entry.alias]
+            if (version == null) {
+                errors += "'${entry.alias}' has no version in the catalogue [versions] block"
+            }
+
             val key = directory.canonicalPath
             val buildName = directory.name
             if (byDirectory.containsKey(key)) return@forEach
@@ -106,6 +129,9 @@ object WorkspaceComposite {
             byDirectory[key] =
                 Include(
                     alias = entry.alias,
+                    group = entry.group,
+                    name = entry.name,
+                    version = version ?: "0",
                     buildName = buildName,
                     directory = directory,
                     layer = entry.layer,
@@ -121,6 +147,9 @@ object WorkspaceComposite {
                 authority.canonicalPath,
                 Include(
                     alias = AUTHORITY_BUILD,
+                    group = "education.cccp",
+                    name = AUTHORITY_BUILD,
+                    version = versions[AUTHORITY_BUILD] ?: "0",
                     buildName = AUTHORITY_BUILD,
                     directory = authority,
                     layer = "N0",
@@ -185,7 +214,7 @@ object WorkspaceComposite {
                 .forEach { appendLine("includeBuild(\"${escape(slash(it.directory))}\")") }
         }
 
-    /** `build.gradle.kts` — a minimal aggregator, no business logic (§15.1). */
+    /** `build.gradle.kts` — integration lifecycle + the structural resolution guard (§15.1, D13). */
     fun renderBuild(plan: Plan): String =
         buildString {
             header(
@@ -194,13 +223,57 @@ object WorkspaceComposite {
             )
             appendLine("plugins { base }")
             appendLine()
-            appendLine("// GBL-017 §15.2 — `workspaceIntegration` runs `:check` in each affected")
-            appendLine("// borough build, from source. Guards (`workspaceGuards`) arrive with US-2b.")
+            appendLine("// ── GBL-017 §15.2/D13 — guards that depend on the generated settings ──────")
+            appendLine("val workspaceGuards = tasks.register(\"workspaceGuards\") {")
+            appendLine("    group = \"verification\"")
+            appendLine(
+                "    description = \"GBL-017 — umbrella guards (settings-dependent); the publication guard runs in workspace-init.gradle.kts.\"",
+            )
+            appendLine("}")
+            appendLine()
+            appendLine("// D6 — every internal coordinate must be substituted by its source. The probe")
+            appendLine("// resolves them through the composite; a remote module here means a source is")
+            appendLine("// missing from the subgraph (or exclusion is broken).")
+            appendLine("val internalProbe by configurations.creating {")
+            appendLine("    isCanBeConsumed = false")
+            appendLine("    isCanBeResolved = true")
+            appendLine("}")
+            appendLine()
+            appendLine("dependencies {")
+            plan.substitutes.forEach { appendLine("    internalProbe(\"${it.coordinate}\")") }
+            appendLine("}")
+            appendLine()
+            appendLine("val verifyNoRemoteInternalResolution = tasks.register(\"verifyNoRemoteInternalResolution\") {")
+            appendLine("    group = \"verification\"")
+            appendLine("    description = \"GBL-017 D6 — no internal artefact resolved from a remote repository.\"")
+            appendLine("    val probe = internalProbe")
+            appendLine("    val expected = listOf(")
+            plan.substitutes.forEach { appendLine("        \"${it.group}:${it.name}\",") }
+            appendLine("    )")
+            appendLine("    doLast {")
+            appendLine("        val artifacts = probe.resolvedConfiguration.resolvedArtifacts")
+            appendLine("        val remote = artifacts")
+            appendLine("            .filter { it.id.componentIdentifier !is org.gradle.api.artifacts.component.ProjectComponentIdentifier }")
+            appendLine("            .map { it.id.displayName }")
+            appendLine("        check(remote.isEmpty()) {")
+            appendLine("            \"GBL-017 D6 — internal coordinate(s) resolved from a remote repository: \$remote. \" +")
+            appendLine("                \"The affected subgraph is incomplete (US-3 closure).\"")
+            appendLine("        }")
+            appendLine("        val resolved = artifacts.map { \"\${it.moduleVersion.id.group}:\${it.moduleVersion.id.name}\" }.toSet()")
+            appendLine("        val missing = expected.filterNot { it in resolved }")
+            appendLine("        check(missing.isEmpty()) {")
+            appendLine("            \"GBL-017 D6 — coordinate(s) not substituted by any source: \$missing\"")
+            appendLine("        }")
+            appendLine("    }")
+            appendLine("}")
+            appendLine()
+            appendLine("workspaceGuards.configure { dependsOn(verifyNoRemoteInternalResolution) }")
+            appendLine()
+            appendLine("// ── GBL-017 §15.2 — integration: guards, then `:check` in each borough build ──")
             appendLine("val workspaceIntegration = tasks.register(\"workspaceIntegration\") {")
             appendLine("    group = \"workspace\"")
-            appendLine(
-                "    description = \"GBL-017 — checks the affected subgraph from source; never publishes (D8).\"",
-            )
+            appendLine("    description = \"GBL-017 — checks the affected subgraph from source; never publishes (D8).\"")
+            appendLine("    dependsOn(workspaceGuards)")
             appendLine("}")
             appendLine()
             appendLine("listOf(")
@@ -210,6 +283,20 @@ object WorkspaceComposite {
                 "    workspaceIntegration.configure { dependsOn(gradle.includedBuild(included).task(\":check\")) }",
             )
             appendLine("}")
+        }
+
+    /** `gradle.properties` — the JVM sizing measured in S-428 (default daemon metaspace is too small). */
+    fun renderGradleProperties(): String =
+        buildString {
+            appendLine("# GENERATED by `workspaceComposite` (GBL-017) — DO NOT EDIT.")
+            appendLine("# Regenerate: ./gradlew workspaceComposite (always rewritten, never versioned)")
+            appendLine("#")
+            appendLine("# S-428 measured: configuring the whole workspace (~28 included builds, each")
+            appendLine("# compiling its Kotlin build scripts) exceeds the default daemon metaspace")
+            appendLine("# (384 MiB) and dies after ~40 min. The umbrella is a throwaway build, so sizing")
+            appendLine("# it explicitly is cheaper than fighting the default.")
+            appendLine("org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8")
+            appendLine("org.gradle.parallel=true")
         }
 
     /** `workspace-init.gradle.kts` — the task-graph guard (D8), applied with `-I`. */
