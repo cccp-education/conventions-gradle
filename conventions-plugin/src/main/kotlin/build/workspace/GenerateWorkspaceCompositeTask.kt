@@ -71,14 +71,13 @@ abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
         }
 
         val affectedFile = affected.orNull?.asFile
-        val affectedAliases =
-            if (affectedFile != null && affectedFile.isFile) {
-                WorkspaceAffected.parseAffectedJson(affectedFile.readText())
-            } else {
-                null
-            }
+        val report = if (affectedFile != null && affectedFile.isFile) affectedFile.readText() else null
+        val affectedAliases = report?.let { WorkspaceAffected.parseStringArray(it, "closure") }
+        val edges = report?.let { WorkspaceAffected.parseEdges(it) } ?: emptyList()
         if (affectedAliases != null) {
-            logger.lifecycle("workspaceComposite: narrowed to ${affectedAliases.size} affected source(s) + N0 floor")
+            logger.lifecycle(
+                "workspaceComposite: narrowed to \${affectedAliases.size} closure source(s) + N0 floor",
+            )
         }
 
         val plan =
@@ -87,6 +86,7 @@ abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
                 root,
                 CatalogueProjection.versions(catalogueFile.readText()),
                 affectedAliases,
+                edges,
             )
         if (plan.errors.isNotEmpty()) {
             throw GradleException(

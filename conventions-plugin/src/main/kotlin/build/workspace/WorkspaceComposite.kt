@@ -47,6 +47,7 @@ object WorkspaceComposite {
 
     data class Plan(
         val includes: List<Include>,
+        val edges: List<WorkspaceGraph.Edge>,
         val warnings: List<String>,
         val errors: List<String>,
     ) {
@@ -73,6 +74,7 @@ object WorkspaceComposite {
         root: File,
         versions: Map<String, String>,
         affected: Set<String>? = null,
+        edges: List<WorkspaceGraph.Edge> = emptyList(),
     ): Plan {
         val errors = manifest.errors.toMutableList()
         val warnings = mutableListOf<String>()
@@ -163,7 +165,9 @@ object WorkspaceComposite {
         val includes =
             byDirectory.values
                 .sortedWith(compareBy({ it.buildName != AUTHORITY_BUILD }, { it.buildName }))
-        return Plan(includes = includes, warnings = warnings, errors = errors)
+        val included = includes.map { it.alias }.toSet()
+        val keptEdges = edges.filter { it.from in included && it.to in included }
+        return Plan(includes = includes, edges = keptEdges, warnings = warnings, errors = errors)
     }
 
     /** `settings.gradle.kts` — the substituted subgraph, the exclusion and the re-pointed catalogue. */
@@ -239,6 +243,46 @@ object WorkspaceComposite {
                 "    description = \"GBL-017 — umbrella guards (settings-dependent); the publication guard runs in workspace-init.gradle.kts.\"",
             )
             appendLine("}")
+            appendLine()
+            appendLine("// ── GBL-017 US-3 — graph guards (they depend on the generated subgraph, D13) ──")
+            appendLine("val workspaceLayers = mapOf(")
+            plan.includes.forEach { appendLine("    \"${it.alias}\" to ${WorkspaceGraph.layerRank(it.layer)},") }
+            appendLine(")")
+            appendLine("val workspaceEdges = listOf(")
+            plan.edges.forEach { appendLine("    \"${it.from}\" to \"${it.to}\",") }
+            appendLine(")")
+            appendLine()
+            appendLine("val verifyLayerMonotonicity = tasks.register(\"verifyLayerMonotonicity\") {")
+            appendLine("    group = \"verification\"")
+            appendLine("    description = \"GBL-017 D13 — a dependency never points to a deeper layer.\"")
+            appendLine("    doLast {")
+            appendLine("        val inversions = workspaceEdges.filter { (from, to) ->")
+            appendLine("            (workspaceLayers[to] ?: return@filter false) > (workspaceLayers[from] ?: return@filter false)")
+            appendLine("        }")
+            appendLine("        check(inversions.isEmpty()) { \"GBL-017 — layer inversion(s): \$inversions\" }")
+            appendLine("    }")
+            appendLine("}")
+            appendLine()
+            appendLine("val verifyDagAcyclic = tasks.register(\"verifyDagAcyclic\") {")
+            appendLine("    group = \"verification\"")
+            appendLine("    description = \"GBL-017 D13 — the subgraph dependency closure is acyclic.\"")
+            appendLine("    doLast {")
+            appendLine("        val visiting = mutableSetOf<String>()")
+            appendLine("        val visited = mutableSetOf<String>()")
+            appendLine("        val cycles = mutableListOf<String>()")
+            appendLine("        fun visit(node: String, path: List<String>) {")
+            appendLine("            if (node in visited) return")
+            appendLine("            if (!visiting.add(node)) { cycles += (path + node).joinToString(\" -> \"); return }")
+            appendLine("            workspaceEdges.filter { it.first == node }.map { it.second }.sorted().forEach { visit(it, path + node) }")
+            appendLine("            visiting.remove(node)")
+            appendLine("            visited += node")
+            appendLine("        }")
+            appendLine("        workspaceEdges.map { it.first }.toSortedSet().forEach { visit(it, emptyList()) }")
+            appendLine("        check(cycles.isEmpty()) { \"GBL-017 — dependency cycle(s): \$cycles\" }")
+            appendLine("    }")
+            appendLine("}")
+            appendLine()
+            appendLine("workspaceGuards.configure { dependsOn(verifyLayerMonotonicity, verifyDagAcyclic) }")
             appendLine()
             appendLine("// D6 — every internal coordinate must be substituted by its source. The probe")
             appendLine("// resolves them through the composite; a remote module here means a source is")

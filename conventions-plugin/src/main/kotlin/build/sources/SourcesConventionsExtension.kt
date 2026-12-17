@@ -37,6 +37,21 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** The affected-sources report consumed by the umbrella (US-2b). */
     var affectedOutput: String = "build/workspace/affected.json"
 
+    /** The lock produced by `workspaceLock` (US-3). */
+    var lockOutput: String = "build/workspace/sources.lock.yml"
+
+    /** The train manifest produced by `workspaceTrainPlan` (US-5). */
+    var trainOutput: String = "build/workspace/release.lock.yml"
+
+    /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
+    var surfaceCurrent: String? = null
+
+    var surfacePublished: String? = null
+
+    var surfacePublishedVersion: String? = null
+
+    var surfaceCurrentVersion: String? = null
+
     /** The BOM POM checked for coordinate mixing (`verifyBomChannel`). */
     var bomPom: String = "build/publications/maven/pom-default.xml"
 }

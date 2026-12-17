@@ -5,17 +5,18 @@ import build.sources.SourceManifest
 import java.io.File
 
 /**
- * GBL-017 D3/D5 — which sources moved since the last green run.
+ * GBL-017 D3/D5 — which sources moved since the last green run, and the
+ * transitive **closure** (dependencies + dependents) that must be integrated.
  *
  * The base of the diff is the **lock** (`sources.lock.yml`), never `main`:
- * * an explicit selection (`-Pworkspace.affected=…`) wins — the US-2b seam while
- *   the transitive closure is US-3;
+ * * an explicit selection (`-Pworkspace.affected=…`) wins;
  * * an empty lock means "nothing integrated yet" ⇒ **everything is affected**
  *   (never a silent fallback on `main`);
  * * otherwise a source is affected when its `.git` HEAD differs from the locked
  *   ref, or when it cannot be resolved (conservative).
  *
- * Pure: the git resolution is [GitHead], so this is unit-tested without a repo.
+ * Pure: the git resolution is [GitHead] and the graph is [WorkspaceGraph], so
+ * this is unit-tested without a repository.
  */
 object WorkspaceAffected {
 
@@ -29,6 +30,8 @@ object WorkspaceAffected {
     data class Result(
         val entries: List<Entry>,
         val affected: List<String>,
+        val closure: List<String>,
+        val edges: List<WorkspaceGraph.Edge>,
         val warnings: List<String>,
         val errors: List<String>,
     ) {
@@ -37,7 +40,16 @@ object WorkspaceAffected {
                 appendLine("{")
                 appendLine("  \"version\": 1,")
                 appendLine("  \"affected\": [")
-                appendLine(affected.joinToString(", ") { "\"" + escape(it) + "\"" }.let { "    " + it })
+                appendLine(affected.joinToString(", ") { "\"" + escape(it) + "\"" }.let { "    $it" })
+                appendLine("  ],")
+                appendLine("  \"closure\": [")
+                appendLine(closure.joinToString(", ") { "\"" + escape(it) + "\"" }.let { "    $it" })
+                appendLine("  ],")
+                appendLine("  \"edges\": [")
+                edges.forEachIndexed { index, edge ->
+                    append("    {\"from\": \"${escape(edge.from)}\", \"to\": \"${escape(edge.to)}\"}")
+                    appendLine(if (index == edges.lastIndex) "" else ",")
+                }
                 appendLine("  ],")
                 appendLine("  \"artifacts\": [")
                 entries.forEachIndexed { index, entry ->
@@ -97,20 +109,37 @@ object WorkspaceAffected {
         }
 
         val affected = entries.filter { it.reason.isNotEmpty() }.map { it.alias }
-        return Result(entries, affected, warnings, errors)
+        val graph = WorkspaceGraph.scan(manifest, root)
+        warnings += graph.warnings
+        val closure = graph.closureOf(affected.toSet()).toList().sorted()
+
+        return Result(entries, affected, closure, graph.edges.toList().sortedWith(compareBy({ it.from }, { it.to })), warnings, errors)
     }
 
-    /** Reads the `affected` array of a generated `affected.json` (minimal, fail-loud). */
-    fun parseAffectedJson(text: String): Set<String> {
-        val marker = "\"affected\""
+    /** Reads a bare string array (`affected` or `closure`) of a generated report. */
+    fun parseStringArray(text: String, key: String): Set<String> {
+        val marker = "\"$key\""
         val start = text.indexOf(marker)
-        require(start >= 0) { "affected.json has no 'affected' array" }
+        require(start >= 0) { "affected.json has no '$key' array" }
         val open = text.indexOf('[', start)
         val close = text.indexOf(']', open)
-        require(open >= 0 && close > open) { "affected.json: malformed 'affected' array" }
+        require(open >= 0 && close > open) { "affected.json: malformed '$key' array" }
         return Regex("\"([^\"]+)\"")
             .findAll(text.substring(open + 1, close))
             .map { it.groupValues[1] }
             .toSet()
+    }
+
+    /** Reads the `edges` array (`{"from": "...", "to": "..."}`). */
+    fun parseEdges(text: String): List<WorkspaceGraph.Edge> {
+        val start = text.indexOf("\"edges\"")
+        if (start < 0) return emptyList()
+        val open = text.indexOf('[', start)
+        val close = text.indexOf(']', open)
+        if (open < 0 || close <= open) return emptyList()
+        return Regex("\"from\":\\s*\"([^\"]+)\",\\s*\"to\":\\s*\"([^\"]+)\"")
+            .findAll(text.substring(open + 1, close))
+            .map { WorkspaceGraph.Edge(it.groupValues[1], it.groupValues[2]) }
+            .toList()
     }
 }

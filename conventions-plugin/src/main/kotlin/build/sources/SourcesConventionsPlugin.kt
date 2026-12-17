@@ -5,6 +5,9 @@ import build.catalogue.VerifyBomChannelTask
 import build.catalogue.VerifyCatalogueChannelsTask
 import build.workspace.GenerateWorkspaceAffectedTask
 import build.workspace.GenerateWorkspaceCompositeTask
+import build.workspace.GenerateWorkspaceLockTask
+import build.workspace.GenerateWorkspaceTrainPlanTask
+import build.workspace.VerifyBumpMatchesSurfaceTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
@@ -68,6 +71,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
 
             configureCatalogue(project, extension, channel)
             configureComposite(project, extension)
+            configureProducts(project, extension)
         }
     }
 
@@ -149,6 +153,51 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         }
     }
 
+    /** GBL-017 US-3/US-4/US-5 — lock, train plan and the surface guard. */
+    private fun configureProducts(project: Project, extension: SourcesConventionsExtension) {
+        val manifestFile = project.layout.projectDirectory.file(extension.manifest)
+        val catalogueFile = project.layout.projectDirectory.file(extension.centralCatalogue)
+        val root = project.layout.projectDirectory.dir(extension.workspaceRoot)
+
+        project.tasks.register(LOCK_TASK, GenerateWorkspaceLockTask::class.java) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description =
+                "GBL-017 US-3 — writes the resolution lock (sources.lock.yml) from the current .git HEADs"
+            task.manifest.set(manifestFile)
+            task.workspaceRoot.set(root)
+            task.lockFile.set(project.layout.projectDirectory.file(extension.lockOutput))
+        }
+
+        project.tasks.register(TRAIN_TASK, GenerateWorkspaceTrainPlanTask::class.java) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description =
+                "GBL-017 US-5 — writes the train plan (release.lock.yml, ordered N0→N4); never publishes"
+            task.manifest.set(manifestFile)
+            task.catalogue.set(catalogueFile)
+            task.workspaceRoot.set(root)
+            task.train.set(project.providers.gradleProperty("workspace.train").orElse("local"))
+            task.lockFile.set(project.layout.projectDirectory.file(extension.trainOutput))
+        }
+
+        val current = extension.surfaceCurrent
+        val published = extension.surfacePublished
+        val publishedVersion = extension.surfacePublishedVersion
+        val currentVersion = extension.surfaceCurrentVersion
+        if (current != null && published != null && publishedVersion != null && currentVersion != null) {
+            val verifySurface =
+                project.tasks.register(SURFACE_TASK, VerifyBumpMatchesSurfaceTask::class.java) { task ->
+                    task.group = VERIFICATION_GROUP
+                    task.description =
+                        "GBL-017 US-4 — the consumer surface changed without a version bump"
+                    task.currentSurface.set(project.layout.projectDirectory.file(current))
+                    task.publishedSurface.set(project.layout.projectDirectory.file(published))
+                    task.currentVersion.set(currentVersion)
+                    task.publishedVersion.set(publishedVersion)
+                }
+            project.tasks.matching { it.name == "check" }.configureEach { it.dependsOn(verifySurface) }
+        }
+    }
+
     private companion object {
         const val VERIFY_MANIFEST_TASK = "verifySourceManifest"
         const val VERIFY_PINNED_TASK = "verifySourceRefsPinned"
@@ -157,6 +206,9 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val VERIFY_BOM_TASK = "verifyBomChannel"
         const val COMPOSITE_TASK = "workspaceComposite"
         const val AFFECTED_TASK = "workspaceAffected"
+        const val LOCK_TASK = "workspaceLock"
+        const val TRAIN_TASK = "workspaceTrainPlan"
+        const val SURFACE_TASK = "verifyBumpMatchesSurface"
         const val POM_TASK = "generatePomFileForMavenPublication"
         const val VERIFICATION_GROUP = "verification"
         const val CATALOGUE_GROUP = "catalogue"

@@ -81,7 +81,7 @@ class WorkspaceAffectedTest {
         val result = compute("version: 1\nartifacts: {}\n")
 
         assertEquals(listOf("codebase-plugin", "codex-plugin"), result.affected)
-        assertTrue(result.warnings.single().contains("empty"), result.warnings.toString())
+        assertTrue(result.warnings.any { it.contains("empty") }, result.warnings.toString())
     }
 
     @Test
@@ -127,7 +127,8 @@ class WorkspaceAffectedTest {
 
         val json = result.toJson()
 
-        assertEquals(setOf("codex-plugin"), WorkspaceAffected.parseAffectedJson(json))
+        assertEquals(setOf("codex-plugin"), WorkspaceAffected.parseStringArray(json, "affected"))
+        assertEquals(setOf("codex-plugin"), WorkspaceAffected.parseStringArray(json, "closure"))
         assertTrue(json.contains("\"locked\": \"$shaA\""), json)
     }
 }
