@@ -191,6 +191,14 @@ object WorkspaceComposite {
             appendLine("                excludeGroup(\"education.cccp\")")
             appendLine("            }")
             appendLine("        }")
+            // Third-party artefacts pulled in by the included builds (plugin libraries,
+            // e.g. the Gradle plugin compatibility API) live on the Plugin Portal. The
+            // internal group is excluded there too: only the sources may provide it.
+            appendLine("        gradlePluginPortal {")
+            appendLine("            content {")
+            appendLine("                excludeGroup(\"education.cccp\")")
+            appendLine("            }")
+            appendLine("        }")
             appendLine("    }")
             appendLine("    versionCatalogs {")
             appendLine("        // GBL-017 D9 — the `ws` catalogue is re-pointed on the *working tree*:")

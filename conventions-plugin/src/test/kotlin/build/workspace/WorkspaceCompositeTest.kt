@@ -189,6 +189,7 @@ class WorkspaceCompositeTest {
         val settings = WorkspaceComposite.renderSettings(plan, catalogue)
 
         assertTrue(settings.contains("excludeGroup(\"education.cccp\")"), settings)
+        assertTrue(settings.contains("gradlePluginPortal {"), settings)
         assertTrue(settings.contains("create(\"ws\")"), settings)
         assertTrue(settings.contains("from(files(\"${catalogue.absolutePath}\"))"), settings)
         assertTrue(settings.contains("includeBuild(\"${root.resolve("workspace-bom").absolutePath}\")"), settings)
