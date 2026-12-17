@@ -48,7 +48,7 @@ repositories {
     maven("https://jitpack.io")
 }
 
-val functionalTest by sourceSets.creating {
+val functionalTest = sourceSets.create("functionalTest") {
     java.srcDir("src/functionalTest/kotlin")
     resources.srcDir("src/functionalTest/resources")
 }

@@ -65,7 +65,7 @@ data class SourceLock(
                             errors += "line $lineNumber: only 'ref' is allowed in a lock entry"
                             return@forEachIndexed
                         }
-                        val alias = current!!
+                        val alias = current
                         refs[alias] = trimmed.substring(colon + 1).trim()
                     }
                     line.startsWith("  ") -> {
@@ -75,7 +75,7 @@ data class SourceLock(
                         } else {
                             val alias = trimmed.removeSuffix(":").trim()
                             current = alias
-                            refs.getOrPut(alias) { "" }
+                            if (!refs.containsKey(alias)) refs[alias] = ""
                         }
                     }
                     else -> errors += "line $lineNumber: indentation must be 2 spaces (entry) or 4 spaces (ref)"
