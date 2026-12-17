@@ -49,6 +49,9 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** `alias tag` lines used by `verifyTrainLockMatchesTags` (D21.2). */
     var trainTags: String = "build/workspace/tags.txt"
 
+    /** The ordered runbook of the train (D21.2). */
+    var trainRunbook: String = "build/workspace/release-runbook.md"
+
     /** The loop sample written after each `workspaceVerify` (D20.5). */
     var loopReport: String = "build/workspace/loop-report.json"
 

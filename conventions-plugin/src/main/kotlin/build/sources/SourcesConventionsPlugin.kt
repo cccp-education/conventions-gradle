@@ -181,6 +181,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.workspaceRoot.set(root)
             task.train.set(project.providers.gradleProperty("workspace.train").orElse("local"))
             task.lockFile.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.runbookFile.set(project.layout.projectDirectory.file(extension.trainRunbook))
         }
 
         project.tasks.register(VERIFY_TRAIN_TASK, VerifyTrainLockTask::class.java) { task ->

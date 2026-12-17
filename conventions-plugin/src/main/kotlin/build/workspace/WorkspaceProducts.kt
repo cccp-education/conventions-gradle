@@ -68,6 +68,9 @@ abstract class GenerateWorkspaceTrainPlanTask : DefaultTask() {
     @get:OutputFile
     abstract val lockFile: RegularFileProperty
 
+    @get:OutputFile
+    abstract val runbookFile: RegularFileProperty
+
     init {
         outputs.upToDateWhen { false }
     }
@@ -90,6 +93,9 @@ abstract class GenerateWorkspaceTrainPlanTask : DefaultTask() {
         val target = lockFile.get().asFile
         target.parentFile?.mkdirs()
         target.writeText(WorkspaceTrain.render(plan, train.get()))
+        val runbook = runbookFile.get().asFile
+        runbook.parentFile?.mkdirs()
+        runbook.writeText(WorkspaceTrain.renderRunbook(plan, train.get()))
         logger.lifecycle(
             "WORKSPACE TRAIN PLAN OK: ${plan.steps.size} artefact(s) ordered by layer -> ${target.path}",
         )

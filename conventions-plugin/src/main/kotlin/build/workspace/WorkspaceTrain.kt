@@ -21,6 +21,8 @@ object WorkspaceTrain {
         val version: String,
         val tag: String,
         val ref: String?,
+        val repo: String,
+        val subdir: String,
     )
 
     data class Plan(
@@ -51,6 +53,8 @@ object WorkspaceTrain {
                     version = version ?: "0",
                     tag = "v${version ?: "0"}",
                     ref = ref,
+                    repo = source.repo,
+                    subdir = source.subdir,
                 )
         }
         if (steps.any { it.layer < 0 }) errors += "an artefact has an invalid layer"
@@ -74,7 +78,8 @@ object WorkspaceTrain {
         lockText.lineSequence().forEach { raw ->
             val line = raw.trim()
             when {
-                line.startsWith("  ") && line.endsWith(":") -> alias = line.removePrefix("  ").removeSuffix(":")
+                raw.startsWith("  ") && line.endsWith(":") && !raw.startsWith("    ") ->
+                    alias = line.removeSuffix(":")
                 line.startsWith("tag:") -> alias?.let { seen[it] = line.removePrefix("tag:").trim() }
                 line.startsWith("ref:") ->
                     if (line.removePrefix("ref:").trim() == "to-resolve") {
@@ -105,5 +110,32 @@ object WorkspaceTrain {
                 appendLine("    tag: ${step.tag}")
                 appendLine("    ref: ${step.ref ?: "to-resolve"}")
             }
+        }
+
+    /** GBL-021 D21.2 — the ordered runbook a train executes (one block per artefact). */
+    fun renderRunbook(plan: Plan, train: String): String =
+        buildString {
+            appendLine("# Release train $train — ordered runbook (N0 first)")
+            appendLine()
+            appendLine("Each artefact: publish to Central (nmcp) and, if it is a Gradle plugin,")
+            appendLine("to the Plugin Portal — from *its* build, at the tagged commit.")
+            appendLine()
+            plan.steps
+                .groupBy { it.layer }
+                .toSortedMap()
+                .forEach { (layer, steps) ->
+                    appendLine("## ${WorkspaceGraph.layerName(layer)}")
+                    steps.forEach { step ->
+                        appendLine()
+                        appendLine("### ${step.alias} — ${step.tag}")
+                        appendLine("- repo: ${step.repo}")
+                        appendLine("- subdir: ${step.subdir}")
+                        appendLine("- coordinate: ${step.coordinate}")
+                        appendLine("- ref: ${step.ref ?: "to-resolve"}")
+                        appendLine("- publish: `./gradlew publishAggregationToCentralPortal --no-daemon`")
+                        appendLine("  (plugins: also `./gradlew publishPlugins`)")
+                    }
+                    appendLine()
+                }
         }
 }

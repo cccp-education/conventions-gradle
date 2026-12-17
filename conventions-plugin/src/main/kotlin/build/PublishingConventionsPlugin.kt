@@ -1,6 +1,7 @@
 package build
 
 import build.publishing.PrintNextVersionTask
+import build.publishing.PrintSurfaceTask
 import build.publishing.VerifyPublishedPinTask
 import org.gradle.api.Action
 import org.gradle.api.GradleException
@@ -105,6 +106,7 @@ class PublishingConventionsPlugin : Plugin<Project> {
         project.afterEvaluate {
             configurePublishing(project, extension)
             configureSigning(project)
+            configureSurface(project)
             configurePublishedPin(project, extension)
         }
     }
@@ -114,6 +116,36 @@ class PublishingConventionsPlugin : Plugin<Project> {
      * declared artefact) and `printNextVersion` (read-only next patch + literals
      * to touch). No data, no task: a consumer that does not opt in is unchanged.
      */
+    /** GBL-021 D21.3 — the per-artefact consumer surface (`printSurface`). */
+    private fun configureSurface(project: Project) {
+        val pluginIds =
+            if (project.plugins.hasPlugin("java-gradle-plugin")) {
+                project.extensions
+                    .getByType(GradlePluginDevelopmentExtension::class.java)
+                    .plugins
+                    .names
+                    .toList()
+            } else {
+                emptyList()
+            }
+        val publications =
+            if (project.plugins.hasPlugin("maven-publish")) {
+                project.extensions.getByType(PublishingExtension::class.java).publications.names.toList()
+            } else {
+                emptyList()
+            }
+        project.tasks.register(SURFACE_PRINT_TASK, PrintSurfaceTask::class.java) { task ->
+            task.group = SURFACE_GROUP
+            task.description =
+                "GBL-021 — writes the consumer surface (coordinate, plugin ids, publications, task names)"
+            task.coordinate.set("${project.group}:${project.name}:${project.version}")
+            task.pluginIds.set(pluginIds)
+            task.publications.set(publications)
+            task.taskNames.set(project.tasks.names.sorted().filterNot { it == SURFACE_PRINT_TASK })
+            task.surfaceFile.set(project.layout.buildDirectory.file("surface.txt"))
+        }
+    }
+
     private fun configurePublishedPin(
         project: Project,
         extension: PublishingConventionsExtension,
@@ -333,3 +365,6 @@ class PublishingConventionsPlugin : Plugin<Project> {
         return "https://github.com/cccp-education"
     }
 }
+
+private const val SURFACE_PRINT_TASK = "printSurface"
+private const val SURFACE_GROUP = "surface"

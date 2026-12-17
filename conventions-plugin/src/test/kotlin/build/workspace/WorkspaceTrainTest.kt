@@ -70,7 +70,6 @@ class WorkspaceTrainTest {
 
         assertTrue(plan.errors.any { it.contains("no version") }, plan.errors.toString())
     }
-}
 
     @Test
     fun `the lock matches the pushed tags`() {
@@ -110,3 +109,23 @@ class WorkspaceTrainTest {
         assertTrue(findings.any { it.contains("'a': no pushed tag") }, findings.toString())
         assertTrue(findings.any { it.contains("'b': lock says v0.0.2, pushed v9.9.9") }, findings.toString())
     }
+
+    @Test
+    fun `the runbook orders the layers and names the publication commands`() {
+        gitRepo("n2b")
+        gitRepo("n0a")
+        val plan =
+            WorkspaceTrain.plan(
+                manifest(source("n2b", "N2"), source("n0a", "N0")),
+                mapOf("n0a" to "0.0.1", "n2b" to "0.0.3"),
+                root,
+            )
+
+        val runbook = WorkspaceTrain.renderRunbook(plan, "t1")
+
+        assertTrue(runbook.indexOf("## N0") < runbook.indexOf("## N2"), runbook)
+        assertTrue(runbook.contains("### n0a — v0.0.1"), runbook)
+        assertTrue(runbook.contains("publishAggregationToCentralPortal"), runbook)
+        assertTrue(runbook.contains("publishPlugins"), runbook)
+    }
+}
