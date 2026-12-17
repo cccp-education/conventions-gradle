@@ -4,6 +4,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
@@ -11,8 +12,10 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
 
 /** GBL-014-3 — writes the Central projection of the JitPack version catalogue. */
+@CacheableTask
 abstract class GenerateCentralCatalogueTask : DefaultTask() {
 
     @get:InputFile
@@ -40,6 +43,7 @@ abstract class GenerateCentralCatalogueTask : DefaultTask() {
  * file with an actionable message (an `@InputFile` would fail before the action
  * with a less specific error).
  */
+@DisableCachingByDefault(because = "Always runs: the catalogues are @Internal and a missing file must be reported by the action.")
 abstract class VerifyCatalogueChannelsTask : DefaultTask() {
 
     @get:Internal
@@ -69,6 +73,7 @@ abstract class VerifyCatalogueChannelsTask : DefaultTask() {
 }
 
 /** GBL-014-3b — the generated BOM POM must only contain the selected channel's coordinates. */
+@DisableCachingByDefault(because = "Always runs: the POM is a side product of publishing and the channel is a build property.")
 abstract class VerifyBomChannelTask : DefaultTask() {
 
     @get:Internal
