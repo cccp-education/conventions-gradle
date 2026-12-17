@@ -43,6 +43,9 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** The train manifest produced by `workspaceTrainPlan` (US-5). */
     var trainOutput: String = "build/workspace/release.lock.yml"
 
+    /** The throw-away fixture of the local loop gate (`workspaceVerify`, D20.2). */
+    var verifyFixture: String = "build/workspace-verify"
+
     /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
     var surfaceCurrent: String? = null
 

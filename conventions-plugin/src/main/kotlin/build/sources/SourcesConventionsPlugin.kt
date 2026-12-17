@@ -7,6 +7,7 @@ import build.workspace.GenerateWorkspaceAffectedTask
 import build.workspace.GenerateWorkspaceCompositeTask
 import build.workspace.GenerateWorkspaceLockTask
 import build.workspace.GenerateWorkspaceTrainPlanTask
+import build.workspace.PrepareWorkspaceVerifyTask
 import build.workspace.VerifyBumpMatchesSurfaceTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -72,6 +73,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             configureCatalogue(project, extension, channel)
             configureComposite(project, extension)
             configureProducts(project, extension)
+            configureVerify(project, extension)
         }
     }
 
@@ -198,6 +200,36 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         }
     }
 
+    /** GBL-020 D20.2 — the local loop gate (no publication, no CI). */
+    private fun configureVerify(project: Project, extension: SourcesConventionsExtension) {
+        val fixture = project.layout.projectDirectory.dir(extension.verifyFixture)
+        val prepare =
+            project.tasks.register(PREPARE_VERIFY_TASK, PrepareWorkspaceVerifyTask::class.java) { task ->
+                task.group = WORKSPACE_GROUP
+                task.description = "GBL-020 — writes the throw-away loop fixture (authority + two sources)"
+                task.fixtureDirectory.set(fixture)
+                task.outputs.upToDateWhen { false }
+            }
+
+        project.tasks.register(VERIFY_TASK, org.gradle.api.tasks.Exec::class.java) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description =
+                "GBL-020 — local gate: generate/guard/compile the fixture umbrella (seconds, no publication)"
+            task.dependsOn(prepare)
+            task.workingDir = project.layout.projectDirectory.asFile
+            task.commandLine(
+                project.layout.projectDirectory.file("gradlew").asFile.absolutePath,
+                "-p",
+                fixture.asFile.absolutePath,
+                "-I",
+                java.io.File(fixture.asFile, "workspace-init.gradle.kts").absolutePath,
+                "workspaceGuards",
+                ":consumer-plugin:classes",
+                "-q",
+            )
+        }
+    }
+
     private companion object {
         const val VERIFY_MANIFEST_TASK = "verifySourceManifest"
         const val VERIFY_PINNED_TASK = "verifySourceRefsPinned"
@@ -209,6 +241,8 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val LOCK_TASK = "workspaceLock"
         const val TRAIN_TASK = "workspaceTrainPlan"
         const val SURFACE_TASK = "verifyBumpMatchesSurface"
+        const val PREPARE_VERIFY_TASK = "prepareWorkspaceVerify"
+        const val VERIFY_TASK = "workspaceVerify"
         const val POM_TASK = "generatePomFileForMavenPublication"
         const val VERIFICATION_GROUP = "verification"
         const val CATALOGUE_GROUP = "catalogue"

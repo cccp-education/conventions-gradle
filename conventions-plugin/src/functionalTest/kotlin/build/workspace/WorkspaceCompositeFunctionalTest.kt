@@ -109,6 +109,46 @@ class WorkspaceCompositeFunctionalTest {
     }
 
     @Test
+    fun `the guards compile and pass with an internal edge (consumer → dependency)`() {
+        writeProject()
+        val dep = root.resolve("dep-gradle/dep-plugin")
+        dep.mkdirs()
+        File(dep, "settings.gradle.kts").writeText("rootProject.name = \"dep-plugin\"\n")
+        File(dep, "build.gradle.kts").writeText("plugins { `java-library` }\ngroup = \"education.cccp\"\n")
+        File(plugin, "build.gradle.kts").writeText(
+            "plugins { `java-library` }\ngroup = \"education.cccp\"\n" +
+                "dependencies { implementation(\"education.cccp:dep-plugin:0.0.12\") }\n",
+        )
+        File(authority, "sources.yml").writeText(
+            File(authority, "sources.yml").readText() +
+                "  dep-plugin:\n" +
+                "    group: education.cccp\n" +
+                "    name: dep-plugin\n" +
+                "    layer: N1\n" +
+                "    repo: https://github.com/cccp-education/dep-gradle\n" +
+                "    subdir: dep-plugin\n" +
+                "    mode: auto\n",
+        )
+        File(authority, "gradle/central/libs.versions.toml").writeText(
+            "[versions]\ncodex-plugin = \"0.0.12\"\ndep-plugin = \"0.0.12\"\n",
+        )
+
+        runner("workspaceComposite").build()
+        // The umbrella configures the included authority: it must not need the plugin
+        // under test (a plain GradleRunner has no injected plugin classpath).
+        File(authority, "build.gradle.kts").writeText("plugins { `java-platform` }\ngroup = \"education.cccp\"\n")
+        val umbrella = authority.resolve("build/workspace-composite")
+        val guarded =
+            GradleRunner.create()
+                .withProjectDir(umbrella)
+                .withArguments("workspaceGuards")
+                .build()
+
+        assertTrue(guarded.output.contains("Task :verifyNoRemoteInternalResolution"), guarded.output)
+        assertTrue(guarded.output.contains("Task :verifyDagAcyclic"), guarded.output)
+    }
+
+    @Test
     fun `is configuration cache reusable`() {
         writeProject()
 

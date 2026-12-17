@@ -275,6 +275,15 @@ class WorkspaceCompositeTest {
     }
 
     @Test
+    fun `the init script and the properties match their golden files`() {
+        val init = javaClass.getResource("/golden/workspace-init.gradle.kts")!!.readText().trimEnd()
+        val properties = javaClass.getResource("/golden/gradle.properties")!!.readText().trimEnd()
+
+        assertEquals(init, WorkspaceComposite.renderInit().trimEnd())
+        assertEquals(properties, WorkspaceComposite.renderGradleProperties().trimEnd())
+    }
+
+    @Test
     fun `rendering is deterministic`() {
         build("workspace-bom")
         build("codex-gradle/codex-plugin")
