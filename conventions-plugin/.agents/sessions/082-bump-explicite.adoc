@@ -1,0 +1,25 @@
+= Session 082 — bump explicite (GBL-022)
+:session: 082
+:date: 2026-12-17
+:epic: GBL-022 (`MEM-EXPLICIT-BUMP`)
+:statut: ✅ livré (mode source)
+
+== Fait
+
+* `build.workspace.WorkspaceVersions` (pur) : patch suivant (`v` préservé),
+  bump TOML restreint à `[versions]`, `release/pending.yml` render/parse,
+  `verifyPinned`, lectures lock/catalogue.
+* `workspaceNextVersion` (lecture seule), `workspaceBump` (seul écrivain :
+  catalogue + projection Central + pending ; jamais câblé à `check`),
+  `verifyVersionPinned` (garde de `check`, inactive sans lock).
+* Tests : 6 unitaires `WorkspaceVersionsTest` ; scoped `build.workspace` vert.
+
+== Contexte
+
+Vague Central > 1 h (0.0.48/catalogue 0.0.247 404 puis 200) : un bump ne peut pas
+bloquer la boucle. En dev, la convention se consomme par la source.
+
+== Reste
+
+Ordre du train (sonde **avant** catalogue) + `release.lock.yml` committé →
+prochain train `0.0.49` ; la garde s'active alors.

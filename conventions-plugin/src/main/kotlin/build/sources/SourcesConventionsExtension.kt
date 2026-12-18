@@ -55,6 +55,12 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** The loop sample written after each `workspaceVerify` (D20.5). */
     var loopReport: String = "build/workspace/loop-report.json"
 
+    /** `release/pending.yml` — the explicit bump intent (D22). */
+    var pendingFile: String = "release/pending.yml"
+
+    /** The committed lock of the last train (D22 guard baseline). */
+    var releaseLock: String = "release/release.lock.yml"
+
     /** The single propagation probe of a train (D21.2). */
     var propagationBaseUrl: String = "https://repo1.maven.org/maven2"
 

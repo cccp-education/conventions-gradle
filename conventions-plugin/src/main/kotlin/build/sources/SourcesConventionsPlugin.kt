@@ -8,6 +8,9 @@ import build.workspace.GenerateWorkspaceCompositeTask
 import build.workspace.GenerateWorkspaceLockTask
 import build.workspace.GenerateWorkspaceTrainPlanTask
 import build.workspace.AwaitPropagationTask
+import build.workspace.BumpVersionsTask
+import build.workspace.NextVersionTask
+import build.workspace.VerifyVersionPinnedTask
 import build.workspace.PrepareWorkspaceVerifyTask
 import build.workspace.WriteWorkspaceLoopReportTask
 import build.workspace.VerifyBumpMatchesSurfaceTask
@@ -78,6 +81,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             configureProducts(project, extension)
             configureVerify(project, extension)
             configureAwaitPropagation(project, extension)
+            configureVersions(project, extension)
             build.publishing.SurfaceTaskRegistrar.register(project)
         }
     }
@@ -299,6 +303,39 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         }
     }
 
+    /** GBL-022 D22 — explicit bump: next version (read-only), bump (only writer), pinned guard. */
+    private fun configureVersions(project: Project, extension: SourcesConventionsExtension) {
+        val aliases = project.providers.gradleProperty("workspace.bump").orElse("").map { value ->
+            value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        }
+        project.tasks.register(NEXT_VERSION_TASK, NextVersionTask::class.java) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description = "GBL-022 — prints the next patch per artefact (read-only, never writes)"
+            task.catalogue.set(project.layout.projectDirectory.file(extension.centralCatalogue))
+            task.aliases.set(aliases)
+        }
+        project.tasks.register(BUMP_TASK, BumpVersionsTask::class.java) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description =
+                "GBL-022 — the only version writer: bump -Pworkspace.bump=a,b (or all) + release/pending.yml"
+            task.catalogue.set(project.layout.projectDirectory.file(extension.jitpackCatalogue))
+            task.centralCatalogue.set(project.layout.projectDirectory.file(extension.centralCatalogue))
+            task.aliases.set(aliases)
+            task.reason.set(project.providers.gradleProperty("workspace.releaseReason").orElse("surface change"))
+            task.pendingFile.set(project.layout.projectDirectory.file(extension.pendingFile))
+        }
+        val pinned =
+            project.tasks.register(VERIFY_PINNED_VERSION_TASK, VerifyVersionPinnedTask::class.java) { task ->
+                task.group = VERIFICATION_GROUP
+                task.description =
+                    "GBL-022 — a catalogue version change must be declared by workspaceBump (release/pending.yml)"
+                task.catalogue.set(project.layout.projectDirectory.file(extension.jitpackCatalogue))
+                task.locked.set(project.layout.projectDirectory.file(extension.releaseLock))
+                task.pending.set(project.layout.projectDirectory.file(extension.pendingFile))
+            }
+        project.tasks.matching { it.name == "check" }.configureEach { it.dependsOn(pinned) }
+    }
+
     private companion object {
         const val VERIFY_MANIFEST_TASK = "verifySourceManifest"
         const val VERIFY_PINNED_TASK = "verifySourceRefsPinned"
@@ -314,6 +351,9 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val VERIFY_TASK = "workspaceVerify"
         const val LOOP_REPORT_TASK = "workspaceLoopReport"
         const val AWAIT_TASK = "awaitPropagation"
+        const val NEXT_VERSION_TASK = "workspaceNextVersion"
+        const val BUMP_TASK = "workspaceBump"
+        const val VERIFY_PINNED_VERSION_TASK = "verifyVersionPinned"
         const val VERIFY_TRAIN_TASK = "verifyTrainLockMatchesTags"
         const val POM_TASK = "generatePomFileForMavenPublication"
         const val VERIFICATION_GROUP = "verification"

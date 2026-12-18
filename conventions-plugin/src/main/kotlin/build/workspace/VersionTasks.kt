@@ -1,0 +1,153 @@
+package build.workspace
+
+import build.catalogue.CatalogueProjection
+import java.io.File
+import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
+import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
+
+/** GBL-022 D22 — read-only: what `workspaceBump` would do. Never writes. */
+@DisableCachingByDefault(because = "Prints the next versions; no output to cache.")
+abstract class NextVersionTask : DefaultTask() {
+
+    @get:InputFile
+    abstract val catalogue: RegularFileProperty
+
+    /** Empty = every catalogue version. */
+    @get:Input
+    abstract val aliases: ListProperty<String>
+
+    init {
+        outputs.upToDateWhen { false }
+    }
+
+    @TaskAction
+    fun print() {
+        val versions = WorkspaceVersions.versionsFromCatalogue(catalogue.get().asFile.readText())
+        val selected = aliases.get().ifEmpty { versions.keys.toList() }
+        val rows =
+            selected.sorted().map { alias ->
+                val current = versions[alias] ?: "—"
+                alias to "$current -> ${WorkspaceVersions.nextPatch(current) ?: "?"}"
+            }
+        logger.lifecycle("NEXT VERSIONS (read-only):")
+        rows.forEach { (alias, change) -> logger.lifecycle("  $alias: $change") }
+    }
+}
+
+/** GBL-022 D22 — the **only** writer of versions: catalogue + Central projection + pending. */
+@DisableCachingByDefault(because = "Writes the catalogue by hand; always evaluated.")
+abstract class BumpVersionsTask : DefaultTask() {
+
+    @get:InputFile
+    abstract val catalogue: RegularFileProperty
+
+    @get:InputFile
+    abstract val centralCatalogue: RegularFileProperty
+
+    @get:Input
+    abstract val aliases: ListProperty<String>
+
+    @get:Input
+    abstract val reason: Property<String>
+
+    @get:Input
+    abstract val pendingFile: RegularFileProperty
+
+    init {
+        outputs.upToDateWhen { false }
+    }
+
+    @TaskAction
+    fun bump() {
+        val selected = aliases.get()
+        if (selected.isEmpty()) {
+            throw GradleException(
+                "workspaceBump requires -Pworkspace.bump=alias[,alias…] (or 'all'): a bump is an explicit act (D22)",
+            )
+        }
+        val text = catalogue.get().asFile.readText()
+        val versions = WorkspaceVersions.versionsFromCatalogue(text) +
+            CatalogueProjection.versions(text).filterKeys { it !in WorkspaceVersions.versionsFromCatalogue(text) }
+        val allAliases = CatalogueProjection.versions(text).keys
+        val targets = if (selected == listOf("all")) allAliases.toList() else selected
+        val unknown = targets - allAliases
+        if (unknown.isNotEmpty()) throw GradleException("workspaceBump: unknown alias(es) $unknown")
+
+        val bumps = linkedMapOf<String, String>()
+        val pending = linkedMapOf<String, Pair<String, String>>()
+        targets.sorted().forEach { alias ->
+            val prefix = if (CatalogueProjection.versions(text).getValue(alias).startsWith("v")) "v" else ""
+            val current = versions.getValue(alias)
+            val next = WorkspaceVersions.nextPatch(prefix + current)
+                ?: throw GradleException("workspaceBump: '$alias' has a non x.y.z version '${current}'")
+            bumps[alias] = next
+            pending[alias] = current to next.removePrefix("v")
+        }
+        versions // silence unused
+        val bumped = WorkspaceVersions.bump(text, bumps)
+        catalogue.get().asFile.writeText(bumped)
+        centralCatalogue.get().asFile.writeText(CatalogueProjection.project(bumped))
+        val pendingTarget = pendingFile.get().asFile
+        pendingTarget.parentFile?.mkdirs()
+        pendingTarget.writeText(WorkspaceVersions.renderPending(WorkspaceVersions.Pending(reason.get(), pending)))
+        logger.lifecycle(
+            "WORKSPACE BUMP OK: ${pending.size} artefact(s) — ${pending.entries.joinToString { "${it.key}->${it.value.second}" }}",
+        )
+        logger.lifecycle("Next: publish (workspaceTrain), await propagation, then the catalogue is already declared (D22 order).")
+    }
+}
+
+/** GBL-022 D22 — refuses a catalogue version change not declared in `release/pending.yml`. */
+@DisableCachingByDefault(because = "Compares two small files; cheap and always evaluated.")
+abstract class VerifyVersionPinnedTask : DefaultTask() {
+
+    @get:InputFile
+    abstract val catalogue: RegularFileProperty
+
+    @get:Internal
+    abstract val locked: RegularFileProperty
+
+    @get:Internal
+    abstract val pending: RegularFileProperty
+
+    init {
+        outputs.upToDateWhen { false }
+    }
+
+    @TaskAction
+    fun verify() {
+        val current = WorkspaceVersions.versionsFromCatalogue(catalogue.get().asFile.readText())
+        val lockedFile = locked.orNull?.asFile
+        val lockedVersions = lockedFile?.takeIf { it.isFile }?.let { WorkspaceVersions.versionsFromLock(it.readText()) }
+        val pendingVersions =
+            pending.orNull?.asFile?.takeIf { it.isFile }
+                ?.let { WorkspaceVersions.parsePending(it.readText()).toVersions() }
+                ?: emptyMap()
+
+        if (lockedVersions == null) {
+            logger.warn(
+                "verifyVersionPinned: no release lock — the guard is inactive until the first train " +
+                    "(no implicit bump can be detected yet)",
+            )
+            return
+        }
+        val findings = WorkspaceVersions.verifyPinned(current, lockedVersions, pendingVersions)
+        if (findings.isNotEmpty()) {
+            throw GradleException(
+                "GBL-022 — catalogue version(s) not declared by a bump (${findings.size} finding(s)):\n" +
+                    findings.joinToString("\n") { "  - $it" } +
+                    "\nA version changes only through `workspaceBump` (explicit), never in the loop.",
+            )
+        }
+        logger.lifecycle("VERSION PINNED OK: no undeclared bump")
+    }
+}
