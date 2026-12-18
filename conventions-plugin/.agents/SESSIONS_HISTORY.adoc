@@ -1322,3 +1322,33 @@ premier CI rouge sur une règle ktlint réelle (`chain-method-continuation`) cor
 (`25e75b1`), CI codex verte `49865547906`. `CodexPluginPublicationTest` conservé
 (dérivation + platform pin non couverts par la garde générique). Rapport
 `.agents/sessions/077-release-0.0.35-cnv20.adoc`.
+
+== Session 083 — CNV-20.2 `verifyPublishedPom` (2026-12-18)
+
+Reprise sans bump (demande pilote). Ouverture : `0.0.47`/`0.0.48` désormais
+**servies** par repo1 (metadata à jour) → incident S-081 clos ; `0.0.44`/`0.0.45`
+sont des versions sautées. `CNV-20.2` était le seul item V1 manquant.
+
+Livré **en mode source** : domaine pur `build.publishing.PublishedPomAudit`
+(coordonnées, import `workspace-bom` `type=pom`/`scope=import`, marker
+`<pluginId>`/`<pluginId>.gradle.plugin` pointant sur l'artefact, POM malformé ;
+parseur XML durci, helpers enfants directs) ; tâche `verifyPublishedPom` lisant
+les **POM générés** via les `GenerateMavenPom` (aucun nom de publication codé, POM
+principal retrouvé par coordonnées) ; DSL `publishingConventions {
+publishedPomGroupId/ArtifactId/Version, publishedPomBomGroupId/ArtifactId/Version,
+publishedPomPluginId }` opt-in strict (config partielle = `error`), câblée à
+`check`. Tests : 12 unit `PublishedPomAuditTest` (RED prouvé par compilation,
+un test réellement corrigé sur la distinction `missing-bom` vs
+`missing-dependency-management`), 10 TestKit
+`PublishedPomConventionsFunctionalTest` (POM réel, marker plugin réel, échecs
+actionnables), 3 scénarios `@published-pom` + `PublishedPomGuardSteps`.
+Gates locales (build logic, scoped) : `test -Ptest.scope=build.publishing` 23/0,
+`functionalTest` ciblé 10/10, `cucumberTest` **230 steps 0 échec**,
+`validatePlugins` + `assemble` VERTS.
+
+**Aucun bump, aucune publication, aucun tag.** Surface consommateur modifiée
+(nouvelle tâche + DSL + type public) → **candidat train `0.0.49`**, décision
+pilote (GBL-022 D22.7 / D12). Gouvernance synchronisée : `CNV-16.4`/`16.5`/`16.7b`
+CADUQUES (JitPack abandonné), `CNV-20.1`/`20.3` livrés (`0.0.35`), `CNV-20.4`
+livré S-080, `GBL-014` US-3/US-5 terminés. Rapport
+`.agents/sessions/083-cnv-20-2-verify-published-pom.adoc`.

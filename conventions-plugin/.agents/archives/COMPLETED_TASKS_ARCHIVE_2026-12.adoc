@@ -238,3 +238,18 @@ CNV-20 livré ; l'archivage évite qu'ils réapparaissent comme « à faire ».
 === Motif
 Premier incrément de CNV-20 servi et consommé ; l'archivage évite qu'il
 réapparaisse comme « à faire ».
+
+== Session 083 — 2026-12-18 — CNV-20.2 `verifyPublishedPom` (code livré, non publié)
+
+=== Fait
+* Domaine pur `PublishedPomAudit` + tâche `verifyPublishedPom` + DSL
+  `publishedPom*` (lecture des POM générés, marker plugin), opt-in, `check`.
+* 12 unit + 10 TestKit + 3 scénarios `@published-pom` ; gates locales VERTS
+  (Cucumber 230 steps 0 échec).
+* Incident S-081 clos (`0.0.47`/`0.0.48` servies) ; reclassements CNV-16
+  (JitPack caduc) et GBL-014 US-3/US-5.
+
+=== Motif
+`CNV-20.2` est le dernier item V1 de CNV-20 ; son code est livré en mode source.
+L'archivage évite qu'il réapparaisse comme « à faire », la **publication**
+restant au train `0.0.49` (décision pilote).

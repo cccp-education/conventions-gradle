@@ -75,7 +75,7 @@
 - [ ] **CNV-16.5** (option) build à l'avance (curl sur release) + badge.
 - [x] **CNV-16.6** décision de rollout (S-040) : JitPack = résolveur par défaut des conventions pour les builds **publics** ; pins `0.0.14` conservés (audit strict non câblé) ; canal Central/Portal des privés inchangé.
 - [x] **CNV-16.7** publication JitPack de tous les artefacts publics (S-041) : N0 `workspace-bom` + 9 contrats (`0.0.128`), N1 `codebase-plugin` (`0.0.18`), N2 `codex 0.0.12`, `document 0.0.30`, `bakery 0.0.33`, `planner 0.0.2`, `slider 0.0.20`, `capsule 0.0.15`, `plantuml 0.0.16`, `readme 0.0.2`, `graphify 0.0.5`, `hyperframes 0.0.14`, `academy 0.0.3`, `dashboard 0.0.1`, `bureau 0.0.1`, `flow 0.0.1`, `container-provision 0.0.1` — HTTP 200 vérifiés. Correctifs signature pour academy/dashboard/bureau.
-- [ ] **CNV-16.7b** retry `video-kernel` (`0.7.0`) + `youtube-auth` (`0.0.2`) — bloqués par l'échec SDKMAN/JitPack (JDK 25 non téléchargé). Recette prête ; rejouer les tags quand la limite est levée.
+- [x] **CNV-16.7b** ✅ CADUQUE (S-083) — `video-kernel`/`youtube-auth` sont servis par Central + Portal depuis le 2026-11-30 (canal dual, JitPack abandonné) ; plus de retry JitPack.
 
 == Veille (hors EPIC) — aucun EPIC/US ouvert
 
@@ -158,3 +158,35 @@
 - [x] Rollout `0.0.26 → 0.0.27` : 36 fichiers / 23 dépôts.
 - [x] Métadonnées Portal cross-borough (13 dépôts) + `plantuml` CC `false`.
 - [ ] Suivi : approbation `education.cccp.*` côté Portal (hors code).
+
+== S-083 — 2026-12-18 — CNV-20.2 `verifyPublishedPom` (mode source, sans bump)
+
+- [x] **Domaine pur** `build.publishing.PublishedPomAudit` : coordonnées,
+  import `workspace-bom` (`type=pom`, `scope=import`, version), marker
+  (`<id>` / `<id>.gradle.plugin` → artefact), POM malformé ; parseur XML durci,
+  helpers enfants directs.
+- [x] **Tâche** `verifyPublishedPom` : lit les **POM générés**
+  (`GenerateMavenPom`, dépendance automatique), POM principal retrouvé par
+  coordonnées (aucun nom de publication codé) ; message `PUBLISHED POM OK` ou
+  findings + remède.
+- [x] **DSL** `publishingConventions { publishedPomGroupId/ArtifactId/Version,
+  publishedPomBomGroupId/ArtifactId/Version, publishedPomPluginId }` ; opt-in
+  strict, config partielle = `error`, câblée à `check`.
+- [x] **Tests** : 12 unit `PublishedPomAuditTest`, 10 TestKit
+  `PublishedPomConventionsFunctionalTest`, 3 scénarios `@published-pom`
+  (`PublishedPomGuardSteps`). Gates : `test -Ptest.scope=build.publishing`
+  23/0, `functionalTest` scoped 10/10, `cucumberTest` 230 steps 0 échec,
+  `validatePlugins` + `assemble` VERTS.
+- [x] **Incident S-081 clos** : `0.0.47`/`0.0.48` servies (repo1 200) ;
+  `0.0.44`/`0.0.45` sautées.
+- [x] **Reclassements** : `CNV-16.4`/`CNV-16.5`/`CNV-16.7b` CADUQUES (JitPack
+  abandonné 2026-11-30) ; `CNV-20.1`/`CNV-20.3` marqués livrés (`0.0.35`),
+  `CNV-20.4` livré S-080 ; `GBL-014` US-3/US-5 terminés.
+- [ ] **Train `0.0.49`** : `workspaceProposeTrain` (lecture), décision pilote,
+  `workspaceBump -Pworkspace.confirmBump=true`, `workspaceTrainPlan` (sonde
+  **avant** catalogue), `release.lock.yml` committé → `verifyVersionPinned`.
+- [ ] **Adoption pilote** : remplacer une copie `*PluginPublicationTest`
+  (`verifyPublishedPin`) et `PublishedPomCharacterizationTest`
+  (`verifyPublishedPom`) chez codex ou bakery.
+- [ ] **CNV-20.5** (`CucumberShardPartition` + `verifyShardCoverage`) ou
+  **CNV-20.6** (settings plugin) — V2.

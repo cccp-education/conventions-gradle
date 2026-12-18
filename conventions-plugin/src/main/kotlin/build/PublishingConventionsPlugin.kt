@@ -3,6 +3,7 @@ package build
 import build.publishing.PrintNextVersionTask
 import build.publishing.PrintSurfaceTask
 import build.publishing.VerifyPublishedPinTask
+import build.publishing.VerifyPublishedPomTask
 import org.gradle.api.Action
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
@@ -86,6 +87,33 @@ open class PublishingConventionsExtension @Inject constructor() {
     var nextVersionAlias: String? = null
 
     var versionCatalogue: String = "gradle/libs.versions.toml"
+
+    /**
+     * CNV-20 US-2 — the coordinates this build publishes. All three and
+     * [publishedPomBomVersion] must be set together to enable `verifyPublishedPom`;
+     * everything `null` (default) means no guard.
+     */
+    var publishedPomGroupId: String? = null
+
+    var publishedPomArtifactId: String? = null
+
+    /** Expected published version — inject it (catalogue/property), never hardcode twice. */
+    var publishedPomVersion: String? = null
+
+    /** BOM whose import `dependencyManagement` must declare (defaults to the workspace BOM). */
+    var publishedPomBomGroupId: String = "education.cccp"
+
+    var publishedPomBomArtifactId: String = "workspace-bom"
+
+    /** Expected BOM version — injected by the consumer (catalogue/property). */
+    var publishedPomBomVersion: String? = null
+
+    /**
+     * When set, a plugin marker (`<id>` / `<id>.gradle.plugin`) must exist and
+     * point back at the artefact at the expected version. `null` (default) skips
+     * the marker rule (N0 contract libraries).
+     */
+    var publishedPomPluginId: String? = null
 }
 
 class PublishingConventionsPlugin : Plugin<Project> {
@@ -108,6 +136,58 @@ class PublishingConventionsPlugin : Plugin<Project> {
             configureSigning(project)
             build.publishing.SurfaceTaskRegistrar.register(project)
             configurePublishedPin(project, extension)
+            configurePublishedPom(project, extension)
+        }
+    }
+
+    /**
+     * CNV-20 US-2 — opt-in: `verifyPublishedPom` reads the POMs Gradle is about to
+     * publish (wired to every `GenerateMavenPom`), asserts the coordinates, the
+     * workspace BOM import and (when a plugin id is declared) the marker. No data,
+     * no task: a consumer that does not opt in is unchanged.
+     */
+    private fun configurePublishedPom(
+        project: Project,
+        extension: PublishingConventionsExtension,
+    ) {
+        val groupId = extension.publishedPomGroupId
+        val artifactId = extension.publishedPomArtifactId
+        val version = extension.publishedPomVersion
+        val bomVersion = extension.publishedPomBomVersion
+        if (groupId == null && artifactId == null && version == null && bomVersion == null) return
+        if (groupId == null || artifactId == null || version == null) {
+            error(
+                "publishingConventions: publishedPomGroupId, publishedPomArtifactId and " +
+                    "publishedPomVersion must be set together (CNV-20)",
+            )
+        }
+        if (bomVersion == null) {
+            error(
+                "publishingConventions: publishedPomBomVersion must be injected to verify the " +
+                    "workspace BOM import (CNV-20)",
+            )
+        }
+
+        val verify =
+            project.tasks.register("verifyPublishedPom", VerifyPublishedPomTask::class.java) { task ->
+                task.group = "verification"
+                task.description =
+                    "CNV-20 — published POM carries $groupId:$artifactId:$version, imports " +
+                        "${extension.publishedPomBomGroupId}:${extension.publishedPomBomArtifactId}:$bomVersion" +
+                        (extension.publishedPomPluginId?.let { ", marker $it" } ?: "")
+                task.groupId.set(groupId)
+                task.artifactId.set(artifactId)
+                task.version.set(version)
+                task.bomGroupId.set(extension.publishedPomBomGroupId)
+                task.bomArtifactId.set(extension.publishedPomBomArtifactId)
+                task.bomVersion.set(bomVersion)
+                val generatedPoms = project.tasks.withType(org.gradle.api.publish.maven.tasks.GenerateMavenPom::class.java)
+                task.dependsOn(generatedPoms)
+                task.poms.from(generatedPoms)
+                extension.publishedPomPluginId?.let { id -> task.pluginId.set(id) }
+            }
+        project.tasks.matching { it.name == "check" }.configureEach { checkTask ->
+            checkTask.dependsOn(verify)
         }
     }
 

@@ -813,13 +813,13 @@ sert pas les marqueurs de plugin au `groupId` de l'id).
   `git.education.cccp` → `https://github.com/cccp-education` ; coordonnées
   multi-module validées.
 | 2
-| 🟡 À FAIRE (optionnelle)
+| ✅ CADUQUE (S-083 — JitPack abandonné 2026-11-30)
 
 | CNV-16.5
 | **Build à l'avance + badge** — workflow GHA sur `release: created`
   (curl 30 s) + badge `jitpack.io/v/...`.
 | 2
-| 🟡 À FAIRE (optionnelle)
+| ✅ CADUQUE (S-083 — JitPack abandonné 2026-11-30)
 
 | CNV-16.6
 | **Décision de rollout** — documenter le canal (AGENTS/AGENT/PUBLICATION
@@ -1011,24 +1011,24 @@ substitution par source rend l'extraction gratuite) ; **V3 verrou**.
 | `verifyPublishedPin` : extension DSL (alias, marker, coordonnées), version
   publiée injectée par Gradle, UT + TestKit, RED prouvé par la copie remplacée
 | 3
-| V1
+| V1 ✅ livré (S-076/S-077, `0.0.35`)
 
 | CNV-20.2
 | `verifyPublishedPom` : assertion `dependencyManagement` → `workspace-bom`,
   coordonnées, marker ; UT + FT (POM réel)
 | 3
-| V1
+| V1 ✅ code livré (S-083, mode source ; release = train `0.0.49`)
 
 | CNV-20.3
 | `printNextVersion`/`nextVersion` (lecture seule) : prochaine version + pins à
   réaligner, intégré à la procédure de clôture
 | 2
-| V1
+| V1 ✅ livré (S-076/S-077, `0.0.35`)
 
 | CNV-20.4
 | `verifyBumpMatchesSurface` + `surface.txt` (consomme GBL-017-4)
 | 3
-| V2
+| V2 ✅ code livré (S-080)
 
 | CNV-20.5
 | `CucumberShardPartition` + `verifyShardCoverage`
@@ -1049,12 +1049,16 @@ substitution par source rend l'extraction gratuite) ; **V3 verrou**.
 
 *Total* : 8 US, **≈ 22 pts** (V1 = 9, V2 = 11, V3 = 2).
 
-_État (S-076)_ : **V1 partielle** — `CNV-20.0` ✅ (cadrage), `CNV-20.1`
-(`verifyPublishedPin`) et `CNV-20.3` (`printNextVersion`) **code livré** dans
-`main` (`760da95`, CI `49855183960`), **release `0.0.35` en attente** (le code est
-postérieur à `0.0.34`). `CNV-20.2` (`verifyPublishedPom`) non commencée. La
-preuve de factorisation exige l'adoption pilote (codex ou bakery) : supprimer la
-copie `*PluginPublicationTest` correspondante.
+_État (S-083)_ : **V1 code livré** — `CNV-20.0` ✅ (cadrage), `CNV-20.1`
+(`verifyPublishedPin`, `0.0.35`) et `CNV-20.3` (`printNextVersion`, `0.0.35`)
+livrés ; `CNV-20.2` (`verifyPublishedPom`) **code livré S-083 en mode source**
+(12 unit + 10 TestKit + 3 BDD, `test -Ptest.scope=build.publishing` 23/0,
+Cucumber 230 steps 0 échec), **non publié** ; `CNV-20.4`
+(`verifyBumpMatchesSurface`/surface) code livré S-080. La preuve de
+factorisation exige encore l'adoption pilote (codex ou bakery) : supprimer la
+copie `*PluginPublicationTest`/`PublishedPomCharacterizationTest` correspondante.
+**Surface modifiée (nouvelle tâche + DSL) → candidat train `0.0.49`**, décision
+pilote (GBL-022 D22.7).
 
 *Pièges* : `conventions` est **publié** (stabilité d'API, TestKit, Kover,
 markers) ; une tâche ajoutée s'exécute sur **tous** les `check` ; la **donnée
@@ -1161,8 +1165,8 @@ _État (code livré, preuve CI en attente)_ :
 | CNV-16.1 | Plomberie locale JitPack (`jitpack.yml`, version du tag) | 3 | ✅ S-038
 | CNV-16.2 | Premier build JitPack réel (`0.0.15`) | 3 | ✅ S-039
 | CNV-16.3 | Preuve consommateur (shim `useModule`) | 3 | ✅ S-040 (27 dépôts, CI verte)
-| CNV-16.4 | Domaine personnalisé `education.cccp` (option) | 2 | 🟡 À FAIRE
-| CNV-16.5 | Build à l'avance + badge (option) | 2 | 🟡 À FAIRE
+| CNV-16.4 | Domaine personnalisé `education.cccp` (option) | 2 | ✅ CADUQUE (S-083)
+| CNV-16.5 | Build à l'avance + badge (option) | 2 | ✅ CADUQUE (S-083)
 | CNV-16.6 | Décision de rollout | 4 | ✅ S-040 (rollout public)
 | CNV-16.7 | Publication JitPack de tous les artefacts publics | 6 | ✅ S-041 (2 bloqués)
 | CNV-18.0 | Politique pure compatibilité Portal (`PluginCompatibility`) | 1 | ✅ S-057
@@ -1255,11 +1259,13 @@ smoke, pin par digest. **Deux canaux** — `cccpeducation` (boroughs publics) /
   racine → `CHANNEL OK` ; le sous-build `container-provision-plugin/` reste
   autonome et sans convention (rollout US-5).
   Rapport `.agents/sessions/052-gbl-014-5-verify-channel-all-conventions.adoc`.
-* **US-5 🟡 À FAIRE** — rollout `0.0.20` : shim `settings.gradle.kts` + pins
-  `education.cccp.build.*` (encore `0.0.18`/`0.0.14`) ; `bureau` et
-  `container-provision` à faire adopter `.lint`/`.publishing` ; retirer le
-  `maven("https://jitpack.io")` inconditionnel de `codebase-gradle`.
-* **US-3 🟡 À FAIRE** — `workspace-bom` : deux catalogues/BOM projetés d'une
-  source unique + `CatalogueNoMix`.
+* **US-5 ✅ TERMINÉ (S-083, constat)** — rollout effectué bien au-delà de
+  `0.0.20` : le catalogue MEMPHIS `0.0.247` projette `conventions-plugin
+  0.0.48`, pins `education.cccp.build.*` alignés, `bureau`/`container-provision`
+  adoptés (CNV-19.4b), JitPack conditionné par canal (GBL-014-5). Reste hors
+  code : approbation Portal `education.cccp.*`.
+* **US-3 ✅ TERMINÉ (S-078/S-080)** — `workspace-bom` : catalogue et BOM
+  projetés d'une source unique, gardes `verifyCatalogueChannels` et
+  `verifyBomChannel` livrées dans la convention `sources`.
 * Rapport `.agents/sessions/050-gbl-014-1-publication-channel.adoc`.
 

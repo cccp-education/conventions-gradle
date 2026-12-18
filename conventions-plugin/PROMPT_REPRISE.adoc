@@ -1,44 +1,63 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 082
-:date: 2026-12-17
-:max-lines: 70
-:etat: ✅ S-081 — boucle locale (mode source, `workspaceVerify` 3 s, goldens, tests scoped), train (plan/runbook/`verifyTrainLockMatchesTags`/`awaitPropagation`), surface, CI scopée. ⚠️ **0.0.48 non propagée** (uploads `-q` + déploiements concurrents) — voir l'incident.
+:session: 083
+:date: 2026-12-18
+:etat: ✅ S-083 — `CNV-20.2` `verifyPublishedPom` livré **en mode source**, aucun bump, aucune publication. `0.0.47`/`0.0.48` sont servies (incident S-081 clos).
 
-== Incident de publication (S-081/S-432)
+== Fait en S-083 (CNV-20.2)
 
-`0.0.44, 0.0.45, 0.0.47, 0.0.48` ne sont **pas servies** par repo1 (les servies
-s'arrêtent à `0.0.46`). Cause : `publishAggregationToCentralPortal` lancé en `-q`,
-relancé pendant qu'un déploiement était en vol (doublon refusé par Nmcp).
+* Domaine pur `build.publishing.PublishedPomAudit` : coordonnées, import
+  `workspace-bom` (`type=pom`, `scope=import`, version), marker
+  (`<id>` / `<id>.gradle.plugin` → artefact), POM malformé ; parseur XML durci.
+* Tâche `verifyPublishedPom` : lit les **POM générés** (`GenerateMavenPom`), pas
+  de chemin codé — POM principal retrouvé par coordonnées.
+* DSL `publishingConventions { publishedPomGroupId/ArtifactId/Version,
+  publishedPomBomGroupId/ArtifactId/Version, publishedPomPluginId }` ; opt-in
+  strict, câblée à `check`.
+* Tests : 12 unit + 10 TestKit + 3 scénarios `@published-pom` (Cucumber
+  **230 steps**, 0 échec). `test -Ptest.scope=build.publishing` 23/0 ;
+  `validatePlugins` + `assemble` VERTS.
+* **Surface modifiée → candidat train `0.0.49`** (décision pilote). Aucun bump.
 
-* **Jamais `-q`** ; consigner le bundle et le statut.
-* **`awaitPropagation`** est la porte de fin de train (POM 200 obligatoire).
-* Ne pas tagger/recommiter une version non servie ; vérifier avant le prochain train.
+== Incident publication (S-081) — clos
 
-== Mission (S-082)
+`0.0.47`/`0.0.48` sont servies par repo1 (HTTP 200, metadata à jour). `0.0.44`
+et `0.0.45` sont des **versions sautées** (jamais servies) : ne pas les
+réutiliser. Règles conservées : jamais `-q` ; consigner bundle + statut ;
+`awaitPropagation` = porte de fin de train.
 
-. Vérifier `0.0.48` (sonde) ; si le déploiement en vol a échoué, **une** ré-upload
-   sans `-q`, puis tag.
-. Préparer le prochain train `0.0.49` : sonde + surface partagée + fixtures
-   (mode source pour itérer, une release pour la vague).
-. `surface.txt` par borough (US-4) ; checklists « une session ne publie jamais ».
+== Mission (S-084)
 
-== État de la convention `sources`
+. **Proposer le train `0.0.49`** (`workspaceProposeTrain`, lecture seule) ;
+   le pilote décide. Si accord : `workspaceBump -Pworkspace.confirmBump=true`,
+   `workspaceTrainPlan` (sonde **avant** catalogue), committer
+   `release.lock.yml` (active `verifyVersionPinned`), taguer.
+. **Adoption pilote** : codex ou bakery — remplacer la copie
+   `*PluginPublicationTest` par `verifyPublishedPin`, et
+   `PublishedPomCharacterizationTest` par `verifyPublishedPom`.
+. Puis `CNV-20.5` (`CucumberShardPartition` + `verifyShardCoverage`) ou
+   `CNV-20.6` (settings plugin) — V2 débloquée (GBL-017 livrée).
 
-* Provenance + catalogue ; parapluie (US-2/2b/3) ; `workspaceLock` ; gardes de
-  graphe ; `workspaceVerify` + `loop-report` ; `workspaceTrainPlan`/runbook ;
-  `verifyTrainLockMatchesTags` ; `awaitPropagation` ; `printSurface`.
+== État de la convention `sources` / boucle
+
+Provenance + catalogue ; parapluie ; `workspaceLock` ; gardes de graphe ;
+`workspaceVerify` + `loop-report` ; `workspaceTrainPlan`/runbook ;
+`verifyTrainLockMatchesTags` ; `awaitPropagation` ; `printSurface` ; bump
+explicite (`workspaceNextVersion`, `workspaceBump`, `verifyVersionPinned`).
 
 == Pièges acquis
 
 . Fermeture **directionnelle** (affectés → consommateurs → dépendances).
-. Sonde de résolution : attributs complets (bundling external, targetJvm standard).
+. Sonde de résolution : attributs complets (bundling external, targetJvm).
 . Conteneurs générés typés ; commentaires ne sont pas des arêtes.
 . `-P` de sélection = `@Input`, tâche toujours exécutée ; `-I` absolu.
 . `workspaceLock` réaligné après un run vert (base de diff).
 . Mode source : jamais en CI/train (gardes).
+. Une garde qui lit un POM **généré** doit dépendre des `GenerateMavenPom` ;
+   ne jamais coder le nom de publication (`pluginMaven`/`maven`/marker).
 
 == Règles actives
 
 * CI **manuelle** (`gh workflow run test.yml --repo …`) ; scope `all|unit|build-logic`.
 * Une release par US/vague ; budget (`conventions` ≤ 1/semaine hors train).
-* Local = Build ; tests scoped autorisés pour la build logic (`-Ptest.scope`).
+* Local = Build ; tests **scoped** autorisés pour la build logic
+  (`-Ptest.scope=…`, FT/BDD ciblés) ; la preuve finale reste la CI.

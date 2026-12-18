@@ -1,0 +1,130 @@
+= Session 083 — CNV-20.2 `verifyPublishedPom` (mode source, sans bump)
+:session: 083
+:date: 2026-12-18
+:epic: CNV-20 (`GBL-018`)
+:statut: ✅ code livré (source) — release reportée au train `0.0.49`
+
+== Contexte
+
+Reprise après S-082. Le pilote a demandé l'état du backlog **sans bump**.
+Constat d'ouverture :
+
+* `0.0.47` et `0.0.48` sont désormais **servies** par repo1 (HTTP 200,
+  `maven-metadata.xml` à jour) → l'incident S-081 est clos ; seules `0.0.44` et
+  `0.0.45` restent 404 (sautées).
+* `CNV-20` V1 : `verifyPublishedPin` (US-1) et `printNextVersion` (US-3) sont
+  livrés depuis `0.0.35` ; `CNV-20.2` (`verifyPublishedPom`) est le **seul item V1
+  manquant**.
+
+Mission retenue : livrer `CNV-20.2` en **mode source** (aucun bump, aucune
+publication), avec preuves locales scoped (build logic) et CI à déclencher.
+
+== Décisions
+
+. **Lire les POM générés, pas un fichier figé.** La garde s'appuie sur les
+   sorties de `GenerateMavenPom` (`build/publications/<publication>/pom-default.xml`)
+   et non sur un POM copié en test : c'est la vraie publication qui est jugée.
+. **Le nom de publication reste une donnée implicite.** Aucun chemin n'est
+   codé en dur : la convention branche la tâche sur *tous* les
+   `GenerateMavenPom` ; le POM principal est retrouvé par ses **coordonnées**
+   (group + artifact), le marker par `<pluginId>` / `<pluginId>.gradle.plugin`.
+   Un build multi-publications ou une publication renommée ne casse pas la garde.
+. **Donnée au borough, logique en N0 (D5-RACE).** Version, coordonnées et
+   version du BOM sont injectées par le borough (`publishedPom*`) ; aucune
+   lecture de `../workspace-bom`.
+. **Marker optionnel.** Un build `java-gradle-plugin` déclare
+   `publishedPomPluginId` ; un contrat N0 (`library` + `publishing`) ne le
+   déclare pas. Le marker doit pointer **exactement** sur
+   `group:artifact:version`.
+. **Opt-in strict.** Aucune coordonnée → aucune tâche (consommateurs inchangés).
+   Config partielle (group/artifact/version ou BOM manquant) → `error(...)` en
+   configuration, jamais un faux vert.
+. **Aucune tolérance au silence.** POM absent → échec actionnable (pas de
+   `assumeTrue`, leçon S-269) ; POM malformé → finding `malformed-pom`.
+
+== Livré
+
+=== Domaine pur `build.publishing.PublishedPomAudit`
+
+* `audit(poms, expected, bom, pluginId)` → `List<Finding>` ; règles :
+  `missing-pom`, `coordinates`, `missing-dependency-management`, `missing-bom`,
+  `stale-bom`, `bom-not-imported`, `missing-marker`, `marker`, `malformed-pom`.
+* Parseur XML durci (`disallow-doctype-decl`, entités externes désactivées),
+  helpers **enfants directs** (pas de `getElementsByTagName` qui confondrait
+  `dependencyManagement/dependencies` et le `dependencies` racine).
+* `Bom`/`Coordinates`/`Finding` publics ; aucune I/O, aucun accès Gradle.
+
+=== Tâche `build.publishing.VerifyPublishedPomTask`
+
+* `@InputFiles poms` (sorties des `GenerateMavenPom`, `dependsOn` lesdits
+  tâches) ; `@Input` coordonnées + BOM ; `@Input @Optional pluginId`.
+* Écrit `PUBLISHED POM OK: g:a:v (bom g:a:v[, marker id])` ou échoue avec la
+  liste des findings + remède (import BOM, coordonnées, marker).
+
+=== DSL `publishingConventions`
+
+[source,kotlin]
+----
+publishingConventions {
+    publishedPomGroupId = "education.cccp"
+    publishedPomArtifactId = "codex-plugin"
+    publishedPomVersion = ws.versions.codex.plugin.get()      // injecté
+    publishedPomBomVersion = ws.versions.workspace.bom.get()  // injecté
+    publishedPomPluginId = "education.cccp.codex"             // optionnel
+}
+----
+
+`verifyPublishedPom` est câblée à `check` (opt-in, groupe `verification`).
+
+=== Tests
+
+* **Unit** `PublishedPomAuditTest` : 12 tests (happy path, coordonnées,
+  version, `dependencyManagement` absent, BOM absent, BOM périmé, BOM non
+  importé, marker OK, marker absent, marker vers une autre version, POM
+  malformé, POM étranger ignoré).
+* **Functional** `PublishedPomConventionsFunctionalTest` : 10 TestKit
+  (enregistrement, POM réel avec BOM importé, BOM périmé, version divergente,
+  aucune publication, config partielle, BOM non injecté, câblage à `check`,
+  marker plugin réel, marker absent).
+* **BDD** `published-pom-guard.feature` (`@published-pom`, 3 scénarios) +
+  `PublishedPomGuardSteps` — même build réel, sortie vérifiée.
+
+== Preuves (local = build logic, scoped)
+
+[cols="2,3"]
+|===
+| Gate | Résultat
+
+| RED TDD | `compileTestKotlin` : `Unresolved reference 'PublishedPomAudit'`
+| `test -Ptest.scope=build.publishing` | 23 tests, 0 échec (build.publishing)
+| `functionalTest --tests …PublishedPomConventionsFunctionalTest` | 10/10
+| `cucumberTest` | **230 steps, 0 échec** (3 scénarios `@published-pom` inclus)
+| `validatePlugins` + `assemble` | VERTS
+| `compileKotlin`/`compileTestKotlin`/`compileFunctionalTestKotlin` | VERTS
+|===
+
+Un test unitaire a réellement attrapé un défaut : le scénario « BOM absent »
+utilisait un POM sans `dependencyManagement`, donc produisait
+`missing-dependency-management` — le test a été corrigé pour viser
+`missing-bom` (cas distinct).
+
+== Pas de bump, pas de publication
+
+* `version` reste `0.0.48` ; `gradle/libs.versions.toml` inchangé.
+* Aucun `publishToMavenLocal`, aucun Central/Portal, aucun tag.
+* **Surface consommateur modifiée ? oui** (nouvelle tâche `verifyPublishedPom`,
+  nouvelles propriétés `publishedPom*`, nouveau type public `PublishedPomAudit`)
+  → **candidat train `0.0.49`**, décision pilote. Comme la surface change, un
+  bump est légitime au train (D10) ; rien n'est publié en session (D12).
+
+== Reste / suite
+
+* Train `0.0.49` : `workspaceProposeTrain` → décision pilote →
+  `workspaceBump -Pworkspace.confirmBump=true` → `workspaceTrainPlan` (sonde
+  **avant** catalogue) → `release.lock.yml` committé (active
+  `verifyVersionPinned`) → tag.
+* Adoption pilote de `verifyPublishedPin`/`verifyPublishedPom` (remplacer une
+  copie `*PluginPublicationTest` / `PublishedPomCharacterizationTest`).
+* `CNV-20.5` (shards), `CNV-20.6` (settings plugin), `CNV-20.7` (verrou).
+* Gouvernance : `CNV-16.4/16.5/16.7b` reclassés **CADUQUES** (JitPack abandonné
+  le 2026-11-30) ; `CNV-20.1/20.3` marqués livrés.
