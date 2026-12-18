@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 084
+:session: 085
 :date: 2026-12-18
-:etat: ✅ S-084 — `CNV-20.5` `verifyShardCoverage` livré en mode source ; **aucun bump, aucune publication** ; CI `50220695715` verte (Kover 61,5 %). Vague prête pour le train `0.0.49` (`CNV-20.2` + `CNV-20.5`).
+:etat: ✅ S-085 — train `0.0.49` publié (conventions 0.0.49 Central + Portal, catalogue/BOM 0.0.248, tags, lock commité) ; `verifyVersionPinned` VERT.
 
 == Fait en S-083 (CNV-20.2)
 
@@ -22,20 +22,26 @@
 * Hygiène : `AGENT.adoc` (Gradle 9.9.4, plugins `sources`/`smoke`, gardes
   CNV-20), `TODO` (16.4/16.5 caduques), `test.yml` (commentaire dédupliqué).
 
-== Surface / train
+== Fait en S-085 (train `0.0.49`)
 
-`0.0.49` = `CNV-20.2` + `CNV-20.5` : deux tâches, deux DSL, deux types publics.
-**Décision pilote requise** (GBL-022 D22.7). Rien n'est publié en session (D12).
+* Bump explicite `0.0.48 → 0.0.49` (commit `273188c`) ; Central bundle
+  `31201167-6bdc-4a62-b0e2-05fed54486fc` (AUTOMATIC) + Portal `publishPlugins` ;
+  propagation repo1 200 POM/JAR/`.module`/marker ; tag `v0.0.49`.
+* `workspaceBump` : `workspace-bom 0.0.247→0.0.248` + `conventions-plugin
+  0.0.48→0.0.49` (commit `9bd4a69`) ; Central bundle
+  `8fb50125-fadd-4610-b84b-05cac599cc37` ; propagation 200 ; tag `v0.0.248`.
+* `release/release.lock.yml` commité (`0827573`) ; `verifyVersionPinned` VERT.
+* Aucune relance de la batterie : code identique à la CI `50220695715`.
 
-== Mission (S-085)
+== Mission (S-086)
 
-. `workspaceProposeTrain` (lecture seule) → proposition de version + statut de
-   surface ; **ne pas** bumper sans accord explicite.
-. Si accord : `workspaceBump -Pworkspace.confirmBump=true`, puis
-   `workspaceTrainPlan` (sonde **avant** catalogue), committer
-   `release.lock.yml` (active `verifyVersionPinned`), taguer, `awaitPropagation`.
-. Puis adoption pilote : `verifyPublishedPin` (déjà servi) ; après le train,
-   `verifyPublishedPom` + `verifyShardCoverage` (remplacer une copie chacun).
+. **Adoption pilote** : codex ou bakery — remplacer une copie
+   `*PluginPublicationTest` par `verifyPublishedPin` ; puis
+   `PublishedPomCharacterizationTest` par `verifyPublishedPom` et
+   `*CucumberShardCoverageTest` par `verifyShardCoverage` (trois preuves de
+   factorisation, une par session/borough).
+. **Rollout** consommateurs : catalogue `0.0.247→0.0.248`, conventions
+   `0.0.48→0.0.49` (par lots, audit `auditConventionsAdoption`).
 . Ensuite `CNV-20.6` (settings plugin) / `CNV-20.7` (verrou).
 
 == Incident publication (S-081) — clos

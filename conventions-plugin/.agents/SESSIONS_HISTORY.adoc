@@ -1377,3 +1377,17 @@ type public) : `0.0.49` embarque **CNV-20.2 + CNV-20.5** (décision pilote).
 Hygiène soldée : `AGENT.adoc` (Gradle 9.9.4, plugins `sources`/`smoke`, gardes
 CNV-20 documentées), `TODO` (CNV-16.4/16.5 caduques), `test.yml` (commentaire
 GBL-022 dédupliqué). Rapport `.agents/sessions/084-cnv-20-5-shard-coverage.adoc`.
+
+== Session 085 — Train `0.0.49` (2026-12-18)
+
+Accord pilote explicite. Code déjà prouvé par la CI `50220695715` (Kover 61,5 %),
+seule la ligne de version change. `conventions-plugin 0.0.49` (CNV-20.2
+`verifyPublishedPom` + CNV-20.5 `verifyShardCoverage`) : `publishToMavenLocal`
+signé, **Central** bundle `31201167-6bdc-4a62-b0e2-05fed54486fc` (AUTOMATIC),
+**Portal** `publishPlugins` OK, propagation repo1 200 (POM/JAR/`.module`/marker,
+~8 min), tag `v0.0.49` (`1231f17`). Train catalogue/BOM : `workspaceBump`
+(`workspace-bom 0.0.247→0.0.248`, `conventions-plugin 0.0.48→0.0.49`, commit
+`9bd4a69`), publication **0.0.248** (bundle `8fb50125-fadd-4610-b84b-05cac599cc37`,
+AUTOMATIC), propagation 200, tag `v0.0.248` ; `release/release.lock.yml` généré
+et committé (`0827573`), `verifyVersionPinned` VERT. Aucune relance de la
+batterie (bump sans altération). Rapport `.agents/sessions/085-train-0.0.49.adoc`.

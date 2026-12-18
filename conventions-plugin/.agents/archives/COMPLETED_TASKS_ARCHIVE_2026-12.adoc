@@ -267,3 +267,15 @@ restant au train `0.0.49` (décision pilote).
 Dernier item V2 non bloqué de CNV-20 ; il part avec `CNV-20.2` dans le train
 `0.0.49` (une release pour la vague). L'archivage évite qu'il réapparaisse comme
 « à faire », la publication restant au train (décision pilote).
+
+== Session 085 — 2026-12-18 — Train `0.0.49` (conventions + catalogue/BOM)
+
+=== Fait
+* `conventions-plugin 0.0.49` publié Central (`31201167`) + Portal, tag `v0.0.49`.
+* `workspaceBump` (`workspace-bom 0.0.248`, `conventions-plugin 0.0.49`),
+  Central `8fb50125`, tag `v0.0.248`, `release/release.lock.yml` commité,
+  `verifyVersionPinned` VERT.
+
+=== Motif
+La vague CNV-20.2 + CNV-20.5 est servie et la garde de bump est active.
+L'archivage évite de rejouer une release déjà publiée.

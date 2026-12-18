@@ -212,3 +212,20 @@
 - [ ] **Adoption pilote** : `verifyPublishedPin` (déjà servi) ; après le train,
   `verifyPublishedPom` + `verifyShardCoverage`.
 - [ ] **CNV-20.6** (settings plugin) / **CNV-20.7** (verrou) — après le train.
+
+== S-085 — 2026-12-18 — Train `0.0.49` (CNV-20.2 + CNV-20.5)
+
+- [x] **Bump explicite** `0.0.48 → 0.0.49` (commit `273188c`, surface modifiée).
+- [x] **Publication conventions** : Central bundle `31201167` (AUTOMATIC) +
+  Portal `publishPlugins` ; propagation repo1 200 POM/JAR/module/marker ; tag
+  `v0.0.49`.
+- [x] **Catalogue/BOM 0.0.248** : `workspaceBump` (aliases `workspace-bom`,
+  `conventions-plugin`, `confirmBump`) commit `9bd4a69` ; Central bundle
+  `8fb50125` ; propagation 200 ; tag `v0.0.248`.
+- [x] **Lock de train** : `workspaceTrainPlan` → `release/release.lock.yml`
+  commité (`0827573`) ; `verifyVersionPinned` VERT.
+- [ ] **Adoption pilote** `verifyPublishedPin` (codex/bakery), puis
+  `verifyPublishedPom` + `verifyShardCoverage`.
+- [ ] **Rollout** consommateurs : catalogue `0.0.247→0.0.248`, conventions
+  `0.0.48→0.0.49`.
+- [ ] **CNV-20.6** (settings plugin) / **CNV-20.7** (verrou).
