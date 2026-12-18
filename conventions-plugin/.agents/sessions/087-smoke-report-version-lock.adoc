@@ -1,0 +1,26 @@
+= Session 087 — Smoke report : plugin, version, lock SHA (GBL-019 US-5)
+:session: 087
+:borough: ABIDJAN — conventions-gradle
+:date: 2026-12-18
+:commit: (source-only)
+
+== Mission
+GBL-019 US-5 — le `report.json` du smoke doit répondre « quelle version a
+produit cet artefact ? » (`versions{plugin, pluginVersion, lockSha}`), pour
+l'ingestion ALGER.
+
+== Livré
+* `SmokeConventionsExtension.lockSha` (override explicite).
+* `writeSmokeReport` alimente `versions.plugin` (`project.name`),
+  `versions.pluginVersion` (`project.version` si définie) et `versions.lockSha`
+  (priorité `-Psmoke.lockSha` > extension > `GITHUB_SHA`).
+* FT `report carries the plugin and the lock sha` (+1).
+
+== Preuves
+* `compileKotlin` / `compileTestKotlin` / `compileFunctionalTestKotlin` VERTS.
+* CI `test.yml` `50282307610` : **success**.
+
+== Décision
+**Source-only**, pas de release dédiée : 0.0.49 reste publiée (principe pilote
+« boucle non contrainte par Sonatype »). Les champs s'activent chez les
+consommateurs à la prochaine release de conventions.
