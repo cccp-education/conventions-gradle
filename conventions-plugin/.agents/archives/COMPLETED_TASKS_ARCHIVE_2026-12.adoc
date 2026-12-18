@@ -253,3 +253,17 @@ réapparaisse comme « à faire ».
 `CNV-20.2` est le dernier item V1 de CNV-20 ; son code est livré en mode source.
 L'archivage évite qu'il réapparaisse comme « à faire », la **publication**
 restant au train `0.0.49` (décision pilote).
+
+== Session 084 — 2026-12-18 — CNV-20.5 `verifyShardCoverage` (code livré, non publié)
+
+=== Fait
+* Domaine pur `CucumberShardPartition` + tâche `verifyShardCoverage` + DSL
+  `shardCoverageEnabled` (partition exhaustive/disjointe, exclusions,
+  `FEATURES_PROPERTY_NAME`).
+* 10 unit + 7 TestKit + 4 scénarios `@shard-coverage` ; gates locales VERTS.
+* Hygiène : `AGENT.adoc`, `TODO`, `test.yml`.
+
+=== Motif
+Dernier item V2 non bloqué de CNV-20 ; il part avec `CNV-20.2` dans le train
+`0.0.49` (une release pour la vague). L'archivage évite qu'il réapparaisse comme
+« à faire », la publication restant au train (décision pilote).

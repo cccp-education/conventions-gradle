@@ -135,7 +135,7 @@ Ce projet est OSS (Apache 2.0, groupId `education.cccp`).
 
 Raison : l'anglais est la lingua franca de l'OSS. Le Gherkin français bloque les contributeurs externes.
 
-=== Version Gradle unique — 9.8.2 (CNV-13.6)
+=== Version Gradle unique — 9.9.4 (CNV-13.6)
 
 * La version du wrapper vit dans **`gradle/libs.versions.toml`
   `[versions].gradle`** — jamais en dur dans un wrapper.
@@ -222,7 +222,7 @@ conventions-gradle/                # RACINE GIT
 
 === Contrats de Build (Precompiled Script Plugins)
 
-Le plugin expose 8 convention plugins sous le group `education.cccp.build` :
+Le plugin expose 10 convention plugins sous le group `education.cccp.build` :
 
 [cols="2,5"]
 |===
@@ -235,10 +235,43 @@ Le plugin expose 8 convention plugins sous le group `education.cccp.build` :
 | `education.cccp.build.kover` | Kover coverage (seuil, source sets, rapports HTML/XML)
 | `education.cccp.build.lint` | ktlint + detekt conditionnel (detekt inactif sous JVM 25)
 | `education.cccp.build.logback-exclusion` | Exclusion logback-classic (contournement JRuby/asciidoctor)
+| `education.cccp.build.sources` | Autorité workspace : provenance, catalogue par canal, parapluie, lock/train
+| `education.cccp.build.smoke` | Smoke de livrable (`@Tag("smoke")`, **hors `check`**)
 |===
 
 La configuration JVM commune à `gradle-plugin` et `library` vit dans
 `JvmProjectConventions` (factorisation à 2 consommateurs, S-195).
+
+=== Gardes de publication et de shards (CNV-20 / GBL-018)
+
+Toutes **opt-in** : sans données, la tâche n'existe pas ; les valeurs attendues
+sont **injectées** par le borough, jamais lues dans un dépôt voisin (D5-RACE).
+
+[source,kotlin]
+----
+publishingConventions {
+    // Aucun littéral de version périmé pour l'artefact publié.
+    publishedPinArtifact = "codex-plugin"
+    publishedPinExpectedVersion = ws.versions.codex.plugin.get()
+    publishedPinPluginId = "education.cccp.codex"
+
+    // POM publié : coordonnées, import workspace-bom, marker du plugin.
+    publishedPomGroupId = "education.cccp"
+    publishedPomArtifactId = "codex-plugin"
+    publishedPomVersion = ws.versions.codex.plugin.get()
+    publishedPomBomVersion = ws.versions.workspace.bom.get()
+    publishedPomPluginId = "education.cccp.codex"
+}
+
+cucumberConventions {
+    // Partition exhaustive et disjointe des features par les shards.
+    shardCoverageEnabled = true
+    shardRequiredExclusions = listOf("@integration")
+}
+----
+
+`verifyPublishedPin`, `verifyPublishedPom` et `verifyShardCoverage` sont câblées
+à `check` (groupe `verification`).
 
 === Ordre de Surcharge Configuration (extension API)
 

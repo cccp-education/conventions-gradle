@@ -1352,3 +1352,28 @@ pilote (GBL-022 D22.7 / D12). Gouvernance synchronisée : `CNV-16.4`/`16.5`/`16.
 CADUQUES (JitPack abandonné), `CNV-20.1`/`20.3` livrés (`0.0.35`), `CNV-20.4`
 livré S-080, `GBL-014` US-3/US-5 terminés. Rapport
 `.agents/sessions/083-cnv-20-2-verify-published-pom.adoc`.
+
+== Session 084 — CNV-20.5 `verifyShardCoverage` (2026-12-18)
+
+Suite sans bump. Livré **en mode source** : domaine pur
+`build.cucumber.CucumberShardPartition` (`parse` des `@SelectClasspathResource`,
+`FILTER_TAGS_PROPERTY_NAME` et `FEATURES_PROPERTY_NAME`, basenames ; `audit` avec
+règles `unassigned-feature`, `duplicate-feature`, `unknown-feature`,
+`missing-exclusion`, `features-property-mismatch`, `empty-shard`, findings
+déterministes) et tâche `VerifyShardCoverageTask` (features `**/*.feature`,
+runners `<prefix>*<suffix>`, exclusions requises), opt-in via
+`cucumberConventions { shardCoverageEnabled = true; shardRunnersDir; shardRunnerPrefix;
+shardRunnerSuffix; shardRequiredExclusions }`, câblée à `check`. Remplace les cinq
+copies `*CucumberShardCoverageTest` (codebase, bakery, slider, capsule,
+plantuml). Tests : 10 unit `CucumberShardPartitionTest` (RED prouvé par
+compilation), 7 TestKit `ShardCoverageConventionsFunctionalTest` (partition,
+orpheline, doublon, exclusion retirée, opt-in, câblage `check`), 4 scénarios
+`@shard-coverage` + `CucumberShardCoverageSteps`. Gates locales (build logic,
+scoped) : `test -Ptest.scope=build.cucumber` 10/0, `functionalTest` ciblé 7/7,
+`cucumberTest` **245 steps 0 échec**, `validatePlugins` + `assemble` VERTS.
+
+**Aucun bump, aucune publication, aucun tag.** Surface modifiée (tâche + DSL +
+type public) : `0.0.49` embarque **CNV-20.2 + CNV-20.5** (décision pilote).
+Hygiène soldée : `AGENT.adoc` (Gradle 9.9.4, plugins `sources`/`smoke`, gardes
+CNV-20 documentées), `TODO` (CNV-16.4/16.5 caduques), `test.yml` (commentaire
+GBL-022 dédupliqué). Rapport `.agents/sessions/084-cnv-20-5-shard-coverage.adoc`.

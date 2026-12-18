@@ -71,8 +71,8 @@
   Rapport `.agents/sessions/038-cnv-16-1-jitpack-plumbing.adoc`.
 - [x] **CNV-16.2** premier build réel (S-039) : bump `0.0.15`, tag `v0.0.15`, push ; build JitPack **VERT** (43s, JDK 25.0.5.0+8-tem, 0 tâche `sign*`) ; artefacts HTTP 200 ; `com.github.cccp-education.conventions-gradle:conventions-plugin:0.0.15`.
 - [x] **CNV-16.3** preuve consommateur (S-040) : rollout sur **27 dépôts / 55 `settings.gradle.kts`** (racines + sous-builds + 9 contrats workspace-bom) ; 17/17 sous-builds plugins `help` VERT ; CI verte sur 18 dépôts (runs `42550997452` → `42551057903`, dont `runAllTests` workspace-bom `1f97253`). Incident ktlint (double ligne vide) corrigé.
-- [ ] **CNV-16.4** (option) domaine `education.cccp` (DNS TXT) + coordonnées.
-- [ ] **CNV-16.5** (option) build à l'avance (curl sur release) + badge.
+- [x] **CNV-16.4** ✅ CADUQUE (S-083) — JitPack abandonné (canal dual Central + Portal).
+- [x] **CNV-16.5** ✅ CADUQUE (S-083) — JitPack abandonné.
 - [x] **CNV-16.6** décision de rollout (S-040) : JitPack = résolveur par défaut des conventions pour les builds **publics** ; pins `0.0.14` conservés (audit strict non câblé) ; canal Central/Portal des privés inchangé.
 - [x] **CNV-16.7** publication JitPack de tous les artefacts publics (S-041) : N0 `workspace-bom` + 9 contrats (`0.0.128`), N1 `codebase-plugin` (`0.0.18`), N2 `codex 0.0.12`, `document 0.0.30`, `bakery 0.0.33`, `planner 0.0.2`, `slider 0.0.20`, `capsule 0.0.15`, `plantuml 0.0.16`, `readme 0.0.2`, `graphify 0.0.5`, `hyperframes 0.0.14`, `academy 0.0.3`, `dashboard 0.0.1`, `bureau 0.0.1`, `flow 0.0.1`, `container-provision 0.0.1` — HTTP 200 vérifiés. Correctifs signature pour academy/dashboard/bureau.
 - [x] **CNV-16.7b** ✅ CADUQUE (S-083) — `video-kernel`/`youtube-auth` sont servis par Central + Portal depuis le 2026-11-30 (canal dual, JitPack abandonné) ; plus de retry JitPack.
@@ -190,3 +190,24 @@
   (`verifyPublishedPom`) chez codex ou bakery.
 - [ ] **CNV-20.5** (`CucumberShardPartition` + `verifyShardCoverage`) ou
   **CNV-20.6** (settings plugin) — V2.
+
+== S-084 — 2026-12-18 — CNV-20.5 `verifyShardCoverage` (mode source, sans bump)
+
+- [x] **Domaine pur** `build.cucumber.CucumberShardPartition` : parse des runners
+  (`@SelectClasspathResource`, tags, `FEATURES_PROPERTY_NAME`), audit
+  exhaustif/disjoint, exclusions par tag, findings triés.
+- [x] **Tâche** `verifyShardCoverage` : features `**/*.feature`, runners
+  `<prefix>*<suffix>`, échec actionnable si rien n'est trouvé.
+- [x] **DSL** `cucumberConventions { shardCoverageEnabled = true; shardRunnersDir;
+  shardRunnerPrefix; shardRunnerSuffix; shardRequiredExclusions }` ; opt-in,
+  câblée à `check`.
+- [x] **Tests** : 10 unit + 7 TestKit + 4 scénarios `@shard-coverage`
+  (Cucumber 245 steps 0 échec) ; `validatePlugins`/`assemble` VERTS.
+- [x] **Hygiène** : `AGENT.adoc` Gradle 9.9.4 + plugins `sources`/`smoke` +
+  gardes CNV-20 ; `TODO` CNV-16.4/16.5 caduques ; `test.yml` commentaire GBL-022
+  dédupliqué.
+- [ ] **Train `0.0.49`** (CNV-20.2 + CNV-20.5) : proposition (lecture seule),
+  décision pilote, bump explicite, plan/train, `release.lock.yml`, tag.
+- [ ] **Adoption pilote** : `verifyPublishedPin` (déjà servi) ; après le train,
+  `verifyPublishedPom` + `verifyShardCoverage`.
+- [ ] **CNV-20.6** (settings plugin) / **CNV-20.7** (verrou) — après le train.

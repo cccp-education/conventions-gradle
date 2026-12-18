@@ -1031,9 +1031,10 @@ substitution par source rend l'extraction gratuite) ; **V3 verrou**.
 | V2 ✅ code livré (S-080)
 
 | CNV-20.5
-| `CucumberShardPartition` + `verifyShardCoverage`
+| `CucumberShardPartition` + `verifyShardCoverage` — partition exhaustive/disjointe
+  depuis les runners, exclusions par tag, `FEATURES_PROPERTY_NAME` cohérent
 | 3
-| V2
+| V2 ✅ code livré (S-084, train `0.0.49`)
 
 | CNV-20.6
 | Settings plugin `education.cccp.build.workspace` ; pilote 2 dépôts ; amorçage
@@ -1054,7 +1055,7 @@ _État (S-083)_ : **V1 code livré** — `CNV-20.0` ✅ (cadrage), `CNV-20.1`
 livrés ; `CNV-20.2` (`verifyPublishedPom`) **code livré S-083 en mode source**
 (12 unit + 10 TestKit + 3 BDD, `test -Ptest.scope=build.publishing` 23/0,
 Cucumber 230 steps 0 échec), **non publié** ; `CNV-20.4`
-(`verifyBumpMatchesSurface`/surface) code livré S-080. La preuve de
+(`verifyBumpMatchesSurface`/surface) code livré S-080. `CNV-20.5` (`verifyShardCoverage`) code livré S-084. La preuve de
 factorisation exige encore l'adoption pilote (codex ou bakery) : supprimer la
 copie `*PluginPublicationTest`/`PublishedPomCharacterizationTest` correspondante.
 **Surface modifiée (nouvelle tâche + DSL) → candidat train `0.0.49`**, décision

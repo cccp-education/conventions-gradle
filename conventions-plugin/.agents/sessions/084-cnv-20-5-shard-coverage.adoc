@@ -1,0 +1,108 @@
+= Session 084 — CNV-20.5 `verifyShardCoverage` (mode source, sans bump)
+:session: 084
+:date: 2026-12-18
+:epic: CNV-20 (`GBL-018`)
+:statut: ✅ code livré (source) — embarque avec `CNV-20.2` dans le train `0.0.49`
+
+== Contexte
+
+Suite de S-083 (CNV-20.2). Le pilote a demandé ce qui restait de traitable
+**avant le train**. `CNV-20.5` (`CucumberShardPartition` + `verifyShardCoverage`)
+est le seul item V2 **non commencé et non bloqué** : cinq boroughs recopient la
+même garde (`Codebase/Bakery/Slider/Capsule/PlantumlCucumberShardCoverageTest`).
+Le livrer maintenant le fait partir dans le **même** train que `CNV-20.2`
+(une release par vague).
+
+== Décisions
+
+. **Partition pure, sources en donnée.** `CucumberShardPartition` ne lit rien ;
+   la tâche lui passe les noms de features et le contenu des runners ; le
+   répertoire de features, le préfixe/suffixe des runners et les exclusions
+   requises viennent du DSL du borough (CNV-20 : logique N0, donnée au borough).
+. **Le parseur reconnaît le contrat existant** : `@SelectClasspathResource("features/…")`
+   (liste exécutée), `FILTER_TAGS_PROPERTY_NAME` (exclusions) et, quand il est
+   présent, `FEATURES_PROPERTY_NAME` (double déclaration du runner codebase).
+   Les noms sont réduits au basename → les sous-répertoires ne cassent pas la
+   partition.
+. **Règles** : `unassigned-feature`, `duplicate-feature`, `unknown-feature`,
+   `missing-exclusion`, `features-property-mismatch`, `empty-shard`. Findings
+   triés (règle puis détail) → log CI déterministe.
+. **Échec actionnable plutôt que silence** : aucune feature ou aucun runner
+   trouvé → échec dédié (pas de faux vert, leçon S-269).
+. **Opt-in strict** (`shardCoverageEnabled = false` par défaut) : les
+   consommateurs qui n'ont pas de shards ne changent pas.
+
+== Livré
+
+=== Domaine pur `build.cucumber.CucumberShardPartition`
+
+* `parse(name, source)` → `Shard(name, features, tags, featuresProperty)`.
+* `audit(features, shards, requiredExclusions)` → `List<Finding>` (partition
+  exhaustive/disjointe + exclusions + cohérence de la double déclaration).
+* `excludesTag` accepte `not @integration` dans n'importe quel ordre
+  (`not @wip and not @integration`, `not @integration and not @wip`).
+
+=== Tâche `build.cucumber.VerifyShardCoverageTask`
+
+* `@InputFiles features` (`**/*.feature`), `@InputFiles shardRunners`
+  (`<prefix>*<suffix>`), `@Input requiredExclusions`.
+* Écrit `SHARD COVERAGE OK: N shard(s) cover M feature(s) exactly once` ou
+  échoue avec les findings et le remède.
+
+=== DSL `cucumberConventions`
+
+[source,kotlin]
+----
+cucumberConventions {
+    shardCoverageEnabled = true
+    // défauts : featuresDir, scenariosDir, "CucumberShard", "Runner.kt"
+    shardRequiredExclusions = listOf("@integration")
+}
+----
+
+`verifyShardCoverage` est câblée à `check` (opt-in, groupe `verification`).
+
+=== Tests
+
+* **Unit** `CucumberShardPartitionTest` : 10 tests (parsing ressources/tags/
+  double déclaration, partition acceptée, feature non assignée, doublon,
+  feature inconnue, exclusion absente, aucun filtre, ordre des tags libre,
+  divergence `FEATURES_PROPERTY_NAME`, shard vide).
+* **Functional** `ShardCoverageConventionsFunctionalTest` : 7 TestKit
+  (enregistrement, non-enregistrement si désactivé, partition valide, feature
+  orpheline, doublon, exclusion retirée, câblage `check`).
+* **BDD** `cucumber-shard-coverage.feature` (`@shard-coverage`, 4 scénarios) +
+  `CucumberShardCoverageSteps`.
+
+== Preuves (local = build logic, scoped)
+
+[cols="2,3"]
+|===
+| Gate | Résultat
+
+| RED TDD | `compileTestKotlin` : `Unresolved reference 'CucumberShardPartition'`
+| `test -Ptest.scope=build.cucumber` | 10 tests, 0 échec
+| `functionalTest --tests …ShardCoverageConventionsFunctionalTest` | 7/7
+| `cucumberTest` | **245 steps, 0 échec** (4 scénarios `@shard-coverage` inclus)
+| `validatePlugins` + `assemble` | VERTS
+|===
+
+== Pas de bump, pas de publication
+
+* `version` reste `0.0.48` ; aucun `publishToMavenLocal`, aucun Central/Portal,
+  aucun tag.
+* **Surface consommateur modifiée ? oui** (tâche `verifyShardCoverage`,
+  propriétés `shardCoverage*`, type public `CucumberShardPartition`) →
+  **candidat train `0.0.49`** avec `CNV-20.2`. Rien n'est publié en session.
+
+== Reste / suite
+
+* Train `0.0.49` (décision pilote) : `workspaceProposeTrain` → `workspaceBump`
+  (`confirmBump`) → `workspaceTrainPlan` (sonde avant catalogue) →
+  `release.lock.yml` → tag.
+* Adoption pilote : `verifyPublishedPin` (déjà servi) puis, après le train,
+  `verifyPublishedPom` + `verifyShardCoverage` (remplacer une copie chacun).
+* `CNV-20.6` (settings plugin) et `CNV-20.7` (verrou) après le train.
+* Hygiène documentaire soldée en S-084 : `AGENT.adoc` (Gradle 9.9.4, plugins
+  `sources`/`smoke`, gardes CNV-20 documentées), `TODO` (16.4/16.5 caduques),
+  `test.yml` (commentaire GBL-022 dédupliqué).

@@ -53,12 +53,6 @@ jobs:
 
       # GBL-022 D22.7 — the convention is code: each validation run reports its
       # coverage (kover) so a strategic change is proven, not assumed.
-      # GBL-022 D22.7 — the convention is code: each validation run reports its
-      # coverage (kover) so a strategic change is proven, not assumed.
-      # GBL-022 D22.7 — the convention is code: each validation run reports its
-      # coverage (kover) so a strategic change is proven, not assumed.
-      # GBL-022 D22.7 — the convention is code: each validation run reports its
-      # coverage (kover) so a strategic change is proven, not assumed.
       - name: Coverage (line rate)
         shell: bash
         working-directory: conventions-plugin

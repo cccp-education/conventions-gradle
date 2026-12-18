@@ -49,4 +49,21 @@ open class CucumberConventionsExtension @Inject constructor() {
      * workflow. Opt in explicitly when `check` must cover every runner.
      */
     var additionalTasksInCheck: Boolean = false
+
+    /**
+     * CNV-20 US-5 — opt-in `verifyShardCoverage`: the focused runners must form an
+     * exhaustive, disjoint partition of [featuresDir], and each one must exclude
+     * [shardRequiredExclusions]. Default `false` (no task, consumers unchanged).
+     */
+    var shardCoverageEnabled: Boolean = false
+
+    /** Directory holding the shard runners; default [scenariosDir] when enabled. */
+    var shardRunnersDir: String? = null
+
+    var shardRunnerPrefix: String = "CucumberShard"
+
+    var shardRunnerSuffix: String = "Runner.kt"
+
+    /** Tags every shard must exclude; `[ "@integration" ]` by default. */
+    var shardRequiredExclusions: List<String> = listOf("@integration")
 }

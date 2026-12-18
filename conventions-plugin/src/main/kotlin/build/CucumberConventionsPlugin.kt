@@ -1,5 +1,6 @@
 package build
 
+import build.cucumber.VerifyShardCoverageTask
 import org.gradle.api.Action
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -101,6 +102,31 @@ open class CucumberConventionsPlugin : Plugin<Project> {
                 project.tasks.named("check") { checkTask ->
                     checkTask.dependsOn(additionalTask)
                 }
+            }
+        }
+
+        // CNV-20 US-5 — opt-in shard partition guard (replaces the hand-copied
+        // `*CucumberShardCoverageTest`): exhaustive, disjoint, exclusions kept.
+        if (extension.shardCoverageEnabled) {
+            val runnersDir = extension.shardRunnersDir ?: extension.scenariosDir
+            val verifyShards =
+                project.tasks.register("verifyShardCoverage", VerifyShardCoverageTask::class.java) { task ->
+                    task.group = "verification"
+                    task.description =
+                        "CNV-20.5 — Cucumber shards cover every feature exactly once and keep " +
+                            extension.shardRequiredExclusions.joinToString(", ")
+                    task.features.from(
+                        project.fileTree(extension.featuresDir) { tree -> tree.include("**/*.feature") },
+                    )
+                    task.shardRunners.from(
+                        project.fileTree(runnersDir) { tree ->
+                            tree.include("${extension.shardRunnerPrefix}*${extension.shardRunnerSuffix}")
+                        },
+                    )
+                    task.requiredExclusions.set(extension.shardRequiredExclusions)
+                }
+            project.tasks.matching { it.name == "check" }.configureEach { checkTask ->
+                checkTask.dependsOn(verifyShards)
             }
         }
     }
