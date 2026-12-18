@@ -6,6 +6,13 @@
 '''
 
 
+== Session 082 — 2026-12-17/18
+Type:: build logic + bump explicite
+Code:: GBL-022 D22.1→D22.7
+Titre:: `WorkspaceVersions`, `workspaceNextVersion` (lecture), `workspaceBump` (seul écrivain, `confirmBump`), `workspaceProposeTrain`, `verifyVersionPinned`, kover auto + CI scopée
+Statut:: ✅ CI GitHub verte `50215607460`, **couverture 60,1 %** ; 3 défauts trouvés/corrigés par la CI (normalisation, scope, lecture kover)
+Rapport:: `.agents/sessions/082-bump-explicite.adoc`
+
 == Session 081 — 2026-12-17
 Type:: build logic + release
 Code:: GBL-020 D20.1→D20.5 · GBL-021 D21.1→D21.4

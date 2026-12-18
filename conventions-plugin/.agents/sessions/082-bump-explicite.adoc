@@ -34,3 +34,24 @@ prochain train `0.0.49` ; la garde s'active alors.
 * **Kover** appliqué au build de la convention (`check` → `koverXmlReport`/`Html`) ;
   la CI affiche le **line rate** à chaque run de validation.
 * Tests : `WorkspaceProposalTest` (3) + `WorkspaceVersionsTest` (6).
+
+== Preuve CI GitHub Actions (obligatoire pour un changement stratégique)
+
+* `test.yml` **scope=all** : les 4 premières tentatives ont révélé de vrais
+  défauts, tous corrigés :
+  1. `validatePlugins` : 5 problèmes de normalisation sur les nouvelles tâches
+     (`@PathSensitive` manquant, `pendingFile` typé `@Input`) ;
+  2. `-Ptest.scope` appliqué à **tous** les `Test` (casse `cucumberTest`) → limité
+     à `test` ;
+  3. le rapport kover n'était pas lu (attribut `line-rate` inexistant) → lecture du
+     compteur `LINE` racine.
+* **Run vert `50215607460`** (scope=all) — `Build and Test` + `Coverage` :
+  **Kover line coverage 60,1 %** (2439 couvertes / 1618 manquées).
+* Le code validé est le HEAD source (mode source) ; il partira au prochain train
+  `0.0.49` (le code de `0.0.48` ne contenait pas ces tâches).
+
+== Leçon
+
+Un changement stratégique ne se clôt pas sur une compilation locale : il se
+**prouve par un run GitHub Actions** (tests + couverture). Corollaire : ne pas
+enchaîner les corrections par releases — une seule release après le run vert.
