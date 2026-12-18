@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           report="conventions-plugin/build/reports/kover/report.xml"
           if [ ! -f "$report" ]; then
-            report=$(find conventions-plugin/build/reports -name 'report.xml' -path '*kover*' | head -1)
+            report=$(find conventions-plugin/build/reports/kover -name '*.xml' -type f 2>/dev/null | head -1)
           fi
           if [ -z "${report:-}" ] || [ ! -f "$report" ]; then
             echo "::error::no kover coverage report produced"

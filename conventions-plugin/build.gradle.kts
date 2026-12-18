@@ -193,6 +193,16 @@ tasks.named<Test>("test") {
 tasks.check { dependsOn(cucumberTest) }
 tasks.named("check") { dependsOn("koverXmlReport", "koverHtmlReport") }
 
+kover {
+    reports {
+        total {
+            xml {
+                xmlFile.set(layout.buildDirectory.file("reports/kover/report.xml"))
+            }
+        }
+    }
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }
