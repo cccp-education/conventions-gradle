@@ -203,6 +203,7 @@
   câblée à `check`.
 - [x] **Tests** : 10 unit + 7 TestKit + 4 scénarios `@shard-coverage`
   (Cucumber 245 steps 0 échec) ; `validatePlugins`/`assemble` VERTS.
+- [x] **CI** `50220695715` (scope=all, commit `7191d6e`) verte ; Kover 61,5 %.
 - [x] **Hygiène** : `AGENT.adoc` Gradle 9.9.4 + plugins `sources`/`smoke` +
   gardes CNV-20 ; `TODO` CNV-16.4/16.5 caduques ; `test.yml` commentaire GBL-022
   dédupliqué.

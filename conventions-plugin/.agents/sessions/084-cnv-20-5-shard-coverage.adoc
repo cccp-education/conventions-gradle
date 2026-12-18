@@ -87,6 +87,10 @@ cucumberConventions {
 | `validatePlugins` + `assemble` | VERTS
 |===
 
+*CI GitHub Actions* (preuve de fin) : run `50220695715` (`scope=all`, commit
+`7191d6e`) **vert** — `Build & Test` 4m38s, **Kover line coverage 61,5 %**
+(2768 couvertes, 1731 manquées ; +0,7 pt vs S-083).
+
 == Pas de bump, pas de publication
 
 * `version` reste `0.0.48` ; aucun `publishToMavenLocal`, aucun Central/Portal,

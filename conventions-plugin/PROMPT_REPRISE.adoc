@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
 :session: 084
 :date: 2026-12-18
-:etat: ✅ S-084 — `CNV-20.5` `verifyShardCoverage` livré en mode source ; **aucun bump, aucune publication**. Vague prête pour le train `0.0.49` (`CNV-20.2` + `CNV-20.5`).
+:etat: ✅ S-084 — `CNV-20.5` `verifyShardCoverage` livré en mode source ; **aucun bump, aucune publication** ; CI `50220695715` verte (Kover 61,5 %). Vague prête pour le train `0.0.49` (`CNV-20.2` + `CNV-20.5`).
 
 == Fait en S-083 (CNV-20.2)
 
