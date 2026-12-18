@@ -53,16 +53,18 @@ jobs:
 
       # GBL-022 D22.7 — the convention is code: each validation run reports its
       # coverage (kover) so a strategic change is proven, not assumed.
+      # GBL-022 D22.7 — the convention is code: each validation run reports its
+      # coverage (kover) so a strategic change is proven, not assumed.
       - name: Coverage (line rate)
         shell: bash
+        working-directory: conventions-plugin
         run: |
           set -euo pipefail
-          report="conventions-plugin/build/reports/kover/report.xml"
+          ./gradlew koverXmlReport --no-daemon -q
+          report=build/reports/kover/report.xml
           if [ ! -f "$report" ]; then
-            report=$(find conventions-plugin/build/reports/kover -name '*.xml' -type f 2>/dev/null | head -1)
-          fi
-          if [ -z "${report:-}" ] || [ ! -f "$report" ]; then
             echo "::error::no kover coverage report produced"
+            find build -maxdepth 4 -name '*.xml' | head -20
             exit 1
           fi
           rate=$(grep -o 'line-rate="[^"]*"' "$report" | head -1 | sed 's/.*="//;s/"//')

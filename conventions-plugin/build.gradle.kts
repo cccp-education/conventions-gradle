@@ -352,7 +352,8 @@ providers.gradleProperty("test.scope").orNull?.let { scope ->
     require(scope.isNotBlank() && scope != "*" && !scope.contains("**")) {
         "test.scope must be a package/class prefix (got '$scope'); the full suite is a CI act"
     }
-    tasks.withType<Test>().configureEach {
+    // Unit tests only: the Cucumber/functional suites keep their own gates.
+    tasks.named<Test>("test") {
         filter {
             includeTestsMatching("$scope.*")
             isFailOnNoMatchingTests = true
