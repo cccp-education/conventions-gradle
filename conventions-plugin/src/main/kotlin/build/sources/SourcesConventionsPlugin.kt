@@ -10,6 +10,7 @@ import build.workspace.GenerateWorkspaceTrainPlanTask
 import build.workspace.AwaitPropagationTask
 import build.workspace.BumpVersionsTask
 import build.workspace.NextVersionTask
+import build.workspace.ProposeTrainTask
 import build.workspace.VerifyVersionPinnedTask
 import build.workspace.PrepareWorkspaceVerifyTask
 import build.workspace.WriteWorkspaceLoopReportTask
@@ -314,6 +315,13 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.catalogue.set(project.layout.projectDirectory.file(extension.centralCatalogue))
             task.aliases.set(aliases)
         }
+        project.tasks.register(PROPOSE_TASK, ProposeTrainTask::class.java) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description = "GBL-022 — read-only train proposal (never writes a version)"
+            task.catalogue.set(project.layout.projectDirectory.file(extension.centralCatalogue))
+            task.reason.set(project.providers.gradleProperty("workspace.releaseReason").orElse(""))
+            task.proposalFile.set(project.layout.projectDirectory.file(extension.proposalFile))
+        }
         project.tasks.register(BUMP_TASK, BumpVersionsTask::class.java) { task ->
             task.group = WORKSPACE_GROUP
             task.description =
@@ -322,6 +330,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.centralCatalogue.set(project.layout.projectDirectory.file(extension.centralCatalogue))
             task.aliases.set(aliases)
             task.reason.set(project.providers.gradleProperty("workspace.releaseReason").orElse("surface change"))
+            task.confirm.set(project.providers.gradleProperty("workspace.confirmBump").orElse("false").map { it.toBoolean() })
             task.pendingFile.set(project.layout.projectDirectory.file(extension.pendingFile))
         }
         val pinned =
@@ -352,6 +361,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val LOOP_REPORT_TASK = "workspaceLoopReport"
         const val AWAIT_TASK = "awaitPropagation"
         const val NEXT_VERSION_TASK = "workspaceNextVersion"
+        const val PROPOSE_TASK = "workspaceProposeTrain"
         const val BUMP_TASK = "workspaceBump"
         const val VERIFY_PINNED_VERSION_TASK = "verifyVersionPinned"
         const val VERIFY_TRAIN_TASK = "verifyTrainLockMatchesTags"

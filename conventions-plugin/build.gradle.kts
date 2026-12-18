@@ -6,6 +6,8 @@ plugins {
     `java-gradle-plugin`
     `maven-publish`
     id("com.gradle.plugin-publish") version libs.versions.plugin.publish
+    // GBL-022 — the convention is code too: its own tests ship with a coverage report.
+    id("org.jetbrains.kotlinx.kover") version "0.9.8"
 }
 
 group = "education.cccp.build"
@@ -189,6 +191,7 @@ tasks.named<Test>("test") {
 }
 
 tasks.check { dependsOn(cucumberTest) }
+tasks.named("check") { dependsOn("koverXmlReport", "koverHtmlReport") }
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()

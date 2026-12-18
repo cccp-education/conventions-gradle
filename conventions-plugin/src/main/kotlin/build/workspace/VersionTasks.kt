@@ -11,6 +11,7 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 
@@ -60,6 +61,9 @@ abstract class BumpVersionsTask : DefaultTask() {
     abstract val reason: Property<String>
 
     @get:Input
+    abstract val confirm: Property<Boolean>
+
+    @get:Input
     abstract val pendingFile: RegularFileProperty
 
     init {
@@ -68,6 +72,7 @@ abstract class BumpVersionsTask : DefaultTask() {
 
     @TaskAction
     fun bump() {
+        WorkspaceProposal.bumpRefusal(confirm.get())?.let { throw GradleException(it) }
         val selected = aliases.get()
         if (selected.isEmpty()) {
             throw GradleException(
@@ -149,5 +154,34 @@ abstract class VerifyVersionPinnedTask : DefaultTask() {
             )
         }
         logger.lifecycle("VERSION PINNED OK: no undeclared bump")
+    }
+}
+
+/** GBL-022 D22.7 — read-only train proposal (never writes a version). */
+@DisableCachingByDefault(because = "Writes a proposal report; regenerating is cheaper than hashing it.")
+abstract class ProposeTrainTask : DefaultTask() {
+
+    @get:InputFile
+    abstract val catalogue: RegularFileProperty
+
+    @get:Input
+    abstract val reason: Property<String>
+
+    @get:OutputFile
+    abstract val proposalFile: RegularFileProperty
+
+    init {
+        outputs.upToDateWhen { false }
+    }
+
+    @TaskAction
+    fun propose() {
+        val versions = WorkspaceVersions.versionsFromCatalogue(catalogue.get().asFile.readText())
+        val lines = WorkspaceProposal.build(versions)
+        val target = proposalFile.get().asFile
+        target.parentFile?.mkdirs()
+        target.writeText(WorkspaceProposal.render(lines, reason.get()))
+        logger.lifecycle("TRAIN PROPOSAL (no bump, no publication): ${target.path}")
+        lines.forEach { logger.lifecycle("  ${it.alias}: ${it.current} -> ${it.next}") }
     }
 }

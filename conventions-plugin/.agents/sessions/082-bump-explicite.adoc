@@ -23,3 +23,14 @@ bloquer la boucle. En dev, la convention se consomme par la source.
 
 Ordre du train (sonde **avant** catalogue) + `release.lock.yml` committé →
 prochain train `0.0.49` ; la garde s'active alors.
+
+== D22.7 — l'agent propose, le pilote décide (ajout S-433)
+
+* `workspaceProposeTrain` : **lecture seule**, écrit `build/workspace/train-proposal.md`
+  (artefact, version courante, patch proposé, statut de surface) — et le dit :
+  « nothing has been bumped or published ».
+* `workspaceBump` exige désormais `-Pworkspace.confirmBump=true` : sans décision
+  explicite, il refuse (« No agent may decide a bump »).
+* **Kover** appliqué au build de la convention (`check` → `koverXmlReport`/`Html`) ;
+  la CI affiche le **line rate** à chaque run de validation.
+* Tests : `WorkspaceProposalTest` (3) + `WorkspaceVersionsTest` (6).

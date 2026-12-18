@@ -50,3 +50,20 @@ jobs:
             build-logic) ./gradlew -p conventions-plugin test -Ptest.scope=build.workspace --no-daemon ;;
             *) ci/run.sh test ;;
           esac
+
+      # GBL-022 D22.7 — the convention is code: each validation run reports its
+      # coverage (kover) so a strategic change is proven, not assumed.
+      - name: Coverage (line rate)
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="conventions-plugin/build/reports/kover/report.xml"
+          if [ ! -f "$report" ]; then
+            report=$(find conventions-plugin/build/reports -name 'report.xml' -path '*kover*' | head -1)
+          fi
+          if [ -z "${report:-}" ] || [ ! -f "$report" ]; then
+            echo "::error::no kover coverage report produced"
+            exit 1
+          fi
+          rate=$(grep -o 'line-rate="[^"]*"' "$report" | head -1 | sed 's/.*="//;s/"//')
+          echo "Kover line rate: $rate ($report)"

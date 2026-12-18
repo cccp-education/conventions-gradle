@@ -58,6 +58,9 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** `release/pending.yml` — the explicit bump intent (D22). */
     var pendingFile: String = "release/pending.yml"
 
+    /** The read-only train proposal (D22.7). */
+    var proposalFile: String = "build/workspace/train-proposal.md"
+
     /** The committed lock of the last train (D22 guard baseline). */
     var releaseLock: String = "release/release.lock.yml"
 
