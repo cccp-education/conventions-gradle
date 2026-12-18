@@ -1,6 +1,6 @@
 = Test Coverage Analysis — Conventions Gradle Plugin
 :description: Suivi de la couverture de tests
-:session: 029
+:session: 084
 
 == Session 000
 
@@ -518,3 +518,31 @@ exécution et CI au push du commit `074`.
 
 **Preuve** : `compile*` + `validatePlugins` + `assemble` VERTS (Local = Build) ;
 CI conventions `49855183960` verte.
+
+== Session 083 — CNV-20.2 `verifyPublishedPom`
+
+**Unit** : 12 `PublishedPomAuditTest` (coordonnées, `dependencyManagement` absent,
+BOM absent/périmé/non importé, marker OK/absent/mauvais, POM malformé, POM étranger).
+**Functional (TestKit)** : 10 `PublishedPomConventionsFunctionalTest` (opt-in,
+POM réel, BOM périmé, version divergente, aucune publication, config partielle,
+BOM non injecté, `check`, marker plugin réel, marker absent).
+**Cucumber BDD** : 3 scénarios `@published-pom` + `PublishedPomGuardSteps`.
+
+Gate : `test -Ptest.scope=build.publishing` 23/0 ; `functionalTest` ciblé 10/10 ;
+Cucumber **230 steps** 0 échec ; CI `50218941508` verte (Kover 60,8 %).
+
+== Session 084 — CNV-20.5 `verifyShardCoverage`
+
+**Unit** : 10 `CucumberShardPartitionTest` (parsing ressources/tags/double
+déclaration, partition acceptée, non assignée, doublon, inconnue, exclusion
+absente, aucun filtre, ordre libre, `FEATURES_PROPERTY_NAME` divergent, shard vide).
+**Functional (TestKit)** : 7 `ShardCoverageConventionsFunctionalTest`.
+**Cucumber BDD** : 4 scénarios `@shard-coverage` + `CucumberShardCoverageSteps`.
+
+Gate : `test -Ptest.scope=build.cucumber` 10/0 ; `functionalTest` ciblé 7/7 ;
+Cucumber **245 steps** 0 échec ; CI `50220695715` verte (Kover 61,5 %).
+
+== Session 085 — train `0.0.49`
+
+Aucun test ajouté (release : bump + publication + lock). Code identique à la CI
+`50220695715` ; aucune relance de la batterie (règle bump sans altération).

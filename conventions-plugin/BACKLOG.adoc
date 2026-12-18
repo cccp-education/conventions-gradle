@@ -744,7 +744,7 @@ catalogue/BOM `0.0.127` ; US-4 indépendante.
 
 '''
 
-== 🟡 CADRE — CNV-16 : Distribution JitPack (contournement Sonatype / Plugin Portal)
+== ✅ CNV-16 — Distribution JitPack (réalisée puis CADUQUE le 2026-11-30)
 
 _Investigation S-037. Objectif : un canal public sans credential (ni Sonatype,
 ni Plugin Portal) pour les artefacts `education.cccp.build:*`._
@@ -754,7 +754,7 @@ indisponibles ; les CI privées sont déjà bloquées par la facturation Actions
 *Charge estimee* : ~18 pts (~4 sessions)
 *Depend de* : aucune (le build `0.0.14` est stable)
 *Document* : `.agents/CADRAGE_EPIC_CNV_16_JITPACK.adoc`
-*Statut* : 🟡 CADRÉ (US-0 ✅ S-037 ; US-1→US-6 à faire)
+*Statut* : ✅ US-0→US-7 réalisés (S-037→S-041) ; canal abandonné le 2026-11-30 (Central + Portal) ; US-16.4/16.5/16.7b CADUQUES (S-083)
 
 === Contexte
 
@@ -956,7 +956,7 @@ _Audit S-059 : 33 builds `foundry/public` = **6 750 l.**, dont **~1 200 l.
 | US | Contenu | Pts | Statut
 | CNV-19.0 | Audit + cadrage | 1 | ✅ S-059
 | CNV-19.1 | `CucumberTaskSpec` enrichi (`description`, `group`, `shouldRunAfterTest`, `alwaysRerun`) + `registerBaseTask` (défaut `true`) ; FT | 3 | ✅ S-059
-| CNV-19.2 | Adoption runners Cucumber (codex 11, academy 10, workspace-bom 5) | 5 | 🟡 S-059/060 (codex ✅ −167 l., academy ✅ −154 l. ; workspace-bom → 19.2b)
+| CNV-19.2 | Adoption runners Cucumber (codex 11, academy 10, workspace-bom 5) | 5 | ✅ S-059/060 (codex, academy ; 19.2b CADUQUE S-066)
 | CNV-19.3 | Purge `compatibility {}` redondants (plantuml `true` via extension) | 2 | ✅ S-059/060 (12/12)
 | CNV-19.4 | `pomName`/`pomDescription` + défaut `website`/`vcsUrl` | 3 | ✅ S-060/061 + 19.4b (14/18 + 4 migrés + 2 exceptions)
 | CNV-19.4b | Adoption de la convention par TOUS les builds de plugin | 3 | ✅ S-063/064 (4/6 + 2 exceptions)
@@ -972,7 +972,7 @@ seuils Kover spécifiques.
 
 '''
 
-== 🟡 CADRÉ — CNV-20 : factorisation des gardes de gouvernance (GBL-018)
+== 🟡 EN COURS — CNV-20 : factorisation des gardes de gouvernance (GBL-018) — V1 publiée `0.0.49`
 
 _Déclencheur (2026-12-16)_ : découvert au cadrage de `GBL-017` (boucle de dev
 découplée de la publication). La même logique de garde est **recopiée** dans
@@ -1076,7 +1076,7 @@ dans `workspace-bom`.
 
 Cadrage : `.agents/CADRAGE_EPIC_CNV_20_GUARD_FACTORISATION.adoc`.
 
-== 🟡 GBL-019 US-1 — tâche `smokeTest` (smoke de livrable)
+== ✅ GBL-019 US-1 — tâche `smokeTest` (code livré, publié `0.0.33`)
 
 _US hébergée (EPIC global `GBL-019`, owner MEMPHIS `MEM-SMOKE-LIVRABLE`). Cadrage
 racine : `CADRAGE_EPIC_GBL_019_SMOKE_LIVRABLE.adoc`. Même principe que `CNV-20` :
@@ -1121,9 +1121,8 @@ _État (code livré, preuve CI en attente)_ :
 * Tests : `SmokeChecksFileTest` (9), `SmokeReportTest` (9), `SmokeCoverageTest`
   (6), `SmokeConventionsFunctionalTest` (6) — **exécution = CI** (règle EAGER).
 * Descripteur `education.cccp.build.smoke` généré (`build/pluginDescriptors`).
-* **Reste** : bump `0.0.33` (nouvel id de plugin = changement de surface),
-  publication Central + Portal, catalogue MEMPHIS, rollout ; preuve CI du job
-  `Test`.
+* ✅ Publié `0.0.33` (S-075, Central + Portal) ; job `Test` CI vert.
+  Reste : pilotes consommateurs (`document`/`capsule`/`codex`) et promotion US-7.
 
 '''
 

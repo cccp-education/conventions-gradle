@@ -59,6 +59,9 @@ différence du commit publié est la ligne de version (règle « bump sans alté
 | porte de version | `verifyVersionPinned` VERT
 |===
 
+**Surface consommateur modifiée ? oui** (deux tâches, deux DSL, deux types publics)
+→ train `0.0.49` publié (décision pilote) ; rien d'autre en attente de release.
+
 == Reste / suite
 
 * **Adoption pilote** : `verifyPublishedPin` (déjà disponible) dans codex ou

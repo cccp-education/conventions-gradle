@@ -1,77 +1,61 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
 :session: 085
 :date: 2026-12-18
-:etat: ✅ S-085 — train `0.0.49` publié (conventions 0.0.49 Central + Portal, catalogue/BOM 0.0.248, tags, lock commité) ; `verifyVersionPinned` VERT.
+:etat: ✅ S-085 — train publié : conventions `0.0.49` (Central + Portal), catalogue/BOM `0.0.248`, tags `v0.0.49`/`v0.0.248`, lock commité ; `verifyVersionPinned` VERT.
 
-== Fait en S-083 (CNV-20.2)
+== Fait en S-083/S-084 (CNV-20.2 + CNV-20.5)
 
 * `PublishedPomAudit` + `verifyPublishedPom` : coordonnées, import BOM
-  (`type=pom`, `scope=import`), marker plugin ; lit les POM générés
-  (`GenerateMavenPom`), DSL `publishedPom*`, opt-in, `check`.
-* 12 unit + 10 TestKit + 3 scénarios ; **CI `50218941508` verte** (Kover 60,8 %).
-
-== Fait en S-084 (CNV-20.5)
-
-* `CucumberShardPartition` (pur) : ressources sélectionnées, tags,
-  `FEATURES_PROPERTY_NAME`, basenames ; règles `unassigned`/`duplicate`/
-  `unknown`/`missing-exclusion`/`features-property-mismatch`/`empty-shard`.
-* `verifyShardCoverage` : features + runners en data, opt-in
-  (`shardCoverageEnabled`), câblée à `check`.
-* 10 unit + 7 TestKit + 4 scénarios `@shard-coverage` ; Cucumber **245 steps**
-  0 échec ; `validatePlugins` + `assemble` VERTS.
-* Hygiène : `AGENT.adoc` (Gradle 9.9.4, plugins `sources`/`smoke`, gardes
-  CNV-20), `TODO` (16.4/16.5 caduques), `test.yml` (commentaire dédupliqué).
+  (`type=pom`, `scope=import`), marker plugin ; lit les POM **générés**
+  (`GenerateMavenPom`), DSL `publishedPom*`, opt-in, câblé à `check`.
+  12 unit + 10 TestKit + 3 scénarios.
+* `CucumberShardPartition` + `verifyShardCoverage` : partition
+  exhaustive/disjointe depuis les runners, exclusions par tag,
+  `FEATURES_PROPERTY_NAME` cohérent ; DSL `shardCoverageEnabled`, opt-in,
+  câblé à `check`. 10 unit + 7 TestKit + 4 scénarios.
+* CI avant release : `50220695715` verte (Cucumber 245 steps, Kover 61,5 %).
 
 == Fait en S-085 (train `0.0.49`)
 
-* Bump explicite `0.0.48 → 0.0.49` (commit `273188c`) ; Central bundle
-  `31201167-6bdc-4a62-b0e2-05fed54486fc` (AUTOMATIC) + Portal `publishPlugins` ;
-  propagation repo1 200 POM/JAR/`.module`/marker ; tag `v0.0.49`.
-* `workspaceBump` : `workspace-bom 0.0.247→0.0.248` + `conventions-plugin
-  0.0.48→0.0.49` (commit `9bd4a69`) ; Central bundle
-  `8fb50125-fadd-4610-b84b-05cac599cc37` ; propagation 200 ; tag `v0.0.248`.
+* Bump explicite `0.0.48 → 0.0.49` (`273188c`) ; Central bundle `31201167`
+  (AUTOMATIC) + Portal `publishPlugins` ; propagation repo1 200
+  POM/JAR/`.module`/marker ; tag `v0.0.49`.
+* `workspaceBump` : `workspace-bom 0.0.247→0.0.248` + `conventions 0.0.48→0.0.49`
+  (`9bd4a69`) ; Central bundle `8fb50125` ; propagation 200 ; tag `v0.0.248`.
 * `release/release.lock.yml` commité (`0827573`) ; `verifyVersionPinned` VERT.
-* Aucune relance de la batterie : code identique à la CI `50220695715`.
+* Aucune relance : code identique à la CI `50220695715` (seule la version change).
 
 == Mission (S-086)
 
-. **Adoption pilote** : codex ou bakery — remplacer une copie
-   `*PluginPublicationTest` par `verifyPublishedPin` ; puis
-   `PublishedPomCharacterizationTest` par `verifyPublishedPom` et
-   `*CucumberShardCoverageTest` par `verifyShardCoverage` (trois preuves de
-   factorisation, une par session/borough).
-. **Rollout** consommateurs : catalogue `0.0.247→0.0.248`, conventions
-   `0.0.48→0.0.49` (par lots, audit `auditConventionsAdoption`).
+. **Adoption pilote** (codex ou bakery) : `verifyPublishedPin` (remplacer
+   `*PluginPublicationTest`), puis `verifyPublishedPom`
+   (`PublishedPomCharacterizationTest`) et `verifyShardCoverage`
+   (`*CucumberShardCoverageTest`).
+. **Rollout consommateurs** : `conventions-plugin 0.0.48 → 0.0.49` et
+   `workspace-catalog 0.0.248 → 0.0.249` (dernier train, session parallèle) ;
+   par lots, `auditConventionsAdoption`.
 . Ensuite `CNV-20.6` (settings plugin) / `CNV-20.7` (verrou).
 
 == Incident publication (S-081) — clos
 
-`0.0.47`/`0.0.48` servies (repo1 200) ; `0.0.44`/`0.0.45` sautées. Règles :
-jamais `-q`, consigner bundle + statut, `awaitPropagation` = porte de fin de train.
-
-== État de la boucle
-
-Provenance + catalogue ; parapluie ; `workspaceLock` ; gardes de graphe ;
-`workspaceVerify` + `loop-report` ; `workspaceTrainPlan`/runbook ;
-`verifyTrainLockMatchesTags` ; `awaitPropagation` ; `printSurface` ; bump
-explicite (`workspaceNextVersion`, `workspaceBump`, `verifyVersionPinned`).
+`0.0.47`/`0.0.48` servies ; `0.0.44`/`0.0.45` sautées. Jamais `-q` ; bundle +
+statut consignés ; `awaitPropagation` = porte de fin de train.
 
 == Pièges acquis
 
-. Fermeture **directionnelle** (affectés → consommateurs → dépendances).
-. Sonde de résolution : attributs complets (bundling external, targetJvm).
-. Conteneurs générés typés ; commentaires ne sont pas des arêtes.
-. `-P` de sélection = `@Input`, tâche toujours exécutée ; `-I` absolu.
-. `workspaceLock` réaligné après un run vert (base de diff).
-. Mode source : jamais en CI/train (gardes).
-. Une garde lit des fichiers **générés** : dépendre de leur producteur, ne
-   jamais coder un nom de publication (`pluginMaven`/`maven`/marker).
-. Partition de shards : basenames, exclusions vérifiées par tag, double
-   déclaration `FEATURES_PROPERTY_NAME` contrôlée si présente.
+. Fermeture **directionnelle** (affectés → consommateurs → dépendances) ; sonde
+   à attributs complets (bundling external, targetJvm standard).
+. `-P` de sélection = `@Input`, tâche toujours exécutée ; `-I` absolu ;
+   `workspaceLock` réaligné après un run vert.
+. Mode source : jamais en CI/train (gardes). Une garde lit des fichiers
+   **générés** : dépendre de leur producteur, ne jamais coder un nom de
+   publication (`pluginMaven`/`maven`/marker).
+. Shards : basenames, exclusions par tag, double déclaration
+   `FEATURES_PROPERTY_NAME` contrôlée si présente.
 
 == Règles actives
 
 * CI **manuelle** (`gh workflow run test.yml --repo …`) ; scope `all|unit|build-logic`.
 * Une release par US/vague ; budget (`conventions` ≤ 1/semaine hors train).
 * Local = Build ; tests **scoped** autorisés pour la build logic
-  (`-Ptest.scope=…`, FT/BDD ciblés) ; la preuve finale reste la CI.
+  (`-Ptest.scope=…`) ; la preuve finale reste la CI.
