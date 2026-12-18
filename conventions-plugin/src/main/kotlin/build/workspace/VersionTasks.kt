@@ -6,6 +6,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
@@ -62,6 +63,10 @@ abstract class BumpVersionsTask : DefaultTask() {
     @get:Input
     abstract val aliases: ListProperty<String>
 
+    /** `-Pworkspace.bump.<alias>=x.y.z` — explicit target, wins over the next patch. */
+    @get:Input
+    abstract val explicitTargets: MapProperty<String, String>
+
     @get:Input
     abstract val reason: Property<String>
 
@@ -79,30 +84,52 @@ abstract class BumpVersionsTask : DefaultTask() {
     fun bump() {
         WorkspaceProposal.bumpRefusal(confirm.get())?.let { throw GradleException(it) }
         val selected = aliases.get()
-        if (selected.isEmpty()) {
+        val explicit = explicitTargets.get()
+        val text = catalogue.get().asFile.readText()
+        val rawVersions = CatalogueProjection.versions(text)
+        val versions = rawVersions.mapValues { (_, value) -> value.removePrefix("v") }
+        val allAliases = rawVersions.keys
+        val targets =
+            when {
+                selected == listOf("all") -> allAliases.toList()
+                selected.isNotEmpty() -> selected
+                // An explicit target is itself an explicit act: no separate selection needed.
+                else -> explicit.keys.toList()
+            }
+        if (targets.isEmpty()) {
             throw GradleException(
-                "workspaceBump requires -Pworkspace.bump=alias[,alias…] (or 'all'): a bump is an explicit act (D22)",
+                "workspaceBump requires -Pworkspace.bump=alias[,alias…] (or 'all', or -Pworkspace.bump.<alias>=x.y.z): " +
+                    "a bump is an explicit act (D22)",
             )
         }
-        val text = catalogue.get().asFile.readText()
-        val versions = WorkspaceVersions.versionsFromCatalogue(text) +
-            CatalogueProjection.versions(text).filterKeys { it !in WorkspaceVersions.versionsFromCatalogue(text) }
-        val allAliases = CatalogueProjection.versions(text).keys
-        val targets = if (selected == listOf("all")) allAliases.toList() else selected
-        val unknown = targets - allAliases
+        val unknown = (targets - allAliases) + (explicit.keys - allAliases)
         if (unknown.isNotEmpty()) throw GradleException("workspaceBump: unknown alias(es) $unknown")
+        val notSelected = explicit.keys - targets.toSet()
+        if (notSelected.isNotEmpty()) {
+            throw GradleException("workspaceBump: explicit target(s) $notSelected not selected by -Pworkspace.bump")
+        }
 
         val bumps = linkedMapOf<String, String>()
         val pending = linkedMapOf<String, Pair<String, String>>()
         targets.sorted().forEach { alias ->
-            val prefix = if (CatalogueProjection.versions(text).getValue(alias).startsWith("v")) "v" else ""
             val current = versions.getValue(alias)
-            val next = WorkspaceVersions.nextPatch(prefix + current)
-                ?: throw GradleException("workspaceBump: '$alias' has a non x.y.z version '${current}'")
-            bumps[alias] = next
-            pending[alias] = current to next.removePrefix("v")
+            val explicitValue = explicit[alias]
+            val target =
+                if (explicitValue != null) {
+                    WorkspaceVersions.resolveTarget(rawVersions.getValue(alias), explicitValue)
+                        ?: throw GradleException(
+                            "workspaceBump: '$alias' has an invalid explicit target '$explicitValue' (expected x.y.z)",
+                        )
+                } else {
+                    WorkspaceVersions.nextPatch(rawVersions.getValue(alias))
+                        ?: throw GradleException("workspaceBump: '$alias' has a non x.y.z version '$current'")
+                }
+            if (target.removePrefix("v") == current) {
+                throw GradleException("workspaceBump: '$alias' target $current equals its current version")
+            }
+            bumps[alias] = target
+            pending[alias] = current to target.removePrefix("v")
         }
-        versions // silence unused
         val bumped = WorkspaceVersions.bump(text, bumps)
         catalogue.get().asFile.writeText(bumped)
         centralCatalogue.get().asFile.writeText(CatalogueProjection.project(bumped))

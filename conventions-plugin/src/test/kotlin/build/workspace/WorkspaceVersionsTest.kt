@@ -30,6 +30,16 @@ class WorkspaceVersionsTest {
     }
 
     @Test
+    fun `an explicit target wins over the next patch and keeps the prefix`() {
+        assertEquals("0.0.6", WorkspaceVersions.resolveTarget("0.0.4", "0.0.6"))
+        assertEquals("v0.0.6", WorkspaceVersions.resolveTarget("v0.0.4", "0.0.6"))
+        assertEquals("v0.0.6", WorkspaceVersions.resolveTarget("v0.0.4", "v0.0.6"))
+        assertEquals("0.0.5", WorkspaceVersions.resolveTarget("0.0.4", null))
+        assertNull(WorkspaceVersions.resolveTarget("0.0.4", "0.6"))
+        assertNull(WorkspaceVersions.resolveTarget("0.0.4", "abc"))
+    }
+
+    @Test
     fun `a bump touches only the versions block and keeps the prefix`() {
         val bumped =
             WorkspaceVersions.bump(

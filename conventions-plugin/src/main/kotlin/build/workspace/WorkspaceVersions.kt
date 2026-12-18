@@ -24,11 +24,30 @@ object WorkspaceVersions {
     /** `0.0.47 → 0.0.48`; a `v` prefix (JitPack tags) is preserved. `null` if not x.y.z. */
     fun nextPatch(version: String): String? {
         val prefix = if (version.startsWith("v")) "v" else ""
+        val core = coreVersion(version) ?: return null
+        val numbers = core.split('.').map { it.toInt() }
+        return "$prefix${numbers[0]}.${numbers[1]}.${numbers[2] + 1}"
+    }
+
+    /** A plain `x.y.z` (an optional `v` prefix is accepted); `null` otherwise. */
+    fun coreVersion(version: String): String? {
         val core = version.removePrefix("v").substringBefore('-')
         val parts = core.split('.')
         if (parts.size != 3) return null
-        val numbers = parts.map { it.toIntOrNull() ?: return null }
-        return "$prefix${numbers[0]}.${numbers[1]}.${numbers[2] + 1}"
+        if (!parts.all { it.toIntOrNull() != null }) return null
+        return core
+    }
+
+    /**
+     * GBL-022 D22 — the raw value to write for an alias: an explicit target
+     * (`-Pworkspace.bump.<alias>=x.y.z`) wins over the next patch, so the local
+     * loop is never constrained by a fixed increment. The catalogue `v` prefix
+     * (JitPack tags) is preserved. `null` when the explicit target is not x.y.z.
+     */
+    fun resolveTarget(currentRaw: String, explicit: String?): String? {
+        val prefix = if (currentRaw.startsWith("v")) "v" else ""
+        if (explicit == null) return nextPatch(currentRaw)
+        return coreVersion(explicit)?.let { prefix + it }
     }
 
     /** Replaces the value of `alias = "…"` lines *inside `[versions]`*, and nothing else. */

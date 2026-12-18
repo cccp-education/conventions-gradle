@@ -309,6 +309,12 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         val aliases = project.providers.gradleProperty("workspace.bump").orElse("").map { value ->
             value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
         }
+        // GBL-022 D22 — explicit target per alias (`-Pworkspace.bump.<alias>=x.y.z`):
+        // the loop is not constrained by a fixed increment.
+        val explicitTargets =
+            project.providers.gradlePropertiesPrefixedBy("workspace.bump.").map { properties ->
+                properties.mapKeys { (key, _) -> key.removePrefix("workspace.bump.") }
+            }
         project.tasks.register(NEXT_VERSION_TASK, NextVersionTask::class.java) { task ->
             task.group = WORKSPACE_GROUP
             task.description = "GBL-022 — prints the next patch per artefact (read-only, never writes)"
@@ -329,6 +335,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.catalogue.set(project.layout.projectDirectory.file(extension.jitpackCatalogue))
             task.centralCatalogue.set(project.layout.projectDirectory.file(extension.centralCatalogue))
             task.aliases.set(aliases)
+            task.explicitTargets.set(explicitTargets)
             task.reason.set(project.providers.gradleProperty("workspace.releaseReason").orElse("surface change"))
             task.confirm.set(project.providers.gradleProperty("workspace.confirmBump").orElse("false").map { it.toBoolean() })
             task.pendingFile.set(project.layout.projectDirectory.file(extension.pendingFile))
