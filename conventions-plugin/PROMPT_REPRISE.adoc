@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
 :session: 083
 :date: 2026-12-18
-:etat: ✅ S-083 — `CNV-20.2` `verifyPublishedPom` livré **en mode source**, aucun bump, aucune publication. `0.0.47`/`0.0.48` sont servies (incident S-081 clos).
+:etat: ✅ S-083 — `CNV-20.2` `verifyPublishedPom` livré **en mode source**, aucun bump, aucune publication ; CI `50218941508` verte (Kover 60,8 %). `0.0.47`/`0.0.48` sont servies (incident S-081 clos).
 
 == Fait en S-083 (CNV-20.2)
 
@@ -16,6 +16,7 @@
 * Tests : 12 unit + 10 TestKit + 3 scénarios `@published-pom` (Cucumber
   **230 steps**, 0 échec). `test -Ptest.scope=build.publishing` 23/0 ;
   `validatePlugins` + `assemble` VERTS.
+* **CI** `50218941508` (scope=all, commit `13f780b`) verte ; Kover 60,8 %.
 * **Surface modifiée → candidat train `0.0.49`** (décision pilote). Aucun bump.
 
 == Incident publication (S-081) — clos

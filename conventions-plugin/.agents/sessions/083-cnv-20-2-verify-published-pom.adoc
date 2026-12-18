@@ -103,6 +103,10 @@ publishingConventions {
 | `compileKotlin`/`compileTestKotlin`/`compileFunctionalTestKotlin` | VERTS
 |===
 
+*CI GitHub Actions* (preuve de fin) : run `50218941508` (`scope=all`, commit
+`13f780b`) **vert** — `Build & Test` 3m26s (UT + functional + Cucumber),
+**Kover line coverage 60,8 %** (2615 couvertes, 1688 manquées ; +0,7 pt vs S-082).
+
 Un test unitaire a réellement attrapé un défaut : le scénario « BOM absent »
 utilisait un POM sans `dependencyManagement`, donc produisait
 `missing-dependency-management` — le test a été corrigé pour viser
