@@ -6,6 +6,18 @@
 '''
 
 
+== Session 086 — 2026-12-18
+Type:: build logic (source-only, aucune release)
+Code:: GBL-022 D22
+Titre:: `workspaceBump` à cible explicite `-Pworkspace.bump.<alias>=x.y.z`
++
+Livré : `WorkspaceVersions.resolveTarget` (cible explicite > patch suivant,
+préfixe `v` préservé), `BumpVersionsTask.explicitTargets` + sélection
+implicite/erreurs explicites, +1 test. Utilisé par MEMPHIS S-437
+(`youtube-auth 0.0.6`, `container-provision 0.0.2`). **Pas de publication** :
+la version 0.0.49 reste servie ; l'outillage part avec une release ultérieure.
+Rapport `.agents/sessions/086-explicit-bump-target.adoc`.
+
 == Session 082 — 2026-12-17/18
 Type:: build logic + bump explicite
 Code:: GBL-022 D22.1→D22.7

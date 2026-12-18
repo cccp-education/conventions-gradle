@@ -1,0 +1,35 @@
+= Session 086 — workspaceBump : cible explicite par alias (source-only)
+:session: 086
+:borough: ABIDJAN — conventions-gradle
+:date: 2026-12-18
+:commit: aa1d22d
+
+== Mission
+Décision pilote (vague stdlib S-437) : la boucle de dev ne doit pas être
+contrainte par un incrément fixe (`+1`) ni par la pression Sonatype. Ajouter
+une cible explicite par alias à `workspaceBump`, **sans release dédiée**.
+
+== Livré
+* `WorkspaceVersions.resolveTarget(currentRaw, explicit)` : la cible explicite
+  gagne sur `nextPatch`, le préfixe `v` du catalogue (tags JitPack) est
+  préservé ; une cible non `x.y.z` renvoie `null`.
+* `BumpVersionsTask.explicitTargets` (`MapProperty`) alimenté par
+  `providers.gradlePropertiesPrefixedBy("workspace.bump.")` (le préfixe est
+  retiré dans la tâche : Gradle le conserve sur ce provider).
+* Une cible explicite **vaut sélection** si `-Pworkspace.bump` est absent ;
+  une cible non sélectionnée ou un alias inconnu échoue explicitement.
+* `WorkspaceVersionsTest` +1 : préservation du préfixe `v`, cible invalide,
+  repli sur `nextPatch` quand la cible est absente.
+
+== Preuves
+* `compileKotlin` + `compileTestKotlin` VERTS.
+* Utilisé en réel par MEMPHIS S-437 : `workspaceBump -Pbuild.conventions=source`
+  a produit `youtube-auth-plugin 0.0.4 → 0.0.6` et
+  `container-provision-plugin 0.0.1 → 0.0.2` (les autres alias en `+1`).
+* CI `test.yml` `50277460149` déclenchée sur le commit.
+
+== Décision
+**Aucune publication** : 0.0.49 reste la version publiée. L'outillage est dans
+la source et partira avec la prochaine release de conventions motivée par un
+autre changement de surface. Le train S-437 a utilisé le mode source
+(`-Pbuild.conventions=source`), interdit en CI et en train par les gardes.
