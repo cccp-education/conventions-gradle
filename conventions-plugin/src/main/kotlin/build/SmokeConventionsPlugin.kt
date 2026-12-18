@@ -71,6 +71,17 @@ open class SmokeConventionsPlugin : Plugin<Project> {
             task.artifact.set(extension.deliverable ?: project.name)
             task.reportFile.set(report)
             task.versions.put("conventions", ConventionsVersion.version(javaClass.classLoader))
+            // GBL-019 US-5 — the version that produced the artefact: plugin name +
+            // version, and the workspace lock SHA (property > extension > CI SHA).
+            task.versions.put("plugin", project.name)
+            project.version.toString().takeIf { it.isNotBlank() && it != "unspecified" }?.let { version ->
+                task.versions.put("pluginVersion", version)
+            }
+            val lockSha =
+                project.providers.gradleProperty("smoke.lockSha").orNull?.takeIf { it.isNotBlank() }
+                    ?: extension.lockSha?.takeIf { it.isNotBlank() }
+                    ?: System.getenv("GITHUB_SHA")?.takeIf { it.isNotBlank() }
+            lockSha?.let { task.versions.put("lockSha", it) }
             task.mustRunAfter(smokeTest)
         }
         smokeTest.configure { it.finalizedBy(writeReport) }

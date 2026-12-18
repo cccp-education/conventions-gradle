@@ -28,4 +28,11 @@ open class SmokeConventionsExtension @Inject constructor() {
 
     /** Directories scanned by `verifySmokeCoverage`; defaults to the source set's Kotlin dir. */
     var coverageSources: List<String>? = null
+
+    /**
+     * GBL-019 US-5 — the workspace lock SHA that produced the artefact, written
+     * in `report.json` (`versions.lockSha`). Defaults to `-Psmoke.lockSha`, then
+     * to `GITHUB_SHA` in CI; omitted locally when none is available.
+     */
+    var lockSha: String? = null
 }

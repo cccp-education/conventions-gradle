@@ -88,6 +88,25 @@ class SmokeConventionsFunctionalTest {
     }
 
     @Test
+    fun `report carries the plugin and the lock sha`() {
+        writeProject()
+        checksFile.parentFile.mkdirs()
+        checksFile.writeText(
+            """
+            artifact=demo-pdf
+            durationMs=7
+            PASS	pdf-pages	pages=3
+            """.trimIndent(),
+        )
+
+        runner("writeSmokeReport", "-Psmoke.lockSha=deadbeef").build()
+
+        val json = reportFile.readText()
+        assertTrue(json.contains("\"plugin\": \"smoke-fixture\""), json)
+        assertTrue(json.contains("\"lockSha\": \"deadbeef\""), json)
+    }
+
+    @Test
     fun `writes a FAIL report and fails the build`() {
         writeProject()
         checksFile.parentFile.mkdirs()
