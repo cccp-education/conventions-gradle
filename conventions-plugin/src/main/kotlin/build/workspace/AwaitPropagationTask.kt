@@ -78,6 +78,7 @@ abstract class AwaitPropagationTask : DefaultTask() {
 
     @get:Optional
     @get:org.gradle.api.tasks.InputFile
+    @get:org.gradle.api.tasks.PathSensitive(org.gradle.api.tasks.PathSensitivity.RELATIVE)
     abstract val lock: RegularFileProperty
 
     /** Explicit `group:artifact:version` list, used before a lock exists. */

@@ -12,6 +12,8 @@ import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 
@@ -20,6 +22,7 @@ import org.gradle.work.DisableCachingByDefault
 abstract class NextVersionTask : DefaultTask() {
 
     @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val catalogue: RegularFileProperty
 
     /** Empty = every catalogue version. */
@@ -49,9 +52,11 @@ abstract class NextVersionTask : DefaultTask() {
 abstract class BumpVersionsTask : DefaultTask() {
 
     @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val catalogue: RegularFileProperty
 
     @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val centralCatalogue: RegularFileProperty
 
     @get:Input
@@ -63,7 +68,7 @@ abstract class BumpVersionsTask : DefaultTask() {
     @get:Input
     abstract val confirm: Property<Boolean>
 
-    @get:Input
+    @get:OutputFile
     abstract val pendingFile: RegularFileProperty
 
     init {
@@ -116,6 +121,7 @@ abstract class BumpVersionsTask : DefaultTask() {
 abstract class VerifyVersionPinnedTask : DefaultTask() {
 
     @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val catalogue: RegularFileProperty
 
     @get:Internal
@@ -162,6 +168,7 @@ abstract class VerifyVersionPinnedTask : DefaultTask() {
 abstract class ProposeTrainTask : DefaultTask() {
 
     @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val catalogue: RegularFileProperty
 
     @get:Input
