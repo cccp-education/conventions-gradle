@@ -95,3 +95,8 @@ Nouvelle convention par domaine `education.cccp.build.jdbc`, dans
 * Aucune migration `codebase`/`jhipster` (US-2→US-7).
 * Aucun câblage consommateur par défaut : **rollout US-3/US-5**.
 * Aucun bump (`0.0.49` reste publiée), aucune publication, aucun train.
+
+== Preuve CI
+
+Run `50496724218` **VERT** (workflow `Test`) : la convention `build.jdbc`
+compile, ses 13 UT + 7 TestKit passent ; aucune publication.
