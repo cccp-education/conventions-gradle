@@ -222,7 +222,7 @@ conventions-gradle/                # RACINE GIT
 
 === Contrats de Build (Precompiled Script Plugins)
 
-Le plugin expose 10 convention plugins sous le group `education.cccp.build` :
+Le plugin expose 11 convention plugins sous le group `education.cccp.build` :
 
 [cols="2,5"]
 |===
@@ -237,6 +237,7 @@ Le plugin expose 10 convention plugins sous le group `education.cccp.build` :
 | `education.cccp.build.logback-exclusion` | Exclusion logback-classic (contournement JRuby/asciidoctor)
 | `education.cccp.build.sources` | Autorité workspace : provenance, catalogue par canal, parapluie, lock/train
 | `education.cccp.build.smoke` | Smoke de livrable (`@Tag("smoke")`, **hors `check`**)
+| `education.cccp.build.jdbc` | Garde `verifyNoJdbc` : PostgreSQL = R2DBC-only (GBL-034), **opt-in** (SKIPPED sans `jdbcConventions { enabled = true }`)
 |===
 
 La configuration JVM commune à `gradle-plugin` et `library` vit dans

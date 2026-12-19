@@ -279,3 +279,21 @@ Dernier item V2 non bloqué de CNV-20 ; il part avec `CNV-20.2` dans le train
 === Motif
 La vague CNV-20.2 + CNV-20.5 est servie et la garde de bump est active.
 L'archivage évite de rejouer une release déjà publiée.
+
+== Session 088 — 2026-12-19 — GBL-034 US-1 `verifyNoJdbc` (code livré, opt-in)
+
+=== Fait
+* Convention `education.cccp.build.jdbc` : domaine pur `JdbcBoundaryAudit`
+  (`java.sql`, `javax.sql`, `DriverManager`, `jdbc:postgresql`,
+  `org.postgresql.` ; commentaires masqués, littéraux String scannés, exclusions
+  glob), tâche `verifyNoJdbc` (`@DisableCachingByDefault`, SKIPPED sans opt-in),
+  DSL `jdbcConventions { enabled; sourceDirectories; includes; exclusions }`.
+* 13 unit + 7 TestKit ; RED prouvé (token saboté → 4 échecs) ;
+  `validatePlugins`/`assemble` VERTS.
+
+=== Motif
+US-1 de GBL-034 (R2DBC-only) : la garde est prête mais **non câblée aux
+consommateurs** ; l'opt-in évite de casser `codebase`/`jhipster` avant migration.
+L'archivage évite qu'elle réapparaisse comme « à faire » ; la publication partira
+au prochain train (décision pilote). Rapport
+`.agents/sessions/088-gbl-034-us1-verify-no-jdbc.adoc`.

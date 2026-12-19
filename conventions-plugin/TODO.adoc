@@ -229,3 +229,23 @@
 - [ ] **Rollout** consommateurs : catalogue `0.0.247→0.0.248`, conventions
   `0.0.48→0.0.49`.
 - [ ] **CNV-20.6** (settings plugin) / **CNV-20.7** (verrou).
+
+== S-088 — 2026-12-19 — GBL-034 US-1 `verifyNoJdbc` (opt-in, sans bump)
+
+- [x] **Domaine pur** `build.jdbc.JdbcBoundaryAudit` : tokens `import java.sql`,
+  `javax.sql`, `DriverManager`, `jdbc:postgresql`, `org.postgresql.` ;
+  commentaires masqués (ligne/ bloc, numéros préservés), littéraux String
+  scannés, exclusions glob (`**`, `*`, `?`), findings triés/dédupliqués.
+- [x] **Tâche** `verifyNoJdbc` (`@DisableCachingByDefault`, groupe
+  `verification`) : échec `chemin:ligne: token`, message R2DBC actionnable ;
+  **SKIPPED** sans opt-in.
+- [x] **Convention** `education.cccp.build.jdbc` + DSL `jdbcConventions {
+  enabled; sourceDirectories; includes; exclusions }` ; câblage `check`
+  **seulement** si opt-in (`-PverifyNoJdbc.enabled` override).
+- [x] **Tests** : 13 unit + 7 TestKit ; RED prouvé (token saboté → 4 échecs) ;
+  `validatePlugins` + `assemble` VERTS.
+- [ ] **Rollout US-3/US-5** : migration `codebase`/`jhipster` puis activer
+  `enabled = true` chez les consommateurs ; la garde devient alors bloquante en
+  CI sans changement de code de la convention.
+- [ ] **US-2→US-7** GBL-034 (store R2DBC, appelants, tests, BOM sans
+  `postgresql-jdbc`, ADR).

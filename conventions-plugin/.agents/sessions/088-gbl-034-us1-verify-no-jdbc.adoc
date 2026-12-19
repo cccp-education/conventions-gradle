@@ -1,0 +1,97 @@
+= Session 088 — GBL-034 US-1 : garde `verifyNoJdbc` (opt-in)
+:session: 088
+:borough: ABIDJAN — conventions-gradle
+:date: 2026-12-19
+:commit: (source-only, voir hash de clôture)
+
+== Mission
+
+GBL-034 US-1 (cadrage `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc`) : livrer dans
+`conventions` (N0) la garde `verifyNoJdbc` qui interdit JDBC, sans migrer
+`codebase`/`jhipster`. Décision pilote : PostgreSQL = **R2DBC uniquement** ;
+le legacy à éliminer est `codebase.rag.VectorStore` (`java.sql`,
+`DriverManager`, `jdbc:postgresql://`).
+
+== Décision structurante — opt-in
+
+La garde est consommée par ~35 builds. La câbler à `check` par défaut aurait
+rendu rouges `codebase` et `jhipster` (JDBC encore présent) **immédiatement**.
+US-1 livre donc une garde **prête et testée** :
+
+* `jdbcConventions { enabled }` défaut `false` ;
+* `-PverifyNoJdbc.enabled=true` override (propriété Gradle) ;
+* sans opt-in la tâche `verifyNoJdbc` existe mais est **SKIPPED** et n'est pas
+  dans `check` ;
+* avec opt-in elle est câblée à `check` par `dependsOn`.
+
+Le rollout US-3 (migration codebase) puis US-5 active l'opt-in chez les
+consommateurs, sans modifier la convention.
+
+== Emplacement retenu
+
+Nouvelle convention par domaine `education.cccp.build.jdbc`, dans
+`src/main/kotlin/build/jdbc/` (même découpage que `build.sources`,
+`build.cucumber`, `build.publishing`) :
+
+* `JdbcBoundaryAudit.kt` — domaine **pur** (aucun service Gradle, aucune I/O) ;
+* `VerifyNoJdbcTask.kt` — tâche typée `@DisableCachingByDefault` ;
+* `JdbcConventionsExtension.kt` — DSL `jdbcConventions` ;
+* `JdbcConventionsPlugin.kt` — enregistrement + câblage conditionnel ;
+* descripteur `education.cccp.build.jdbc` dans `build.gradle.kts`.
+
+== Règles du domaine
+
+[cols="2,4"]
+|===
+| Token | Détection
+
+| `import java.sql` | `\bimport\s+java\.sql\b`
+| `javax.sql` | `\bjavax\.sql\b`
+| `DriverManager` | `\bDriverManager\b`
+| `jdbc:postgresql` | littéral (une URL JDBC est une chaîne)
+| `org.postgresql.` | driver JDBC
+|===
+
+* **Commentaires masqués** (ligne et bloc, numéros de ligne préservés) : un
+  token en commentaire/KDoc est de la documentation, pas du code.
+* **Littéraux String scannés** : `jdbc:postgresql://…` vit dans une chaîne.
+* **Exclusions** glob sur le chemin relatif : `**` traverse les répertoires,
+  `*` reste dans un segment, `?` = un caractère.
+* Findings triés (`path`, `line`, `token`) et dédupliqués ; échec rendu
+  `chemin:ligne: token`.
+
+== Tests et preuves
+
+* `JdbcBoundaryAuditTest` — **13 unit** : propre, `DriverManager`,
+  `jdbc:postgresql://`, `import java.sql`, `javax.sql`, `org.postgresql.`,
+  commentaire ligne, commentaire bloc (ligne exacte), exclusion `**/test/**`,
+  exclusion `**/generated/**`, exclusion `*` (un segment), tri/déduplication,
+  plusieurs tokens sur une ligne.
+* `JdbcConventionsFunctionalTest` — **7 TestKit** : câblage `check` si opt-in,
+  absence si désactivé, source propre OK, `DriverManager` → échec avec
+  `chemin`+token, `verifyNoJdbc` **SKIPPED** sans opt-in, exclusion respectée,
+  opt-in par `-PverifyNoJdbc.enabled=true`.
+* **RED prouvé** : le token `DriverManager` saboté en one-shot →
+  `4 tests failed` (dont `DriverManager is flagged`), puis restauration →
+  vert. Preuve que les tests portent bien la détection.
+* Gates locales (Local = Build) :
+  * `compileKotlin compileTestKotlin compileFunctionalTestKotlin` VERT ;
+  * `test --tests 'build.jdbc.*'` VERT (13/0) ;
+  * `functionalTest --tests 'build.jdbc.*'` VERT (7/0) ;
+  * `validatePlugins` + `assemble` VERTS.
+* `ktlintCheck` **non disponible dans ce dépôt** : le producteur de conventions
+  n'applique pas sa propre convention `lint` à lui-même (aucune tâche
+  `ktlint*` dans `./gradlew tasks --all`) ; le style suit `build.*` existant.
+  Le gate du dépôt est `check` via `ci/run.sh test` (CI manuelle).
+
+== Gouvernance
+
+`BACKLOG` (EPIC GBL-034 + US-1 ✅), `TODO` (S-088), `INDEX`,
+`SESSIONS_HISTORY`, archive `2026-12`, `PROMPT_REPRISE`, `AGENT.adoc`
+(table des conventions 10 → 11).
+
+== Hors périmètre (assumé)
+
+* Aucune migration `codebase`/`jhipster` (US-2→US-7).
+* Aucun câblage consommateur par défaut : **rollout US-3/US-5**.
+* Aucun bump (`0.0.49` reste publiée), aucune publication, aucun train.

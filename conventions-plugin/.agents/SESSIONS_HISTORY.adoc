@@ -1403,3 +1403,32 @@ signé, **Central** bundle `31201167-6bdc-4a62-b0e2-05fed54486fc` (AUTOMATIC),
 AUTOMATIC), propagation 200, tag `v0.0.248` ; `release/release.lock.yml` généré
 et committé (`0827573`), `verifyVersionPinned` VERT. Aucune relance de la
 batterie (bump sans altération). Rapport `.agents/sessions/085-train-0.0.49.adoc`.
+
+== Session 088 — GBL-034 US-1 `verifyNoJdbc` (2026-12-19)
+
+Décision pilote (2026-12-19) : **PostgreSQL = R2DBC uniquement** ; le legacy
+`codebase.rag.VectorStore` (`java.sql`, `DriverManager`, `jdbc:postgresql://`)
+reste à migrer (US-2→US-7). US-1 livre la **garde**, pas la migration. Nouvelle
+convention `education.cccp.build.jdbc` (`build.jdbc`) : domaine pur
+`JdbcBoundaryAudit` (tokens `import java.sql`, `javax.sql`, `DriverManager`,
+`jdbc:postgresql`, `org.postgresql.` ; commentaires masqués sans décaler les
+lignes, littéraux String scannés car une URL JDBC est une chaîne ; exclusions
+glob `**`/`*`/`?` ; findings triés et dédupliqués `chemin:ligne: token`), tâche
+`VerifyNoJdbcTask` (`@DisableCachingByDefault`, groupe `verification`), DSL
+`jdbcConventions { enabled; sourceDirectories; includes; exclusions }`.
+
+**Opt-in assumé** : `enabled = false` par défaut (codebase/jhipster encore en
+JDBC ; un câblage `check` global aurait rendu ~35 builds rouges avant US-3/US-5).
+Sans opt-in la tâche existe mais est **SKIPPED** et n'est pas dans `check` ;
+`-PverifyNoJdbc.enabled=true` override ; câblage `check` par `dependsOn`
+seulement si actif.
+
+Tests : 13 unit `JdbcBoundaryAuditTest` + 7 TestKit
+`JdbcConventionsFunctionalTest` ; **RED prouvé** (token `DriverManager` saboté →
+4 échecs, puis restauration → vert). Gates locales (Local = Build) : compiles
+VERTS, `test --tests 'build.jdbc.*'` 13/0, `functionalTest --tests
+'build.jdbc.*'` 7/0, `validatePlugins` + `assemble` VERTS. `ktlintCheck` non
+applicable : le producteur n'applique pas sa propre convention `lint` (aucune
+tâche `ktlint*`). **Aucun bump, aucune publication, aucun train** (`0.0.49`
+reste publiée). Rollout US-3/US-5 : activer `enabled = true` après migration.
+Rapport `.agents/sessions/088-gbl-034-us1-verify-no-jdbc.adoc`.

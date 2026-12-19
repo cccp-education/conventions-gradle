@@ -1126,6 +1126,47 @@ _État (code livré, preuve CI en attente)_ :
 
 '''
 
+== ✅ GBL-034 US-1 — garde `verifyNoJdbc` (opt-in, non câblée aux consommateurs)
+
+*Contexte* : décision pilote du 2026-12-19 — **PostgreSQL = R2DBC uniquement**
+(cadrage `CADRAGE_EPIC_GBL_034_R2DBC_ONLY.adoc`). Le legacy
+`codebase.rag.VectorStore` (`java.sql`, `DriverManager`, `jdbc:postgresql://`) et
+`jhipster` sont encore sur JDBC : la garde est donc livrée **prête mais opt-in**
+pour ne pas rendre les ~35 consommateurs rouges avant US-3/US-5.
+
+[cols="1,4,2,2"]
+|===
+| US | Livrable | Pts | Statut
+| 34-0 | Cadrage R2DBC-only (inventaire, 9 décisions) | 1 | ✅ S-086 (racine)
+| 34-1 | Garde `verifyNoJdbc` (conventions), opt-in, **non câblée par défaut** | 2 | ✅ S-088
+| 34-2 | Store code-index R2DBC (`codebase.store.CodeIndexStore`) | 3 | 🟡 à planifier
+| 34-3 | Migration des appelants (`PgVectorConfig`, tâches, mains) | 3 | 🟡 à planifier
+| 34-4 | Tests Cucumber + `TaskRepository` en R2DBC | 2 | 🟡 à planifier
+| 34-5 | Suppression du legacy + dépendance JDBC du POM codebase | 1 | 🟡 à planifier
+| 34-6 | BOM/catalogue sans `postgresql-jdbc` + arbitrage jhipster | 2 | 🟡 à planifier
+| 34-7 | ADR + garde verte en CI + documentation | 1 | 🟡 à planifier
+|===
+
+=== US-1 — livré (S-088)
+
+* **Convention** : `education.cccp.build.jdbc` (`build.jdbc.JdbcConventionsPlugin`),
+  extension `jdbcConventions { enabled; sourceDirectories; includes; exclusions }`.
+* **Tâche** `verifyNoJdbc` (groupe `verification`, `@DisableCachingByDefault`) :
+  tokens `import java.sql`, `javax.sql`, `DriverManager`, `jdbc:postgresql`,
+  `org.postgresql.` ; commentaires masqués (un token en commentaire n'est pas du
+  code), littéraux String scannés (une URL JDBC est une chaîne) ; exclusions glob
+  (`**`, `*`, `?`) ; échec `chemin:ligne: token`.
+* **Opt-in** : `enabled = false` par défaut ; `-PverifyNoJdbc.enabled=true`
+  override. La tâche existe et est **SKIPPED** sans opt-in ; elle n'est câblée à
+  `check` que si l'opt-in est actif.
+* **Tests** : 13 unit `JdbcBoundaryAuditTest` + 7 TestKit
+  `JdbcConventionsFunctionalTest` ; RED prouvé (token saboté → 4 échecs).
+* **Rollout** (US-3/US-5) : après migration `codebase`/`jhipster`, activer
+  `jdbcConventions { enabled = true }` puis câbler `check` par construction.
+* **Aucun bump, aucune publication** : `0.0.49` reste publiée (mode source).
+
+'''
+
 == Synthese — Charge restante
 
 [cols="1,3,2,2"]

@@ -253,6 +253,13 @@ gradlePlugin {
             implementationClass = "build.SmokeConventionsPlugin"
             tags = listOf("cccp", "conventions", "smoke", "deliverable")
         }
+        register("jdbc") {
+            id = "education.cccp.build.jdbc"
+            displayName = "JDBC Boundary Conventions"
+            description = "Registers verifyNoJdbc: PostgreSQL access is R2DBC-only (GBL-034). Flags java.sql, javax.sql, DriverManager, jdbc:postgresql and the org.postgresql driver; opt-in, skipped and not wired to check until enabled"
+            implementationClass = "build.jdbc.JdbcConventionsPlugin"
+            tags = listOf("cccp", "conventions", "jdbc", "r2dbc", "boundary")
+        }
         register("library") {
             id = "education.cccp.build.library"
             displayName = "Library Conventions"

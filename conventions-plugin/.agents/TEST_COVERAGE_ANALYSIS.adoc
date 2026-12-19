@@ -546,3 +546,19 @@ Cucumber **245 steps** 0 échec ; CI `50220695715` verte (Kover 61,5 %).
 
 Aucun test ajouté (release : bump + publication + lock). Code identique à la CI
 `50220695715` ; aucune relance de la batterie (règle bump sans altération).
+
+== Session 088 — GBL-034 US-1 `verifyNoJdbc`
+
+**Unit** : 13 `JdbcBoundaryAuditTest` (propre, `DriverManager`,
+`jdbc:postgresql://`, `import java.sql`, `javax.sql`, `org.postgresql.`,
+commentaire ligne, commentaire bloc avec ligne exacte, exclusion `**/test/**`,
+exclusion `**/generated/**`, exclusion `*` dans un segment, tri/déduplication,
+plusieurs tokens par ligne).
+**Functional (TestKit)** : 7 `JdbcConventionsFunctionalTest` (câblage `check` si
+opt-in, absence si désactivé, source propre, échec `DriverManager` avec chemin,
+SKIPPED sans opt-in, exclusion respectée, opt-in `-PverifyNoJdbc.enabled`).
+
+Gate local (Local = Build) : `test --tests 'build.jdbc.*'` 13/0,
+`functionalTest --tests 'build.jdbc.*'` 7/0, `validatePlugins`/`assemble` VERTS.
+RED prouvé (token saboté → 4 échecs). `ktlintCheck` non disponible dans le
+producteur (il n'applique pas sa propre convention `lint`).

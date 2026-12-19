@@ -1,61 +1,57 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 085
-:date: 2026-12-18
-:etat: ✅ S-085 — train publié : conventions `0.0.49` (Central + Portal), catalogue/BOM `0.0.248`, tags `v0.0.49`/`v0.0.248`, lock commité ; `verifyVersionPinned` VERT.
+:session: 088
+:date: 2026-12-19
+:etat: ✅ S-088 — GBL-034 US-1 : garde `verifyNoJdbc` livrée, **opt-in** ; aucun bump (`0.0.49` reste publiée), aucune publication.
 
-== Fait en S-083/S-084 (CNV-20.2 + CNV-20.5)
+== Fait en S-088 (GBL-034 US-1)
 
-* `PublishedPomAudit` + `verifyPublishedPom` : coordonnées, import BOM
-  (`type=pom`, `scope=import`), marker plugin ; lit les POM **générés**
-  (`GenerateMavenPom`), DSL `publishedPom*`, opt-in, câblé à `check`.
-  12 unit + 10 TestKit + 3 scénarios.
-* `CucumberShardPartition` + `verifyShardCoverage` : partition
-  exhaustive/disjointe depuis les runners, exclusions par tag,
-  `FEATURES_PROPERTY_NAME` cohérent ; DSL `shardCoverageEnabled`, opt-in,
-  câblé à `check`. 10 unit + 7 TestKit + 4 scénarios.
-* CI avant release : `50220695715` verte (Cucumber 245 steps, Kover 61,5 %).
+* Nouvelle convention `education.cccp.build.jdbc`
+  (`build.jdbc.JdbcConventionsPlugin`), découpage par domaine comme
+  `build.sources`/`build.cucumber`.
+* Domaine pur `JdbcBoundaryAudit` : tokens `import java.sql`, `javax.sql`,
+  `DriverManager`, `jdbc:postgresql`, `org.postgresql.` ; commentaires masqués
+  (ligne et bloc, numéros préservés), littéraux String scannés, exclusions glob
+  (`**`, `*`, `?`), findings triés/dédupliqués (`chemin:ligne: token`).
+* Tâche `verifyNoJdbc` (`@DisableCachingByDefault`, groupe `verification`),
+  **SKIPPED** sans opt-in ; câblée à `check` **seulement** si opt-in.
+* DSL `jdbcConventions { enabled; sourceDirectories; includes; exclusions }` ;
+  `-PverifyNoJdbc.enabled=true` override.
+* 13 unit `JdbcBoundaryAuditTest` + 7 TestKit
+  `JdbcConventionsFunctionalTest` ; RED prouvé (token saboté → 4 échecs).
+* `validatePlugins` + `assemble` VERTS. `ktlintCheck` non applicable ici (le
+  producteur n'applique pas sa propre convention `lint`).
 
-== Fait en S-085 (train `0.0.49`)
+== Pourquoi opt-in
 
-* Bump explicite `0.0.48 → 0.0.49` (`273188c`) ; Central bundle `31201167`
-  (AUTOMATIC) + Portal `publishPlugins` ; propagation repo1 200
-  POM/JAR/`.module`/marker ; tag `v0.0.49`.
-* `workspaceBump` : `workspace-bom 0.0.247→0.0.248` + `conventions 0.0.48→0.0.49`
-  (`9bd4a69`) ; Central bundle `8fb50125` ; propagation 200 ; tag `v0.0.248`.
-* `release/release.lock.yml` commité (`0827573`) ; `verifyVersionPinned` VERT.
-* Aucune relance : code identique à la CI `50220695715` (seule la version change).
+`codebase` (`codebase.rag.VectorStore`) et `jhipster` utilisent encore JDBC.
+Un câblage `check` par défaut aurait rendu les ~35 consommateurs rouges avant
+US-3/US-5. La garde est prête et testée ; l'opt-in est activé après migration.
 
-== Mission (S-086)
+== Mission (S-089)
 
-. **Adoption pilote** (codex ou bakery) : `verifyPublishedPin` (remplacer
-   `*PluginPublicationTest`), puis `verifyPublishedPom`
-   (`PublishedPomCharacterizationTest`) et `verifyShardCoverage`
-   (`*CucumberShardCoverageTest`).
-. **Rollout consommateurs** : `conventions-plugin 0.0.48 → 0.0.49` et
-   `workspace-catalog 0.0.248 → 0.0.249` (dernier train, session parallèle) ;
-   par lots, `auditConventionsAdoption`.
+. **Rollout US-3/US-5** (hors conventions) : migrer `codebase`/`jhipster`,
+   puis activer `jdbcConventions { enabled = true }` chez les consommateurs
+   (catalogue + conventions à publier au prochain train).
+. **Train** : `0.0.49 → 0.0.50` (conventions + catalogue) intègre la convention
+   `jdbc` et l'ensemble CNV-20 (`verifyPublishedPin`/`verifyPublishedPom`/
+   `verifyShardCoverage`). Publication uniquement sur décision pilote.
+. **Adoption pilote** des gardes CNV-20 (codex/bakery) + rollout consommateurs.
 . Ensuite `CNV-20.6` (settings plugin) / `CNV-20.7` (verrou).
-
-== Incident publication (S-081) — clos
-
-`0.0.47`/`0.0.48` servies ; `0.0.44`/`0.0.45` sautées. Jamais `-q` ; bundle +
-statut consignés ; `awaitPropagation` = porte de fin de train.
-
-== Pièges acquis
-
-. Fermeture **directionnelle** (affectés → consommateurs → dépendances) ; sonde
-   à attributs complets (bundling external, targetJvm standard).
-. `-P` de sélection = `@Input`, tâche toujours exécutée ; `-I` absolu ;
-   `workspaceLock` réaligné après un run vert.
-. Mode source : jamais en CI/train (gardes). Une garde lit des fichiers
-   **générés** : dépendre de leur producteur, ne jamais coder un nom de
-   publication (`pluginMaven`/`maven`/marker).
-. Shards : basenames, exclusions par tag, double déclaration
-   `FEATURES_PROPERTY_NAME` contrôlée si présente.
 
 == Règles actives
 
 * CI **manuelle** (`gh workflow run test.yml --repo …`) ; scope `all|unit|build-logic`.
 * Une release par US/vague ; budget (`conventions` ≤ 1/semaine hors train).
-* Local = Build ; tests **scoped** autorisés pour la build logic
-  (`-Ptest.scope=…`) ; la preuve finale reste la CI.
+* Local = Build ; tests **scoped** (`-Ptest.scope=…` ou `--tests 'build.<pkg>.*'`) ;
+  la preuve finale reste la CI.
+* Aucun bump sans changement de surface (`verifyVersionPinned`).
+
+== Pièges acquis
+
+. Fermeture directionnelle des affectés ; sonde à attributs complets.
+. Une garde lit des fichiers **générés** : dépendre de leur producteur, jamais
+   coder un nom de publication.
+. Une garde doit être **opt-in** tant que des consommateurs ne sont pas migrés
+   (GBL-034) ; ne pas confondre « livre la garde » et « casse le workspace ».
+. `KDoc` : ne jamais écrire un glob contenant `*/` (ferme le commentaire) —
+   décrire en prose.
