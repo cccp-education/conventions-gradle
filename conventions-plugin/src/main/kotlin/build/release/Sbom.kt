@@ -84,7 +84,7 @@ object Sbom {
             appendLine("  \"version\": 1,")
             appendLine("  \"metadata\": {")
             append("    \"component\": ")
-            appendLine(jsonComponent(Component(bom.group, bom.name, bom.version)))
+            append(jsonComponent(Component(bom.group, bom.name, bom.version)))
             if (!provenance.isNullOrBlank()) {
                 appendLine(",")
                 appendLine("    \"properties\": [")

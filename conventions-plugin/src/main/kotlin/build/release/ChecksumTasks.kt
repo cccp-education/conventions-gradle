@@ -14,7 +14,7 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
-import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
@@ -44,11 +44,16 @@ abstract class RecordLocalChecksumsTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val lock: RegularFileProperty
 
-    @get:InputDirectory
-    @get:PathSensitive(PathSensitivity.RELATIVE)
+    /**
+     * Working directory (a Maven staging tree), not a cache input: it may not
+     * exist yet and the task reads only what it names. `@Internal` also keeps
+     * the produced manifest out of the graph (same pattern as `propagationReport`),
+     * so `verifyPublishedChecksum` can run on its own.
+     */
+    @get:Internal
     abstract val localRepo: DirectoryProperty
 
-    @get:OutputFile
+    @get:Internal
     abstract val manifest: RegularFileProperty
 
     init {
@@ -70,6 +75,12 @@ abstract class RecordLocalChecksumsTask : DefaultTask() {
         if (targets.isEmpty()) throw GradleException("recordLocalChecksums — the lock lists no coordinate")
 
         val repo = localRepo.get().asFile
+        if (!repo.isDirectory) {
+            throw GradleException(
+                "recordLocalChecksums — staging repo ${repo.path} does not exist; " +
+                    "point -Pworkspace.checksum.repo at a Maven layout (e.g. ~/.m2/repository)",
+            )
+        }
         val artifacts =
             targets.map { target ->
                 val directory = directoryOf(repo, target.coordinate)
