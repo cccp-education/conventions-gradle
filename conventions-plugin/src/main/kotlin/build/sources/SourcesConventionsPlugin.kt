@@ -301,11 +301,12 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             )
             task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
             // A staging repo can be anywhere (Maven local, a release folder).
+            // Resolved eagerly: a provider closure over `project` breaks the
+            // configuration cache (`DefaultProject` not serializable).
             val stagingRepo =
-                project.providers
-                    .gradleProperty("workspace.checksum.repo")
-                    .map { path -> project.layout.dir(project.provider { project.file(path) }).get() }
-                    .orElse(project.layout.projectDirectory.dir(extension.localChecksumsRepo))
+                project.providers.gradleProperty("workspace.checksum.repo").orNull
+                    ?.let { java.io.File(it) }
+                    ?: project.file(extension.localChecksumsRepo)
             task.localRepo.set(stagingRepo)
             task.manifest.set(project.layout.projectDirectory.file(extension.localChecksums))
         }
