@@ -569,3 +569,9 @@ producteur (il n'applique pas sa propre convention `lint`).
   lignes remote, refs non-tag ignorées, tag déplacé, tag absent, `to-resolve`,
   comparaison insensible à la casse, lock multi-artefacts.
 * Aucun test de production modifié ; couverture des gardes de train étendue.
+
+== Session 090 — GBL-026 US-2 propagation complète
+
+* `PropagationProbeTest` étendu : 9 suffixes requis, URL `.jar.sha256`,
+  `aggregate` (partiel → premier non-200, liste vide → 0).
+* `TagCommitIdentityTest` reste vert ; 13 tests `build.workspace` au total.

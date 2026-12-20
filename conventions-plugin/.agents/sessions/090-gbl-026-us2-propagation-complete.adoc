@@ -1,0 +1,48 @@
+= Session 090 — GBL-026 US-2 : propagation complète (POM, module, JAR, checksums, signatures)
+
+:date: 2026-12-20
+:epic: GBL-026 (RELEASE INTEGRITY) / GBL-028 (contenu)
+:statut: ✅ US-2 livrée (code + tests) ; consommation MEMPHIS après release conventions
+
+== Mission
+
+`awaitPropagation` ne sondait que le **POM** (200). Un JAR tronqué, un
+`.module` absent, un checksum faux ou une signature manquante passaient. US-2
+étend la sonde aux fichiers réellement publiés.
+
+== Livré
+
+* `PropagationProbe.REQUIRED_SUFFIXES` : `.pom`, `.module`, `.jar`, et pour
+  chaque fichier `*.sha256` / `*.asc` (Central sert `a-1.0.jar.sha256`, jamais
+  `a-1.0.sha256`).
+* `PropagationProbe.fileUrl` / `files` : URL par suffixe, layout Maven exact.
+* `PropagationProbe.aggregate` : 200 **seulement** si tous les fichiers
+  répondent 200 ; sinon le premier statut non-200 (0 si liste vide).
+* `AwaitPropagationTask` : sonde les 9 fichiers par artefact avec **HEAD**
+  (fallback GET sur 405/403), agrège par artefact, conserve le rapport JSON
+  (`status` = agrégat) et ajoute au message d’échec la liste des fichiers
+  manquants (`alias.suffixe: statut`).
+* Tests : `PropagationProbeTest` étendu (9 suffixes, URL `.jar.sha256`,
+  agrégat partiel → non-200, liste vide → 0) ; `TagCommitIdentityTest` reste
+  vert.
+
+== Preuves
+
+* `compileKotlin`/`compileTestKotlin` VERTS.
+* `./gradlew test --tests 'build.workspace.PropagationProbeTest' --tests
+  'build.workspace.TagCommitIdentityTest'` : **VERT** (13 tests).
+* `validatePlugins` + `assemble` VERTS.
+* **CI verte `50650164874`** (scope `build-logic`).
+
+== Surface et release
+
+La tâche `awaitPropagation` existe déjà (surface de tâches inchangée) mais son
+**comportement** change : release conventions `0.0.50` (avec `build.jdbc` +
+`verifyTagCommitIdentity`) + re-pin MEMPHIS. Aucun bump/publication en session.
+
+== Reste (GBL-026 / GBL-028)
+
+* US-3 : `verifyPublishedChecksum` — le `.sha256` servi doit correspondre au
+  SHA-256 de l’artefact construit (local↔servi ; nécessite la map des artefacts
+  locaux du publisher) ou, à défaut, au fichier servi (servi↔checksum).
+* US-4→7 : signature, SBOM/provenance, smoke de release, yank.

@@ -1,5 +1,16 @@
 = Archive des tâches complétées — Décembre 2026
 
+== Session 090 — 2026-12-20 — GBL-026 US-2 propagation complète
+
+=== Fait
+* `awaitPropagation` sonde POM + module + JAR + `.sha256`/`.asc` par fichier
+  (HEAD, fallback GET, agrégat strict, fichiers manquants dans le message).
+* 13 tests `build.workspace` ; CI `50650164874` (scope `build-logic`).
+
+=== Prochaine session
+* Release conventions `0.0.50` (`build.jdbc` + `verifyTagCommitIdentity` +
+  `awaitPropagation` complet) + re-pin MEMPHIS ; US-3 checksum.
+
 == Session 089 — 2026-12-20 — GBL-026 US-1 `verifyTagCommitIdentity`
 
 === Fait

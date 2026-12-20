@@ -1165,6 +1165,22 @@ pointe le commit `ref` (`vX^{}`) du `release.lock.yml`.
   re-pin MEMPHIS ; brancher la tâche dans le train après re-pin.
 * Rapport `.agents/sessions/089-gbl-026-us1-tag-commit-identity.adoc`.
 
+== ✅ GBL-026 US-2 — propagation complète (GBL-028)
+
+*Contexte* : `awaitPropagation` ne sondait que le **POM** ; un JAR tronqué, un
+`.module` absent ou un checksum/signature manquant passaient.
+
+* Livré : `PropagationProbe.REQUIRED_SUFFIXES` (`.pom`, `.module`, `.jar` +
+  `*.sha256`/`*.asc` par fichier), `fileUrl`/`files`, `aggregate` (200 seulement
+  si tous 200) ; `AwaitPropagationTask` sonde les 9 fichiers par artefact en
+  **HEAD** (fallback GET 405/403), agrège par artefact, rapport JSON inchangé et
+  message d’échec listant les fichiers manquants.
+* Tests : 13 `build.workspace` (9 suffixes, URL `.jar.sha256`, partiel → 404,
+  liste vide → 0) ; `validatePlugins`/`assemble` VERTS ; **CI `50650164874`**.
+* Reste : US-3 (checksum local↔servi), US-4→7 (signature, SBOM/provenance,
+  smoke de release, yank).
+* Rapport `.agents/sessions/090-gbl-026-us2-propagation-complete.adoc`.
+
 === US-1 — livré (S-088)
 
 * **Convention** : `education.cccp.build.jdbc` (`build.jdbc.JdbcConventionsPlugin`),

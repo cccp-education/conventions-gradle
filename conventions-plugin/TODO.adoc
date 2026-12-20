@@ -264,3 +264,16 @@
   `verifyTagCommitIdentity` ; re-pin MEMPHIS + branchement train.
 - [ ] **GBL-026 US-2→7** : propagation complète, checksums, signature,
   SBOM/provenance, smoke de release, yank.
+
+== S-090 — 2026-12-20 — GBL-026 US-2 propagation complète
+
+- [x] `PropagationProbe.REQUIRED_SUFFIXES` (POM, module, JAR + `.sha256`/`.asc`
+  par fichier), `files`, `aggregate` (200 seulement si tous 200).
+- [x] `awaitPropagation` : HEAD (fallback GET), agrégat par artefact, message
+  listant les fichiers manquants.
+- [x] 13 tests `build.workspace` ; `validatePlugins`/`assemble` VERTS ;
+  CI `50650164874` (scope `build-logic`).
+- [ ] **Release `conventions 0.0.50`** (décision pilote) : `build.jdbc` +
+  `verifyTagCommitIdentity` + `awaitPropagation` complet ; re-pin MEMPHIS.
+- [ ] **GBL-026 US-3→7** : checksum local↔servi, signature, SBOM/provenance,
+  smoke de release, yank.

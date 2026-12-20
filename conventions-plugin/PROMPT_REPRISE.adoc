@@ -1,55 +1,52 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 090
+:session: 091
 :date: 2026-12-20
-:etat: ✅ S-089 — **GBL-026 US-1 / GBL-027** : `TagCommitIdentity` + tâche `verifyTagCommitIdentity` (tag `vX^{}` == `ref` du lock), 9 unit, CI `50646487514` verte (scope `build-logic`). Surface modifiée ⇒ release conventions `0.0.50` à planifier.
+:etat: ✅ S-090 — **GBL-026 US-2 / GBL-028** : `awaitPropagation` sonde POM + module + JAR + `.sha256`/`.asc` par fichier (HEAD, agrégat strict), 13 tests `build.workspace`, CI `50650164874` verte (scope `build-logic`). Surface de comportement ⇒ release conventions `0.0.50` à planifier.
 
-== Mission S-090
+== Mission S-091
 
-. **Release `conventions 0.0.50`** (décision pilote requise) : embarque
-   `education.cccp.build.jdbc` (S-088, opt-in) et `verifyTagCommitIdentity`
-   (S-089) ; catalogue/BOM MEMPHIS au même train.
-. **MEMPHIS** : re-pin `conventions 0.0.50`, brancher `verifyTagCommitIdentity`
-   dans le train (lock + `git ls-remote --tags` snapshot), puis activer
-   `jdbcConventions { enabled = true }` (US-7).
-. **GBL-026** : US-2/3 (propagation complète + checksums), US-4 (signature),
-   US-5 (SBOM/provenance), US-6 (smoke sur version servie), US-7 (yank).
-. **CNV-20** : poursuivre l’adoption pilote (US-4/5/6) si priorisé.
+. **Release `conventions 0.0.50`** (décision pilote) : embarque
+   `build.jdbc` (S-088), `verifyTagCommitIdentity` (S-089) et
+   `awaitPropagation` complet (S-090) ; catalogue/BOM MEMPHIS au même train.
+. **MEMPHIS** : re-pin `0.0.50`, brancher `verifyTagCommitIdentity` dans le
+   train, exécuter `awaitPropagation` sur les 9 fichiers par artefact.
+. **GBL-026 US-3** : checksum local↔servi (ou servi↔checksum) — design à
+   préciser (map des artefacts locaux du publisher).
+. **GBL-026 US-4→7** : signature, SBOM/provenance, smoke de release, yank.
 
-== Fait en S-089 (GBL-026 US-1)
+== Fait en S-090 (GBL-026 US-2)
 
-* Domaine pur `build.workspace.TagCommitIdentity` :
-  * `parseRemoteTags` : `git ls-remote --tags` → `tag → commit` ; `vX^{}`
-    (dereferencé) gagne sur l’objet tag, ligne unique pour un tag léger, refs
-    non-tag ignorées ;
-  * `parseLock` : `release.lock.yml` → alias/tag/ref (`to-resolve` si absent) ;
-  * `verify` : tag non poussé, `to-resolve`, commit ≠ ref (casse ignorée),
-    findings triés.
-* `VerifyTagCommitIdentityTask` (`@DisableCachingByDefault`, groupe
-  `verification`, `outputs.upToDateWhen { false }`) + enregistrement
-  **inconditionnel** `verifyTagCommitIdentity` + extension
-  `sourcesConventions.trainTagsRemote` (`build/workspace/tags-remote.txt`).
-* 9 unit `TagCommitIdentityTest` ; `compileKotlin`/`compileTestKotlin`,
-  `validatePlugins`, `assemble` VERTS ; CI `50646487514`.
+* `PropagationProbe.REQUIRED_SUFFIXES` : `.pom`, `.module`, `.jar`,
+  `.pom.sha256`, `.pom.asc`, `.module.sha256`, `.module.asc`, `.jar.sha256`,
+  `.jar.asc` (checksums/signatures **par fichier**).
+* `fileUrl`/`files` (layout Maven) + `aggregate` (200 seulement si tous 200).
+* `AwaitPropagationTask` : HEAD (fallback GET 405/403), agrégat par artefact,
+  rapport JSON inchangé (`status` agrégé), message d’échec listant les fichiers
+  manquants.
+* 13 tests `build.workspace` (dont 9 suffixes, URL `.jar.sha256`, partiel → 404,
+  liste vide → 0) ; `validatePlugins`/`assemble` VERTS ; CI `50650164874`.
 
 == Règles actives
 
 * CI **manuelle** (`gh workflow run test.yml --repo …`) ; scope
-  `all|unit|build-logic` (`build-logic` = `build.workspace.*`).
+  `all|unit|build-logic`.
 * Local = Build ; tests **scoped** pour la build logic ; preuve finale = CI.
-* Aucun bump sans surface : `verifyTagCommitIdentity` = surface ⇒ `0.0.50`.
+* Aucun bump sans surface : `verifyTagCommitIdentity` + `awaitPropagation`
+  complet ⇒ `0.0.50`.
 * Une release par US/vague ; budget `conventions` ≤ 1/semaine hors train.
 
 == Pièges acquis
 
-. `git ls-remote --tags` : la ligne `vX^{}` est le **commit** ; la ligne sans
-  `^{}` est l’objet tag (annoté) — ne pas comparer le mauvais SHA.
-. Un tag déplacé conserve son **nom** : `verifyTrainLockMatchesTags` seul ne le
-  voit pas ; c’est le rôle de `verifyTagCommitIdentity`.
-. Ne jamais câbler une garde réseau/git dans `check` ; elle vit dans le train.
-. `KDoc` : ne jamais écrire un glob contenant `*/`.
+. Central sert des checksums **par fichier** (`a-1.0.jar.sha256`) ; une URL
+  `a-1.0.sha256` n’existe pas.
+. `HEAD` est supporté par `repo1` ; garder un fallback GET pour les miroirs qui
+  le refusent (405/403).
+. Un agrégat « premier non-200 » suffit au diagnostic ; le détail des suffixes
+  doit être dans le message, pas seulement l’alias.
+. Ne jamais câbler une garde réseau dans `check` ; elle vit dans le train.
 
 == Références
 
-* `.agents/sessions/088-gbl-034-us1-verify-no-jdbc.adoc`
 * `.agents/sessions/089-gbl-026-us1-tag-commit-identity.adoc`
+* `.agents/sessions/090-gbl-026-us2-propagation-complete.adoc`
 * `CADRAGE_EPIC_GBL_026_RELEASE_INTEGRITY.adoc` (racine)
