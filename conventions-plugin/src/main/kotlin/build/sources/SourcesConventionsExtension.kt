@@ -82,6 +82,12 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** GBL-028 US-3 — Maven-layout staging directory the publisher wrote. */
     var localChecksumsRepo: String = "build/local-repo"
 
+    /** GBL-028 US-4 — the OpenPGP binary used to verify the served `.asc`. */
+    var gpgCommand: String = "gpg"
+
+    /** GBL-028 US-4 — bound for one `gpg --verify` invocation. */
+    var signatureTimeoutSeconds: Long = 60
+
     /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
     var surfaceCurrent: String? = null
 

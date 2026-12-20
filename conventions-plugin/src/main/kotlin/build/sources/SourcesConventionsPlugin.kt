@@ -320,6 +320,30 @@ open class SourcesConventionsPlugin : Plugin<Project> {
                     .orElse(extension.propagationBaseUrl),
             )
         }
+        project.tasks.register(VERIFY_SIGNATURE_TASK, build.release.VerifyPublishedSignatureTask::class.java) { task ->
+            task.group = VERIFICATION_GROUP
+            task.description =
+                "GBL-028 — the served .pom.asc verifies against the served POM with the pinned key"
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.coordinates.set(
+                project.providers.gradleProperty("workspace.signature.coordinates").orElse("").map { value ->
+                    value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                },
+            )
+            task.baseUrl.set(
+                project.providers
+                    .gradleProperty("workspace.propagation.baseUrl")
+                    .orElse(extension.propagationBaseUrl),
+            )
+            task.pinnedKey.set(project.providers.gradleProperty("workspace.signingKey").orElse(""))
+            task.gpgCommand.set(project.providers.gradleProperty("workspace.gpg").orElse(extension.gpgCommand))
+            task.timeoutSeconds.set(
+                project.providers
+                    .gradleProperty("workspace.signature.timeoutSeconds")
+                    .map { it.toLong() }
+                    .orElse(extension.signatureTimeoutSeconds),
+            )
+        }
     }
 
     /** GBL-021 D21.2 — the single propagation probe (`awaitPropagation`). */
@@ -421,6 +445,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val AWAIT_TASK = "awaitPropagation"
         const val RECORD_CHECKSUMS_TASK = "recordLocalChecksums"
         const val VERIFY_CHECKSUM_TASK = "verifyPublishedChecksum"
+        const val VERIFY_SIGNATURE_TASK = "verifyPublishedSignature"
         const val NEXT_VERSION_TASK = "workspaceNextVersion"
         const val PROPOSE_TASK = "workspaceProposeTrain"
         const val BUMP_TASK = "workspaceBump"
