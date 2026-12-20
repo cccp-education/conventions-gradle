@@ -1,0 +1,73 @@
+= Session 091 — release 0.0.50, corrective 0.0.51, GBL-028 US-3/US-4
+
+:date: 2026-12-20
+:epic: GBL-026 / GBL-027 / GBL-028 (release integrity)
+:statut: ✅ 0.0.50 et 0.0.51 publiées ; US-3 et US-4 livrées et prouvées ; US-5→7 restantes
+
+== Mission
+
+Décision pilote : release `conventions 0.0.50` (surface S-088 `build.jdbc`,
+S-089 `verifyTagCommitIdentity`, S-090 `awaitPropagation` 9 fichiers), puis
+train MEMPHIS et GBL-028 US-3 (checksum local ↔ servi).
+
+== Livré et publié
+
+* **`0.0.50`** (commit `91936dc`, tag `v0.0.50`) : Central bundle
+  `b7d43d0e-0600-442a-9de6-cbf7d47efce6` (AUTOMATIC) + Portal ; propagation
+  vérifiée **9/9** fichiers + marker `education.cccp.build.jdbc` 200.
+  CI `scope=all` verte `50652099381`.
+* **`0.0.51`** corrective (commit `d822f7e`, tag `v0.0.51`) : Central bundle
+  `9fc5c535-748a-4824-a85e-f5597d92dd1d` + Portal ; propagation **9/9** +
+  marker jdbc 200 ; CI `scope=all` verte `50654675451`.
+* **US-3 ✅** `recordLocalChecksums` + `verifyPublishedChecksum`
+  (`build.release.LocalChecksums`, manifeste `build/workspace/checksums-local.yml`,
+  comparaison **local ↔ servi** des `.sha256` par fichier).
+* **US-4 ✅** `verifyPublishedSignature` (`SignatureProbe` + `GpgSignatureVerifier`)
+  : le `.pom.asc` **servi** vérifie contre le POM servi avec la clé **épinglée**
+  (`-Pworkspace.signingKey`, 40 hex obligatoire).
+
+== Défaut réel découvert (GBL-027)
+
+`workspaceTrainPlan` (0.0.50) écrivait `ref` = **HEAD du working tree**
+(`GitHead`), pas le commit du tag. Mesure sur le lock `0.0.251` :
+**27/28 refs ≠ commits des tags** ; `verifyTagCommitIdentity` était donc
+structurellement rouge (un dépôt continue de vivre après sa release). Second
+défaut : un snapshot **plat** de tags est ambigu (a) parce qu'un train couvre
+**18 dépôts** et (b) parce que `v0.0.2` existe dans plusieurs boroughs.
+
+Correctif (0.0.51) :
+
+* `WorkspaceTrain.plan(..., refsByRepo)` — le commit du **tag** gagne ;
+  repli HEAD + warning pour une version pas encore poussée.
+* `TagCommitIdentity.parseRemoteTagsByRepo` — snapshot **par dépôt**
+  (`# repo: <url>` + `ls-remote` brut) ; `verify(lock, repoByAlias, refsByRepo)`.
+* Producteur du snapshot : `workspace-bom/ci/train-tags-remote.sh`
+  (18 repos, 0 manquant).
+* `PropagationProbe.parseCoordinates` : `alias` = nom d'artefact (plus la version).
+
+== Preuves
+
+* `test -Ptest.scope=build.workspace` (13 → 18) et `-Ptest.scope=build.release`
+  (8) VERTS ; `validatePlugins` + `assemble` VERTS.
+* **US-3 réel** : `recordLocalChecksums` sur `~/.m2` (3 fichiers de `0.0.51`) puis
+  `verifyPublishedChecksum` → `CHECKSUM OK` (source mode, `workspace-bom`).
+* **US-4 réel** : `verifyPublishedSignature` sur `0.0.51` avec la clé
+  `9D217B1D23B74C16F2A9F0FFCBE2926CD46D8E8B` → `SIGNATURE OK` ; **RED prouvé**
+  avec une clé épinglée falsifiée (`signed by …, pinned key is 0000…`).
+* Train MEMPHIS `0.0.252` : `verifyTagCommitIdentity` **18 repos OK**,
+  `verifyTrainLockMatchesTags` **28/28**, `awaitPropagation` **28 × 9 = 252**
+  fichiers 200 (voir MEMPHIS S-441).
+
+== Règles tenues
+
+* Un tag = un commit = deux canaux ; aucune republication ; aucun `-q` sur un
+  publish (le pipe vers `head` a tué le premier upload → **leçon** : rediriger
+  vers un fichier, jamais filtrer un flux de publication).
+* Local = Build ; tests **scopés** pour la build logic ; preuve = CI.
+
+== Reste (GBL-028)
+
+* US-5 SBOM/provenance (CycloneDX + `sources.lock.yml`), US-6 smoke de release
+  sur la version servie, US-7 yank/rollback + garde de non-republication.
+* `verifyPublishedSignature` et `verifyPublishedChecksum` sont à câbler dans le
+  train MEMPHIS à la prochaine release (0.0.52).

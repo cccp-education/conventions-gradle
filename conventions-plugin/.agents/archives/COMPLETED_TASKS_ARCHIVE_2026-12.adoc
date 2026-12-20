@@ -318,3 +318,10 @@ consommateurs** ; l'opt-in évite de casser `codebase`/`jhipster` avant migratio
 L'archivage évite qu'elle réapparaisse comme « à faire » ; la publication partira
 au prochain train (décision pilote). Rapport
 `.agents/sessions/088-gbl-034-us1-verify-no-jdbc.adoc`.
+
+== Session 091 — 2026-12-20 — release 0.0.50 + corrective 0.0.51 (GBL-027/GBL-028)
+
+* `0.0.50` : `build.jdbc`, `verifyTagCommitIdentity`, `awaitPropagation` 9 fichiers (S-088/089/090).
+* `0.0.51` : `ref` = commit du tag + snapshot de tags **par dépôt** (le lock `0.0.251` avait 27/28 refs faux).
+* GBL-028 US-3 `recordLocalChecksums` / `verifyPublishedChecksum` ; US-4 `verifyPublishedSignature` (clé épinglée).
+* Rapports `.agents/sessions/091-release-0.0.50-0.0.51-train-integrity.adoc`.

@@ -1,52 +1,60 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 091
+:session: 092
 :date: 2026-12-20
-:etat: ✅ S-090 — **GBL-026 US-2 / GBL-028** : `awaitPropagation` sonde POM + module + JAR + `.sha256`/`.asc` par fichier (HEAD, agrégat strict), 13 tests `build.workspace`, CI `50650164874` verte (scope `build-logic`). Surface de comportement ⇒ release conventions `0.0.50` à planifier.
+:etat: ✅ S-091 — **release `0.0.50`** (build.jdbc, verifyTagCommitIdentity, awaitPropagation 9 fichiers) + **corrective `0.0.51`** (lock `ref` = commit du tag, snapshot **par dépôt**, GBL-028 US-3 checksum local↔servi) ; **US-4** signature épinglée livrée (non publiée). CI `50652099381` / `50654675451` vertes.
 
-== Mission S-091
+== Mission S-092
 
-. **Release `conventions 0.0.50`** (décision pilote) : embarque
-   `build.jdbc` (S-088), `verifyTagCommitIdentity` (S-089) et
-   `awaitPropagation` complet (S-090) ; catalogue/BOM MEMPHIS au même train.
-. **MEMPHIS** : re-pin `0.0.50`, brancher `verifyTagCommitIdentity` dans le
-   train, exécuter `awaitPropagation` sur les 9 fichiers par artefact.
-. **GBL-026 US-3** : checksum local↔servi (ou servi↔checksum) — design à
-   préciser (map des artefacts locaux du publisher).
-. **GBL-026 US-4→7** : signature, SBOM/provenance, smoke de release, yank.
+. **Release `0.0.52`** : embarque `verifyPublishedSignature` (US-4) ; publier
+   Central + Portal, tag, propagation.
+. **MEMPHIS** : re-pin `0.0.52`, câbler `verifyPublishedChecksum` +
+   `verifyPublishedSignature` dans le train (avec `-Pworkspace.signingKey`).
+. **GBL-028 US-5** : SBOM CycloneDX + référence `sources.lock.yml` (génération
+   et vérification, chemin `check` = pur, réseau = train).
+. **GBL-028 US-6** : smoke de release sur la **version servie** (pilote
+   document/capsule/codex).
+. **GBL-028 US-7** : runbook yank/rollback + garde de non-republication (D8).
 
-== Fait en S-090 (GBL-026 US-2)
+== Fait en S-091
 
-* `PropagationProbe.REQUIRED_SUFFIXES` : `.pom`, `.module`, `.jar`,
-  `.pom.sha256`, `.pom.asc`, `.module.sha256`, `.module.asc`, `.jar.sha256`,
-  `.jar.asc` (checksums/signatures **par fichier**).
-* `fileUrl`/`files` (layout Maven) + `aggregate` (200 seulement si tous 200).
-* `AwaitPropagationTask` : HEAD (fallback GET 405/403), agrégat par artefact,
-  rapport JSON inchangé (`status` agrégé), message d’échec listant les fichiers
-  manquants.
-* 13 tests `build.workspace` (dont 9 suffixes, URL `.jar.sha256`, partiel → 404,
-  liste vide → 0) ; `validatePlugins`/`assemble` VERTS ; CI `50650164874`.
+* `0.0.50` (commit `91936dc`, tag `v0.0.50`) : Central `b7d43d0e…` + Portal,
+  9/9 fichiers 200.
+* `0.0.51` (commit `d822f7e`, tag `v0.0.51`) : Central `9fc5c535…` + Portal,
+  9/9 fichiers 200.
+* Correctif : `WorkspaceTrain.plan(..., refsByRepo)` (le commit du tag gagne,
+  repli HEAD + warning) ; `TagCommitIdentity.parseRemoteTagsByRepo` +
+  `verify(lock, repoByAlias, refsByRepo)` ; `sourcesConventions.trainTagsRemote`
+  alimente le plan ; producteur `workspace-bom/ci/train-tags-remote.sh`.
+* US-3 : `build.release.LocalChecksums`, `recordLocalChecksums`,
+  `verifyPublishedChecksum` (manifeste `build/workspace/checksums-local.yml`,
+  `-Pworkspace.checksum.repo`, `-Pworkspace.checksum.coordinates`).
+* US-4 : `SignatureProbe` + `GpgSignatureVerifier` + `verifyPublishedSignature`
+  (`-Pworkspace.signingKey` obligatoire, `-Pworkspace.gpg`, timeout).
+* Preuves réelles (source mode depuis `workspace-bom`) : `CHECKSUM OK` sur
+  `0.0.51` ; `SIGNATURE OK` avec la clé `9D217B1D…D46D8E8B` ; RED avec clé
+  falsifiée.
 
 == Règles actives
 
-* CI **manuelle** (`gh workflow run test.yml --repo …`) ; scope
-  `all|unit|build-logic`.
-* Local = Build ; tests **scoped** pour la build logic ; preuve finale = CI.
-* Aucun bump sans surface : `verifyTagCommitIdentity` + `awaitPropagation`
-  complet ⇒ `0.0.50`.
-* Une release par US/vague ; budget `conventions` ≤ 1/semaine hors train.
+* Un train publie ; un tag = un commit = deux canaux ; jamais republier.
+* CI **manuelle** (`gh workflow run test.yml --repo …`), scope `all|unit|build-logic`.
+* **Jamais de pipe** d'un `publish` vers `head`/`grep` (SIGPIPE tue l'upload) :
+  rediriger vers un fichier puis lire.
+* Local = Build ; tests **scopés** (`-Ptest.scope=build.*`) ; preuve finale = CI.
 
 == Pièges acquis
 
-. Central sert des checksums **par fichier** (`a-1.0.jar.sha256`) ; une URL
-  `a-1.0.sha256` n’existe pas.
-. `HEAD` est supporté par `repo1` ; garder un fallback GET pour les miroirs qui
-  le refusent (405/403).
-. Un agrégat « premier non-200 » suffit au diagnostic ; le détail des suffixes
-  doit être dans le message, pas seulement l’alias.
-. Ne jamais câbler une garde réseau dans `check` ; elle vit dans le train.
+. `git ls-remote --tags` d'un train est **ambigu** : 18 dépôts, namespaces qui
+  collisionnent (`v0.0.2` ×4) → snapshot par dépôt obligatoire.
+. Un lock dont le `ref` est HEAD devient rouge dès le premier commit de doc
+  après la release.
+. `HEAD`/GET : repo1 accepte HEAD ; garder le fallback.
+. `gpg --status-fd 1` : la dernière ligne décisive gagne ; BAD > REVOKED >
+  EXPIRED > MISSING > VALID.
+. `-Pbuild.conventions=source` est interdit en CI et en train, autorisé pour la
+  preuve locale.
 
 == Références
 
-* `.agents/sessions/089-gbl-026-us1-tag-commit-identity.adoc`
-* `.agents/sessions/090-gbl-026-us2-propagation-complete.adoc`
+* `.agents/sessions/091-release-0.0.50-0.0.51-train-integrity.adoc`
 * `CADRAGE_EPIC_GBL_026_RELEASE_INTEGRITY.adoc` (racine)
