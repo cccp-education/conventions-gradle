@@ -1,0 +1,68 @@
+= Session 092 — releases 0.0.52 / 0.0.53 : signature servie + SBOM + câblage train
+
+:date: 2026-12-20
+:epic: GBL-028 (intégrité du contenu publié / confiance / provenance)
+:statut: ✅ US-4 et US-5 publiées et prouvées sur le train ; correctif CC en attente de release
+
+== Mission
+
+Après le train `0.0.252`, publier `verifyPublishedSignature` (US-4), livrer
+l'US-5 (SBOM CycloneDX + provenance `sources.lock.yml`) et câbler les gardes
+dans le train.
+
+== Livré et publié
+
+* **`0.0.52`** (commit `af015e5`, tag `v0.0.52`) : Central bundle
+  `14e00dc9-9818-4c8b-a33e-312f695be94f` + Portal ; propagation 9/9.
+  Contenu : **US-4** `verifyPublishedSignature` (`SignatureProbe` +
+  `GpgSignatureVerifier`, clé épinglée obligatoire) et **US-5**
+  `recordReleaseSbom` / `verifyReleaseSbom` (`build.release.Sbom`, CycloneDX
+  1.5 déterministe, composants = dépendances directes versionnées du POM servi,
+  provenance = SHA-256 de `sources.lock.yml`).
+* **`0.0.53`** (commit `f2eef5d`, tag `v0.0.53`) : Central bundle
+  `3ca6c6cd-7e78-4a3a-8a57-048b4928e39a` + Portal ; propagation 9/9.
+  Contenu : correctif de **câblage** — les rapports des tâches `record*` sont
+  `@Internal` (plus de conflit « implicit dependency » quand
+  `recordLocalChecksums` et `verifyPublishedChecksum` sont dans le même graphe)
+  et les répertoires de staging sont `@Internal` (un dossier absent ne casse
+  plus la validation).
+
+== Preuves sur le train (MEMPHIS S-442)
+
+* `verifyPublishedSignature` : **28/28** POM servis valides sous la clé épinglée
+  `9D217B1D23B74C16F2A9F0FFCBE2926CD46D8E8B`.
+* `recordReleaseSbom` + `verifyReleaseSbom` : **28 SBOM** dont les composants
+  égalent les POM servis, provenance `a316f0db…` (`sources.lock.yml`).
+* `recordLocalChecksums` + `verifyPublishedChecksum` : **7 fichiers / 3
+  artefacts** (workspace-bom, workspace-catalog 0.0.254, conventions 0.0.53)
+  égaux au build local.
+
+== Défaut découvert (corrigé, non publié)
+
+`recordLocalChecksums` échouait en **configuration cache** :
+`project.file(...)` capturé dans un provider (`DefaultProject` non
+sérialisable). Correctif (commit `9ce8fd8`, en attente de release) : résolution
+**eager** du staging repo au configuration time. Preuve en mode source
+(`-Pbuild.conventions=source`) : `record` + `verify` dans **le même graphe**,
+
+`LOCAL CHECKSUMS OK` puis `CHECKSUM OK`, configuration cache actif.
+
+== Leçons
+
+* Un `publish` ne se filtre **jamais** (`head`/`grep` → SIGPIPE tue l'upload) :
+  rediriger vers un fichier.
+* Les rapports d'outillage (manifeste, SBOM, propagation) sont `@Internal`, pas
+  des `@OutputFile` : sinon Gradle exige une dépendance de tâche que l'opérateur
+  ne veut pas (les verifiers doivent rester exécutables seuls).
+* Un `DirectoryProperty` de staging ne doit pas être un `@InputDirectory` : le
+  dossier peut ne pas exister (le producteur le crée).
+* `--no-configuration-cache` est refusé quand Isolated Projects est actif : la
+  parade est `-Dorg.gradle.unsafe.isolated-projects=false` (échappatoire locale,
+  jamais en CI).
+
+== Reste
+
+* Publier le correctif CC (prochaine release, avec US-6) — embarqué dans le
+  prochain train.
+* **US-6** smoke de release sur la version servie (design : preuve d'usage par
+  résolution depuis Central + exécution du smoke du borough).

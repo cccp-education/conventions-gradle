@@ -325,3 +325,10 @@ au prochain train (décision pilote). Rapport
 * `0.0.51` : `ref` = commit du tag + snapshot de tags **par dépôt** (le lock `0.0.251` avait 27/28 refs faux).
 * GBL-028 US-3 `recordLocalChecksums` / `verifyPublishedChecksum` ; US-4 `verifyPublishedSignature` (clé épinglée).
 * Rapports `.agents/sessions/091-release-0.0.50-0.0.51-train-integrity.adoc`.
+
+== Session 092 — 2026-12-20 — releases 0.0.52 / 0.0.53 (US-4 signature, US-5 SBOM)
+
+* `0.0.52` : `verifyPublishedSignature` (clé épinglée) + `recordReleaseSbom`/`verifyReleaseSbom` (CycloneDX 1.5, provenance).
+* `0.0.53` : rapports `record*` `@Internal`, staging `@Internal` (câblage train).
+* Correctif configuration cache (staging eager) livré, non publié.
+* Rapport `.agents/sessions/092-release-0.0.52-0.0.53-sbom.adoc`.

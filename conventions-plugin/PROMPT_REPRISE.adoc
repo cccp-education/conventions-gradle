@@ -1,60 +1,50 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 092
+:session: 093
 :date: 2026-12-20
-:etat: ✅ S-091 — **release `0.0.50`** (build.jdbc, verifyTagCommitIdentity, awaitPropagation 9 fichiers) + **corrective `0.0.51`** (lock `ref` = commit du tag, snapshot **par dépôt**, GBL-028 US-3 checksum local↔servi) ; **US-4** signature épinglée livrée (non publiée). CI `50652099381` / `50654675451` vertes.
+:etat: ✅ S-092 — **`0.0.52`** (signature servie US-4 + SBOM US-5) et **`0.0.53`** (câblage record/verify, staging `@Internal`) publiées Central + Portal ; correctif configuration cache (staging eager) livré, **non publié** ; gardes prouvées sur le train MEMPHIS `0.0.254` (28 signatures, 28 SBOM, 7 checksums).
 
-== Mission S-092
+== Mission S-093
 
-. **Release `0.0.52`** : embarque `verifyPublishedSignature` (US-4) ; publier
-   Central + Portal, tag, propagation.
-. **MEMPHIS** : re-pin `0.0.52`, câbler `verifyPublishedChecksum` +
-   `verifyPublishedSignature` dans le train (avec `-Pworkspace.signingKey`).
-. **GBL-028 US-5** : SBOM CycloneDX + référence `sources.lock.yml` (génération
-   et vérification, chemin `check` = pur, réseau = train).
-. **GBL-028 US-6** : smoke de release sur la **version servie** (pilote
-   document/capsule/codex).
-. **GBL-028 US-7** : runbook yank/rollback + garde de non-republication (D8).
+. **Release `0.0.54`** : embarque le correctif CC (`recordLocalChecksums` eager
+   staging) + **GBL-028 US-6** (smoke de release sur la version servie).
+. **MEMPHIS** : re-pin + train ; les six gardes tournent en une invocation
+   (`verifyTrainLockMatchesTags`, `verifyTagCommitIdentity`, `awaitPropagation`,
+   `verifyPublishedChecksum`, `verifyPublishedSignature`, `verifyReleaseSbom`).
+. **GBL-028 US-6 (design)** : preuve d'usage par **résolution depuis Central**
+   (configuration détachée par coordonnée du lock, version résolue == lock) puis
+   smoke du borough pilote sur cette version ; jamais un smoke sur `HEAD`.
+. **GBL-017-3/6**, **GBL-021-4** : fermeture transitive, gouvernance, rollout CI.
 
-== Fait en S-091
+== Fait en S-092
 
-* `0.0.50` (commit `91936dc`, tag `v0.0.50`) : Central `b7d43d0e…` + Portal,
-  9/9 fichiers 200.
-* `0.0.51` (commit `d822f7e`, tag `v0.0.51`) : Central `9fc5c535…` + Portal,
-  9/9 fichiers 200.
-* Correctif : `WorkspaceTrain.plan(..., refsByRepo)` (le commit du tag gagne,
-  repli HEAD + warning) ; `TagCommitIdentity.parseRemoteTagsByRepo` +
-  `verify(lock, repoByAlias, refsByRepo)` ; `sourcesConventions.trainTagsRemote`
-  alimente le plan ; producteur `workspace-bom/ci/train-tags-remote.sh`.
-* US-3 : `build.release.LocalChecksums`, `recordLocalChecksums`,
-  `verifyPublishedChecksum` (manifeste `build/workspace/checksums-local.yml`,
-  `-Pworkspace.checksum.repo`, `-Pworkspace.checksum.coordinates`).
-* US-4 : `SignatureProbe` + `GpgSignatureVerifier` + `verifyPublishedSignature`
-  (`-Pworkspace.signingKey` obligatoire, `-Pworkspace.gpg`, timeout).
-* Preuves réelles (source mode depuis `workspace-bom`) : `CHECKSUM OK` sur
-  `0.0.51` ; `SIGNATURE OK` avec la clé `9D217B1D…D46D8E8B` ; RED avec clé
-  falsifiée.
+* `0.0.52` (commit `af015e5`, tag `v0.0.52`) : bundle `14e00dc9…` + Portal.
+  US-4 `verifyPublishedSignature` (clé épinglée) ; US-5 `recordReleaseSbom` /
+  `verifyReleaseSbom` (CycloneDX 1.5, provenance `sources.lock.yml`).
+* `0.0.53` (commit `f2eef5d`, tag `v0.0.53`) : bundle `3ca6c6cd…` + Portal.
+  Rapports `record*` en `@Internal` (plus de conflit de dépendance implicite),
+  staging `@Internal` (dossier absent toléré).
+* Correctif CC `9ce8fd8` (staging résolu au configuration time ; un provider qui
+  capture `project` casse la configuration cache).
+* Preuves train (`0.0.254`) : signature **28/28**, SBOM **28/28**, checksum
+  **7 fichiers / 3 artefacts**, propagation **252 fichiers**.
 
 == Règles actives
 
 * Un train publie ; un tag = un commit = deux canaux ; jamais republier.
 * CI **manuelle** (`gh workflow run test.yml --repo …`), scope `all|unit|build-logic`.
-* **Jamais de pipe** d'un `publish` vers `head`/`grep` (SIGPIPE tue l'upload) :
-  rediriger vers un fichier puis lire.
+* **Jamais de pipe** d'un `publish` vers `head`/`grep` (SIGPIPE).
 * Local = Build ; tests **scopés** (`-Ptest.scope=build.*`) ; preuve finale = CI.
 
 == Pièges acquis
 
-. `git ls-remote --tags` d'un train est **ambigu** : 18 dépôts, namespaces qui
-  collisionnent (`v0.0.2` ×4) → snapshot par dépôt obligatoire.
-. Un lock dont le `ref` est HEAD devient rouge dès le premier commit de doc
-  après la release.
-. `HEAD`/GET : repo1 accepte HEAD ; garder le fallback.
-. `gpg --status-fd 1` : la dernière ligne décisive gagne ; BAD > REVOKED >
-  EXPIRED > MISSING > VALID.
-. `-Pbuild.conventions=source` est interdit en CI et en train, autorisé pour la
-  preuve locale.
+. Un rapport d'outillage n'est pas un `@OutputFile` : `@Internal` + `upToDateWhen(false)`.
+. `DirectoryProperty` de staging : `@Internal` (le dossier peut ne pas exister).
+. Configuration cache : aucune lambda de provider ne doit capturer `project`.
+. `--no-configuration-cache` est refusé avec Isolated Projects →
+   `-Dorg.gradle.unsafe.isolated-projects=false` (jamais en CI).
+. Un SBOM doit être **déterministe** (pas d'horodatage) pour être vérifiable.
 
 == Références
 
+* `.agents/sessions/092-release-0.0.52-0.0.53-sbom.adoc`
 * `.agents/sessions/091-release-0.0.50-0.0.51-train-integrity.adoc`
-* `CADRAGE_EPIC_GBL_026_RELEASE_INTEGRITY.adoc` (racine)
