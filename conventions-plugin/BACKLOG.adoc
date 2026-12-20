@@ -1139,13 +1139,31 @@ pour ne pas rendre les ~35 consommateurs rouges avant US-3/US-5.
 | US | Livrable | Pts | Statut
 | 34-0 | Cadrage R2DBC-only (inventaire, 9 décisions) | 1 | ✅ S-086 (racine)
 | 34-1 | Garde `verifyNoJdbc` (conventions), opt-in, **non câblée par défaut** | 2 | ✅ S-088
-| 34-2 | Store code-index R2DBC (`codebase.store.CodeIndexStore`) | 3 | 🟡 à planifier
-| 34-3 | Migration des appelants (`PgVectorConfig`, tâches, mains) | 3 | 🟡 à planifier
-| 34-4 | Tests Cucumber + `TaskRepository` en R2DBC | 2 | 🟡 à planifier
-| 34-5 | Suppression du legacy + dépendance JDBC du POM codebase | 1 | 🟡 à planifier
-| 34-6 | BOM/catalogue sans `postgresql-jdbc` + arbitrage jhipster | 2 | 🟡 à planifier
-| 34-7 | ADR + garde verte en CI + documentation | 1 | 🟡 à planifier
+| 34-2 | Store code-index R2DBC (`codebase.store.CodeIndexStore`) | 3 | ✅ S-295 (codebase)
+| 34-3 | Migration des appelants (`PgVectorConfig`, tâches, mains) | 3 | ✅ S-295 (codebase)
+| 34-4 | Tests Cucumber + `TaskRepository` en R2DBC | 2 | ✅ S-296 (codebase)
+| 34-5 | Suppression du legacy + dépendance JDBC du POM codebase | 1 | ✅ S-297 (codebase)
+| 34-6 | BOM/catalogue sans `postgresql-jdbc` + arbitrage jhipster | 2 | ✅ S-440 (MEMPHIS) + jhipster
+| 34-7 | ADR + garde verte en CI + documentation | 1 | 🟡 ADR ✅ (`ADR_GBL_034_POSTGRESQL_R2DBC.adoc`) ; activation après release conventions `0.0.50` + re-pin
 |===
+
+== ✅ GBL-026 US-1 — identité tag ↔ commit (GBL-027)
+
+*Contexte* : cadrage `CADRAGE_EPIC_GBL_026_RELEASE_INTEGRITY.adoc` (2026-12-19).
+`verifyTrainLockMatchesTags` compare le **nom** du tag ; US-1 prouve que le tag
+pointe le commit `ref` (`vX^{}`) du `release.lock.yml`.
+
+* Livré : `build.workspace.TagCommitIdentity` (parse `git ls-remote --tags`,
+  `^{}` dereferencé prioritaire, `parseLock`, `verify` avec findings triés) ;
+  `VerifyTagCommitIdentityTask` (`@DisableCachingByDefault`, groupe
+  `verification`, inputs lock + snapshot remote) ; enregistrement
+  `verifyTagCommitIdentity` ; extension `trainTagsRemote` ; 9 unit
+  `TagCommitIdentityTest`.
+* Preuve : `build.workspace.TagCommitIdentityTest` 9/9 ; `validatePlugins` +
+  `assemble` VERT ; **CI `50646487514`** (scope `build-logic`).
+* Surface : nouvelle tâche ⇒ release conventions `0.0.50` (avec `build.jdbc`) +
+  re-pin MEMPHIS ; brancher la tâche dans le train après re-pin.
+* Rapport `.agents/sessions/089-gbl-026-us1-tag-commit-identity.adoc`.
 
 === US-1 — livré (S-088)
 

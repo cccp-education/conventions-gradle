@@ -1,5 +1,15 @@
 = Archive des tâches complétées — Décembre 2026
 
+== Session 089 — 2026-12-20 — GBL-026 US-1 `verifyTagCommitIdentity`
+
+=== Fait
+* `TagCommitIdentity` (parse `git ls-remote --tags` + lock, `^{}` dereferencé).
+* `VerifyTagCommitIdentityTask` + tâche `verifyTagCommitIdentity` + `trainTagsRemote`.
+* 9 unit ; CI `50646487514` (scope `build-logic`).
+
+=== Prochaine session
+* Release conventions `0.0.50` (`build.jdbc` + `verifyTagCommitIdentity`) + re-pin MEMPHIS.
+
 == Session 055 — 2026-12-01 — défaut canal `central` + release 0.0.21
 
 === Fait

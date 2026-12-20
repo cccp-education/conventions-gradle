@@ -1,57 +1,55 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 088
-:date: 2026-12-19
-:etat: ✅ S-088 — GBL-034 US-1 : garde `verifyNoJdbc` livrée, **opt-in** ; aucun bump (`0.0.49` reste publiée), aucune publication.
+:session: 090
+:date: 2026-12-20
+:etat: ✅ S-089 — **GBL-026 US-1 / GBL-027** : `TagCommitIdentity` + tâche `verifyTagCommitIdentity` (tag `vX^{}` == `ref` du lock), 9 unit, CI `50646487514` verte (scope `build-logic`). Surface modifiée ⇒ release conventions `0.0.50` à planifier.
 
-== Fait en S-088 (GBL-034 US-1)
+== Mission S-090
 
-* Nouvelle convention `education.cccp.build.jdbc`
-  (`build.jdbc.JdbcConventionsPlugin`), découpage par domaine comme
-  `build.sources`/`build.cucumber`.
-* Domaine pur `JdbcBoundaryAudit` : tokens `import java.sql`, `javax.sql`,
-  `DriverManager`, `jdbc:postgresql`, `org.postgresql.` ; commentaires masqués
-  (ligne et bloc, numéros préservés), littéraux String scannés, exclusions glob
-  (`**`, `*`, `?`), findings triés/dédupliqués (`chemin:ligne: token`).
-* Tâche `verifyNoJdbc` (`@DisableCachingByDefault`, groupe `verification`),
-  **SKIPPED** sans opt-in ; câblée à `check` **seulement** si opt-in.
-* DSL `jdbcConventions { enabled; sourceDirectories; includes; exclusions }` ;
-  `-PverifyNoJdbc.enabled=true` override.
-* 13 unit `JdbcBoundaryAuditTest` + 7 TestKit
-  `JdbcConventionsFunctionalTest` ; RED prouvé (token saboté → 4 échecs).
-* `validatePlugins` + `assemble` VERTS. `ktlintCheck` non applicable ici (le
-  producteur n'applique pas sa propre convention `lint`).
+. **Release `conventions 0.0.50`** (décision pilote requise) : embarque
+   `education.cccp.build.jdbc` (S-088, opt-in) et `verifyTagCommitIdentity`
+   (S-089) ; catalogue/BOM MEMPHIS au même train.
+. **MEMPHIS** : re-pin `conventions 0.0.50`, brancher `verifyTagCommitIdentity`
+   dans le train (lock + `git ls-remote --tags` snapshot), puis activer
+   `jdbcConventions { enabled = true }` (US-7).
+. **GBL-026** : US-2/3 (propagation complète + checksums), US-4 (signature),
+   US-5 (SBOM/provenance), US-6 (smoke sur version servie), US-7 (yank).
+. **CNV-20** : poursuivre l’adoption pilote (US-4/5/6) si priorisé.
 
-== Pourquoi opt-in
+== Fait en S-089 (GBL-026 US-1)
 
-`codebase` (`codebase.rag.VectorStore`) et `jhipster` utilisent encore JDBC.
-Un câblage `check` par défaut aurait rendu les ~35 consommateurs rouges avant
-US-3/US-5. La garde est prête et testée ; l'opt-in est activé après migration.
-
-== Mission (S-089)
-
-. **Rollout US-3/US-5** (hors conventions) : migrer `codebase`/`jhipster`,
-   puis activer `jdbcConventions { enabled = true }` chez les consommateurs
-   (catalogue + conventions à publier au prochain train).
-. **Train** : `0.0.49 → 0.0.50` (conventions + catalogue) intègre la convention
-   `jdbc` et l'ensemble CNV-20 (`verifyPublishedPin`/`verifyPublishedPom`/
-   `verifyShardCoverage`). Publication uniquement sur décision pilote.
-. **Adoption pilote** des gardes CNV-20 (codex/bakery) + rollout consommateurs.
-. Ensuite `CNV-20.6` (settings plugin) / `CNV-20.7` (verrou).
+* Domaine pur `build.workspace.TagCommitIdentity` :
+  * `parseRemoteTags` : `git ls-remote --tags` → `tag → commit` ; `vX^{}`
+    (dereferencé) gagne sur l’objet tag, ligne unique pour un tag léger, refs
+    non-tag ignorées ;
+  * `parseLock` : `release.lock.yml` → alias/tag/ref (`to-resolve` si absent) ;
+  * `verify` : tag non poussé, `to-resolve`, commit ≠ ref (casse ignorée),
+    findings triés.
+* `VerifyTagCommitIdentityTask` (`@DisableCachingByDefault`, groupe
+  `verification`, `outputs.upToDateWhen { false }`) + enregistrement
+  **inconditionnel** `verifyTagCommitIdentity` + extension
+  `sourcesConventions.trainTagsRemote` (`build/workspace/tags-remote.txt`).
+* 9 unit `TagCommitIdentityTest` ; `compileKotlin`/`compileTestKotlin`,
+  `validatePlugins`, `assemble` VERTS ; CI `50646487514`.
 
 == Règles actives
 
-* CI **manuelle** (`gh workflow run test.yml --repo …`) ; scope `all|unit|build-logic`.
-* Une release par US/vague ; budget (`conventions` ≤ 1/semaine hors train).
-* Local = Build ; tests **scoped** (`-Ptest.scope=…` ou `--tests 'build.<pkg>.*'`) ;
-  la preuve finale reste la CI.
-* Aucun bump sans changement de surface (`verifyVersionPinned`).
+* CI **manuelle** (`gh workflow run test.yml --repo …`) ; scope
+  `all|unit|build-logic` (`build-logic` = `build.workspace.*`).
+* Local = Build ; tests **scoped** pour la build logic ; preuve finale = CI.
+* Aucun bump sans surface : `verifyTagCommitIdentity` = surface ⇒ `0.0.50`.
+* Une release par US/vague ; budget `conventions` ≤ 1/semaine hors train.
 
 == Pièges acquis
 
-. Fermeture directionnelle des affectés ; sonde à attributs complets.
-. Une garde lit des fichiers **générés** : dépendre de leur producteur, jamais
-   coder un nom de publication.
-. Une garde doit être **opt-in** tant que des consommateurs ne sont pas migrés
-   (GBL-034) ; ne pas confondre « livre la garde » et « casse le workspace ».
-. `KDoc` : ne jamais écrire un glob contenant `*/` (ferme le commentaire) —
-   décrire en prose.
+. `git ls-remote --tags` : la ligne `vX^{}` est le **commit** ; la ligne sans
+  `^{}` est l’objet tag (annoté) — ne pas comparer le mauvais SHA.
+. Un tag déplacé conserve son **nom** : `verifyTrainLockMatchesTags` seul ne le
+  voit pas ; c’est le rôle de `verifyTagCommitIdentity`.
+. Ne jamais câbler une garde réseau/git dans `check` ; elle vit dans le train.
+. `KDoc` : ne jamais écrire un glob contenant `*/`.
+
+== Références
+
+* `.agents/sessions/088-gbl-034-us1-verify-no-jdbc.adoc`
+* `.agents/sessions/089-gbl-026-us1-tag-commit-identity.adoc`
+* `CADRAGE_EPIC_GBL_026_RELEASE_INTEGRITY.adoc` (racine)

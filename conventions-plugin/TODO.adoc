@@ -244,8 +244,23 @@
   **seulement** si opt-in (`-PverifyNoJdbc.enabled` override).
 - [x] **Tests** : 13 unit + 7 TestKit ; RED prouvé (token saboté → 4 échecs) ;
   `validatePlugins` + `assemble` VERTS.
-- [ ] **Rollout US-3/US-5** : migration `codebase`/`jhipster` puis activer
-  `enabled = true` chez les consommateurs ; la garde devient alors bloquante en
-  CI sans changement de code de la convention.
-- [ ] **US-2→US-7** GBL-034 (store R2DBC, appelants, tests, BOM sans
-  `postgresql-jdbc`, ADR).
+- [x] **Rollout US-3/US-5** : `codebase` migré (S-295→297) et `jhipster`
+  nettoyé (S-440) ; reste l’activation `enabled = true` après release
+  conventions `0.0.50`.
+- [x] **US-2→US-6** GBL-034 (store R2DBC, appelants, tests, BOM sans
+  `postgresql-jdbc`) ; **US-7** : ADR ✅, activation après release.
+
+== S-089 — 2026-12-20 — GBL-026 US-1 `verifyTagCommitIdentity`
+
+- [x] **Domaine pur** `build.workspace.TagCommitIdentity` : parse
+  `git ls-remote --tags` (`^{}` dereferencé prioritaire), parse
+  `release.lock.yml`, `verify` (tag non poussé, `to-resolve`, commit ≠ ref).
+- [x] **Tâche** `verifyTagCommitIdentity` (groupe `verification`,
+  `@DisableCachingByDefault`, inputs lock + snapshot) + extension
+  `trainTagsRemote`.
+- [x] **Tests** : 9 unit `TagCommitIdentityTest` ; `validatePlugins` +
+  `assemble` VERTS ; CI `50646487514` (scope `build-logic`).
+- [ ] **Release `conventions 0.0.50`** (décision pilote) : `build.jdbc` +
+  `verifyTagCommitIdentity` ; re-pin MEMPHIS + branchement train.
+- [ ] **GBL-026 US-2→7** : propagation complète, checksums, signature,
+  SBOM/provenance, smoke de release, yank.

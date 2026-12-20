@@ -1,0 +1,49 @@
+= Session 089 — GBL-026 US-1 : identité tag ↔ commit du train
+
+:date: 2026-12-20
+:epic: GBL-026 (RELEASE INTEGRITY) / GBL-027 (identité)
+:statut: ✅ US-1 livrée (code + tests) ; consommation MEMPHIS après release conventions
+
+== Mission
+
+Le cadrage `CADRAGE_EPIC_GBL_026_RELEASE_INTEGRITY.adoc` (S-089) a relevé que
+`verifyTrainLockMatchesTags` compare le **nom** du tag au lock, sans vérifier que
+le tag pointe le commit `ref` (`vX^{}`). US-1 livre cette preuve d’identité.
+
+== Livré
+
+* `build.workspace.TagCommitIdentity` (objet pur) :
+  * `parseRemoteTags` : sortie `git ls-remote --tags` → `tag → commit` ; la ligne
+    dereferencée `vX^{}` gagne sur l’objet tag (annoté), la ligne unique est
+    conservée (léger) ; refs non-tag ignorées.
+  * `parseLock` : blocs `artifacts:` du `release.lock.yml` (alias, tag, ref) ;
+    ref absent → `to-resolve`.
+  * `verify` : findings triés — tag non poussé, `ref: to-resolve`, commit
+    dereferencé ≠ `ref` (comparaison insensible à la casse).
+* `build.workspace.VerifyTagCommitIdentityTask` (`@DisableCachingByDefault`,
+  groupe `verification`, `outputs.upToDateWhen { false }`) : lit le lock et le
+  snapshot `git ls-remote`, échoue avec un diagnostic actionnable.
+* Tâche `verifyTagCommitIdentity` enregistrée inconditionnellement par
+  `SourcesConventionsPlugin` ; extension `sourcesConventions.trainTagsRemote`
+  (défaut `build/workspace/tags-remote.txt`).
+* 9 unit `TagCommitIdentityTest` (annoté, léger, ordre des lignes, refs non-tag,
+  tag déplacé, tag absent, `to-resolve`, casse, multi-artefacts).
+
+== Preuves
+
+* `compileKotlin`/`compileTestKotlin` VERTS.
+* `./gradlew test --tests 'build.workspace.TagCommitIdentityTest'` : **9/9**.
+* `validatePlugins` + `assemble` VERTS.
+* **CI verte `50646487514`** (scope `build-logic`).
+
+== Surface et release
+
+Nouvelle tâche ⇒ **surface consommateur modifiée**. Aucun bump/publication en
+session (GBL-017 D10/D12) : la tâche sera consommée par MEMPHIS après la
+release conventions `0.0.50` (avec `build.jdbc`, US-7) et le train.
+
+== Reste (GBL-026)
+
+* US-2/3 (propagation complète + checksums), US-4 (signature), US-5
+  (SBOM/provenance), US-6 (smoke sur version servie), US-7 (yank/rollback).
+* MEMPHIS : brancher `verifyTagCommitIdentity` dans le train après re-pin.

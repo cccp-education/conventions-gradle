@@ -562,3 +562,10 @@ Gate local (Local = Build) : `test --tests 'build.jdbc.*'` 13/0,
 `functionalTest --tests 'build.jdbc.*'` 7/0, `validatePlugins`/`assemble` VERTS.
 RED prouvé (token saboté → 4 échecs). `ktlintCheck` non disponible dans le
 producteur (il n'applique pas sa propre convention `lint`).
+
+== Session 089 — GBL-026 US-1 `verifyTagCommitIdentity`
+
+* 9 unit `TagCommitIdentityTest` : tag annoté (`vX^{}`), tag léger, ordre des
+  lignes remote, refs non-tag ignorées, tag déplacé, tag absent, `to-resolve`,
+  comparaison insensible à la casse, lock multi-artefacts.
+* Aucun test de production modifié ; couverture des gardes de train étendue.

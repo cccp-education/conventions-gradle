@@ -1432,3 +1432,5 @@ applicable : le producteur n'applique pas sa propre convention `lint` (aucune
 tâche `ktlint*`). **Aucun bump, aucune publication, aucun train** (`0.0.49`
 reste publiée). Rollout US-3/US-5 : activer `enabled = true` après migration.
 Rapport `.agents/sessions/088-gbl-034-us1-verify-no-jdbc.adoc`.
+
+[2026-12-20] Session 089 — **GBL-026 US-1 / GBL-027** : `build.workspace.TagCommitIdentity` (parse `git ls-remote --tags` avec `vX^{}` dereferencé prioritaire, parse `release.lock.yml`, `verify` findings triés) + `VerifyTagCommitIdentityTask` (`@DisableCachingByDefault`, groupe `verification`, inputs lock + snapshot) + enregistrement `verifyTagCommitIdentity` + extension `trainTagsRemote` ; 9 unit `TagCommitIdentityTest` ; `compileKotlin`/`compileTestKotlin`/`validatePlugins`/`assemble` VERTS ; **CI verte `50646487514`** (scope `build-logic`). Surface modifiée ⇒ release conventions `0.0.50` + re-pin MEMPHIS. Rapport `.agents/sessions/089-gbl-026-us1-tag-commit-identity.adoc`.
