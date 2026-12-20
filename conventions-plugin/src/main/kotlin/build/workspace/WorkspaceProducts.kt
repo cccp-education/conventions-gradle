@@ -65,6 +65,12 @@ abstract class GenerateWorkspaceTrainPlanTask : DefaultTask() {
     @get:Input
     abstract val train: Property<String>
 
+    /** GBL-026 US-1 — `git ls-remote --tags` snapshot; its commits are the lock refs. */
+    @get:InputFile
+    @get:org.gradle.api.tasks.Optional
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val remoteTags: RegularFileProperty
+
     @get:OutputFile
     abstract val lockFile: RegularFileProperty
 
@@ -77,11 +83,17 @@ abstract class GenerateWorkspaceTrainPlanTask : DefaultTask() {
 
     @TaskAction
     fun plan() {
+        val refsByRepo =
+            remoteTags.orNull?.asFile
+                ?.takeIf { it.isFile }
+                ?.let { TagCommitIdentity.parseRemoteTagsByRepo(it.readText()) }
+                ?: emptyMap()
         val plan =
             WorkspaceTrain.plan(
                 SourceManifest.parse(manifest.get().asFile.readText()),
                 CatalogueProjection.versions(catalogue.get().asFile.readText()),
                 workspaceRoot.get().asFile,
+                refsByRepo,
             )
         if (plan.errors.isNotEmpty()) {
             throw GradleException(

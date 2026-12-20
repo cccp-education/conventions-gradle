@@ -83,6 +83,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             configureProducts(project, extension)
             configureVerify(project, extension)
             configureAwaitPropagation(project, extension)
+            configureChecksums(project, extension)
             configureVersions(project, extension)
             build.publishing.SurfaceTaskRegistrar.register(project)
         }
@@ -189,6 +190,9 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.catalogue.set(catalogueFile)
             task.workspaceRoot.set(root)
             task.train.set(project.providers.gradleProperty("workspace.train").orElse("local"))
+            // GBL-026 US-1 — a pushed tag wins over the working-tree HEAD, so the
+            // lock records the commit the tag points at (verifyTagCommitIdentity).
+            task.remoteTags.set(project.layout.projectDirectory.file(extension.trainTagsRemote))
             task.lockFile.set(project.layout.projectDirectory.file(extension.trainOutput))
             task.runbookFile.set(project.layout.projectDirectory.file(extension.trainRunbook))
         }
@@ -204,6 +208,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.group = VERIFICATION_GROUP
             task.description = "GBL-026 US-1 — every tagged commit equals the ref in release.lock.yml"
             task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.manifest.set(project.layout.projectDirectory.file(extension.manifest))
             task.remoteTags.set(project.layout.projectDirectory.file(extension.trainTagsRemote))
         }
 
@@ -274,6 +279,45 @@ open class SourcesConventionsPlugin : Plugin<Project> {
                 "workspaceGuards",
                 ":consumer-plugin:classes",
                 "-q",
+            )
+        }
+    }
+
+    /**
+     * GBL-028 US-3 — checksum proof: `recordLocalChecksums` writes the
+     * publisher's local map, `verifyPublishedChecksum` compares it to the served
+     * `.sha256`. Both live in the train, never in `check` (the second one is a
+     * network act).
+     */
+    private fun configureChecksums(project: Project, extension: SourcesConventionsExtension) {
+        project.tasks.register(RECORD_CHECKSUMS_TASK, build.release.RecordLocalChecksumsTask::class.java) { task ->
+            task.group = PUBLISHING_GROUP
+            task.description =
+                "GBL-028 — hashes the artefacts the publisher built (local ↔ served checksum proof)"
+            task.coordinates.set(
+                project.providers.gradleProperty("workspace.checksum.coordinates").orElse("").map { value ->
+                    value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                },
+            )
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            // A staging repo can be anywhere (Maven local, a release folder).
+            val stagingRepo =
+                project.providers
+                    .gradleProperty("workspace.checksum.repo")
+                    .map { path -> project.layout.dir(project.provider { project.file(path) }).get() }
+                    .orElse(project.layout.projectDirectory.dir(extension.localChecksumsRepo))
+            task.localRepo.set(stagingRepo)
+            task.manifest.set(project.layout.projectDirectory.file(extension.localChecksums))
+        }
+        project.tasks.register(VERIFY_CHECKSUM_TASK, build.release.VerifyPublishedChecksumTask::class.java) { task ->
+            task.group = VERIFICATION_GROUP
+            task.description =
+                "GBL-028 — the served .sha256 equals the SHA-256 of the artefact we built"
+            task.manifest.set(project.layout.projectDirectory.file(extension.localChecksums))
+            task.baseUrl.set(
+                project.providers
+                    .gradleProperty("workspace.propagation.baseUrl")
+                    .orElse(extension.propagationBaseUrl),
             )
         }
     }
@@ -375,6 +419,8 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val VERIFY_TASK = "workspaceVerify"
         const val LOOP_REPORT_TASK = "workspaceLoopReport"
         const val AWAIT_TASK = "awaitPropagation"
+        const val RECORD_CHECKSUMS_TASK = "recordLocalChecksums"
+        const val VERIFY_CHECKSUM_TASK = "verifyPublishedChecksum"
         const val NEXT_VERSION_TASK = "workspaceNextVersion"
         const val PROPOSE_TASK = "workspaceProposeTrain"
         const val BUMP_TASK = "workspaceBump"

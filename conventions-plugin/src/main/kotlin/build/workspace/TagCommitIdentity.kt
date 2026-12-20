@@ -47,6 +47,29 @@ object TagCommitIdentity {
     }
 
     /**
+     * GBL-027 corrective — a train spans **several repositories** and their tag
+     * namespaces collide (`v0.0.2` exists in api-key-pool, planner, readme…).
+     * The snapshot is therefore keyed by repo: each block starts with a
+     * `# repo: <url>` header and holds the raw `git ls-remote --tags` lines of
+     * that repository. Lines before any header go to the `""` bucket, so a
+     * single-repo snapshot still parses.
+     */
+    fun parseRemoteTagsByRepo(text: String): Map<String, Map<String, String>> {
+        val byRepo = linkedMapOf<String, StringBuilder>()
+        var repo = ""
+        text.lineSequence().forEach { raw ->
+            val line = raw.trim()
+            if (line.startsWith("# repo:")) {
+                repo = line.removePrefix("# repo:").trim()
+                byRepo.getOrPut(repo) { StringBuilder() }
+            } else {
+                byRepo.getOrPut(repo) { StringBuilder() }.appendLine(line)
+            }
+        }
+        return byRepo.mapValues { (_, block) -> parseRemoteTags(block.toString()) }
+    }
+
+    /**
      * `git ls-remote --tags` output → `tag → commit`. The dereferenced `^{}`
      * line wins over the tag object for annotated tags; a lightweight tag keeps
      * its only line.
@@ -84,6 +107,35 @@ object TagCommitIdentity {
                     findings += "'${entry.alias}': ref is still 'to-resolve'"
                 commit == null ->
                     findings += "'${entry.alias}': tag '${entry.tag}' is not pushed"
+                !commit.equals(entry.ref, ignoreCase = true) ->
+                    findings +=
+                        "'${entry.alias}': tag '${entry.tag}' points to $commit, lock ref is ${entry.ref}"
+            }
+        }
+        return findings.sorted()
+    }
+
+    /**
+     * GBL-027 corrective — per-repo verification: the tag namespace of an
+     * artefact is its **own** repository (`sources.yml` alias → repo), never a
+     * flat map where `v0.0.2` of two boroughs would shadow each other.
+     */
+    fun verify(
+        lockText: String,
+        repoByAlias: Map<String, String>,
+        refsByRepo: Map<String, Map<String, String>>,
+    ): List<String> {
+        val findings = mutableListOf<String>()
+        parseLock(lockText).forEach { entry ->
+            val repo = repoByAlias[entry.alias]
+            val commit = repo?.let { refsByRepo[it]?.get(entry.tag) }
+            when {
+                entry.ref == "to-resolve" ->
+                    findings += "'${entry.alias}': ref is still 'to-resolve'"
+                repo == null ->
+                    findings += "'${entry.alias}': no repo in sources.yml — cannot resolve its tags"
+                commit == null ->
+                    findings += "'${entry.alias}': tag '${entry.tag}' is not pushed on $repo"
                 !commit.equals(entry.ref, ignoreCase = true) ->
                     findings +=
                         "'${entry.alias}': tag '${entry.tag}' points to $commit, lock ref is ${entry.ref}"

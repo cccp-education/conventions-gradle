@@ -31,7 +31,20 @@ object WorkspaceTrain {
         val errors: List<String>,
     )
 
-    fun plan(manifest: SourceManifest, versions: Map<String, String>, root: File): Plan {
+    /**
+     * GBL-026 US-1 — the lock `ref` is the commit **the tag points at**, not the
+     * working-tree HEAD. A repo keeps living after a release (docs commits), so
+     * a HEAD-based ref made `verifyTagCommitIdentity` structurally red. When the
+     * `git ls-remote --tags` snapshot knows the tag, its dereferenced commit
+     * wins; a version not pushed yet (the artefact this train releases) falls
+     * back to HEAD, as before.
+     */
+    fun plan(
+        manifest: SourceManifest,
+        versions: Map<String, String>,
+        root: File,
+        refsByRepo: Map<String, Map<String, String>> = emptyMap(),
+    ): Plan {
         val errors = manifest.errors.toMutableList()
         val warnings = mutableListOf<String>()
         val steps = mutableListOf<Step>()
@@ -43,15 +56,23 @@ object WorkspaceTrain {
                 errors += "'${source.alias}' has no version in the catalogue [versions] block"
             }
             val repoDir = File(root, source.repo.substringAfterLast('/'))
-            val ref = GitHead.read(repoDir)
-            if (ref == null) warnings += "'${source.alias}': no resolvable git HEAD — the train will refresh it"
+            val tag = "v${version ?: "0"}"
+            val head = GitHead.read(repoDir)
+            val tagged = refsByRepo[source.repo]?.get(tag)
+            val ref = tagged ?: head
+            if (ref == null) {
+                warnings += "'${source.alias}': no resolvable git HEAD — the train will refresh it"
+            } else if (tagged == null) {
+                warnings +=
+                    "'${source.alias}': tag '$tag' is not pushed yet — ref falls back to the working-tree HEAD"
+            }
             steps +=
                 Step(
                     alias = source.alias,
                     layer = WorkspaceGraph.layerRank(source.layer),
                     coordinate = "${source.group}:${source.name}:${version ?: "0"}",
                     version = version ?: "0",
-                    tag = "v${version ?: "0"}",
+                    tag = tag,
                     ref = ref,
                     repo = source.repo,
                     subdir = source.subdir,

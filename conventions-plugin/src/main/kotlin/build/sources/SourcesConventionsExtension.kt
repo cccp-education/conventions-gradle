@@ -76,6 +76,12 @@ open class SourcesConventionsExtension @Inject constructor() {
 
     var propagationReport: String = "build/workspace/propagation.json"
 
+    /** GBL-028 US-3 — the publisher's local artefact map (local ↔ served proof). */
+    var localChecksums: String = "build/workspace/checksums-local.yml"
+
+    /** GBL-028 US-3 — Maven-layout staging directory the publisher wrote. */
+    var localChecksumsRepo: String = "build/local-repo"
+
     /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
     var surfaceCurrent: String? = null
 

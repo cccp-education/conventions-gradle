@@ -95,6 +95,58 @@ class TagCommitIdentityTest {
     }
 
     @Test
+    fun `the snapshot is keyed by repository`() {
+        val remote =
+            "# repo: https://github.com/cccp-education/a-gradle\n" +
+                "$commit\trefs/tags/v0.0.1^{}\n" +
+                "# repo: https://github.com/cccp-education/b-gradle\n" +
+                "${"e".repeat(40)}\trefs/tags/v0.0.1^{}\n"
+
+        val byRepo = TagCommitIdentity.parseRemoteTagsByRepo(remote)
+
+        assertEquals(setOf("https://github.com/cccp-education/a-gradle", "https://github.com/cccp-education/b-gradle"), byRepo.keys)
+        assertEquals(commit, byRepo.getValue("https://github.com/cccp-education/a-gradle")["v0.0.1"])
+        assertEquals("e".repeat(40), byRepo.getValue("https://github.com/cccp-education/b-gradle")["v0.0.1"])
+    }
+
+    @Test
+    fun `two boroughs may tag the same version in their own repository`() {
+        val remote =
+            "# repo: https://github.com/cccp-education/a-gradle\n" +
+                "${"a".repeat(40)}\trefs/tags/v0.0.2^{}\n" +
+                "# repo: https://github.com/cccp-education/b-gradle\n" +
+                "${"b".repeat(40)}\trefs/tags/v0.0.2^{}\n"
+        val lock =
+            """
+            version: 1
+            artifacts:
+              a:
+                tag: v0.0.2
+                ref: ${"a".repeat(40)}
+              b:
+                tag: v0.0.2
+                ref: ${"b".repeat(40)}
+            """.trimIndent() + "\n"
+        val repos =
+            mapOf(
+                "a" to "https://github.com/cccp-education/a-gradle",
+                "b" to "https://github.com/cccp-education/b-gradle",
+            )
+
+        val findings =
+            TagCommitIdentity.verify(lock, repos, TagCommitIdentity.parseRemoteTagsByRepo(remote))
+
+        assertTrue(findings.isEmpty(), findings.toString())
+    }
+
+    @Test
+    fun `an alias without a repo is a finding`() {
+        val findings = TagCommitIdentity.verify(lock(), emptyMap(), emptyMap())
+
+        assertEquals(listOf("'a': no repo in sources.yml — cannot resolve its tags"), findings)
+    }
+
+    @Test
     fun `the lock parser reads several artefacts and defaults a missing ref`() {
         val lock =
             """

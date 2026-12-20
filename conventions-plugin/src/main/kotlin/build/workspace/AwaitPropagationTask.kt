@@ -56,7 +56,12 @@ object PropagationProbe {
         value.split(',')
             .map { it.trim() }
             .filter { it.isNotEmpty() }
-            .map { Artifact(it.substringAfterLast(':'), it) }
+            // The alias is the artefact name, not the version: findings and the
+            // local checksum map label an artefact, a version alone is ambiguous.
+            .map { coordinate ->
+                val parts = coordinate.split(':')
+                Artifact(if (parts.size == 3) parts[1] else coordinate.substringAfterLast(':'), coordinate)
+            }
 
     fun basePath(baseUrl: String, coordinate: String): String {
         val parts = coordinate.split(":")

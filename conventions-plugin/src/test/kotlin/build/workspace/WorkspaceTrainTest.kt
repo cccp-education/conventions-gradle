@@ -65,6 +65,31 @@ class WorkspaceTrainTest {
     }
 
     @Test
+    fun `the lock prefers the tagged commit over a drifted head`() {
+        gitRepo("b")
+        val tagged = "d".repeat(40)
+        val plan =
+            WorkspaceTrain.plan(
+                manifest(source("b", "N2")),
+                mapOf("b" to "0.0.1"),
+                root,
+                mapOf("https://github.com/cccp-education/b-gradle" to mapOf("v0.0.1" to tagged)),
+            )
+
+        assertEquals(tagged, plan.steps.single().ref)
+        assertTrue(plan.warnings.isEmpty(), plan.warnings.toString())
+    }
+
+    @Test
+    fun `an untagged version falls back to the head with a warning`() {
+        gitRepo("b")
+        val plan = WorkspaceTrain.plan(manifest(source("b", "N2")), mapOf("b" to "0.0.2"), root)
+
+        assertEquals(sha, plan.steps.single().ref)
+        assertTrue(plan.warnings.single().contains("not pushed yet"), plan.warnings.toString())
+    }
+
+    @Test
     fun `the train refuses a missing catalogue version`() {
         val plan = WorkspaceTrain.plan(manifest(source("a", "N0")), emptyMap(), root)
 
