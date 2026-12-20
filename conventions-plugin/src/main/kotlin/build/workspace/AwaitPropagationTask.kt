@@ -103,6 +103,10 @@ object PropagationProbe {
 
     fun summarize(results: Map<String, Int>): List<String> =
         results.entries.sortedBy { it.key }.map { (alias, status) -> "$alias: $status" }
+
+    /** GBL-026 US-2 — 200 only when every required file answers 200. */
+    fun aggregate(statuses: Collection<Int>): Int =
+        if (statuses.isNotEmpty() && statuses.all { it == 200 }) 200 else statuses.firstOrNull { it != 200 } ?: 0
 }
 
 @DisableCachingByDefault(because = "Polls a remote repository; the result is not a cacheable artefact.")
@@ -154,12 +158,13 @@ abstract class AwaitPropagationTask : DefaultTask() {
         while (true) {
             pending =
                 pending.filter { artifact ->
-                    var aggregate = 200
+                    val statusesForArtifact = mutableListOf<Int>()
                     PropagationProbe.files(base, artifact.coordinate).forEach { (suffix, url) ->
                         val status = status(client, url)
                         fileStatuses["${artifact.alias}$suffix"] = status
-                        if (status != 200 && aggregate == 200) aggregate = status
+                        statusesForArtifact += status
                     }
+                    val aggregate = PropagationProbe.aggregate(statusesForArtifact)
                     statuses[artifact.alias] = aggregate
                     aggregate != 200
                 }

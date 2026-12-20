@@ -76,4 +76,11 @@ class PropagationProbeTest {
             PropagationProbe.fileUrl("https://repo1.maven.org/maven2", "education.cccp:a:0.0.1", ".jar.sha256"),
         )
     }
+
+    @Test
+    fun `an artefact is green only when every file is 200`() {
+        assertEquals(200, PropagationProbe.aggregate(listOf(200, 200, 200)))
+        assertEquals(404, PropagationProbe.aggregate(listOf(200, 404, 200)))
+        assertEquals(0, PropagationProbe.aggregate(emptyList()))
+    }
 }
