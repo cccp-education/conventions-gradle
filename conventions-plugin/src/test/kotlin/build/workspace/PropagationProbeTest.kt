@@ -56,4 +56,24 @@ class PropagationProbeTest {
     fun `the summary is sorted and status-bearing`() {
         assertEquals(listOf("a: 200", "b: 404"), PropagationProbe.summarize(mapOf("b" to 404, "a" to 200)))
     }
+
+    @Test
+    fun `every required file is probed with its own per-file url`() {
+        val files = PropagationProbe.files("https://repo1.maven.org/maven2", "education.cccp:a:0.0.1")
+
+        assertEquals(PropagationProbe.REQUIRED_SUFFIXES.size, files.size)
+        assertTrue(files.any { it.first == ".pom" })
+        assertTrue(files.any { it.first == ".module" })
+        assertTrue(files.any { it.first == ".jar" })
+        assertTrue(files.any { it.first == ".pom.sha256" })
+        assertTrue(files.any { it.first == ".pom.asc" })
+        assertTrue(files.any { it.first == ".module.sha256" })
+        assertTrue(files.any { it.first == ".module.asc" })
+        assertTrue(files.any { it.first == ".jar.sha256" })
+        assertTrue(files.any { it.first == ".jar.asc" })
+        assertEquals(
+            "https://repo1.maven.org/maven2/education/cccp/a/0.0.1/a-0.0.1.jar.sha256",
+            PropagationProbe.fileUrl("https://repo1.maven.org/maven2", "education.cccp:a:0.0.1", ".jar.sha256"),
+        )
+    }
 }

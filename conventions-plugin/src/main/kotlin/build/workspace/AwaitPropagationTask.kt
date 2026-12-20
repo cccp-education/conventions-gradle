@@ -23,7 +23,9 @@ import org.gradle.work.DisableCachingByDefault
  * at the end of the graph, never one per artefact).
  *
  * Reads the train lock (or an explicit coordinate list) and polls `repo1` until
- * every POM answers 200 or the timeout expires. Read-only; no publication.
+ * every **required file** answers 200 (POM, module, JAR and their per-file
+ * checksum/signature pairs — GBL-026 US-2) or the timeout expires. Read-only;
+ * no publication.
  */
 object PropagationProbe {
 
@@ -68,6 +70,36 @@ object PropagationProbe {
     fun pomUrl(baseUrl: String, coordinate: String): String = basePath(baseUrl, coordinate) + ".pom"
 
     fun jarUrl(baseUrl: String, coordinate: String): String = basePath(baseUrl, coordinate) + ".jar"
+
+    /**
+     * GBL-026 US-2 — every file the train claims to have published: the POM,
+     * the Gradle module metadata, the primary JAR, and the **per-file**
+     * checksum/signature pairs (Central serves `a-1.0.jar.sha256`, never
+     * `a-1.0.sha256`).
+     */
+    val REQUIRED_SUFFIXES: List<String> =
+        listOf(
+            ".pom",
+            ".module",
+            ".jar",
+            ".pom.sha256",
+            ".pom.asc",
+            ".module.sha256",
+            ".module.asc",
+            ".jar.sha256",
+            ".jar.asc",
+        )
+
+    fun fileUrl(
+        baseUrl: String,
+        coordinate: String,
+        suffix: String,
+    ): String = basePath(baseUrl, coordinate) + suffix
+
+    fun files(
+        baseUrl: String,
+        coordinate: String,
+    ): List<Pair<String, String>> = REQUIRED_SUFFIXES.map { it to fileUrl(baseUrl, coordinate, it) }
 
     fun summarize(results: Map<String, Int>): List<String> =
         results.entries.sortedBy { it.key }.map { (alias, status) -> "$alias: $status" }
@@ -117,13 +149,19 @@ abstract class AwaitPropagationTask : DefaultTask() {
         val base = baseUrl.get()
         val deadline = System.currentTimeMillis() + timeoutSeconds.get() * 1_000
         val statuses = linkedMapOf<String, Int>()
+        val fileStatuses = linkedMapOf<String, Int>()
         var pending = artifacts
         while (true) {
             pending =
                 pending.filter { artifact ->
-                    val status = status(client, PropagationProbe.pomUrl(base, artifact.coordinate))
-                    statuses[artifact.alias] = status
-                    status != 200
+                    var aggregate = 200
+                    PropagationProbe.files(base, artifact.coordinate).forEach { (suffix, url) ->
+                        val status = status(client, url)
+                        fileStatuses["${artifact.alias}$suffix"] = status
+                        if (status != 200 && aggregate == 200) aggregate = status
+                    }
+                    statuses[artifact.alias] = aggregate
+                    aggregate != 200
                 }
             if (pending.isEmpty()) break
             if (System.currentTimeMillis() >= deadline) break
@@ -152,22 +190,44 @@ abstract class AwaitPropagationTask : DefaultTask() {
         )
 
         if (pending.isNotEmpty()) {
+            val details =
+                fileStatuses
+                    .filterValues { it != 200 }
+                    .entries
+                    .sortedBy { it.key }
+                    .joinToString("\n") { "  - ${it.key}: ${it.value}" }
             throw GradleException(
-                "GBL-021 — propagation incomplete after ${timeoutSeconds.get()}s:\n" +
-                    PropagationProbe.summarize(statuses).joinToString("\n") { "  - $it" },
+                "GBL-026 — propagation incomplete after ${timeoutSeconds.get()}s:\n" +
+                    PropagationProbe.summarize(statuses).joinToString("\n") { "  - $it" } +
+                    if (details.isBlank()) "" else "\nmissing files:\n$details",
             )
         }
         logger.lifecycle(
-            "PROPAGATION OK: ${artifacts.size} artefact(s) answered 200 " +
-                "(${PropagationProbe.summarize(statuses).joinToString()})",
+            "PROPAGATION OK: ${artifacts.size} artefact(s), ${PropagationProbe.REQUIRED_SUFFIXES.size} file(s) each, all 200",
         )
     }
 
-    private fun status(client: HttpClient, url: String): Int =
+    private fun status(
+        client: HttpClient,
+        url: String,
+    ): Int =
         runCatching {
-            client.send(
-                HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20)).GET().build(),
-                HttpResponse.BodyHandlers.discarding(),
-            ).statusCode()
+            val head =
+                HttpRequest
+                    .newBuilder(URI.create(url))
+                    .timeout(Duration.ofSeconds(20))
+                    .method("HEAD", HttpRequest.BodyPublishers.noBody())
+                    .build()
+            val code = client.send(head, HttpResponse.BodyHandlers.discarding()).statusCode()
+            // Some mirrors reject HEAD; fall back to a body-less GET (discarded).
+            if (code == 405 || code == 403) {
+                client
+                    .send(
+                        HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20)).GET().build(),
+                        HttpResponse.BodyHandlers.discarding(),
+                    ).statusCode()
+            } else {
+                code
+            }
         }.getOrDefault(0)
 }
