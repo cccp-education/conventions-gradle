@@ -320,6 +320,38 @@ open class SourcesConventionsPlugin : Plugin<Project> {
                     .orElse(extension.propagationBaseUrl),
             )
         }
+        project.tasks.register(RECORD_SBOM_TASK, build.release.RecordReleaseSbomTask::class.java) { task ->
+            task.group = PUBLISHING_GROUP
+            task.description =
+                "GBL-028 — writes one CycloneDX SBOM per train artefact from its served POM + sources.lock.yml"
+            task.coordinates.set(
+                project.providers.gradleProperty("workspace.sbom.coordinates").orElse("").map { value ->
+                    value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                },
+            )
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.baseUrl.set(
+                project.providers
+                    .gradleProperty("workspace.propagation.baseUrl")
+                    .orElse(extension.propagationBaseUrl),
+            )
+            task.sourcesLock.set(project.layout.projectDirectory.file(extension.lock))
+            task.localRepo.set(project.layout.projectDirectory.dir(extension.sbomRepo))
+            task.outputDirectory.set(project.layout.projectDirectory.dir(extension.sbomOutput))
+        }
+        project.tasks.register(VERIFY_SBOM_TASK, build.release.VerifyReleaseSbomTask::class.java) { task ->
+            task.group = VERIFICATION_GROUP
+            task.description = "GBL-028 — every SBOM equals its POM components and names the train provenance"
+            task.coordinates.set(
+                project.providers.gradleProperty("workspace.sbom.coordinates").orElse("").map { value ->
+                    value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                },
+            )
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.sourcesLock.set(project.layout.projectDirectory.file(extension.lock))
+            task.localRepo.set(project.layout.projectDirectory.dir(extension.sbomRepo))
+            task.sbomDirectory.set(project.layout.projectDirectory.dir(extension.sbomOutput))
+        }
         project.tasks.register(VERIFY_SIGNATURE_TASK, build.release.VerifyPublishedSignatureTask::class.java) { task ->
             task.group = VERIFICATION_GROUP
             task.description =
@@ -446,6 +478,8 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val RECORD_CHECKSUMS_TASK = "recordLocalChecksums"
         const val VERIFY_CHECKSUM_TASK = "verifyPublishedChecksum"
         const val VERIFY_SIGNATURE_TASK = "verifyPublishedSignature"
+        const val RECORD_SBOM_TASK = "recordReleaseSbom"
+        const val VERIFY_SBOM_TASK = "verifyReleaseSbom"
         const val NEXT_VERSION_TASK = "workspaceNextVersion"
         const val PROPOSE_TASK = "workspaceProposeTrain"
         const val BUMP_TASK = "workspaceBump"

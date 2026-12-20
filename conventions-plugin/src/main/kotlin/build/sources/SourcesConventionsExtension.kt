@@ -88,6 +88,12 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** GBL-028 US-4 — bound for one `gpg --verify` invocation. */
     var signatureTimeoutSeconds: Long = 60
 
+    /** GBL-028 US-5 — Maven-layout staging directory holding the train POMs. */
+    var sbomRepo: String = "build/local-repo"
+
+    /** GBL-028 US-5 — where the CycloneDX SBOMs are written. */
+    var sbomOutput: String = "build/workspace/sbom"
+
     /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
     var surfaceCurrent: String? = null
 
