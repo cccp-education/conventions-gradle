@@ -15,6 +15,7 @@ import build.workspace.VerifyVersionPinnedTask
 import build.workspace.PrepareWorkspaceVerifyTask
 import build.workspace.WriteWorkspaceLoopReportTask
 import build.workspace.VerifyBumpMatchesSurfaceTask
+import build.workspace.VerifyTagCommitIdentityTask
 import build.workspace.VerifyTrainLockTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -199,6 +200,13 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.tags.set(project.layout.projectDirectory.file(extension.trainTags))
         }
 
+        project.tasks.register(VERIFY_TAG_COMMIT_TASK, VerifyTagCommitIdentityTask::class.java) { task ->
+            task.group = VERIFICATION_GROUP
+            task.description = "GBL-026 US-1 — every tagged commit equals the ref in release.lock.yml"
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.remoteTags.set(project.layout.projectDirectory.file(extension.trainTagsRemote))
+        }
+
         val current = extension.surfaceCurrent
         val published = extension.surfacePublished
         val publishedVersion = extension.surfacePublishedVersion
@@ -372,6 +380,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val BUMP_TASK = "workspaceBump"
         const val VERIFY_PINNED_VERSION_TASK = "verifyVersionPinned"
         const val VERIFY_TRAIN_TASK = "verifyTrainLockMatchesTags"
+        const val VERIFY_TAG_COMMIT_TASK = "verifyTagCommitIdentity"
         const val POM_TASK = "generatePomFileForMavenPublication"
         const val VERIFICATION_GROUP = "verification"
         const val CATALOGUE_GROUP = "catalogue"

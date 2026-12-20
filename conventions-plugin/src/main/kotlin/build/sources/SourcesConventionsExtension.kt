@@ -49,6 +49,9 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** `alias tag` lines used by `verifyTrainLockMatchesTags` (D21.2). */
     var trainTags: String = "build/workspace/tags.txt"
 
+    /** Raw `git ls-remote --tags` snapshot used by `verifyTagCommitIdentity` (GBL-026). */
+    var trainTagsRemote: String = "build/workspace/tags-remote.txt"
+
     /** The ordered runbook of the train (D21.2). */
     var trainRunbook: String = "build/workspace/release-runbook.md"
 
