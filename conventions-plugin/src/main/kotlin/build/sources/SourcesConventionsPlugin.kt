@@ -353,6 +353,50 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.localRepo.set(project.layout.projectDirectory.dir(extension.sbomRepo))
             task.sbomDirectory.set(project.layout.projectDirectory.dir(extension.sbomOutput))
         }
+        project.tasks.register(PREPARE_SMOKE_TASK, build.release.PrepareReleaseSmokeTask::class.java) { task ->
+            task.group = PUBLISHING_GROUP
+            task.description =
+                "GBL-031 — writes the throw-away consumer (Maven Central only) that resolves the locked coordinates"
+            task.coordinates.set(
+                project.providers.gradleProperty("workspace.smoke.coordinates").orElse("").map { value ->
+                    value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                },
+            )
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.fixtureDirectory.set(project.layout.projectDirectory.dir(extension.smokeFixture))
+        }
+        val prepareSmoke = project.tasks.named(PREPARE_SMOKE_TASK)
+        val smokeFixture = project.layout.projectDirectory.dir(extension.smokeFixture)
+        val wrapper = project.rootProject.file("gradlew").absolutePath
+        val releaseSmoke =
+            project.tasks.register(RELEASE_SMOKE_TASK, org.gradle.api.tasks.Exec::class.java) { task ->
+                task.group = PUBLISHING_GROUP
+                task.description = "GBL-031 — resolves the locked coordinates in the throw-away Central-only consumer"
+                task.dependsOn(prepareSmoke)
+                task.workingDir = smokeFixture.asFile
+                task.commandLine(
+                    "bash",
+                    wrapper,
+                    "-p",
+                    smokeFixture.asFile.absolutePath,
+                    "resolveServed",
+                    "--no-daemon",
+                    "--console=plain",
+                )
+            }
+        project.tasks.register(VERIFY_SMOKE_TASK, build.release.VerifyReleaseSmokeTask::class.java) { task ->
+            task.group = VERIFICATION_GROUP
+            task.description =
+                "GBL-031 — every locked coordinate resolves from Maven Central at the locked version"
+            task.coordinates.set(
+                project.providers.gradleProperty("workspace.smoke.coordinates").orElse("").map { value ->
+                    value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                },
+            )
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.report.set(smokeFixture.file("served.txt"))
+            task.dependsOn(releaseSmoke)
+        }
         project.tasks.register(VERIFY_SIGNATURE_TASK, build.release.VerifyPublishedSignatureTask::class.java) { task ->
             task.group = VERIFICATION_GROUP
             task.description =
@@ -481,6 +525,9 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val VERIFY_SIGNATURE_TASK = "verifyPublishedSignature"
         const val RECORD_SBOM_TASK = "recordReleaseSbom"
         const val VERIFY_SBOM_TASK = "verifyReleaseSbom"
+        const val PREPARE_SMOKE_TASK = "prepareReleaseSmoke"
+        const val RELEASE_SMOKE_TASK = "releaseSmoke"
+        const val VERIFY_SMOKE_TASK = "verifyReleaseSmoke"
         const val NEXT_VERSION_TASK = "workspaceNextVersion"
         const val PROPOSE_TASK = "workspaceProposeTrain"
         const val BUMP_TASK = "workspaceBump"

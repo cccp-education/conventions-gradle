@@ -94,6 +94,9 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** GBL-028 US-5 — where the CycloneDX SBOMs are written. */
     var sbomOutput: String = "build/workspace/sbom"
 
+    /** GBL-031 — throw-away consumer (Maven Central only) of the release smoke. */
+    var smokeFixture: String = "build/release-smoke"
+
     /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
     var surfaceCurrent: String? = null
 
