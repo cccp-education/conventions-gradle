@@ -332,3 +332,9 @@ au prochain train (décision pilote). Rapport
 * `0.0.53` : rapports `record*` `@Internal`, staging `@Internal` (câblage train).
 * Correctif configuration cache (staging eager) livré, non publié.
 * Rapport `.agents/sessions/092-release-0.0.52-0.0.53-sbom.adoc`.
+
+== Session 093 — 2026-12-21 — release 0.0.54 (US-6 release smoke)
+
+* Correctif configuration cache (staging eager) + `prepareReleaseSmoke`/`releaseSmoke`/`verifyReleaseSmoke`.
+* Preuve : 28 coordonnées résolues depuis Maven Central seul ; train `0.0.255` sept gardes vertes.
+* Rapport `.agents/sessions/093-release-0.0.54-release-smoke.adoc`.

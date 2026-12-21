@@ -1,50 +1,49 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 093
-:date: 2026-12-20
-:etat: ✅ S-092 — **`0.0.52`** (signature servie US-4 + SBOM US-5) et **`0.0.53`** (câblage record/verify, staging `@Internal`) publiées Central + Portal ; correctif configuration cache (staging eager) livré, **non publié** ; gardes prouvées sur le train MEMPHIS `0.0.254` (28 signatures, 28 SBOM, 7 checksums).
+:session: 094
+:date: 2026-12-21
+:etat: ✅ S-093 — **`0.0.54`** publiée (correctif configuration cache + **US-6 release smoke** : 28 coordonnées résolues depuis Maven Central seul) ; train MEMPHIS `0.0.255` avec **sept gardes vertes en une invocation**.
 
-== Mission S-093
+== Mission S-094
 
-. **Release `0.0.54`** : embarque le correctif CC (`recordLocalChecksums` eager
-   staging) + **GBL-028 US-6** (smoke de release sur la version servie).
-. **MEMPHIS** : re-pin + train ; les six gardes tournent en une invocation
-   (`verifyTrainLockMatchesTags`, `verifyTagCommitIdentity`, `awaitPropagation`,
-   `verifyPublishedChecksum`, `verifyPublishedSignature`, `verifyReleaseSbom`).
-. **GBL-028 US-6 (design)** : preuve d'usage par **résolution depuis Central**
-   (configuration détachée par coordonnée du lock, version résolue == lock) puis
-   smoke du borough pilote sur cette version ; jamais un smoke sur `HEAD`.
-. **GBL-017-3/6**, **GBL-021-4** : fermeture transitive, gouvernance, rollout CI.
+. **GBL-030** — intégrité des dépendances : scanner les CVE des dépendances du
+   POM servi (v1 : rapport + seuil, chemin *train*, pas `check`).
+. **GBL-033** — dashboard d'intégrité des releases (`report.json` → ALGER).
+. **GBL-017-3/6** — fermeture transitive documentée, gouvernance du train.
+. **GBL-021-4** — rollout de la CI scopée aux boroughs restants.
+. Aucune release sans surface ; budget : `conventions` ≤ 1/semaine hors train.
 
-== Fait en S-092
+== Fait en S-093
 
-* `0.0.52` (commit `af015e5`, tag `v0.0.52`) : bundle `14e00dc9…` + Portal.
-  US-4 `verifyPublishedSignature` (clé épinglée) ; US-5 `recordReleaseSbom` /
-  `verifyReleaseSbom` (CycloneDX 1.5, provenance `sources.lock.yml`).
-* `0.0.53` (commit `f2eef5d`, tag `v0.0.53`) : bundle `3ca6c6cd…` + Portal.
-  Rapports `record*` en `@Internal` (plus de conflit de dépendance implicite),
-  staging `@Internal` (dossier absent toléré).
-* Correctif CC `9ce8fd8` (staging résolu au configuration time ; un provider qui
-  capture `project` casse la configuration cache).
-* Preuves train (`0.0.254`) : signature **28/28**, SBOM **28/28**, checksum
-  **7 fichiers / 3 artefacts**, propagation **252 fichiers**.
+* `0.0.54` (commit `06100e7`, tag `v0.0.54`) : bundle `37dcd0e2…` + Portal.
+  Correctif CC : staging repo résolu eager (un provider ne capture plus
+  `project`). US-6 : `prepareReleaseSmoke` / `releaseSmoke` (Exec, build
+  imbriqué) / `verifyReleaseSmoke` (`build.release.ReleaseSmoke`, verdict pur).
+* Preuves : mode source `RELEASE SMOKE OK: 28 coordinate(s)` ; train `0.0.255`
+  sept gardes vertes (tags, identité, propagation 252 fichiers, checksum,
+  signature 28/28, SBOM 28/28, smoke 28).
+
+== État GBL-026→033
+
+* GBL-027 ✅ · GBL-028 ✅ · GBL-029 ✅ · GBL-031 ✅ · GBL-032 ✅
+* GBL-030 🟡 (CVE) · GBL-033 🟡 (dashboard)
 
 == Règles actives
 
 * Un train publie ; un tag = un commit = deux canaux ; jamais republier.
-* CI **manuelle** (`gh workflow run test.yml --repo …`), scope `all|unit|build-logic`.
-* **Jamais de pipe** d'un `publish` vers `head`/`grep` (SIGPIPE).
-* Local = Build ; tests **scopés** (`-Ptest.scope=build.*`) ; preuve finale = CI.
+* CI **manuelle** ; local = build + tests **scopés** ; preuve finale = CI.
+* Jamais de pipe d'un `publish` vers `head`/`grep` (SIGPIPE).
+* Les verifiers réseau vivent dans le train, jamais dans `check`.
+* Rapports d'outillage et staging dirs : `@Internal` (jamais `@OutputFile` /
+  `@InputDirectory`).
 
 == Pièges acquis
 
-. Un rapport d'outillage n'est pas un `@OutputFile` : `@Internal` + `upToDateWhen(false)`.
-. `DirectoryProperty` de staging : `@Internal` (le dossier peut ne pas exister).
-. Configuration cache : aucune lambda de provider ne doit capturer `project`.
-. `--no-configuration-cache` est refusé avec Isolated Projects →
-   `-Dorg.gradle.unsafe.isolated-projects=false` (jamais en CI).
-. Un SBOM doit être **déterministe** (pas d'horodatage) pour être vérifiable.
+. Configuration cache : aucune lambda de provider ne capture `project`.
+. `--no-configuration-cache` est refusé avec Isolated Projects.
+. `record*` avant `verify*` quand les versions du lock changent.
+. Un smoke sans dépôt **Central seul** ne prouve rien (`mavenLocal` masque).
 
 == Références
 
+* `.agents/sessions/093-release-0.0.54-release-smoke.adoc`
 * `.agents/sessions/092-release-0.0.52-0.0.53-sbom.adoc`
-* `.agents/sessions/091-release-0.0.50-0.0.51-train-integrity.adoc`

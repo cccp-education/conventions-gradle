@@ -1,0 +1,46 @@
+= Session 093 — release 0.0.54 : smoke de release sur la version servie (GBL-031)
+
+:date: 2026-12-21
+:epic: GBL-031 (US-6) + correctif configuration cache
+:statut: ✅ `0.0.54` publiée ; sept gardes vertes sur le train MEMPHIS `0.0.255`
+
+== Mission
+
+Publier le correctif configuration cache (staging eager) et livrer **US-6** :
+prouver que les artefacts servis sont **utilisables**, pas seulement présents.
+
+== Livré
+
+* **`0.0.54`** (commit `06100e7`, tag `v0.0.54`) : Central bundle
+  `37dcd0e2-4f2d-45c6-85e0-56344aa04787` + Portal, propagation 9/9.
+* Correctif configuration cache : le staging repo de `recordLocalChecksums` est
+  résolu **eager** au configuration time (un provider ne capture plus `project`).
+* **US-6 `releaseSmoke`** (`build.release.ReleaseSmoke`,
+  `PrepareReleaseSmokeTask`, `VerifyReleaseSmokeTask`) : un consommateur
+  **jetable** dont l'unique dépôt est **Maven Central** résout toutes les
+  coordonnées du lock (non transitif) et compare chaque version résolue à la
+  version verrouillée. Trois tâches : `prepareReleaseSmoke`, `releaseSmoke`
+  (Exec, build imbriqué), `verifyReleaseSmoke` (verdict pur).
+
+== Preuves
+
+* Mode source (`-Pbuild.conventions=source`) : `RELEASE SMOKE OK: 28
+  coordinate(s) resolve from Maven Central at the locked version`.
+* Train MEMPHIS `0.0.255`, **une invocation, sept gardes vertes** :
+  `verifyTrainLockMatchesTags` 28/28 · `verifyTagCommitIdentity` 18 repos ·
+  `awaitPropagation` **252 fichiers** · `verifyPublishedChecksum` **7 fichiers /
+  3 artefacts** · `verifyPublishedSignature` **28/28** · `verifyReleaseSbom`
+  **28 SBOM** · `verifyReleaseSmoke` **28 coordonnées**.
+
+== Décision de périmètre
+
+Le smoke de **livrable** d'un borough (GBL-019) reste un acte de borough : ici
+la preuve est celle de **l'usage à la résolution** (P5) — un consommateur qui
+n'a que Central obtient exactement les versions verrouillées. Un smoke métier
+sur la version servie (document/capsule/codex) est une session de borough.
+
+== Reste
+
+* GBL-030 (CVE du POM publié) et GBL-033 (dashboard d'intégrité) non commencés.
+* `recordReleaseSbom` doit tourner avant `verifyReleaseSbom` (le lock change de
+  versions à chaque train) — à automatiser dans le runbook du train.
