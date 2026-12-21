@@ -97,6 +97,15 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** GBL-031 — throw-away consumer (Maven Central only) of the release smoke. */
     var smokeFixture: String = "build/release-smoke"
 
+    /** GBL-030 — versioned allowlist of accepted advisories, and the scan settings. */
+    var cveAllowlist: String = "release/cve-allowlist.txt"
+
+    var cveBaseUrl: String = "https://api.osv.dev"
+
+    var cveIntervalMillis: Long = 100
+
+    var cveReport: String = "build/workspace/cve.json"
+
     /** Opt-in US-4: current consumer surface, published snapshot and their versions. */
     var surfaceCurrent: String? = null
 

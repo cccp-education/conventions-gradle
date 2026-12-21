@@ -353,6 +353,25 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.localRepo.set(project.layout.projectDirectory.dir(extension.sbomRepo))
             task.sbomDirectory.set(project.layout.projectDirectory.dir(extension.sbomOutput))
         }
+        project.tasks.register(
+            SCAN_CVE_TASK,
+            build.release.ScanReleaseCveTask::class.java,
+        ) { task ->
+            task.group = VERIFICATION_GROUP
+            task.description =
+                "GBL-030 — scans the SBOM components (published POM deps) against OSV.dev; report by default"
+            task.sbomDirectory.set(project.layout.projectDirectory.dir(extension.sbomOutput))
+            task.allowlist.set(project.layout.projectDirectory.file(extension.cveAllowlist))
+            task.failOn.set(project.providers.gradleProperty("workspace.cve.failOn").orElse("NONE"))
+            task.baseUrl.set(project.providers.gradleProperty("workspace.cve.baseUrl").orElse(extension.cveBaseUrl))
+            task.intervalMillis.set(
+                project.providers
+                    .gradleProperty("workspace.cve.intervalMillis")
+                    .map { it.toLong() }
+                    .orElse(extension.cveIntervalMillis),
+            )
+            task.report.set(project.layout.projectDirectory.file(extension.cveReport))
+        }
         project.tasks.register(PREPARE_SMOKE_TASK, build.release.PrepareReleaseSmokeTask::class.java) { task ->
             task.group = PUBLISHING_GROUP
             task.description =
@@ -525,6 +544,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val VERIFY_SIGNATURE_TASK = "verifyPublishedSignature"
         const val RECORD_SBOM_TASK = "recordReleaseSbom"
         const val VERIFY_SBOM_TASK = "verifyReleaseSbom"
+        const val SCAN_CVE_TASK = "scanReleaseCve"
         const val PREPARE_SMOKE_TASK = "prepareReleaseSmoke"
         const val RELEASE_SMOKE_TASK = "releaseSmoke"
         const val VERIFY_SMOKE_TASK = "verifyReleaseSmoke"
