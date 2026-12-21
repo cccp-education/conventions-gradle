@@ -338,3 +338,9 @@ au prochain train (décision pilote). Rapport
 * Correctif configuration cache (staging eager) + `prepareReleaseSmoke`/`releaseSmoke`/`verifyReleaseSmoke`.
 * Preuve : 28 coordonnées résolues depuis Maven Central seul ; train `0.0.255` sept gardes vertes.
 * Rapport `.agents/sessions/093-release-0.0.54-release-smoke.adoc`.
+
+== Session 094 — 2026-12-21 — GBL-030 scan CVE (OSV)
+
+* `CveProbe` + `ScanReleaseCveTask` (SBOM → OSV, rapport déterministe, seuil opt-in).
+* Preuve source mode : 103 composants, 5 vulnérables, 34 advisories.
+* Rapport `.agents/sessions/094-gbl-030-cve-scan.adoc`.

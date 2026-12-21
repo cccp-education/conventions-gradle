@@ -5,6 +5,8 @@
 
 _Regles absolues_ : voir `AGENT.adoc` section "Regles Absolues"
 
+_Derniere mise a jour_ : 2026-12-21 — Session 094 — **GBL-030** : `CveProbe` (OSV `/v1/query`, sévérité lue ou `UNKNOWN`, allowlist, rapport déterministe) + `ScanReleaseCveTask` (composants des SBOM, `build/workspace/cve.json`, échec seulement si `-Pworkspace.cve.failOn=any`) ; preuve source mode sur les 28 SBOM : **103 composants, 5 vulnérables, 34 advisories** (`jackson 2.21.2` 16, `2.18.2` 13, `thymeleaf 3.0.14` 3, `tika-core` 1, `commons-io` 1). **Non publié** (release `0.0.55` à planifier). Rapport `.agents/sessions/094-gbl-030-cve-scan.adoc`._
+
 _Derniere mise a jour_ : 2026-12-21 — Session 093 — **`0.0.54`** : correctif **configuration cache** (staging eager) + **GBL-031 US-6** `prepareReleaseSmoke`/`releaseSmoke`/`verifyReleaseSmoke` (consommateur jetable **Maven Central seul**, résolution non transitive, version résolue == lock). Central `37dcd0e2…` + Portal, tag `v0.0.54` ; CI `50698093879` verte ; train MEMPHIS `0.0.255` : **sept gardes vertes** (dont smoke **28 coordonnées**). Rapport `.agents/sessions/093-release-0.0.54-release-smoke.adoc`._
 
 _Derniere mise a jour_ : 2026-12-20 — Session 092 — **`0.0.52` + `0.0.53`** : US-4 `verifyPublishedSignature` (clé épinglée) et US-5 `recordReleaseSbom`/`verifyReleaseSbom` (CycloneDX 1.5, provenance `sources.lock.yml`) publiées ; câblage record/verify corrigé (rapports ``) ; correctif configuration cache livré (non publié). Preuves train MEMPHIS `0.0.254` : **28/28 signatures**, **28 SBOM**, **7 checksums**. CI `50663431191` / `50666295172` vertes. Rapport `.agents/sessions/092-release-0.0.52-0.0.53-sbom.adoc`._

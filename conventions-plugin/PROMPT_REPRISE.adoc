@@ -1,49 +1,44 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 094
+:session: 095
 :date: 2026-12-21
-:etat: ✅ S-093 — **`0.0.54`** publiée (correctif configuration cache + **US-6 release smoke** : 28 coordonnées résolues depuis Maven Central seul) ; train MEMPHIS `0.0.255` avec **sept gardes vertes en une invocation**.
+:etat: ✅ S-094 — **GBL-030** livré et prouvé en mode source (`scanReleaseCve` : 103 composants, 5 vulnérables, 34 advisories) ; **non publié** (prochaine release `0.0.55`).
 
-== Mission S-094
+== Mission S-095
 
-. **GBL-030** — intégrité des dépendances : scanner les CVE des dépendances du
-   POM servi (v1 : rapport + seuil, chemin *train*, pas `check`).
-. **GBL-033** — dashboard d'intégrité des releases (`report.json` → ALGER).
-. **GBL-017-3/6** — fermeture transitive documentée, gouvernance du train.
-. **GBL-021-4** — rollout de la CI scopée aux boroughs restants.
-. Aucune release sans surface ; budget : `conventions` ≤ 1/semaine hors train.
+. **Release `0.0.55`** : embarque `scanReleaseCve` (GBL-030) ; surface +1 tâche.
+. **MEMPHIS** : train `0.0.256` — huit gardes (les sept + `scanReleaseCve`),
+   `failOn=NONE`, allowlist `release/cve-allowlist.txt` triée.
+. **GBL-033** : dashboard d'intégrité (session ALGER).
+. **GBL-017-3/6**, **GBL-021-4**.
 
-== Fait en S-093
+== Fait en S-094
 
-* `0.0.54` (commit `06100e7`, tag `v0.0.54`) : bundle `37dcd0e2…` + Portal.
-  Correctif CC : staging repo résolu eager (un provider ne capture plus
-  `project`). US-6 : `prepareReleaseSmoke` / `releaseSmoke` (Exec, build
-  imbriqué) / `verifyReleaseSmoke` (`build.release.ReleaseSmoke`, verdict pur).
-* Preuves : mode source `RELEASE SMOKE OK: 28 coordinate(s)` ; train `0.0.255`
-  sept gardes vertes (tags, identité, propagation 252 fichiers, checksum,
-  signature 28/28, SBOM 28/28, smoke 28).
-
-== État GBL-026→033
-
-* GBL-027 ✅ · GBL-028 ✅ · GBL-029 ✅ · GBL-031 ✅ · GBL-032 ✅
-* GBL-030 🟡 (CVE) · GBL-033 🟡 (dashboard)
+* `build.release.CveProbe` (OSV `/v1/query`, parsing `id` + `database_specific.severity`,
+  `UNKNOWN` si absent, allowlist, blocking, rapport déterministe).
+* `ScanReleaseCveTask` (lit les SBOM, une requête/composant, intervalle réglable,
+  rapport `build/workspace/cve.json`, échec seulement si `-Pworkspace.cve.failOn=any`).
+* Preuve : MEMPHIS source mode → `103 composants, 5 vulnérables, 34 blocking` ;
+  `jackson-databind 2.21.2` (16) et `2.18.2` (13), `thymeleaf 3.0.14` (3),
+  `tika-core 3.1.0`, `commons-io 2.13.0`.
 
 == Règles actives
 
 * Un train publie ; un tag = un commit = deux canaux ; jamais republier.
 * CI **manuelle** ; local = build + tests **scopés** ; preuve finale = CI.
-* Jamais de pipe d'un `publish` vers `head`/`grep` (SIGPIPE).
-* Les verifiers réseau vivent dans le train, jamais dans `check`.
-* Rapports d'outillage et staging dirs : `@Internal` (jamais `@OutputFile` /
-  `@InputDirectory`).
+* Jamais de pipe d'un `publish` vers `head`/`grep`.
+* Verifiers réseau dans le train, jamais dans `check`.
+* `@Internal` pour tout rapport d'outillage et tout staging dir ; `@InputFile`
+  **non** optionnel sur un fichier absent (l'`@Optional` Gradle ne tolère pas un
+  fichier manquant).
 
 == Pièges acquis
 
 . Configuration cache : aucune lambda de provider ne capture `project`.
-. `--no-configuration-cache` est refusé avec Isolated Projects.
 . `record*` avant `verify*` quand les versions du lock changent.
-. Un smoke sans dépôt **Central seul** ne prouve rien (`mavenLocal` masque).
+. Un seuil CVE sans triage = bruit ; rapport d'abord.
+. OSV remonte des plages Maven larges sur les versions courantes.
 
 == Références
 
+* `.agents/sessions/094-gbl-030-cve-scan.adoc`
 * `.agents/sessions/093-release-0.0.54-release-smoke.adoc`
-* `.agents/sessions/092-release-0.0.52-0.0.53-sbom.adoc`
