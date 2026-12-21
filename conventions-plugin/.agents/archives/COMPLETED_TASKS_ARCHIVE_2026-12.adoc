@@ -344,3 +344,9 @@ au prochain train (décision pilote). Rapport
 * `CveProbe` + `ScanReleaseCveTask` (SBOM → OSV, rapport déterministe, seuil opt-in).
 * Preuve source mode : 103 composants, 5 vulnérables, 34 advisories.
 * Rapport `.agents/sessions/094-gbl-030-cve-scan.adoc`.
+
+== Session 095 — 2026-12-21 — release 0.0.55 + train 0.0.256
+
+* `scanReleaseCve` publié (Central `6c9cda90…` + Portal, tag `v0.0.55`, CI verte).
+* Train MEMPHIS `0.0.256` : huit gardes vertes (CVE incluse, `failOn=NONE`).
+* Rapport `.agents/sessions/095-release-0.0.55-train-0.0.256.adoc`.

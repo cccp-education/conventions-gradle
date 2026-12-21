@@ -1,0 +1,71 @@
+= Session 095 — release `0.0.55` (GBL-030) + train MEMPHIS `0.0.256`
+
+:date: 2026-12-21
+:epic: GBL-030 / GBL-027 / GBL-028 / GBL-031 / GBL-032
+:statut: ✅ `0.0.55` publiée Central + Portal ; train `0.0.256` à huit gardes vertes
+
+== Mission
+
+Publier `scanReleaseCve` (GBL-030, surface +1 tâche) puis re-pin MEMPHIS et
+publier le catalogue/BOM au même train, avec toutes les gardes d'intégrité.
+
+== Release `conventions 0.0.55`
+
+* Version figée `0.0.54 → 0.0.55` (commit `d54b69c`), tag annoté `v0.0.55`.
+* **CI manuelle** `Test` `50842149489` sur `d54b69c` : ✅ (4m58s) — code identique
+  à la preuve avant tag.
+* Publication : `publishToMavenLocal` VERT ; **Central** bundle
+  `6c9cda90-d089-4299-9787-d9cc0228c55f` (AUTOMATIC) ; **Portal** `publishPlugins`
+  VERT.
+* Propagation `education.cccp.build:conventions-plugin:0.0.55` :
+  **1 artefact × 9 fichiers 200** (`awaitPropagation`).
+* Signature : clé CCCP `9D217B1D23B74C16F2A9F0FFCBE2926CD46D8E8B` (la clé
+  `cheroliv` 2024 est expirée depuis 2026-08-11 ; le build signe avec la clé
+  CCCP par défaut).
+
+== Train MEMPHIS `0.0.256`
+
+* Re-pin `build.gradle.kts` `education.cccp.build.sources 0.0.54 → 0.0.55`.
+* `workspaceBump -Pworkspace.bump=conventions-plugin,workspace-bom
+  -Pworkspace.bump.conventions-plugin=0.0.55 -Pworkspace.confirmBump=true` :
+  `conventions-plugin → 0.0.55`, `workspace-bom/catalog → 0.0.256`.
+* `surface.txt` régénéré : **+1 tâche** (`scanReleaseCve`) — le bump est justifié
+  par la surface (D10).
+* Commit `c18ede1`, tag `v0.0.256` ; Central bundle
+  `1b2468b9-a5bc-4b30-90ac-df46465ccbfe` (AUTOMATIC) ; BOM + catalogue 200
+  (POM/module/toml ; un BOM n'a pas de JAR — sonde `awaitPropagation` réservée
+  aux 28 artefacts du lock).
+* `workspaceTrainPlan -Pworkspace.train=0.0.256` : 28 artefacts ordonnés,
+  `conventions-plugin 0.0.55` / ref `d54b69c` ; lock commité `4ccae3e`.
+
+== Huit gardes vertes
+
+[cols="3,5"]
+|===
+| Garde | Résultat
+
+| `verifyTrainLockMatchesTags` | **28/28** tags poussés
+| `verifyTagCommitIdentity` | **18 repos**, chaque `ref` = commit du tag
+| `awaitPropagation` | **28 × 9 = 252** fichiers 200
+| `verifyPublishedChecksum` | **7 fichiers / 3 artefacts** (dont 0.0.55)
+| `verifyPublishedSignature` | **28/28** POM sous la clé CCCP épinglée
+| `verifyReleaseSbom` | **28 SBOM** = composants des POM + provenance
+| `verifyReleaseSmoke` | **28 coordonnées** résolues depuis Central seul
+| `scanReleaseCve` | **103 composants, 5 vulnérables, 34 advisories** (rapport, `failOn=NONE`)
+|===
+
+== Notes
+
+* `recordLocalChecksums` exige `-Pworkspace.checksum.repo=$HOME/.m2/repository`
+  (le publisher a écrit là) et `recordReleaseSbom` **doit précéder**
+  `verifyReleaseSbom` (piège déjà consigné S-443).
+* L'allowlist CVE reste **vide** (commentaires seuls) : `failOn=NONE` est le
+  défaut ; le triage (thymeleaf 3.0.14, jackson 2.18.2, tika, commons-io) est une
+  décision ultérieure, pas un prérequis du train.
+* CI MEMPHIS `runAllTests` `50852354130` sur `4ccae3e` : ✅.
+
+== Reste
+
+* GBL-030 : triage CVE + `failOn=any` quand l'allowlist est argumentée.
+* GBL-033 (dashboard d'intégrité), GBL-017-3/6, GBL-021-4 (tâche `workspaceTrain`
+  groupée).

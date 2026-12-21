@@ -1,25 +1,25 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 095
+:session: 096
 :date: 2026-12-21
-:etat: ✅ S-094 — **GBL-030** livré et prouvé en mode source (`scanReleaseCve` : 103 composants, 5 vulnérables, 34 advisories) ; **non publié** (prochaine release `0.0.55`).
+:etat: ✅ S-095 — **release `0.0.55`** publiée (Central bundle `6c9cda90…` + Portal, tag `v0.0.55`, CI `50842149489` verte) ; train MEMPHIS `0.0.256` à **huit gardes** vertes (dont `scanReleaseCve`). Aucun bump suivant.
 
-== Mission S-095
+== Mission S-096
 
-. **Release `0.0.55`** : embarque `scanReleaseCve` (GBL-030) ; surface +1 tâche.
-. **MEMPHIS** : train `0.0.256` — huit gardes (les sept + `scanReleaseCve`),
-   `failOn=NONE`, allowlist `release/cve-allowlist.txt` triée.
-. **GBL-033** : dashboard d'intégrité (session ALGER).
-. **GBL-017-3/6**, **GBL-021-4**.
+. **GBL-033** : dashboard d'intégrité (agrégation `release-integrity.json` côté ALGER).
+. **GBL-030 (suite)** : triage CVE argumenté → allowlist `release/cve-allowlist.txt`
+   puis `-Pworkspace.cve.failOn=any` (décision, pas automatisme).
+. **GBL-017-3/6** et **GBL-021-4** (tâche `workspaceTrain` groupée).
 
-== Fait en S-094
+== Fait en S-095
 
-* `build.release.CveProbe` (OSV `/v1/query`, parsing `id` + `database_specific.severity`,
-  `UNKNOWN` si absent, allowlist, blocking, rapport déterministe).
-* `ScanReleaseCveTask` (lit les SBOM, une requête/composant, intervalle réglable,
-  rapport `build/workspace/cve.json`, échec seulement si `-Pworkspace.cve.failOn=any`).
-* Preuve : MEMPHIS source mode → `103 composants, 5 vulnérables, 34 blocking` ;
-  `jackson-databind 2.21.2` (16) et `2.18.2` (13), `thymeleaf 3.0.14` (3),
-  `tika-core 3.1.0`, `commons-io 2.13.0`.
+* `0.0.55` : `scanReleaseCve` (GBL-030), surface +1 tâche ; Central
+  `6c9cda90-d089-4299-9787-d9cc0228c55f`, Portal uploadé, propagation 9/9.
+* MEMPHIS `workspace-bom/catalog 0.0.256` : re-pin `build.sources 0.0.55`,
+  `workspaceBump`, `surface.txt` +1, tag `v0.0.256`, lock `4ccae3e`.
+* Gardes : tags 28/28, identité 18 repos, propagation 252 fichiers, checksum
+  7 fichiers/3 artefacts, signature 28/28 (clé CCCP), SBOM 28, smoke 28,
+  CVE 103/5/34 (rapport `failOn=NONE`).
+* CI conventions `50842149489` ; CI MEMPHIS `50852354130`.
 
 == Règles actives
 
@@ -27,18 +27,19 @@
 * CI **manuelle** ; local = build + tests **scopés** ; preuve finale = CI.
 * Jamais de pipe d'un `publish` vers `head`/`grep`.
 * Verifiers réseau dans le train, jamais dans `check`.
-* `@Internal` pour tout rapport d'outillage et tout staging dir ; `@InputFile`
-  **non** optionnel sur un fichier absent (l'`@Optional` Gradle ne tolère pas un
-  fichier manquant).
+* `record*` **avant** `verify*` quand le lock change ; `@Internal` pour les
+  rapports/staging ; pas de JAR sur un BOM.
 
 == Pièges acquis
 
 . Configuration cache : aucune lambda de provider ne capture `project`.
-. `record*` avant `verify*` quand les versions du lock changent.
-. Un seuil CVE sans triage = bruit ; rapport d'abord.
-. OSV remonte des plages Maven larges sur les versions courantes.
+. Clé `cheroliv` 2024 **expirée** ; signature avec la clé CCCP
+   `9D217B1D23B74C16F2A9F0FFCBE2926CD46D8E8B`.
+. OSV remonte des plages Maven larges sur les versions courantes : rapport
+   d'abord, seuil après triage.
 
 == Références
 
+* `.agents/sessions/095-release-0.0.55-train-0.0.256.adoc`
 * `.agents/sessions/094-gbl-030-cve-scan.adoc`
 * `.agents/sessions/093-release-0.0.54-release-smoke.adoc`

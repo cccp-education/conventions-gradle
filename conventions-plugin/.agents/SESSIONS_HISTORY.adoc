@@ -6,6 +6,13 @@
 '''
 
 
+== Session 095 — 2026-12-21
+Type:: release + train (double canal)
+Code:: GBL-030 / GBL-027 / GBL-028 / GBL-031
+Titre:: release `0.0.55` (`scanReleaseCve`) + train MEMPHIS `0.0.256` (huit gardes)
+Detail:: Central bundle `6c9cda90-d089-4299-9787-d9cc0228c55f` + Portal, tag `v0.0.55`, propagation 9/9 ; re-pin `build.sources 0.0.55`, `workspace-bom/catalog 0.0.256` (Central `1b2468b9-a5bc-4b30-90ac-df46465ccbfe`), lock `4ccae3e` ; gardes : tags 28/28, identité 18 repos, propagation 252 fichiers, checksum 7/3, signature 28/28, SBOM 28, smoke 28, CVE 103/5/34. CI `50842149489` + `50852354130` vertes. Rapport `.agents/sessions/095-release-0.0.55-train-0.0.256.adoc`.
+
+
 == Session 086 — 2026-12-18
 Type:: build logic (source-only, aucune release)
 Code:: GBL-022 D22
