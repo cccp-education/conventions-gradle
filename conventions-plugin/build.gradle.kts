@@ -260,6 +260,20 @@ gradlePlugin {
             implementationClass = "build.jdbc.JdbcConventionsPlugin"
             tags = listOf("cccp", "conventions", "jdbc", "r2dbc", "boundary")
         }
+        register("workspace") {
+            id = "education.cccp.build.workspace"
+            displayName = "Workspace Settings Plugin"
+            description = "Settings plugin factoring the duplicated settings.gradle.kts logic: channel projection (central/jitpack), dependencyResolutionManagement repositories, published workspace catalogue ws and JitPack useModule shim (CNV-20.6 / CNV-21-4)"
+            implementationClass = "build.workspace.WorkspaceSettingsPlugin"
+            tags = listOf("cccp", "conventions", "settings", "workspace", "catalog", "channel")
+        }
+        register("quality") {
+            id = "education.cccp.build.quality"
+            displayName = "Quality Conventions"
+            description = "Frozen quality policy: allWarningsAsErrors, explicit API strict on main, Kotlin ABI validation, dependency locking (CNV-21-4)"
+            implementationClass = "build.quality.QualityConventionsPlugin"
+            tags = listOf("cccp", "conventions", "quality", "abi", "warnings")
+        }
         register("library") {
             id = "education.cccp.build.library"
             displayName = "Library Conventions"

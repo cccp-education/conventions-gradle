@@ -1,0 +1,66 @@
+= Session 098 — CNV-21-3 (adoption CNV-20 pilotes) + CNV-21-4 (settings plugin + quality, source)
+:session: 098
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: adoption + implémentation source
+
+== CNV-21-3 — adoption des gardes CNV-20 (pilotes document, bakery, codebase)
+
+Un commit par dépôt, catalogue/BOM workspace aligné `0.0.267`, garde
+`verifyPublishedPin` adoptée via `publishingConventions` (données injectées du
+catalogue publié, jamais lues dans un dépôt voisin) :
+
+* `document-gradle` (`7609c5c`) : `PUBLISHED PIN OK: document-plugin == 2.0.0` ;
+  lockfiles + checksum `workspace-catalog-0.0.267.toml`.
+* `bakery-gradle` (`83a654e0`) : `PUBLISHED PIN OK: bakery-plugin == 0.0.85` ;
+  `gradle.properties` catalogue/BOM `0.0.267`.
+* `codebase-gradle` (`e58a7d2`) : `PUBLISHED PIN OK: codebase-plugin == 0.0.20` ;
+  ré-pin central settings + plateforme `0.0.267`.
+
+**Constats (vérifiés, pas de forcing)** :
+
+* `verifyPublishedPom` (CNV-20.2) exige un import `workspace-bom` dans
+  `<dependencyManagement>`. Les trois pilotes ont passé la plateforme en
+  `compileOnly` (issue #5, commit document `1ade13d`) : le POM publié ne porte
+  pas de `dependencyManagement` et une garde locale verrouille cette frontière
+  (`PublishedKotlinStdBoundaryTest`). Activer la garde = rouvrir issue #5 →
+  laissée désactivée, décision à arbitrer (faire évoluer CNV-20.2 ou la
+  stratégie de publication).
+* `verifyShardCoverage` (CNV-20.5) audite des `CucumberShard*Runner.kt`.
+  document sharde des tâches CI ciblées par tags ; bakery/codebase n'appliquent
+  pas la convention `.cucumber` (CucumberTaskSpec local). Les gardes locales
+  couvrent des invariants non couverts (partition CI, `publish.needs`, shards
+  fonctionnels, job `unit`) : conservées.
+
+== CNV-21-4 — settings plugin + convention `quality` (source livrée, non publié)
+
+Cadrage `.agents/CADRAGE_EPIC_CNV_21_4_SETTINGS_QUALITY.adoc`.
+
+* Nouveau **settings plugin** `education.cccp.build.workspace` (CNV-20.6) :
+  `WorkspaceSettingsPlugin` + `WorkspaceSettingsExtension` +
+  `WorkspaceCatalogCoordinates` (objet pur). Factorise canal
+  `central|jitpack`, repos `pluginManagement`/DRM (`PREFER_SETTINGS`,
+  mavenLocal opt-in), catalogue `ws` projeté, dépôt JitPack et shim
+  `useModule` installé dans `settingsEvaluated`. Bootstrap : le bloc
+  `pluginManagement` reste donnée du dépôt ; `nmcpSettings` hors v1.
+* Nouvelle **convention `quality`** figée : `allWarningsAsErrors`, explicit API
+  strict (`compileKotlin`), `abiValidation()`, `dependencyLocking`. Décision v1 :
+  Spotless/CycloneDX/Dokka restent déclarés par le dépôt (pas de plugin externe
+  dans le POM de `conventions`).
+* Enregistrement `gradlePlugin` des 2 ids ; `WorkspaceCatalogCoordinatesTest`
+  (5 UT) ; `compileKotlin`/`compileTestKotlin`/`compileFunctionalTestKotlin` +
+  `validatePlugins` VERTS en local (aucun test local).
+
+== Reste
+
+* Release `conventions 0.0.57` + train MEMPHIS `0.0.268` (bump explicite, tag,
+  lock, gardes, propagation) puis pilotes `workspace` (document + codebase) et
+  `quality` (document).
+* Arbitrage `verifyPublishedPom` vs issue #5 ; adoption `verifyShardCoverage`
+  conditionnée à la migration `.cucumber` des shards bakery/codebase.
+
+== Bilan
+
+* Surface consommateur modifiée : **non** (aucun bump, aucun tag, aucune
+  publication). Les 3 pilotes CNV-21-3 n'ont pas changé de surface.
+* Zéro secret, zéro Python, zéro test local.

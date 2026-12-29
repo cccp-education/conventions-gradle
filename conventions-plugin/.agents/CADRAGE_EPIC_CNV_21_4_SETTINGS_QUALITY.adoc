@@ -1,0 +1,86 @@
+= Cadrage EPIC CNV-21-4 — Settings plugin `build.workspace` + convention `quality`
+:session: 098
+:date: 2026-12-29
+:statut: 🟡 CADRÉ + source livrée (release/train en attente)
+:depends: CNV-20.6 (GBL-018), CNV-21-3
+
+== Mission
+
+CNV-21-4 (conventions over configuration) : factoriser dans `conventions-gradle`
+(i) la logique dupliquée des ~57 blocs `settings.gradle.kts` (canal
+`central|jitpack`, catalogue `ws`, `dependencyResolutionManagement`, shim
+`useModule`, nom de projet) via un **settings plugin** `education.cccp.build.workspace`
+(CNV-20.6) et (ii) une convention **`quality`** figée (sans knob par build) :
+`allWarningsAsErrors`, explicit API strict, validation ABI, dependency locking,
+puis Spotless/SPDX, SBOM CycloneDX et Dokka.
+
+Principe directeur (CNV-20/21) : **logique dans le plugin, données au dépôt**.
+Le dépôt ne conserve que `pluginManagement` (amorçage), son identité
+(`rootProject.name`), les plugins de publication (`nmcp`, `foojay`) et les
+versions de plugins externes.
+
+== Mesure de la duplication (audit S-096/S-098)
+
+* 57 `settings.gradle.kts` répètent : repos `pluginManagement`, canal
+  `-Pchannel`, shim `useModule`, `dependencyResolutionManagement`
+  (`PREFER_SETTINGS` + repos), `versionCatalogs.create("ws") { from(...) }`.
+* `document-plugin/build.gradle.kts` répète ~150 lignes d'outillage qualité
+  (kotlin `allWarningsAsErrors`, `-Xexplicit-api=strict`, `abiValidation()`,
+  `dependencyLocking`, Spotless/SPDX, CycloneDX, Dokka).
+
+== Décisions
+
+=== Settings plugin `education.cccp.build.workspace` (CNV-20.6)
+
+* **Bootstrap** : un settings plugin est résolu par le bloc `pluginManagement`
+  du consommateur (Central/Portal) avant d'être appliqué → le bloc
+  `pluginManagement { repositories { ... } }` (≈8 lignes) reste **donnée du
+  dépôt**, et le shim `useModule` des conventions n'est plus recopié : le
+  plugin l'installe dans `settingsEvaluated` (avant la résolution des plugins
+  de projet). C'est la seule voie compatible avec l'œuf/poule.
+* **DSL** `workspaceConventions` (données) : `catalogVersion`,
+  `jitpackCatalogVersion?` (défaut `v<catalogVersion>`), `jitpackConventionsVersion?`,
+  `catalogName` (défaut `ws`), `projectName?`, `useMavenLocal?`.
+* **Logique** : projection pure `WorkspaceCatalogCoordinates` (canal normalisé,
+  notation catalogue central/jitpack, module shim conventions), config des repos
+  `pluginManagement`/DRM (`PREFER_SETTINGS`, mavenLocal opt-in), création du
+  catalogue `ws`, surcharge `rootProject.name`.
+* **Hors v1** : `nmcpSettings` (credentials tolérantes `?: ""`). Le settings
+  plugin ne dépend pas de `com.gradleup.nmcp.settings` ; le bloc de 6 lignes
+  reste au dépôt (option v2 : dépendre du plugin nmcp settings et appliquer par
+  id).
+* **Pilote prévu** : 2 dépôts (document + codebase), preuve TestKit + build
+  local, puis rollout progressif.
+
+=== Convention `quality` figée
+
+* Aucun knob par build. `QualityConventionsPlugin` applique, dès que le plugin
+  Kotlin/Java est présent : `allWarningsAsErrors = true` (toutes compilations),
+  `-Xexplicit-api=strict` sur `compileKotlin` (surface publiée), `abiValidation()`,
+  `dependencyLocking.lockAllConfigurations()`.
+* **Décision v1** : ne pas embarquer les plugins externes (Spotless, CycloneDX,
+  Dokka) dans le classpath de `conventions` (poids transitif du POM, conflits de
+  versions). La convention v1 couvre les gates **in-classpath** ; les trois blocs
+  externes restent déclarés par le dépôt (identité/version = donnée) et leur
+  configuration par la convention est v2 (`pluginManager.withPlugin` ou
+  dépendances compileOnly, à arbitrer avec la mesure du POM).
+* **Pilote prévu** : document (`build.gradle.kts` allégé d'autant), puis
+  généralisation progressive.
+
+=== Release / train
+
+* Toute release `conventions` = changement de surface consommateur → bump
+  explicite via MEMPHIS `workspaceBump`, tag unique, train plan/lock, gardes,
+  `awaitPropagation`. **Aucune publication par borough.**
+* Les deux plugins (ids `education.cccp.build.workspace` et
+  `education.cccp.build.quality`) sont enregistrés dans `gradlePlugin` :
+  prochaine release candidate `0.0.57`, train MEMPHIS `0.0.268`.
+
+== Livré S-098 (source, non publié)
+
+* `build.workspace.WorkspaceCatalogCoordinates` (objet pur) +
+  `WorkspaceCatalogCoordinatesTest` (5 UT).
+* `build.workspace.WorkspaceSettingsExtension` / `WorkspaceSettingsPlugin`.
+* `build.quality.QualityConventionsExtension` / `QualityConventionsPlugin`.
+* Enregistrement `gradlePlugin` des 2 ids ; compiles + `validatePlugins` VERTS.
+* **Aucun bump, aucune publication, aucun tag.** CI conventions = preuve.

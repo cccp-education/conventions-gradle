@@ -369,3 +369,10 @@ au prochain train (décision pilote). Rapport
   suppression des blocs manuels redondants (document, bakery, image, bureau,
   slider, academy, plantuml, planner, readme, codebase).
 * Rapport `.agents/sessions/097-release-0.0.56-train-0.0.267-rollout.adoc`.
+
+== Session 098 (2026-12-29) — CNV-21-3 adoption (3 pilotes) + CNV-21-4 source
+
+* `verifyPublishedPin` adopté document/bakery/codebase (catalogue 0.0.267).
+* Settings plugin `build.workspace` + convention `quality` source + cadrage.
+* Aucun bump/publication/tag ; CI conventions = preuve
+* Rapport `.agents/sessions/098-cnv-21-3-adoption-cnv-21-4-source.adoc`.

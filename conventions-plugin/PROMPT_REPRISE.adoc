@@ -1,34 +1,36 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 098
+:session: 099
 :date: 2026-12-29
-:etat: ✅ S-097 — **release `0.0.56` + train MEMPHIS `0.0.267` + rollout CNV-21-2** (10 boroughs via @xp).
-:epic_actif: CNV-21 — conventions over configuration (US-1 ✅, US-2 ✅ rollout)
-:epic_suivant: adoption CNV-20 (copies locales de gardes), CNV-20.6 settings plugin, convention `quality`
+:etat: ✅ S-098 — **CNV-21-3 adoption `verifyPublishedPin` (document/bakery/codebase) + CNV-21-4 source (settings plugin + quality)**.
+:epic_actif: CNV-21 — conventions over configuration (US-1 ✅, US-2 ✅, US-3 🟡 partiel, US-4 🟡 source livrée)
+:epic_suivant: release `0.0.57` + train MEMPHIS `0.0.268` + pilotes `workspace` (document/codebase) et `quality` (document)
 
-== Fait en S-097
+== Fait en S-098
 
-* Release `conventions 0.0.56` (tag `v0.0.56`, CI `52431051444` verte, Central
-  `804d4b7d…` + Portal, propagation 200) : Cucumber `failOnNoDiscoveredTests` +
-  TestKit home figés (S-096).
-* Train MEMPHIS `0.0.267` : bump `11fc2fe`, tag `v0.0.267`, Central
-  `bced688e…`, lock `bce02a3`, gardes vertes, propagation 252 fichiers 200.
-* Rollout CNV-21-2 sur 10 boroughs (`@xp` parallèles) : pins
-  `education.cccp.build.*` → 0.0.56 ; blocs redondants supprimés (document,
-  bakery, image, bureau, slider, academy, plantuml, planner, readme, codebase).
-* Rapports : `.agents/sessions/097-release-0.0.56-train-0.0.267-rollout.adoc`.
+* **CNV-21-3** : `verifyPublishedPin` adopté via `publishingConventions`
+  (données injectées du catalogue publié) dans document (`7609c5c`), bakery
+  (`83a654e0`), codebase (`e58a7d2`) ; catalogue/BOM aligné `0.0.267`.
+  Constats : `verifyPublishedPom` bloqué par issue #5 (BOM `compileOnly`, POM
+  sans `dependencyManagement`) ; `verifyShardCoverage` non équivalent (pas de
+  `CucumberShard*Runner` document, bakery/codebase sans convention `.cucumber`).
+  Gardes locales conservées (invariants non couverts).
+* **CNV-21-4 (source)** : settings plugin `education.cccp.build.workspace`
+  (`WorkspaceSettingsPlugin` + extension + `WorkspaceCatalogCoordinates`, 5 UT)
+  et convention `quality` figée (`QualityConventionsPlugin`,
+  `QualityConventionsExtension`) enregistrés dans `gradlePlugin` ; cadrage
+  `.agents/CADRAGE_EPIC_CNV_21_4_SETTINGS_QUALITY.adoc`.
+* Compiles ×3 + `validatePlugins` VERTS ; aucun test local ; aucun bump, aucune
+  publication, aucun tag. Rapports `.agents/sessions/098-*.adoc`.
 
-== Mission S-098
+== Mission S-099
 
-1. **Adoption CNV-20** dans un pilote (document) : remplacer les copies locales
-   `DocumentPluginPublicationTest` / gardes de shards par
-   `verifyPublishedPin`/`verifyPublishedPom`/`verifyShardCoverage` (conventions
-   0.0.56) ; puis bakery/codex.
-2. **CNV-20.6** settings plugin `education.cccp.build.workspace` (57 blocs
-   settings dupliqués) + shim.
-3. Convention `quality` figée (allWarningsAsErrors, explicit API/ABI, locking,
-   SPDX/Spotless, SBOM/docs) pour vider ~150 lignes d'outillage du build document.
-4. Suivi : GBL-030 triage CVE, GBL-033 dashboard intégrité, GBL-021-4
-   `workspaceTrain` groupée.
+1. **Release `conventions 0.0.57`** (surface : 2 nouveaux plugin ids) → bump
+   MEMPHIS `workspaceBump`, tag unique, train plan/lock `0.0.268`, gardes,
+   `awaitPropagation`.
+2. **Pilotes CNV-21-4** : `workspace` sur document + codebase, `quality` sur
+   document (build.gradle.kts allégé).
+3. **Arbitrage** `verifyPublishedPom` vs issue #5 ; adoption `verifyShardCoverage`
+   (migration `.cucumber` des shards si retenue).
 
 == Règles actives
 

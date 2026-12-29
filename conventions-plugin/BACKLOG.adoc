@@ -1242,14 +1242,14 @@ réaligner les pins conventions (`document 0.0.33`, `bakery 0.0.32`, `codebase
 `PublishedPomCharacterizationTest` / gardes de shards locales (document pilote)
 et brancher `verifyPublishedPin`/`verifyPublishedPom`/`verifyShardCoverage`.
 | 3
-| 🟡 À FAIRE
+| 🟡 PARTIEL S-098 — `verifyPublishedPin` adopté (document `7609c5c`, bakery `83a654e0`, codebase `e58a7d2`, catalogue 0.0.267) ; `verifyPublishedPom` bloqué par issue #5 (BOM `compileOnly`, POM sans `dependencyManagement`) ; `verifyShardCoverage` non équivalent (shards CI/tags, pas de `CucumberShard*Runner` ; bakery/codebase sans convention `.cucumber`) ; gardes locales conservées
 
 | CNV-21-4
 | **Settings plugin `build.workspace`** (CNV-20.6) : 57 blocs settings dupliqués
 → un plugin configuré par données ; puis **convention `quality` figée**
 (warnings-as-errors, explicit API/ABI, locking, SPDX, SBOM/docs).
 | 5
-| 🟡 À FAIRE
+| 🟡 SOURCE LIVRÉE S-098 — `build.workspace.WorkspaceSettingsPlugin` + `build.quality.QualityConventionsPlugin` enregistrés (ids `education.cccp.build.workspace`/`.quality`), 5 UT, compiles + validatePlugins VERTS ; cadrage `.agents/CADRAGE_EPIC_CNV_21_4_SETTINGS_QUALITY.adoc` ; release `0.0.57` + train `0.0.268` + pilotes document/codebase restants
 |===
 
 *Total* : 4 US ~13 pts — US-1 livrée.

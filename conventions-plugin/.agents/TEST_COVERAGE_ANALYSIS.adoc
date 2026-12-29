@@ -590,3 +590,8 @@ producteur (il n'applique pas sa propre convention `lint`).
 
 * Aucun nouveau test (release/rollout). CI `Test` `52431051444` verte sur
   `d6b7fb4` ; train MEMPHIS `0.0.267` gardes vertes (CI guards `52436191015`).
+
+== Session 098 — CNV-21-3 adoption (3 pilotes) + CNV-21-4 source ✅
+
+* 5 UT `WorkspaceCatalogCoordinatesTest` ajoutés (objets purs settings).
+* Compiles ×3 + validatePlugins VERTS ; aucun test local (CI = preuve).
