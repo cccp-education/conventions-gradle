@@ -1,41 +1,38 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 103
+:session: 104
 :date: 2026-12-29
-:etat: ✅ S-103 — **release 0.0.58 + train MEMPHIS 0.0.270** (`extraRepositories` publié) ; pilote bakery différé v2.1
-:epic_actif: CNV-21 (US-1→6 livrées) ; CNV-20.6 v2.1 candidat
-:epic_suivant: cadrer/implémenter v2.1 layout Ivy avancé si retenu ; GBL-030 triage CVE ; GBL-010 G-5 (décision office)
+:etat: ✅ S-104 — **release 0.0.59 + train MEMPHIS 0.0.271** (`extraRepositories` v2.1) ; pilote bakery adopté
+:epic_actif: CNV-21 (US-1→6 livrées) ; CNV-20.6 v2.1 livrée
+:epic_suivant: GBL-030 remédiation CVE (bumps BOM/planner/dashboard) ; GBL-010 G-5 (décision office)
 
-== Fait en S-103
+== Fait en S-104
 
-* `conventions-plugin 0.0.58` (commit `d9a10ef`, tag `v0.0.58`, CI
-  `52532412081` verte 5m5s) : Central bundle
-  `e3b79f5b-dd6a-45b5-9b07-e49379012bc4` (AUTOMATIC) + Portal
-  `publishPlugins`, propagation 200 (≈8 min).
-* Train MEMPHIS `0.0.270` : re-pin `build.sources 0.0.58`, `workspaceBump`
-  (`conventions-plugin 0.0.57→0.0.58`, `workspace-bom 0.0.269→0.0.270`,
-  commit `428cac8`, tag `v0.0.270`), Central BOM+catalogue `0.0.270`
-  (bundle `dfd42d0a-0a27-4ca8-825f-54c6e0848dc6`, propagation 200), train plan
-  29 artefacts (conventions ref `d9a10ef`), lock `895049c`, gardes vertes
-  (tags 29/29, identité 19 repos, provenance 29, refs pinned, version pinned,
-  channels, `awaitPropagation` 261 fichiers 200), CI guards `52535371899`
-  verte.
-* Pilote bakery `extraRepositories` **différé** : le dépôt Ivy `Node.js`
-  exige `patternLayout` + `metadataSources { artifact() }` + `content
-  includeModule("org.nodejs", "node")`, non exprimables par la v2 simple ;
-  v2.1 cadrée `.agents/CADRAGE_CNV_20_6_SETTINGS_V2_1_IVY_LAYOUT.adoc`.
-* Rapports `.agents/sessions/103-release-0.0.58-train-0.0.270.adoc`.
+* Settings plugin `0.0.59` : `extraRepositories` v2.1 (champs data Ivy
+  `artifactPattern`, `metadataSourcesArtifact`, `includeModule`) + 5 UT
+  (commit `85b4f2b`, CI `52539028870` verte, Central
+  `af17137f-9a3d-441d-85ba-ca0457fab5aa` + Portal, propagation 200, tag
+  `v0.0.59`).
+* Train MEMPHIS `0.0.271` : re-pin `build.sources 0.0.59`, `workspaceBump`
+  (`conventions-plugin 0.0.58→0.0.59`, `workspace-bom 0.0.270→0.0.271`,
+  commit `7b377d7`, tag `v0.0.271`), Central BOM+catalogue `0.0.271`
+  (`a732be3d`), train plan 29 artefacts (ref `85b4f2b`), lock `c5711ed`,
+  gardes vertes 261 fichiers 200, CI guards `52541677038` verte.
+* Pilote `bakery` (`c2d49449`, session 365) : settings plugin `0.0.59`,
+  `workspaceConventions { useMavenLocal; extraRepository("Google", maven);
+  extraRepository("Node.js", ivy, artifactPattern, metadataSourcesArtifact,
+  includeModule) }` ; gates locales VERTS ; CI manuelle `test.yml`
+  `52542754306`.
+* Rapports `.agents/sessions/104-release-0.0.59-train-0.0.271.adoc`.
 
-== Mission S-104 (propositions)
+== Mission S-105 (propositions)
 
-1. **v2.1 `extraRepositories`** (si retenue) : champs data
-   `artifactPattern`/`metadataSourcesArtifact`/`includeModule` ou API action
-   par dépôt → release séparée + adoption bakery `extraRepository("Node.js",
-   …, kind="ivy", …)`.
-2. **GBL-030** : triage CVE (5 composants vulnérables / 34 advisories) →
-   allowlist `release/cve-allowlist.txt` ou bumps.
-3. **GBL-010 G-5** cheroliv.com : nécessite décision pilote sur le working
-   tree `office` (suppressions staged S-146).
-4. `quality` contrats workspace-bom : non démarré (non bloquant).
+1. **GBL-030 remédiation** (workspace-bom) : bump BOM `commons-io 2.14.0+`,
+   `tika 3.2.2+`, `jackson 2.21.7+/2.22.3` ; release `planner-plugin` alignée
+   BOM ; release `dashboard-plugin` thymeleaf `3.1.5.RELEASE+` ; retirer les
+   IDs de l'allowlist puis activer `failOn=any`.
+2. **GBL-010 G-5** cheroliv.com : décision pilote sur le working tree `office`
+   (suppressions staged S-146).
+3. `quality` contrats workspace-bom : non bloquant.
 
 == Règles actives
 

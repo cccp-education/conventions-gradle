@@ -1040,7 +1040,7 @@ substitution par source rend l'extraction gratuite) ; **V3 verrou**.
 | Settings plugin `education.cccp.build.workspace` ; pilote 2 dépôts ; amorçage
   par shim `useModule`
 | 5
-| V2 ✅ livré S-099 (release `0.0.57`, pilotes document + codebase) ; rollout 10 boroughs S-100 + 11 boroughs S-101 ; v2 `extraRepositories` publié `0.0.58` (S-103, train `0.0.270`, Central + Portal) ; v2.1 layout Ivy avancé cadrée (`.agents/CADRAGE_CNV_20_6_SETTINGS_V2_1_IVY_LAYOUT.adoc`)
+| V2 ✅ livré S-099 (release `0.0.57`, pilotes document + codebase) ; rollout 10 boroughs S-100 + 11 boroughs S-101 ; v2 `extraRepositories` publié `0.0.58` (S-103, train `0.0.270`, Central + Portal) ; **v2.1 Ivy layout data publiée `0.0.59`** (S-104, train `0.0.271`, Central `af17137f` + Portal) + pilote bakery `c2d49449` (session 365)
 
 | CNV-20.7
 | Verrou anti-régression + mesure du surcoût `check` (cible ≤ +5 s)

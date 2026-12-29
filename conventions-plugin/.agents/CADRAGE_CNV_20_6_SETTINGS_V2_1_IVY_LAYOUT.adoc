@@ -2,7 +2,7 @@
 :session: 103
 :date: 2026-12-29
 :borough: ABIDJAN — conventions-gradle (N0)
-:statut: 🟡 CADRÉ (non implémenté, release candidate séparée)
+:statut: ✅ TERMINÉ S-104 — option 1 (champs data) publiée 0.0.59 + train 0.0.271 + pilote bakery c2d49449
 
 == Constat
 

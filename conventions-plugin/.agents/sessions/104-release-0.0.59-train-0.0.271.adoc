@@ -1,0 +1,47 @@
+= Session 104 — Release `conventions-plugin 0.0.59` + train MEMPHIS `0.0.271` (`extraRepositories` v2.1)
+:session: 104
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: release + train + clôture
+
+== Livré
+
+* Settings plugin `education.cccp.build.workspace` **v2.1** : champs Ivy
+  `artifactPattern` (`patternLayout { artifact(...) }`),
+  `metadataSourcesArtifact` (`metadataSources { artifact() }`),
+  `includeModule` (`content { includeModule(group, module) }`) dans
+  `WorkspaceExtraRepository` + validation + `extraRepository(...)` étendu ;
+  5 UT ajoutés (`WorkspaceExtraRepositoryTest`, 10 tests au total).
+* Bump `0.0.58 → 0.0.59` (commit `85b4f2b`), CI manuelle `Test`
+  `52539028870` **verte** (4m41s).
+* Publication : `publishToMavenLocal` VERT ; **Central** bundle nmcp
+  `af17137f-9a3d-441d-85ba-ca0457fab5aa` (AUTOMATIC) ; **Portal**
+  `publishPlugins` VERT ; propagation 200 (≈4 min). Tag annoté `v0.0.59` poussé
+  (peeled `85b4f2b`).
+* Train MEMPHIS `0.0.271` (session 463) : re-pin `build.sources 0.0.59`,
+  `workspaceBump` (`conventions-plugin 0.0.58→0.0.59`, `workspace-bom
+  0.0.270→0.0.271`, commit `7b377d7`, tag `v0.0.271`), Central BOM+catalogue
+  `0.0.271` (bundle `a732be3d-f8db-45e8-ba16-70114dc69916`, propagation 200),
+  train plan 29 artefacts (conventions ref `85b4f2b`), lock `c5711ed`, gardes
+  vertes (tags 29/29, identité 19 repos, provenance 29, refs pinned, version
+  pinned, channels, `awaitPropagation` 261 fichiers 200), CI guards
+  `52541677038` **verte**.
+
+== Adoption pilote bakery
+
+* `bakery-gradle` (`c2d49449`, session 365) : settings plugin `0.0.59` ; bloc
+  local `dependencyResolutionManagement` supprimé → `workspaceConventions` :
+  `useMavenLocal = true`, `extraRepository("Google", maven)`,
+  `extraRepository("Node.js", ivy, artifactPattern, metadataSourcesArtifact,
+  includeModule = "org.nodejs:node")`. Gates locales VERTS ; CI manuelle
+  `test.yml` run `52542754306` (consignée après run).
+
+== Bilan
+
+* Surface consommateur modifiée : **oui** (v2.1 `extraRepositories`) → release +
+  train exécutés (décision pilote GO).
+* Zéro secret, zéro Python, aucun test local.
+
+== Rapport
+
+* `.agents/sessions/104-release-0.0.59-train-0.0.271.adoc`.

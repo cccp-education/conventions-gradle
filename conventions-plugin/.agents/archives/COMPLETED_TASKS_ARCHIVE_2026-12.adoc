@@ -408,3 +408,10 @@ au prochain train (décision pilote). Rapport
 * Train MEMPHIS `0.0.270` : `workspaceBump` `428cac8`, tag `v0.0.270`, Central BOM+catalogue `0.0.270` (`dfd42d0a`), lock `895049c`, gardes vertes 29/29 + 19 repos + 261 fichiers 200, CI guards `52535371899`.
 * Pilote bakery `extraRepositories` différé → v2.1 cadrée.
 * Rapport `.agents/sessions/103-release-0.0.58-train-0.0.270.adoc`.
+
+== Session 104 (2026-12-29) — Release 0.0.59 + train MEMPHIS 0.271 (v2.1 Ivy)
+
+* `conventions-plugin 0.0.59` (tag `v0.0.59`, commit `85b4f2b`) : Central `af17137f` + Portal, propagation 200.
+* Train MEMPHIS `0.0.271` : `workspaceBump` `7b377d7`, tag `v0.0.271`, Central BOM+catalogue `0.0.271` (`a732be3d`), lock `c5711ed`, gardes vertes, CI guards `52541677038`.
+* Pilote bakery `c2d49449` (`extraRepository` Ivy v2.1).
+* Rapport `.agents/sessions/104-release-0.0.59-train-0.0.271.adoc`.
