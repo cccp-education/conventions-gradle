@@ -376,3 +376,9 @@ au prochain train (décision pilote). Rapport
 * Settings plugin `build.workspace` + convention `quality` source + cadrage.
 * Aucun bump/publication/tag ; CI conventions = preuve
 * Rapport `.agents/sessions/098-cnv-21-3-adoption-cnv-21-4-source.adoc`.
+
+== Session 099 (2026-12-29) — Release 0.0.57 + train 0.0.268 + pilotes CNV-21-4
+
+* conventions 0.0.57 Central + Portal, BOM/catalogue 0.0.268, locks, gardes vertes.
+* Pilotes document (settings plugin + quality) et codebase (settings plugin).
+* Rapport `.agents/sessions/099-release-0.0.57-train-0.0.268-pilots.adoc`.

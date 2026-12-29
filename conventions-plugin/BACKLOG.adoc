@@ -1249,7 +1249,7 @@ et brancher `verifyPublishedPin`/`verifyPublishedPom`/`verifyShardCoverage`.
 → un plugin configuré par données ; puis **convention `quality` figée**
 (warnings-as-errors, explicit API/ABI, locking, SPDX, SBOM/docs).
 | 5
-| 🟡 SOURCE LIVRÉE S-098 — `build.workspace.WorkspaceSettingsPlugin` + `build.quality.QualityConventionsPlugin` enregistrés (ids `education.cccp.build.workspace`/`.quality`), 5 UT, compiles + validatePlugins VERTS ; cadrage `.agents/CADRAGE_EPIC_CNV_21_4_SETTINGS_QUALITY.adoc` ; release `0.0.57` + train `0.0.268` + pilotes document/codebase restants
+| ✅ TERMINÉ S-099 — release `conventions 0.0.57` (Central `bac755a4…` + Portal, tag `v0.0.57`) + train MEMPHIS `0.0.268` (BOM/catalogue `d2608e94…`, tag `v0.0.268`) ; pilotes livrés : `document` (`4d7b814` settings plugin + quality) et `codebase` (`1c97cb2` settings plugin) ; constat : plugins `education.cccp.build.*`/kover sans version (classpath settings) ; `nmcpSettings` et Spotless/CycloneDX/Dokka restent données du dépôt (v2) ; rollout progressif aux autres boroughs
 |===
 
 *Total* : 4 US ~13 pts — US-1 livrée.

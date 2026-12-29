@@ -1,0 +1,56 @@
+= Session 099 — Release `0.0.57` + train MEMPHIS `0.0.268` + pilotes CNV-21-4
+:session: 099
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: release + train + pilotes
+
+== Release `conventions 0.0.57`
+
+* Version figée `0.0.56 → 0.0.57` (commit `834b571`), CI manuelle `Test`
+  `52445473578` **verte**.
+* Publication : `publishToMavenLocal` VERT ; **Central** bundle nmcp
+  `bac755a4-e377-445b-a8c9-9ce19c99de1e` (AUTOMATIC) ; **Portal**
+  `publishPlugins` VERT ; propagation POM/JAR/markers `0.0.57` 200.
+* Tag annoté `v0.0.57` poussé (peeled `834b571`).
+* Contenu : settings plugin `education.cccp.build.workspace` (CNV-20.6) +
+  convention `education.cccp.build.quality` (CNV-21-4), plus `CNV-21-3`.
+* Smoke settings plugin (`/tmp/opencode/ws-settings-smoke`, mavenLocal) :
+  `ROOT=ws-smoke BOM=0.0.267` (catalogue `ws` créé, `rootProject.name`
+  appliqué).
+
+== Train MEMPHIS `0.0.268`
+
+* Re-pin `workspace-bom/build.gradle.kts` `build.sources 0.0.57`.
+* `workspaceBump` (`conventions-plugin 0.0.57`, `workspace-bom 0.0.268`) :
+  commit `1cd242c`, tag `v0.0.268` ; Central BOM+catalogue `0.0.268` (bundle
+  `d2608e94-e6a6-4ea8-ba60-e9f8c61f1445`), propagation 200.
+* `workspaceTrainPlan -Pworkspace.train=0.0.268` + `workspaceLock`, lock
+  `2518e17` ; snapshots `ci/train-tags-remote.sh` + `ci/train-tags.sh`.
+* Gardes vertes : `verifyVersionPinned`, `verifySourceManifest` 28,
+  `verifySourceRefsPinned`, `verifyTrainLockMatchesTags` 28/28,
+  `verifyTagCommitIdentity` 18 repos, `verifyCatalogueChannels`,
+  `verifyBomChannel`, `awaitPropagation` 28 × 9 = 252 fichiers 200.
+
+== Pilotes CNV-21-4
+
+* `document-gradle` (`4d7b814`, S-347) : settings plugin `build.workspace` +
+  convention `quality` ; catalogue/BOM `0.0.268` ; plugins
+  `education.cccp.build.*` sans version ; ≈25 lignes qualité retirées du build.
+* `codebase-gradle` (`1c97cb2`, S-302) : settings plugin `build.workspace` ;
+  catalogue/BOM `0.0.268` ; plugins conventions + kover sans version.
+
+== Constat de conception
+
+* Le jar `conventions-plugin` étant chargé en classpath settings par le
+  settings plugin, les plugins `education.cccp.build.*` (et les plugins
+  embarqués comme kover) doivent être déclarés **sans version** dans le build
+  projet : la version unique vit dans `settings.gradle.kts` (`workspace`).
+  Preuve : `document`/`codebase` compile + validatePlugins VERTS.
+* `nmcpSettings` (credentials tolérantes) reste au dépôt : hors périmètre v1 du
+  settings plugin (pas de dépendance au plugin nmcp côté conventions).
+
+== Bilan
+
+* Surface consommateur modifiée : **oui** (2 nouveaux plugin ids) → train
+  `0.0.268` exécuté.
+* Zéro secret, zéro Python, aucun test local.

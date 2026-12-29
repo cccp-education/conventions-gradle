@@ -1,41 +1,38 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 099
+:session: 100
 :date: 2026-12-29
-:etat: ✅ S-098 — **CNV-21-3 adoption `verifyPublishedPin` (document/bakery/codebase) + CNV-21-4 source (settings plugin + quality)** ; CI `52440227201` verte.
-:epic_actif: CNV-21 — conventions over configuration (US-1 ✅, US-2 ✅, US-3 🟡 partiel, US-4 🟡 source livrée)
-:epic_suivant: release `0.0.57` + train MEMPHIS `0.0.268` + pilotes `workspace` (document/codebase) et `quality` (document)
+:etat: ✅ S-099 — **release `0.0.57` + train MEMPHIS `0.0.268` + pilotes CNV-21-4 (document, codebase)**.
+:epic_actif: CNV-21 terminé (US-1 ✅, US-2 ✅, US-3 🟡 partiel, US-4 ✅)
+:epic_suivant: rollout progressif `workspace`/`quality` aux autres boroughs ; arbitrage `verifyPublishedPom` vs issue #5
 
-== Fait en S-098
+== Fait en S-099
 
-* **CNV-21-3** : `verifyPublishedPin` adopté via `publishingConventions`
-  (données injectées du catalogue publié) dans document (`7609c5c`), bakery
-  (`83a654e0`), codebase (`e58a7d2`) ; catalogue/BOM aligné `0.0.267`.
-  Constats : `verifyPublishedPom` bloqué par issue #5 (BOM `compileOnly`, POM
-  sans `dependencyManagement`) ; `verifyShardCoverage` non équivalent (pas de
-  `CucumberShard*Runner` document, bakery/codebase sans convention `.cucumber`).
-  Gardes locales conservées (invariants non couverts).
-* **CNV-21-4 (source)** : settings plugin `education.cccp.build.workspace`
-  (`WorkspaceSettingsPlugin` + extension + `WorkspaceCatalogCoordinates`, 5 UT)
-  et convention `quality` figée (`QualityConventionsPlugin`,
-  `QualityConventionsExtension`) enregistrés dans `gradlePlugin` ; cadrage
-  `.agents/CADRAGE_EPIC_CNV_21_4_SETTINGS_QUALITY.adoc`.
-* Compiles ×3 + `validatePlugins` VERTS ; aucun test local ; aucun bump, aucune
-  publication, aucun tag. Rapports `.agents/sessions/098-*.adoc`.
+* Release `conventions 0.0.57` (tag `v0.0.57`, commit `834b571`, CI `52445473578`
+  verte, Central `bac755a4…` + Portal, propagation 200) : settings plugin
+  `education.cccp.build.workspace` + convention `quality`.
+* Train MEMPHIS `0.0.268` : bump `1cd242c`, tag `v0.0.268`, Central BOM+catalogue
+  `d2608e94…`, lock `2518e17`, gardes vertes (tags 28/28, identité 18 repos,
+  provenance 28, propagation 252 fichiers 200).
+* Pilotes : document (`4d7b814` settings plugin + quality) et codebase
+  (`1c97cb2` settings plugin) au catalogue `0.0.268` ; ids conventions/kover
+  sans version (classpath settings).
+* Rapports `.agents/sessions/099-*.adoc`, MEMPHIS `.agents/sessions/459-*.adoc`.
 
-== Mission S-099
+== Mission S-100
 
-1. **Release `conventions 0.0.57`** (surface : 2 nouveaux plugin ids) → bump
-   MEMPHIS `workspaceBump`, tag unique, train plan/lock `0.0.268`, gardes,
-   `awaitPropagation`.
-2. **Pilotes CNV-21-4** : `workspace` sur document + codebase, `quality` sur
-   document (build.gradle.kts allégé).
-3. **Arbitrage** `verifyPublishedPom` vs issue #5 ; adoption `verifyShardCoverage`
-   (migration `.cucumber` des shards si retenue).
+1. Rollout progressif `education.cccp.build.workspace` (settings plugin) sur les
+   autres boroughs pilotes (bakery, slider, image, bureau, academy, plantuml,
+   planner, readme) via `@xp` distincts, catalogue `0.0.268`.
+2. Rollout progressif `quality` sur les boroughs qui dupliquent les gates
+   (document fait ; candidats : codebase, bakery).
+3. Arbitrage `verifyPublishedPom` vs issue #5 (BOM `compileOnly`).
+4. V2 settings plugin : `nmcpSettings` et plugins externes (Spotless/CycloneDX/
+   Dokka) dans `quality` si le POM de `conventions` le permet.
 
 == Règles actives
 
 * Un train publie ; un tag = un commit = deux canaux ; jamais republier.
-* CI **manuelle** ; local = build + tests scopés ; preuve finale = CI.
+* CI **manuelle** ; local = build + gates statiques ; preuve finale = CI.
 * Jamais de pipe d'un `publish` vers `head`/`grep`.
 * Verifiers réseau dans le train, jamais dans `check`.
 * Conventions over configuration : extension = donnée uniquement ; logique et
