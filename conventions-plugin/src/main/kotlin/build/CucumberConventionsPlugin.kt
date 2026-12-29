@@ -23,6 +23,8 @@ open class CucumberConventionsPlugin : Plugin<Project> {
             CucumberConventionsExtension::class.java
         )
 
+        JvmProjectConventions.configureTestKitHome(project)
+
         project.afterEvaluate {
             configureCucumber(project, extension)
         }
@@ -136,6 +138,10 @@ open class CucumberConventionsPlugin : Plugin<Project> {
         parallel: Boolean,
         timeoutMinutes: Int?
     ) {
+        // CNV-21 — a focused Cucumber suite may legitimately discover no test
+        // (tag/feature subset empty). The convention freezes the tolerant
+        // behaviour instead of repeating the block per consumer.
+        task.failOnNoDiscoveredTests.set(false)
         task.useJUnitPlatform(object : Action<JUnitPlatformOptions> {
             override fun execute(options: JUnitPlatformOptions) {
                 options.excludeEngines("junit-jupiter")

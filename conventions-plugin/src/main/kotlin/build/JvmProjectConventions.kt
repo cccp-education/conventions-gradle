@@ -106,6 +106,29 @@ internal object JvmProjectConventions {
         )
     }
 
+    /**
+     * CNV-21 — shared Gradle TestKit home, outside `build/` so the nested
+     * builds survive per-job cleanup and can be restored from the CI cache.
+     *
+     * The default (`build/tmp/<task>/work/.gradle-test-kit`) is recreated for
+     * every task/shard and re-resolves the full plugin classpath per nested
+     * build. One shared `~/.gradle-testkit` per worker JVM replaces the
+     * hand-rolled blocks in document/bakery with a frozen convention.
+     */
+    fun configureTestKitHome(project: Project) {
+        val testKitHome = java.io.File(System.getProperty("user.home"), ".gradle-testkit")
+        testKitHome.mkdirs()
+        val properties = java.io.File(testKitHome, "gradle.properties")
+        if (!properties.exists()) {
+            properties.writeText("org.gradle.jvmargs=-Xmx1g -XX:MaxMetaspaceSize=512m\n")
+        }
+        project.tasks.withType(Test::class.java).configureEach(
+            Action { test ->
+                test.systemProperty("org.gradle.testkit.dir", testKitHome.absolutePath)
+            }
+        )
+    }
+
     /** CNV-7.2 — centralises the JUnit test deps + platform BOM (kills the 6.0.3 bug). */
     fun configureTestDependencies(project: Project) {
         project.afterEvaluate {

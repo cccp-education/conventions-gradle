@@ -49,6 +49,7 @@ class LibraryConventionsPlugin : Plugin<Project> {
             )
         }
         JvmProjectConventions.configureTestDependencies(project)
+        JvmProjectConventions.configureTestKitHome(project)
         JvmProjectConventions.registerGuards(project)
     }
 }

@@ -35,6 +35,7 @@ class GradlePluginConventionsPlugin : Plugin<Project> {
             )
         }
         JvmProjectConventions.configureTestDependencies(project)
+        JvmProjectConventions.configureTestKitHome(project)
         configureAnnotationsConflict(project, extension)
         configurePluginCompatibility(project, extension)
         JvmProjectConventions.registerGuards(project)

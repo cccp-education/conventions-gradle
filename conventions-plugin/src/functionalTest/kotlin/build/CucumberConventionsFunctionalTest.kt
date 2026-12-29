@@ -256,6 +256,67 @@ class CucumberConventionsFunctionalTest {
         assertTrue(result.output.contains("verification"), result.output)
     }
 
+    @Test
+    fun `cucumber tasks tolerate no discovered tests by convention`() {
+        settingsFile.writeText("rootProject.name = \"test-project\"")
+        buildFile.writeText("""
+            import org.gradle.api.tasks.testing.Test
+
+            plugins {
+                id("education.cccp.build.cucumber")
+            }
+
+            tasks.register("printCucumberOptions") {
+                doLast {
+                    val aggregate = tasks.named("cucumberTest", Test::class.java).get()
+                    println("AGGREGATE_FAIL_ON_NO_DISCOVERED=" + aggregate.failOnNoDiscoveredTests.get())
+                }
+            }
+        """)
+
+        val result = GradleRunner.create()
+            .withProjectDir(testProjectDir)
+            .withArguments("printCucumberOptions")
+            .withPluginClasspath()
+            .build()
+
+        assertTrue(
+            result.output.contains("AGGREGATE_FAIL_ON_NO_DISCOVERED=false"),
+            "cucumberTest must tolerate no discovered tests\n${result.output}"
+        )
+    }
+
+    @Test
+    fun `every test task receives the shared testkit home outside build`() {
+        settingsFile.writeText("rootProject.name = \"test-project\"")
+        buildFile.writeText("""
+            import org.gradle.api.tasks.testing.Test
+
+            plugins {
+                id("education.cccp.build.cucumber")
+            }
+
+            tasks.register("printTestKitHome") {
+                doLast {
+                    val testTask = tasks.named("test", Test::class.java).get()
+                    println("TESTKIT_DIR=" + testTask.systemProperties["org.gradle.testkit.dir"])
+                }
+            }
+        """)
+
+        val result = GradleRunner.create()
+            .withProjectDir(testProjectDir)
+            .withArguments("printTestKitHome")
+            .withPluginClasspath()
+            .build()
+
+        val expected = File(System.getProperty("user.home"), ".gradle-testkit").absolutePath
+        assertTrue(
+            result.output.contains("TESTKIT_DIR=$expected"),
+            "TestKit home must be the shared ~/.gradle-testkit\n${result.output}"
+        )
+    }
+
     private fun writeAdditionalTaskProject(additionalTasksInCheck: Boolean) {
         settingsFile.writeText("rootProject.name = \"test-project\"")
         buildFile.writeText("""

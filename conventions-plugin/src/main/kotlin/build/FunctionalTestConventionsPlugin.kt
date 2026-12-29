@@ -26,6 +26,7 @@ open class FunctionalTestConventionsPlugin : Plugin<Project> {
         )
 
         project.pluginManager.apply("java-base")
+        JvmProjectConventions.configureTestKitHome(project)
 
         // Create source set eagerly so java-gradle-plugin can register plugin metadata
         val sourceSets = project.extensions.getByType(SourceSetContainer::class.java)
