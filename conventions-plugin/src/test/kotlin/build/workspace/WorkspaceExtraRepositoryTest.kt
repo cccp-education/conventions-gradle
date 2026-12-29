@@ -70,4 +70,90 @@ class WorkspaceExtraRepositoryTest {
         assertEquals("example", extension.extraRepositories[1].name)
         assertEquals(WorkspaceExtraRepositories.MAVEN, extension.extraRepositories[1].kind)
     }
+
+    @Test
+    fun `v2_1 ivy layout data is carried and trimmed`() {
+        val repository =
+            WorkspaceExtraRepository.of(
+                name = " Node.js ",
+                url = " https://nodejs.org/dist/ ",
+                kind = " ivy ",
+                artifactPattern = " v[revision]/[artifact](-v[revision]-[classifier]).[ext] ",
+                metadataSourcesArtifact = true,
+                includeModule = " org.nodejs:node ",
+            )
+
+        assertEquals("Node.js", repository.name)
+        assertEquals(WorkspaceExtraRepositories.IVY, repository.kind)
+        assertEquals("v[revision]/[artifact](-v[revision]-[classifier]).[ext]", repository.artifactPattern)
+        assertTrue(repository.metadataSourcesArtifact)
+        assertEquals("org.nodejs:node", repository.includeModule)
+    }
+
+    @Test
+    fun `v2_1 defaults are null or false`() {
+        val repository = WorkspaceExtraRepository.of("example", "https://example.org/repo")
+
+        assertEquals(null, repository.artifactPattern)
+        assertEquals(false, repository.metadataSourcesArtifact)
+        assertEquals(null, repository.includeModule)
+    }
+
+    @Test
+    fun `v2_1 ivy layout data is rejected on maven repositories`() {
+        assertFailsWith<IllegalArgumentException> {
+            WorkspaceExtraRepository.of(
+                name = "example",
+                url = "https://example.org/repo",
+                artifactPattern = "v[revision]/[artifact].[ext]",
+            )
+        }
+        assertFailsWith<IllegalArgumentException> {
+            WorkspaceExtraRepository.of(
+                name = "example",
+                url = "https://example.org/repo",
+                includeModule = "org.nodejs:node",
+            )
+        }
+    }
+
+    @Test
+    fun `v2_1 invalid includeModule is rejected`() {
+        assertFailsWith<IllegalArgumentException> {
+            WorkspaceExtraRepository.of(
+                name = "Node.js",
+                url = "https://nodejs.org/dist/",
+                kind = "ivy",
+                includeModule = "org.nodejs",
+            )
+        }
+        assertFailsWith<IllegalArgumentException> {
+            WorkspaceExtraRepository.of(
+                name = "Node.js",
+                url = "https://nodejs.org/dist/",
+                kind = "ivy",
+                includeModule = " :node",
+            )
+        }
+    }
+
+    @Test
+    fun `extension DSL carries v2_1 ivy layout data`() {
+        val extension = WorkspaceSettingsExtension()
+
+        extension.extraRepository(
+            name = "Node.js",
+            url = "https://nodejs.org/dist/",
+            kind = "ivy",
+            artifactPattern = "v[revision]/[artifact](-v[revision]-[classifier]).[ext]",
+            metadataSourcesArtifact = true,
+            includeModule = "org.nodejs:node",
+        )
+
+        val repository = extension.extraRepositories.single()
+        assertEquals(WorkspaceExtraRepositories.IVY, repository.kind)
+        assertEquals("v[revision]/[artifact](-v[revision]-[classifier]).[ext]", repository.artifactPattern)
+        assertTrue(repository.metadataSourcesArtifact)
+        assertEquals("org.nodejs:node", repository.includeModule)
+    }
 }

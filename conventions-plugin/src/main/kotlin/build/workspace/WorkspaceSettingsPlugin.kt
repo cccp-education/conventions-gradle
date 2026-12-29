@@ -21,12 +21,14 @@ import org.gradle.api.initialization.resolve.RepositoriesMode
  * `nmcpSettings` credentials stay a data block in the repository (the plugin
  * does not depend on the nmcp settings plugin).
  *
- * CNV-21-6: `workspaceConventions.extraRepository(name, url, kind)` registers
+ * CNV-21-6: `workspaceConventions.extraRepository(name, url, kind, …)` registers
  * extra repositories in `dependencyResolutionManagement.repositories` after the
  * standard repositories, in both channel modes — needed because
  * `RepositoriesMode.PREFER_SETTINGS` ignores project-level repositories added
  * by third-party plugins (e.g. `node-gradle`'s Ivy `Node.js` repository).
- * Empty by default: behaviour is unchanged.
+ * v2.1 adds optional Ivy layout data (`artifactPattern`,
+ * `metadataSourcesArtifact`, `includeModule`). Empty by default: behaviour is
+ * unchanged.
  */
 open class WorkspaceSettingsPlugin : Plugin<Settings> {
 
@@ -128,9 +130,8 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
     /**
      * CNV-21-6 — registers `workspaceConventions.extraRepository(...)` entries
      * after the standard repositories, in both channel modes. Maven uses the
-     * default Maven layout; Ivy uses a plain repository (default layout — custom
-     * `patternLayout`/`metadataSources`/`content` filters are not expressible in
-     * v2).
+     * default Maven layout; Ivy supports the v2.1 layout data
+     * (`artifactPattern`, `metadataSourcesArtifact`, `includeModule`).
      */
     private fun configureExtraRepositories(
         repositories: RepositoryHandler,
@@ -150,6 +151,30 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
                         Action { repo ->
                             repo.name = extra.name
                             repo.setUrl(extra.url)
+                            extra.artifactPattern?.let { pattern ->
+                                repo.patternLayout(
+                                    Action { layout ->
+                                        layout.artifact(pattern)
+                                    },
+                                )
+                            }
+                            if (extra.metadataSourcesArtifact) {
+                                repo.metadataSources(
+                                    Action { sources ->
+                                        sources.artifact()
+                                    },
+                                )
+                            }
+                            extra.includeModule?.let { module ->
+                                val separator = module.indexOf(':')
+                                val group = module.substring(0, separator)
+                                val moduleName = module.substring(separator + 1)
+                                repo.content(
+                                    Action { content ->
+                                        content.includeModule(group, moduleName)
+                                    },
+                                )
+                            }
                         },
                     )
             }

@@ -43,15 +43,29 @@ open class WorkspaceSettingsExtension {
      *
      * @param name repository name (non-blank)
      * @param url repository URL (non-blank)
-     * @param kind `maven` (default) or `ivy`; for `ivy` the plugin registers a
-     *   plain repository (default layout — custom `patternLayout`/
-     *   `metadataSources`/`content` filters are not expressible in v2)
+     * @param kind `maven` (default) or `ivy`
+     * @param artifactPattern Ivy `patternLayout { artifact(pattern) }` — v2.1
+     * @param metadataSourcesArtifact Ivy `metadataSources { artifact() }` — v2.1
+     * @param includeModule Ivy `content { includeModule(group, module) }`, as
+     *   `group:module` — v2.1
      */
     fun extraRepository(
         name: String,
         url: String,
         kind: String = WorkspaceExtraRepositories.MAVEN,
+        artifactPattern: String? = null,
+        metadataSourcesArtifact: Boolean = false,
+        includeModule: String? = null,
     ) {
-        extraRepositories.add(WorkspaceExtraRepository.of(name = name, url = url, kind = kind))
+        extraRepositories.add(
+            WorkspaceExtraRepository.of(
+                name = name,
+                url = url,
+                kind = kind,
+                artifactPattern = artifactPattern,
+                metadataSourcesArtifact = metadataSourcesArtifact,
+                includeModule = includeModule,
+            ),
+        )
     }
 }
