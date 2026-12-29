@@ -1040,7 +1040,7 @@ substitution par source rend l'extraction gratuite) ; **V3 verrou**.
 | Settings plugin `education.cccp.build.workspace` ; pilote 2 dépôts ; amorçage
   par shim `useModule`
 | 5
-| V2
+| V2 ✅ livré S-099 (release `0.0.57`, pilotes document + codebase) ; rollout 10 boroughs S-100 + 11 boroughs S-101 ; v2 `extraRepositories` implémenté **source** S-102 (non publié, release candidate `0.0.58`)
 
 | CNV-20.7
 | Verrou anti-régression + mesure du surcoût `check` (cible ≤ +5 s)
@@ -1201,7 +1201,9 @@ pointe le commit `ref` (`vX^{}`) du `release.lock.yml`.
 
 '''
 
-== 🟡 EN COURS — CNV-21 : conventions over configuration (gel de la logique récurrente) — US-1 livrée S-096
+== 🟡 EN COURS — CNV-21 : conventions over configuration (gel de la logique récurrente) — US-1→US-6 livrées (S-102), v2 candidates ouvertes
+
+_Dernière mise à jour_ : 2026-12-29 — S-102 ✅ **CNV-21-6** : rollout `quality` (21 repos / 22 builds) + 10 contrats `workspace-bom` migrés conventions `0.0.57` + settings plugin (`caab6f7`, CI `52473027921`) + `extraRepositories` source-only (`0.0.58` candidate) + arbitrages `.agents/ARBITRAGES_CNV_21_6.adoc`. Rapport `.agents/sessions/102-cnv-21-6-quality-rollout-arbitrages-settings-v2.adoc`.
 
 *Déclencheur pilote* : éviter que les `build.gradle.kts` se complexifient en
 recopiant les comportements récurrents ; la **logique et les défauts vivent dans
@@ -1242,17 +1244,27 @@ réaligner les pins conventions (`document 0.0.33`, `bakery 0.0.32`, `codebase
 `PublishedPomCharacterizationTest` / gardes de shards locales (document pilote)
 et brancher `verifyPublishedPin`/`verifyPublishedPom`/`verifyShardCoverage`.
 | 3
-| 🟡 PARTIEL S-098 — `verifyPublishedPin` adopté (document `7609c5c`, bakery `83a654e0`, codebase `e58a7d2`, catalogue 0.0.267) ; `verifyPublishedPom` bloqué par issue #5 (BOM `compileOnly`, POM sans `dependencyManagement`) ; `verifyShardCoverage` non équivalent (shards CI/tags, pas de `CucumberShard*Runner` ; bakery/codebase sans convention `.cucumber`) ; gardes locales conservées
+| 🟡 PARTIEL S-098 — `verifyPublishedPin` adopté (document `7609c5c`, bakery `83a654e0`, codebase `e58a7d2`, catalogue 0.0.267) ; `verifyPublishedPom` bloqué par issue #5 (BOM `compileOnly`, POM sans `dependencyManagement`) → **limite actée** S-102 (garde non activée, chemin futur = injection `<dependencyManagement>` côté convention `publishing` ou changement de stratégie BOM, release séparée) ; `verifyShardCoverage` non équivalent (shards CI/tags, pas de `CucumberShard*Runner` ; bakery/codebase sans convention `.cucumber`) → **non-adoption actée** S-102, gardes locales conservées ; voir `.agents/ARBITRAGES_CNV_21_6.adoc`
 
 | CNV-21-4
 | **Settings plugin `build.workspace`** (CNV-20.6) : 57 blocs settings dupliqués
 → un plugin configuré par données ; puis **convention `quality` figée**
 (warnings-as-errors, explicit API/ABI, locking, SPDX, SBOM/docs).
 | 5
-| ✅ TERMINÉ S-099 — release `conventions 0.0.57` (Central `bac755a4…` + Portal, tag `v0.0.57`) + train MEMPHIS `0.0.268` (BOM/catalogue `d2608e94…`, tag `v0.0.268`) ; pilotes livrés : `document` (`4d7b814` settings plugin + quality) et `codebase` (`1c97cb2` settings plugin) ; constat : plugins `education.cccp.build.*`/kover sans version (classpath settings) ; `nmcpSettings` et Spotless/CycloneDX/Dokka restent données du dépôt (v2) ; rollout progressif aux autres boroughs
+| ✅ TERMINÉ S-099 — release `conventions 0.0.57` (Central `bac755a4…` + Portal, tag `v0.0.57`) + train MEMPHIS `0.0.268` (BOM/catalogue `d2608e94…`, tag `v0.0.268`) ; pilotes livrés : `document` (`4d7b814` settings plugin + quality) et `codebase` (`1c97cb2` settings plugin) ; constat : plugins `education.cccp.build.*`/kover sans version (classpath settings) ; `nmcpSettings` et Spotless/CycloneDX/Dokka restent données du dépôt (v2) ; rollout progressif aux autres boroughs ; v2 `extraRepositories` implémenté **source** S-102 (non publié, release candidate `0.0.58` ; limite Ivy documentée `.agents/ARBITRAGES_CNV_21_6.adoc`)
+
+| CNV-21-5
+| **Rollout settings plugin v2 vague** : 11 boroughs publics restants hors `CNV-21-2` (api-key-pool, asciidoc-kernel, capsule, codex, container-provision, dashboard, flow, graphify, hyperframes, review, video-kernel).
+| 2
+| ✅ S-101 — 11 boroughs migrés (settings plugin `0.0.57`, catalogue `0.0.268`) ; aucun bump/publication/tag
+
+| CNV-21-6
+| **Quality rollout + arbitrages CNV-21** : préparation explicit-API/warnings des boroughs, rollout `quality` progressif, arbitrages `verifyPublishedPom` (limite actée) et `verifyShardCoverage` (non-adoption actée), cadrage `quality` v2 (Spotless/CycloneDX/Dokka), settings plugin v2 `extraRepositories`.
+| 3
+| ✅ TERMINÉ S-102 — rollout `quality` sur 21 repos / 22 builds (pilotes document + bureau + 19 repos : flow, review, container-provision, api-key-pool, readme, graphify, asciidoc-kernel, planner, dashboard, image, video-kernel ×2, codex, hyperframes, academy, plantuml, slider, capsule, codebase, bakery ; CI vertes partout où workflow, flow/review sans CI) ; 10 contrats `workspace-bom` migrés conventions `0.0.57` + settings plugin (CI `52473027921` verte) ; `extraRepositories` implémenté **source** (non publié, release candidate `0.0.58`, 5 UT) ; arbitrages persistés `.agents/ARBITRAGES_CNV_21_6.adoc` (`verifyPublishedPom` limite actée, `verifyShardCoverage` non-adoption actée, quality v2 candidat non implémenté) ; aucun bump/publication/tag
 |===
 
-*Total* : 4 US ~13 pts — US-1 livrée.
+*Total* : 6 US ~18 pts — US-1 à US-5 livrées, rollout/arbitrages en cours (CNV-21-6).
 
 == Synthese — Charge restante
 

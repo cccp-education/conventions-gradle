@@ -595,3 +595,14 @@ producteur (il n'applique pas sa propre convention `lint`).
 
 * 5 UT `WorkspaceCatalogCoordinatesTest` ajoutés (objets purs settings).
 * Compiles ×3 + validatePlugins VERTS ; aucun test local (CI = preuve).
+
+== Session 102 — CNV-21-6
+
+* Nouveau test unitaire `WorkspaceExtraRepositoryTest` (5 cas) pour
+  `WorkspaceExtraRepository` / `WorkspaceExtraRepositories` /
+  `workspaceConventions.extraRepository(...)`.
+* Rollout `quality` chez 21 repos / 22 builds : aucun test modifié hors
+  corrections warnings/ktlint mécaniques (dashboard `tasks.create` → `register`,
+  plantuml casts, slider/capsule `runCatching`, bakery posTest, codex opt-in,
+  hyperframes `readText`).
+* 10 contrats `workspace-bom` : aucun test modifié.

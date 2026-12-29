@@ -25,4 +25,33 @@ open class WorkspaceSettingsExtension {
 
     /** Opt-in `mavenLocal()` (defaults to `-PuseMavenLocal=true`). */
     var useMavenLocal: Boolean? = null
+
+    /**
+     * CNV-21-6 — extra repositories registered in
+     * `dependencyResolutionManagement.repositories` after the standard
+     * repositories, in both channel modes (`central` and `jitpack`).
+     *
+     * Needed because `RepositoriesMode.PREFER_SETTINGS` ignores repositories
+     * added at the project level by third-party plugins (e.g. `node-gradle`'s
+     * Ivy `Node.js` repository). Empty by default: existing behaviour is
+     * unchanged.
+     */
+    val extraRepositories: MutableList<WorkspaceExtraRepository> = mutableListOf()
+
+    /**
+     * Adds an extra repository to [extraRepositories].
+     *
+     * @param name repository name (non-blank)
+     * @param url repository URL (non-blank)
+     * @param kind `maven` (default) or `ivy`; for `ivy` the plugin registers a
+     *   plain repository (default layout — custom `patternLayout`/
+     *   `metadataSources`/`content` filters are not expressible in v2)
+     */
+    fun extraRepository(
+        name: String,
+        url: String,
+        kind: String = WorkspaceExtraRepositories.MAVEN,
+    ) {
+        extraRepositories.add(WorkspaceExtraRepository.of(name = name, url = url, kind = kind))
+    }
 }

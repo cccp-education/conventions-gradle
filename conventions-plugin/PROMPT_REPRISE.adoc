@@ -1,35 +1,44 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 101
+:session: 102
 :date: 2026-12-29
-:etat: ✅ S-100 — **rollout CNV-21-4 settings plugin `build.workspace` sur 7 boroughs** (CI vertes).
-:epic_actif: CNV-21 terminé (US-1→4 ✅)
-:epic_suivant: bakery (dernier de la vague) ; rollout `quality` ; arbitrage `verifyPublishedPom` vs issue #5
+:etat: ✅ S-102 — **CNV-21-6 : rollout `quality` (21 repos / 22 builds) + 10 contrats + arbitrages + `extraRepositories` source**
+:epic_actif: CNV-21 (US-1→5 livrées, US-6 quality rollout ✅)
+:epic_suivant: release `conventions 0.0.58` + train MEMPHIS (décision pilote)
 
-== Fait en S-100
+== Fait en S-102
 
-* 7 boroughs migrés vers le settings plugin 0.0.57 + conventions 0.0.57 +
-  catalogue 0.0.268, ids `education.cccp.build.*` sans version :
-  image (`79d81bb`), bureau (`9ec55fd`), slider (`65bb9e9`), academy (`f4694e4`),
-  plantuml (`9a1cbe7`), planner (`737ad07`+`7adcd0c`), readme (`03d71f0`+`b0da934`).
-* Constats : planner multi-projet → settings racine migré ; readme garde
-  `ReadmePluginPublicationTest` alignée ; image fixture Cucumber préexistante
-  corrigée par session parallèle ; bureau ktlint préexistant ; academy publish
-  Portal ownership préexistant.
-* CI vertes : image `52454687059`, slider `52453627331`, plantuml `52453627117`,
-  planner `52454035726`, readme `52454272982` ; bureau sans CI ; academy tests
-  verts (publish Portal préexistant).
-* Rapport `.agents/sessions/100-cnv-21-4-rollout-settings-plugin-7-boroughs.adoc`.
+* Convention `quality` adoptée sur 19 boroughs préparés (cadrage + backlog puis
+  `@xp` distincts) : flow, review, container-provision, api-key-pool, readme,
+  graphify, asciidoc-kernel, planner, dashboard, image, video-kernel (2
+  builds), codex, hyperframes, academy, plantuml, slider, capsule, codebase,
+  bakery — CI vertes partout où un workflow existe (flow/review sans CI ;
+  academy `Build & Test` vert, Portal préexistant).
+* Vague `workspace-bom` : 10 contrats migrés conventions `0.0.57` + settings
+  plugin `0.0.57` (`catalogVersion 0.0.269`, `useMavenLocal = true`, ids sans
+  version) ; root settings non migré (mode source/train) ; CI `52473027921`
+  verte (22/22).
+* Settings plugin v2 : `workspaceConventions { extraRepository(name, url,
+  kind = "maven"|"ivy") }` + `WorkspaceExtraRepository` +
+  `WorkspaceExtraRepositories` (5 UT) — **source-only**, release candidate
+  `0.0.58` (surface consommateur modifiée, non publiée).
+* Arbitrages persistés `.agents/ARBITRAGES_CNV_21_6.adoc` :
+  `verifyPublishedPom` **limite actée**, `verifyShardCoverage` **non-adoption
+  actée**, `quality` v2 Spotless/CycloneDX/Dokka **candidat non implémenté**.
+* Rapport `.agents/sessions/102-cnv-21-6-quality-rollout-arbitrages-settings-v2.adoc`.
 
-== Mission S-101
+== Mission S-103
 
-1. **Bakery** : dernier borough CNV-21-2 à migrer vers le settings plugin
-   (structure `gradle.properties` workspaceCatalogVersion/workspaceBomVersion +
-   catalogue 0.0.268 + conventions 0.0.57).
-2. **Rollout `quality`** progressif (document fait ; candidats codebase/bakery
-   après préparation warnings/explicit API).
-3. **Arbitrage `verifyPublishedPom` vs issue #5** (BOM `compileOnly`).
-4. V2 settings plugin : `nmcpSettings` dans le plugin si dépendance nmcp
-   acceptée ; plugins externes (Spotless/CycloneDX/Dokka) dans `quality`.
+1. **Release `conventions 0.0.58` + train MEMPHIS** (décision pilote) :
+   changement de surface (`extraRepositories`). Bump via
+   `workspaceBump -Pworkspace.bump=conventions-plugin -Pworkspace.confirmBump=true`,
+   tag unique, plan/lock/gardes, `awaitPropagation` (Central + Portal + MEMPHIS).
+2. Adoption pilote de `extraRepositories` chez `bakery` (remplacer le dépôt Ivy
+   local `Node.js` par `workspaceConventions { extraRepository(...) }` — vérifier
+   si le layout Ivy par défaut suffit, sinon v2.1).
+3. `quality` : décider du périmètre restant (workspace-bom contrats ? exemption
+   jhipster/newpipe/dashboard-flow actée).
+4. Cadrage `verifyPublishedPom` v2 (injection `<dependencyManagement>` dans le
+   POM publié) si le pilote le demande.
 
 == Règles actives
 

@@ -1,0 +1,166 @@
+= Session 102 — CNV-21-6 : rollout `quality` (21 repos / 22 builds), arbitrages, settings plugin v2
+:session: 102
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: rollout consommateurs + arbitrages + source-only
+
+== Périmètre
+
+Poursuite de `CNV-21` (conventions over configuration) : généralisation de la
+convention figée `education.cccp.build.quality` (conventions `0.0.57`) aux
+boroughs préparés, arbitrages `verifyPublishedPom`/`verifyShardCoverage`,
+cadrage `quality` v2, et implémentation **source** de `extraRepositories` dans
+le settings plugin `education.cccp.build.workspace` (release candidate `0.0.58`,
+non publiée).
+
+Méthode : cadrage `.agents/CADRAGE_CNV_21_4_QUALITY.adoc` + entrée BACKLOG
+persistés dans chaque borough AVANT migration ; exécution par `@xp` distincts
+(max 4 en parallèle, un dépôt par agent) ; clôture 8 étapes dans chaque borough ;
+CI manuelle `gh workflow run` et rapport consigné.
+
+== Rollout `quality` — 21 repos / 22 builds
+
+Chaque adoption : `id("education.cccp.build.quality")`, explicit API strict
+(`compileKotlin`), `allWarningsAsErrors` (toutes compilations Kotlin),
+`abiValidation()` (`api/<artifact>.api` généré par `updateKotlinAbi`),
+`dependencyLocking` (`gradle.lockfile` + `settings-gradle.lockfile` générés par
+`--write-locks`). Aucun bump/publication/tag ; surface consommateur **non**
+modifiée.
+
+[cols="2,2,1,1,2,3", options="header"]
+|===
+| Repo | Commit | Session | Fixes | CI | Notes
+
+| document-gradle (pilote)
+| `4d7b814` | 347 | — | `52448359981` verte | pilote settings + quality (S-099)
+
+| bureau-gradle (pilote 2)
+| `f57f6c7` | 009 | 2 decl. | pas de CI | pilote quality (S-100), ktlint préexistant
+
+| flow-gradle
+| `a7c6bf2` | 008 | 1 | pas de CI | 1 source, aucun test
+
+| review-gradle
+| `dec92ac` | 008 | 11 | pas de CI | aucun test
+
+| container-provision-gradle
+| `ff3734f` | 017 | 13 + 1 warning | `52468143183` verte | `URI(String).toURL()`
+
+| api-key-pool-gradle
+| `7e318fd` | 017 | 51 | `52467585437` verte | library N0, lint seul
+
+| readme-gradle
+| `e25c830` | 025 | 50 | `52467828528` verte | garde `ReadmePluginPublicationTest` intacte
+
+| graphify-gradle
+| `77128fe` | 045 | 73 | `52468863102` verte | garde publication intacte
+
+| asciidoc-kernel-gradle
+| `03938b4` | 020 | 159 | `52468934666` verte | library N1
+
+| planner-gradle
+| `4b34368` | 095 | 82 + 9 | `52469008653` verte | multi-projet, lock root + module
+
+| dashboard-gradle
+| `3fbfb3d` | 232 | 113 + 2 test warnings | `52468981490` verte | `tasks.create` → `register` (test)
+
+| image-gradle
+| `7292690` | 017 | 243 | `52469913735` verte | 38 fichiers main
+
+| video-kernel-gradle (2 sous-builds)
+| `fc7fe4a` | 221 + 010 | 202 + 93 | `52470002153` verte (2 jobs) | `video-kernel-plugin` + `youtube-auth-plugin`
+
+| codex-gradle
+| `f3863f3` | 253 | 265 (256+9) + 2 warnings | `52470371761` verte | `verifyPublishedPin` OK, smoke vert
+
+| hyperframes-gradle
+| `7d37123` | 090 | 471 + 3 warnings | `52470549980` verte | 66 fichiers main
+
+| academy-gradle
+| `059e049` | 045 | 347 (329+18) | `52472321526` Build & Test verte | Portal publish préexistant rouge (group ID) ; flake a11y corrigé `ec07a7a`
+
+| plantuml-gradle
+| `21a10c0` | 273 | 399 + 4 warnings | `52472204573` verte | 11/11 jobs
+
+| slider-gradle
+| `a0b931c` | 174 | 972 (876+96) + 4 warnings | `52476882136` verte | 143 fichiers main
+
+| capsule-gradle
+| `65b61b9` | 251 | 1 089 (1 076+13) + 4 warnings | `52478247017` verte | Fast Tests
+
+| codebase-gradle
+| `2364a53` | 303 | 1 151 (1 124+27) | `52478276773` verte | 10/10 jobs, `verifyPublishedPin` OK
+
+| bakery-gradle
+| `9d342be0` | 364 | 2 615 (2 233+382) + 35 warnings | `52478892754` verte | 19/19 jobs, 408 fichiers main
+|===
+
+*Total explicite-API* : ≈ 8 900 diagnostics mécaniques corrigés (visibilités
+`public` + types explicites), 0 changement de comportement. Warnings
+`allWarningsAsErrors` : ~54 corrigés (tests inclus).
+*Aucun* test local exécuté (`Local = Build`, `Tests = CI`).
+
+== Vague `workspace-bom` — 10 contrats migrés (CNV-21-6)
+
+* `agent-contracts`, `codebase-contracts`, `i18n-contracts`,
+  `llm-pool-contracts`, `ocr-contracts`, `opencode-session-contracts`,
+  `pipeline-contracts`, `plantuml-contracts`, `runtime-contracts`,
+  `catalog-contracts` : settings plugin `education.cccp.build.workspace`
+  `0.0.57` (`catalogVersion = "0.0.269"`, `useMavenLocal = true`), ids
+  `library`/`publishing`/`lint` sans version (`0.0.32` retiré).
+* Root `settings.gradle.kts` **non migré** (mode source `build.conventions=source`,
+  catalogue `bom` projeté par canal, logique de train) — décision documentée
+  `.agents/CADRAGE_CNV_21_6_CONTRACTS_CONVENTIONS_0_0_57.adoc`.
+* Commit `caab6f7`, session 461 ; CI `52473027921` **verte** (22/22 jobs,
+  `N0 · contracts (11 builds, 5 concurrent)`). Gates locales : 10/10
+  `compileKotlin compileTestKotlin ktlintCheck` VERTS ; racine
+  `verifyCiMatrixCoverage` OK.
+
+== Settings plugin v2 — `extraRepositories` (source-only)
+
+* `WorkspaceExtraRepository` (data class `name`/`url`/`kind`) + objet pur
+  `WorkspaceExtraRepositories` (`normalizeKind`, `create`, `maven`/`ivy`) ;
+  `WorkspaceSettingsExtension.extraRepositories` +
+  `extraRepository(name, url, kind = "maven")` ; enregistrement dans
+  `dependencyResolutionManagement.repositories` après les dépôts standards, dans
+  les deux modes de canal. Liste vide par défaut → comportement inchangé.
+* Motivation : `PREFER_SETTINGS` ignore les dépôts projet ajoutés par un plugin
+  tiers (cas `node-gradle` Ivy `Node.js`). Limite v2 documentée : dépôt `ivy`
+  simple (layout par défaut ; `patternLayout`/`metadataSources`/`content` non
+  exprimables).
+* 5 UT `WorkspaceExtraRepositoryTest` ; gates `compileKotlin compileTestKotlin
+  compileFunctionalTestKotlin`, `validatePlugins`, `assemble` VERTS (aucun test
+  local). **Surface consommateur modifiée** → release candidate `0.0.58` (non
+  publiée ; bump/train à décider par le pilote).
+* `nmcpSettings` reste donnée du dépôt (non intégré : dépendance nmcp refusée
+  dans le classpath conventions).
+
+== Arbitrages actés (`.agents/ARBITRAGES_CNV_21_6.adoc`)
+
+. **`verifyPublishedPom` (CNV-20.2) vs issue #5 — limite actée** : les pilotes
+  déclarent la plateforme BOM en `compileOnly` (pour ne pas pousser
+  `kotlin-stdlib` sur le classpath buildscript) → POM publié sans
+  `<dependencyManagement>` → garde non activée. Chemin futur (injection
+  `<dependencyManagement>` côté `publishing` ou changement de stratégie BOM) =
+  release séparée.
+. **`verifyShardCoverage` (CNV-20.5) — non-adoption actée** : bakery/codebase/
+  document shardent par matrice CI/tags (pas de `CucumberShard*Runner`, pas de
+  convention `.cucumber`) ; gardes locales conservées.
+. **`quality` v2 (Spotless/SPDX, CycloneDX, Dokka) — candidat non implémenté** :
+  plugins externes hors classpath conventions (poids POM/conflits) ; restent
+  données du dépôt.
+
+== Bilan
+
+* Convention `quality` : **21 repos / 22 builds** adoptée (2 pilotes + 19 repos
+  S-102), CI vertes partout où un workflow existe (`flow`/`review`/`bureau`
+  sans workflow, compiles VERTS).
+* Contrats N0 : **10/10** migrés conventions `0.0.57` + settings plugin,
+  CI `52473027921` verte.
+* Settings plugin v2 `extraRepositories` : implémenté **source** (non publié).
+* Arbitrages : actés et persistés.
+* Reste : release `conventions 0.0.58` + train MEMPHIS (à décider pilote) ;
+  `quality` pour `workspace-bom` contrats (non demandé) ; exemption jhipster
+  (buildSrc), newpipe (toolchain 11), dashboard-flow (pas de build Gradle) ;
+  GBL-010 G-5 cheroliv.com bloqué (working tree `office` sale, non touché).
+* Zéro secret, zéro Python, aucun test local, aucun bump/publication/tag.

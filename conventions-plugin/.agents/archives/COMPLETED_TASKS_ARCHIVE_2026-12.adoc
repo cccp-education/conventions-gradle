@@ -393,3 +393,11 @@ au prochain train (décision pilote). Rapport
 
 * 11 boroughs migrés via @xp (4 max en parallèle), cadrages + backlogs persistés.
 * Rapport `.agents/sessions/101-cnv-21-5-rollout-settings-plugin-11-boroughs.adoc`.
+
+== Session 102 (2026-12-29) — CNV-21-6 : quality rollout + contrats + arbitrages + settings v2
+
+* `quality` adoptée sur 19 boroughs (pilotes document + bureau = 21 repos / 22 builds), CI vertes.
+* 10 contrats `workspace-bom` migrés conventions 0.0.57 + settings plugin, CI `52473027921` verte.
+* `extraRepositories` settings plugin v2 implémenté source-only (release candidate 0.0.58).
+* Arbitrages actés `.agents/ARBITRAGES_CNV_21_6.adoc`.
+* Rapport `.agents/sessions/102-cnv-21-6-quality-rollout-arbitrages-settings-v2.adoc`.

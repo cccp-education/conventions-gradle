@@ -263,7 +263,7 @@ gradlePlugin {
         register("workspace") {
             id = "education.cccp.build.workspace"
             displayName = "Workspace Settings Plugin"
-            description = "Settings plugin factoring the duplicated settings.gradle.kts logic: channel projection (central/jitpack), dependencyResolutionManagement repositories, published workspace catalogue ws and JitPack useModule shim (CNV-20.6 / CNV-21-4)"
+            description = "Settings plugin factoring the duplicated settings.gradle.kts logic: channel projection (central/jitpack), dependencyResolutionManagement repositories including extraRepositories maven/ivy, published workspace catalogue ws and JitPack useModule shim (CNV-20.6 / CNV-21-4 / CNV-21-6)"
             implementationClass = "build.workspace.WorkspaceSettingsPlugin"
             tags = listOf("cccp", "conventions", "settings", "workspace", "catalog", "channel")
         }

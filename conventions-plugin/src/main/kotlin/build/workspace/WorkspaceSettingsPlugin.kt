@@ -2,6 +2,7 @@ package build.workspace
 
 import org.gradle.api.Action
 import org.gradle.api.Plugin
+import org.gradle.api.artifacts.dsl.RepositoryHandler
 import org.gradle.api.initialization.Settings
 import org.gradle.api.initialization.resolve.RepositoriesMode
 
@@ -19,6 +20,13 @@ import org.gradle.api.initialization.resolve.RepositoriesMode
  * JitPack repository and shim needed by the *project* plugin resolution.
  * `nmcpSettings` credentials stay a data block in the repository (the plugin
  * does not depend on the nmcp settings plugin).
+ *
+ * CNV-21-6: `workspaceConventions.extraRepository(name, url, kind)` registers
+ * extra repositories in `dependencyResolutionManagement.repositories` after the
+ * standard repositories, in both channel modes — needed because
+ * `RepositoriesMode.PREFER_SETTINGS` ignores project-level repositories added
+ * by third-party plugins (e.g. `node-gradle`'s Ivy `Node.js` repository).
+ * Empty by default: behaviour is unchanged.
  */
 open class WorkspaceSettingsPlugin : Plugin<Settings> {
 
@@ -47,7 +55,7 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
         val jitpack = WorkspaceCatalogCoordinates.isJitpack(channel)
 
         configurePluginManagement(settings, jitpack, useMavenLocal, extension)
-        configureDependencyResolution(settings, jitpack, useMavenLocal)
+        configureDependencyResolution(settings, jitpack, useMavenLocal, extension)
         configureCatalog(settings, channel, extension)
 
         extension.projectName?.takeIf { it.isNotBlank() }?.let { name ->
@@ -96,6 +104,7 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
         settings: Settings,
         jitpack: Boolean,
         useMavenLocal: Boolean,
+        extension: WorkspaceSettingsExtension,
     ) {
         val dependencyResolution = settings.dependencyResolutionManagement
         dependencyResolution.repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
@@ -112,6 +121,38 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
                     repo.setUrl("https://jitpack.io")
                 },
             )
+        }
+        configureExtraRepositories(repositories, extension)
+    }
+
+    /**
+     * CNV-21-6 — registers `workspaceConventions.extraRepository(...)` entries
+     * after the standard repositories, in both channel modes. Maven uses the
+     * default Maven layout; Ivy uses a plain repository (default layout — custom
+     * `patternLayout`/`metadataSources`/`content` filters are not expressible in
+     * v2).
+     */
+    private fun configureExtraRepositories(
+        repositories: RepositoryHandler,
+        extension: WorkspaceSettingsExtension,
+    ) {
+        extension.extraRepositories.forEach { extra ->
+            when (extra.kind) {
+                WorkspaceExtraRepositories.MAVEN ->
+                    repositories.maven(
+                        Action { repo ->
+                            repo.name = extra.name
+                            repo.setUrl(extra.url)
+                        },
+                    )
+                WorkspaceExtraRepositories.IVY ->
+                    repositories.ivy(
+                        Action { repo ->
+                            repo.name = extra.name
+                            repo.setUrl(extra.url)
+                        },
+                    )
+            }
         }
     }
 

@@ -1,0 +1,129 @@
+= Arbitrages CNV-21-6 — settings plugin v2, quality v2, gardes CNV-20
+:session: 102 (pré-travail)
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:statut: 🟡 ACTÉ
+
+Ce document persiste les arbitrages issus du rollout `CNV-21-3` / `CNV-21-4`
+(sessions 098→101) et du pré-travail de la session 102. Les décisions sont
+**actées** : elles ne demandent pas de nouvelle validation.
+
+== 1. `verifyPublishedPom` (CNV-20.2) vs issue #5 — *limite actée*
+
+=== Fait mesuré
+
+* `verifyPublishedPom` audite le POM publié via `build.publishing.PublishedPomAudit`
+  qui exige : coordonnées attendues, import du `workspace-bom` dans
+  `<dependencyManagement>` (`type=pom`, `scope=import`, version attendue) et
+  marker du plugin au même version.
+* Les pilotes `CNV-21-3` (`document`, `bakery`, `codebase`) — et la décision
+  issue #5 (`document` commit `1ade13d`) — déclarent la plateforme en
+  `compileOnly(platform("education.cccp:workspace-bom:…"))` (et
+  `compileOnly(kotlin("stdlib"))` pour `document`) afin de **ne pas pousser**
+  `kotlin-stdlib`/les versions du BOM sur le classpath de buildscript des
+  consommateurs.
+* Conséquence : le POM publié ne porte **pas** de `<dependencyManagement>` →
+  `PublishedPomAudit` produit `missing-dependency-management` / `missing-bom`.
+  La frontière est verrouillée côté `document` par
+  `PublishedKotlinStdBoundaryTest` (garde locale conservée).
+
+=== Décision
+
+* **Limite actée** : `verifyPublishedPom` reste **non activée** pour ces
+  consommateurs (le garde n'est pas câblé à `check` chez eux). On ne rouvre pas
+  issue #5 et on ne force pas `implementation(platform(...))`.
+* Le garde reste disponible et testé en N0 (`PublishedPomAudit` +
+  `VerifyPublishedPomTask`) pour les artefacts qui publient réellement l'import
+  du BOM.
+
+=== Chemin futur (changement séparé, hors session)
+
+* Option A — **injection de `<dependencyManagement>` dans le POM publié** par la
+  convention `publishing` (knob de publication explicite : le POM importe le BOM
+  sans que le build consommateur l'ait sur son classpath). Exige une **release
+  `conventions`** (changement de surface) puis adoption pilote.
+* Option B — **changement de stratégie BOM** (plateforme non importée, versions
+  figées dans le POM). Également une release `conventions` + décision
+  d'architecture.
+* Aucune des deux n'est implémentée ici ; les deux sont tracées au BACKLOG.
+
+== 2. `verifyShardCoverage` (CNV-20.5) — *non-adoption actée*
+
+=== Fait mesuré
+
+* `verifyShardCoverage` audite les fichiers `CucumberShard*Runner.kt` et la
+  partition exhaustive/disjointe des features (convention `.cucumber`,
+  `CucumberTaskSpec`).
+* `document` sharde par **tâches CI ciblées par tags** (`@SelectClasspathResource`,
+  noms de tâches), pas par fichiers `CucumberShard*Runner`.
+* `bakery` et `codebase` n'appliquent **pas** la convention `.cucumber`
+  (`CucumberTaskSpec` local / moteur de suite propre) et leur sharding est une
+  **matrice CI** (jobs, tags, `publish.needs`, shards fonctionnels, job `unit`).
+* Les gardes locales couvrent des invariants que `verifyShardCoverage` ne voit
+  pas : partition CI, `publish.needs`, shards fonctionnels, job `unit`
+  (`CodebaseCucumberShardCoverageTest`, `BakeryCucumberShardCoverageTest`,
+  `SliderCucumberShardCoverageTest`, `CapsuleCucumberShardCoverageTest`,
+  `PlantumlCucumberShardCoverageTest`).
+
+=== Décision
+
+* **Non-adoption actée** : `verifyShardCoverage` n'est pas activé chez `bakery`,
+  `codebase` et `document`. Les **gardes locales sont conservées** (elles
+  couvrent la matrice CI et les invariants hors runners).
+* Une adoption reste possible plus tard **si** le borough migre vers la
+  convention `.cucumber` + le motif `CucumberShard*Runner` ; alors la garde
+  locale correspondante sera supprimée à preuve égale.
+
+== 3. `quality` v2 — Spotless/SPDX, SBOM CycloneDX, Dokka
+
+=== Décision v1 (rappel, S-098/S-099)
+
+* La convention `education.cccp.build.quality` (figée, sans knob) couvre les
+  gates **in-classpath** : `allWarningsAsErrors`, explicit API strict
+  (`compileKotlin`), `abiValidation()`, dependency locking.
+* Les plugins externes **Spotless/SPDX, CycloneDX, Dokka** ne sont **pas** dans
+  le classpath de `conventions-gradle` en v1 : poids transitif du POM publié,
+  conflits de versions possibles chez les 30+ consommateurs.
+* Ils restent **données du dépôt** (déclarations de plugins externes et
+  configuration propres au borough, ex. `document`).
+
+=== Décision v2 (candidat, non implémenté)
+
+* **Candidat v2, non implémenté** : intégrer leur configuration à la convention
+  `quality` (via `pluginManager.withPlugin` sur opt-in du dépôt, ou dépendances
+  `compileOnly` si la mesure du POM le permet), après mesure du POM publié et
+  arbitrage explicite.
+* Tant que la v2 n'est pas livrée, aucune configuration Spotless/CycloneDX/Dokka
+  n'est ajoutée à `conventions`.
+
+== 4. Settings plugin v2 — `extraRepositories` (implémenté source, S-102)
+
+* Contexte : `WorkspaceSettingsPlugin` impose
+  `RepositoriesMode.PREFER_SETTINGS` → les dépôts ajoutés au niveau projet par
+  un plugin tiers sont ignorés. Cas réel : `node-gradle` (`Node.js`, Ivy) rendait
+  `org.nodejs:node:26.13.1` introuvable en E2E ; `bakery` déclarait le dépôt Ivy
+  en settings (donnée locale).
+* Livré en **source** (non publié, release candidate `0.0.58`) :
+  `workspaceConventions { extraRepository(name, url, kind = "maven") }` et
+  `extraRepositories: MutableList<WorkspaceExtraRepository>`.
+  `WorkspaceExtraRepository` (`name`, `url`, `kind`) + objet pur
+  `WorkspaceExtraRepositories` (normalisation `kind` insensible à la casse,
+  refus des valeurs vides, `kind ∈ {maven, ivy}`).
+* Enregistrement dans `dependencyResolutionManagement.repositories` **après** les
+  dépôts standards, dans **les deux modes de canal** (`central` et `jitpack`).
+  Liste vide par défaut → comportement inchangé.
+* **Limite documentée** : pour `ivy`, le plugin enregistre un dépôt simple
+  (`ivy { name; setUrl }`, layout par défaut). Les `patternLayout`,
+  `metadataSources` et filtres `content` ne sont pas exprimables en v2 (ex. la
+  configuration complète `Node.js` de `bakery` reste un bloc local en attendant
+  une v2.1 si le besoin est confirmé).
+* Surface consommateur **modifiée** (nouvelle API DSL) → release candidate
+  suivante (`conventions 0.0.58`, train MEMPHIS à planifier par le pilote).
+
+== Références
+
+* `.agents/CADRAGE_EPIC_CNV_20_GUARD_FACTORISATION.adoc` (CNV-20.2, CNV-20.5)
+* `.agents/CADRAGE_EPIC_CNV_21_4_SETTINGS_QUALITY.adoc` (settings plugin, quality)
+* `.agents/sessions/098-cnv-21-3-adoption-cnv-21-4-source.adoc`
+* `.agents/sessions/100-cnv-21-4-rollout-settings-plugin-7-boroughs.adoc`
+* `.agents/sessions/101-cnv-21-5-rollout-settings-plugin-11-boroughs.adoc`
