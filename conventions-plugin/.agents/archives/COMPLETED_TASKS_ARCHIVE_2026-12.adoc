@@ -388,3 +388,8 @@ au prochain train (décision pilote). Rapport
 * 7 boroughs migrés (image, bureau, slider, academy, plantuml, planner, readme).
 * CI vertes sauf CI préexistantes (academy Portal, bureau ktlint local).
 * Rapport `.agents/sessions/100-cnv-21-4-rollout-settings-plugin-7-boroughs.adoc`.
+
+== Session 101 (2026-12-29) — Rollout CNV-21-5 settings plugin (11 boroughs)
+
+* 11 boroughs migrés via @xp (4 max en parallèle), cadrages + backlogs persistés.
+* Rapport `.agents/sessions/101-cnv-21-5-rollout-settings-plugin-11-boroughs.adoc`.

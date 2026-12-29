@@ -1,0 +1,59 @@
+= Session 101 — Rollout CNV-21-5 : settings plugin `build.workspace` (11 boroughs restants)
+:session: 101
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: rollout consommateurs
+
+== Périmètre
+
+Généralisation du settings plugin `education.cccp.build.workspace` (0.0.57) et
+des conventions 0.0.57 / catalogue 0.0.268 aux boroughs publics restants hors
+vague CNV-21-2. Cadrage persisté dans chaque borough
+(`.agents/CADRAGE_CNV_21_5_ADOPTION_CONVENTIONS_0_0_57.adoc`), backlog ajouté,
+puis exécution par `@xp` distincts (max 4 en parallèle).
+
+|===
+| Borough | Commit | Session | CI
+
+| api-key-pool-gradle | `eb60b0c` | 016 | `52462364201` verte (lint)
+| asciidoc-kernel-gradle | `58b18e2` | 019 | `52462181493` verte
+| capsule-gradle | `e426069` | 250 | `52465432396` verte
+| codex-gradle | `b0654f7` | 252 | `52463193900` verte
+| container-provision-gradle | `8b440d4` | 016 | `52463255242` verte
+| dashboard-gradle | `0b6d4ae` | 231 | `52463243528` verte (lint)
+| flow-gradle | `5a338b5` | 007 | pas de workflow CI (compiles verts)
+| graphify-gradle | `6403e13` | 044 | `52463337019` verte
+| hyperframes-gradle | `4c47581` | 089 | `52464799196` verte
+| review-gradle | `ccb593d` | 007 | pas de workflow CI (compiles verts)
+| video-kernel-gradle (2 sous-builds) | `60bfee9` | 220 + 009 | `52465657534` verte
+|===
+
+== Constats
+
+* Tous les ids `education.cccp.build.*` sont sans version (classpath settings) ;
+  `org.jetbrains.kotlin.jvm` / `org.jetbrains.kotlinx.kover` aussi ; les
+  plugins absents du classpath (`com.gradle.plugin-publish`, node-gradle,
+  foojay, nmcp, serialization, `libs.plugins.review`) restent versionnés.
+* `container-provision` : build racine + sous-build tous deux migrés
+  (le build racine applique `.cucumber`).
+* `video-kernel` : deux sous-builds migrés dans un seul commit/clôture.
+* `flow` : plateforme BOM projetée par canal (`central` 0.0.268 / `jitpack`
+  0.0.136) ; dépendance fantôme `io.cucumber:cucumber-kotlin` retirée
+  (cassait `compileTestKotlin` préexistant).
+* `review` : `@DisableCachingByDefault` ajouté sur `ReviewTask` (exigence
+  `validatePlugins` préexistante).
+* `asciidoc-kernel` : `projectName = "asciidoc-kernel"` (artifactId Maven
+  `education.cccp:asciidoc-kernel` préservé).
+* Gardes locales lisant `settings.gradle.kts` alignées (codex, graphify).
+* Aucun bump/publication/tag ; surface consommateur non modifiée.
+
+== Reste
+
+* `quality` : préparation explicit-API/warnings des boroughs (image mesuré 98
+  erreurs) puis rollout progressif.
+* Settings plugin v2 : `extraRepositories`/PREFER_SETTINGS (node-gradle),
+  `nmcpSettings` dans le plugin, Spotless/CycloneDX/Dokka dans `quality`.
+* Arbitrage `verifyPublishedPom` vs issue #5 ; `verifyShardCoverage` (migration
+  `.cucumber`).
+* Exemptés : jhipster (buildSrc local), newpipe (toolchain 11) ;
+  `workspace-bom` contracts (library) = vague séparée.
