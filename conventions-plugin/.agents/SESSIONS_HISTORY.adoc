@@ -6,6 +6,12 @@
 '''
 
 
+== Session 097 — 2026-12-29
+Type:: release + train + rollout (CNV-21)
+Code:: CNV-21 US-1/US-2
+Titre:: release `0.0.56` + train MEMPHIS `0.0.267` + rollout 10 boroughs (@xp)
+Detail:: release `0.0.56` (commit `d6b7fb4`, tag `v0.0.56`, CI `52431051444` verte, Central bundle `804d4b7d…` + Portal, propagation 200) ; `workspaceBump` conventions `0.0.55→0.0.56` + workspace-bom `0.0.266→0.0.267` (commit `11fc2fe`, tag `v0.0.267`, Central `bced688e…`, propagation 200) ; train lock `bce02a3`, gardes tags 28/28 + identité 18 repos + provenance 28 + propagation 252 fichiers 200 ; rollout CNV-21-2 : 10 boroughs via `@xp` en parallèle (document `2a3243f`, bakery `87dab7db`, image `4791848`, bureau `6b254cc`, slider `7a034ff`, academy `1f2463e`, plantuml `443cbc4`, planner `49a5a10`, readme `fe4906c`, codebase `4c839cd`). Rapport `.agents/sessions/097-release-0.0.56-train-0.0.267-rollout.adoc`.
+
 == Session 096 — 2026-12-29
 Type:: build logic (source-only, aucune release)
 Code:: CNV-21 US-1 (conventions over configuration)

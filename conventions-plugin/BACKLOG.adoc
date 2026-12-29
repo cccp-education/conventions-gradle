@@ -1235,7 +1235,7 @@ home (document/bakery), `jvmArgs` redondants (planner/slider/readme/codebase) ;
 réaligner les pins conventions (`document 0.0.33`, `bakery 0.0.32`, `codebase
 0.0.50` → `0.0.55+`).
 | 3
-| 🟡 À FAIRE (après release `0.0.56`)
+| ✅ S-097 (release `0.0.56` + train `0.0.267` + rollout 10 boroughs via @xp)
 
 | CNV-21-3
 | **Adoption CNV-20** pilote : supprimer `*PluginPublicationTest` /

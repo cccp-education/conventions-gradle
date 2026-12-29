@@ -1,0 +1,73 @@
+= Session 097 — release `0.0.56` + train MEMPHIS `0.0.267` + rollout consommateurs (CNV-21-2)
+:session: 097
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: release + train + rollout (CNV-21)
+
+== Origine
+
+Suite S-096 (CNV-21 US-1, logique Cucumber + TestKit home gelée en source) :
+publier `conventions-plugin 0.0.56`, exécuter le train MEMPHIS `0.0.267`, puis
+déployer le nettoyage des builds consommateurs en parallèle (`@xp`).
+
+== Release `conventions 0.0.56`
+
+* Version figée `0.0.55 → 0.0.56` (commit `d6b7fb4`), tag annoté `v0.0.56`.
+* CI manuelle `Test` `52431051444` **verte** sur `d6b7fb4` (code identique à
+  la preuve de S-096 `52428618722`).
+* Publication : `publishToMavenLocal` VERT ; **Central** bundle nmcp
+  `804d4b7d-c50b-43b8-8860-a0a7f9b73276` (AUTOMATIC) ; **Portal**
+  `publishPlugins` VERT ; propagation POM/JAR/markers `0.0.56` 200.
+
+== Train MEMPHIS `0.0.267`
+
+* Re-pin `workspace-bom/build.gradle.kts` `build.sources 0.0.55 → 0.0.56`.
+* `workspaceBump` (`conventions-plugin 0.0.55→0.0.56`, `workspace-bom
+  0.0.266→0.0.267`) ; commit `11fc2fe`, tag `v0.0.267` ; Central BOM +
+  catalogue `0.0.267` (bundle nmcp `bced688e-d349-4302-bcc8-12c09bf5056b`,
+  AUTOMATIC), propagation 200.
+* `workspaceTrainPlan -Pworkspace.train=0.0.267` (28 artefacts, conventions
+  `0.0.56` / ref `d6b7fb4`), `workspaceLock` → `sources.lock.yml`, lock commit
+  `bce02a3`.
+* Gardes vertes : `verifyVersionPinned`, `verifySourceManifest` 28,
+  `verifySourceRefsPinned`, `verifyTrainLockMatchesTags` 28/28,
+  `verifyTagCommitIdentity` 18 repos, `verifyCatalogueChannels`,
+  `verifyBomChannel`, `awaitPropagation` 28 × 9 = 252 fichiers 200. CI guards
+  `52436191015` (MEMPHIS).
+
+== Rollout CNV-21-2 (10 boroughs en parallèle via `@xp`)
+
+Pins `education.cccp.build.*` → `0.0.56` + suppression des blocs redondants
+(localisés par les agents, vérifiés build local seulement, aucun test local,
+aucune publication/bump/tag) :
+
+* `document-gradle` (`2a3243f`) : 7 pins → 0.0.56 ; bloc TestKit home manuel
+  supprimé (corpus conservé) ; `verification-metadata.xml` +1 checksum.
+* `bakery-gradle` (`87dab7db`) : 4 pins → 0.0.56 ; TestKit home + 4
+  `useJUnitPlatform()` redondants supprimés ; 3 `failOnNoDiscoveredTests`
+  custom conservés (pas de convention Cucumber).
+* `image-gradle` (`4791848`) : 5 pins → 0.0.56 ; bloc `cucumberTest`
+  `failOnNoDiscoveredTests` supprimé.
+* `bureau-gradle` (`6b254cc`) : 6 pins (plugin + racine) → 0.0.56 ; bloc
+  `cucumberTest` supprimé.
+* `slider-gradle` (`7a034ff`) : 7 pins → 0.0.56 ; `failOnNoDiscoveredTests`
+  et `jvmArgs("-XX:+EnableDynamicAgentLoading")` supprimés (systemProperties
+  conservés).
+* `academy-gradle` (`1f2463e`) : 5 pins → 0.0.56 ; `cucumberTest` manuel
+  conservé (documenté : inclut le jar).
+* `plantuml-gradle` (`443cbc4`) : 4 pins → 0.0.56 ; `jvmArgs` redondant
+  supprimé ; 2 `failOnNoDiscoveredTests` custom conservés (pas de `.cucumber`).
+* `planner-gradle` (`49a5a10`) : 4 pins → 0.0.56 ; bloc
+  `tasks.withType<Test> { jvmArgs(...) }` supprimé.
+* `readme-gradle` (`fe4906c`) : 3 pins → 0.0.56 ; `useJUnitPlatform()` +
+  `jvmArgs` redondants supprimés (systemProperty conservée).
+* `codebase-gradle` (`4c839cd`) : 4 pins → 0.0.56 ; `jvmArgs` redondant
+  supprimé (GC args conservés).
+
+== Reste
+
+* Adoption CNV-20 dans les boroughs (suppression des copies locales de gardes)
+  et `CNV-20.6` settings plugin `build.workspace`.
+* Convention `quality` figée (warnings-as-errors, explicit API/ABI, locking,
+  SPDX, SBOM/docs) pour alléger encore les builds.
+* Clôtures de session des 10 boroughs consommateurs (déléguées en parallèle).

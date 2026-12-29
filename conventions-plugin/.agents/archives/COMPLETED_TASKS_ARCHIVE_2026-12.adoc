@@ -359,3 +359,13 @@ au prochain train (décision pilote). Rapport
   par gradle-plugin/library/functional-test/cucumber.
 * 2 FT ajoutés ; CI `test.yml` run `52428618722` verte. Source-only, pas de bump
   (release candidate `0.0.56`). Rapport `.agents/sessions/096-cnv-21-freeze-cucumber-testkit.adoc`.
+
+== Session 097 — 2026-12-29 — release 0.0.56 + train 0.0.267 + rollout CNV-21-2
+
+* Release `conventions 0.0.56` (tag `v0.0.56`, CI `52431051444` verte, Central
+  `804d4b7d…` + Portal) ; train MEMPHIS `0.0.267` (bump `11fc2fe`, tag `v0.0.267`,
+  Central `bced688e…`, lock `bce02a3`, gardes vertes, propagation 252 fichiers 200).
+* Rollout 10 boroughs via `@xp` : pins `education.cccp.build.*` → 0.0.56 +
+  suppression des blocs manuels redondants (document, bakery, image, bureau,
+  slider, academy, plantuml, planner, readme, codebase).
+* Rapport `.agents/sessions/097-release-0.0.56-train-0.0.267-rollout.adoc`.

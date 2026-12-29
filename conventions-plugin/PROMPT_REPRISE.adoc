@@ -1,38 +1,34 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 096
+:session: 098
 :date: 2026-12-29
-:etat: ✅ S-096 — **CNV-21 US-1** (conventions over configuration) : `failOnNoDiscoveredTests=false` gelé pour toutes les tâches Cucumber + TestKit home partagé gelé ; CI `52428618722` verte ; source-only (release candidate `0.0.56`).
-:epic_actif: CNV-21 — conventions over configuration (US-1 livrée)
-:epic_suivant: release `0.0.56` + rollout nettoyage consommateurs ; adoption CNV-20 ; CNV-20.6 settings plugin
+:etat: ✅ S-097 — **release `0.0.56` + train MEMPHIS `0.0.267` + rollout CNV-21-2** (10 boroughs via @xp).
+:epic_actif: CNV-21 — conventions over configuration (US-1 ✅, US-2 ✅ rollout)
+:epic_suivant: adoption CNV-20 (copies locales de gardes), CNV-20.6 settings plugin, convention `quality`
 
-== Mission S-097
+== Fait en S-097
 
-1. **Release `0.0.56`** (Central + Portal, tag `v0.0.56`) + train MEMPHIS et
-   re-pin des pins `education.cccp.build.*` (document `0.0.33`, bakery `0.0.32`,
-   codebase `0.0.50` → `0.0.55+`/`0.0.56`).
-2. **Rollout CNV-21 US-2** : supprimer les blocs manuels devenus redondants
-   (`failOnNoDiscoveredTests` image/bureau/slider/bakery/academy/plantuml ;
-   TestKit home document/bakery ; `jvmArgs("-XX:+EnableDynamicAgentLoading")`
-   planner/slider/readme/codebase).
-3. **Adoption CNV-20** : supprimer les copies locales de gardes dans un pilote
-   (document) et brancher `verifyPublishedPin`/`verifyPublishedPom`/
-   `verifyShardCoverage`.
-4. **CNV-20.6** settings plugin `build.workspace` (57 blocs settings dupliqués)
-   puis convention `quality` figée (warnings-as-errors, explicit API/ABI,
-   locking, SPDX, SBOM/docs).
+* Release `conventions 0.0.56` (tag `v0.0.56`, CI `52431051444` verte, Central
+  `804d4b7d…` + Portal, propagation 200) : Cucumber `failOnNoDiscoveredTests` +
+  TestKit home figés (S-096).
+* Train MEMPHIS `0.0.267` : bump `11fc2fe`, tag `v0.0.267`, Central
+  `bced688e…`, lock `bce02a3`, gardes vertes, propagation 252 fichiers 200.
+* Rollout CNV-21-2 sur 10 boroughs (`@xp` parallèles) : pins
+  `education.cccp.build.*` → 0.0.56 ; blocs redondants supprimés (document,
+  bakery, image, bureau, slider, academy, plantuml, planner, readme, codebase).
+* Rapports : `.agents/sessions/097-release-0.0.56-train-0.0.267-rollout.adoc`.
 
-== Fait en S-096
+== Mission S-098
 
-* Audit des 76 builds : `failOnNoDiscoveredTests=false` ×10 (7 dépôts),
-  TestKit home ×2 (document/bakery), `jvmArgs` redondant ×4+, `resolutionStrategy`
-  buildscript ×11 (non gelable par plugin car résolu avant `plugins {}`).
-* `CucumberConventionsPlugin` : `task.failOnNoDiscoveredTests.set(false)` dans
-  `configureJUnitPlatform` (agrégée + runners ciblés).
-* `JvmProjectConventions.configureTestKitHome` : home `~/.gradle-testkit`,
-  `gradle.properties` par défaut créé si absent, `org.gradle.testkit.dir` sur
-  tous les `Test` tasks ; appelé par les 4 conventions (idempotent).
-* 2 FT ajoutés (`CucumberConventionsFunctionalTest`) ; compiles + validatePlugins
-  VERTS ; CI `52428618722` verte. Zéro bump, zéro publication.
+1. **Adoption CNV-20** dans un pilote (document) : remplacer les copies locales
+   `DocumentPluginPublicationTest` / gardes de shards par
+   `verifyPublishedPin`/`verifyPublishedPom`/`verifyShardCoverage` (conventions
+   0.0.56) ; puis bakery/codex.
+2. **CNV-20.6** settings plugin `education.cccp.build.workspace` (57 blocs
+   settings dupliqués) + shim.
+3. Convention `quality` figée (allWarningsAsErrors, explicit API/ABI, locking,
+   SPDX/Spotless, SBOM/docs) pour vider ~150 lignes d'outillage du build document.
+4. Suivi : GBL-030 triage CVE, GBL-033 dashboard intégrité, GBL-021-4
+   `workspaceTrain` groupée.
 
 == Règles actives
 
@@ -40,20 +36,5 @@
 * CI **manuelle** ; local = build + tests scopés ; preuve finale = CI.
 * Jamais de pipe d'un `publish` vers `head`/`grep`.
 * Verifiers réseau dans le train, jamais dans `check`.
-* `record*` **avant** `verify*` quand le lock change ; `@Internal` pour les
-  rapports/staging ; pas de JAR sur un BOM.
-
-== Pièges acquis
-
-. Configuration cache : aucune lambda de provider ne capture `project`.
-. Clé `cheroliv` 2024 **expirée** ; signature avec la clé CCCP
-   `9D217B1D23B74C16F2A9F0FFCBE2926CD46D8E8B`.
-. OSV remonte des plages Maven larges sur les versions courantes : rapport
-   d'abord, seuil après triage.
-. Conventions over configuration : extension = donnée seulement ; logique et
-  défauts dans le plugin (CNV-21).
-
-== Références
-
-* `.agents/sessions/096-cnv-21-freeze-cucumber-testkit.adoc`
-* `.agents/sessions/095-release-0.0.55-train-0.0.256.adoc`
+* Conventions over configuration : extension = donnée uniquement ; logique et
+  défauts dans le plugin.
