@@ -401,3 +401,10 @@ au prochain train (décision pilote). Rapport
 * `extraRepositories` settings plugin v2 implémenté source-only (release candidate 0.0.58).
 * Arbitrages actés `.agents/ARBITRAGES_CNV_21_6.adoc`.
 * Rapport `.agents/sessions/102-cnv-21-6-quality-rollout-arbitrages-settings-v2.adoc`.
+
+== Session 103 (2026-12-29) — Release 0.0.58 + train MEMPHIS 0.270
+
+* `conventions-plugin 0.0.58` (tag `v0.0.58`, commit `d9a10ef`) : Central `e3b79f5b` + Portal, propagation 200.
+* Train MEMPHIS `0.0.270` : `workspaceBump` `428cac8`, tag `v0.0.270`, Central BOM+catalogue `0.0.270` (`dfd42d0a`), lock `895049c`, gardes vertes 29/29 + 19 repos + 261 fichiers 200, CI guards `52535371899`.
+* Pilote bakery `extraRepositories` différé → v2.1 cadrée.
+* Rapport `.agents/sessions/103-release-0.0.58-train-0.0.270.adoc`.

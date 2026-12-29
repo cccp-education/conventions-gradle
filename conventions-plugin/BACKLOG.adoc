@@ -1040,7 +1040,7 @@ substitution par source rend l'extraction gratuite) ; **V3 verrou**.
 | Settings plugin `education.cccp.build.workspace` ; pilote 2 dépôts ; amorçage
   par shim `useModule`
 | 5
-| V2 ✅ livré S-099 (release `0.0.57`, pilotes document + codebase) ; rollout 10 boroughs S-100 + 11 boroughs S-101 ; v2 `extraRepositories` implémenté **source** S-102 (non publié, release candidate `0.0.58`)
+| V2 ✅ livré S-099 (release `0.0.57`, pilotes document + codebase) ; rollout 10 boroughs S-100 + 11 boroughs S-101 ; v2 `extraRepositories` publié `0.0.58` (S-103, train `0.0.270`, Central + Portal) ; v2.1 layout Ivy avancé cadrée (`.agents/CADRAGE_CNV_20_6_SETTINGS_V2_1_IVY_LAYOUT.adoc`)
 
 | CNV-20.7
 | Verrou anti-régression + mesure du surcoût `check` (cible ≤ +5 s)
@@ -1203,7 +1203,8 @@ pointe le commit `ref` (`vX^{}`) du `release.lock.yml`.
 
 == 🟡 EN COURS — CNV-21 : conventions over configuration (gel de la logique récurrente) — US-1→US-6 livrées (S-102), v2 candidates ouvertes
 
-_Dernière mise à jour_ : 2026-12-29 — S-102 ✅ **CNV-21-6** : rollout `quality` (21 repos / 22 builds) + 10 contrats `workspace-bom` migrés conventions `0.0.57` + settings plugin (`caab6f7`, CI `52473027921`) + `extraRepositories` source-only (`0.0.58` candidate) + arbitrages `.agents/ARBITRAGES_CNV_21_6.adoc`. Rapport `.agents/sessions/102-cnv-21-6-quality-rollout-arbitrages-settings-v2.adoc`.
+_Dernière mise à jour_ : 2026-12-29 — S-103 ✅ **release `0.0.58` + train MEMPHIS `0.0.270`** (`extraRepositories` publié Central + Portal, tag `v0.0.58`, propagation 200 ; train lock 29 artefacts, CI guards verte) ; pilote bakery différé → v2.1 cadrée. Rapport `.agents/sessions/103-release-0.0.58-train-0.0.270.adoc`.
+_Dernière mise à jour (antérieure)_ : 2026-12-29 — S-102 ✅ **CNV-21-6** : rollout `quality` (21 repos / 22 builds) + 10 contrats `workspace-bom` migrés conventions `0.0.57` + settings plugin (`caab6f7`, CI `52473027921`) + `extraRepositories` source-only (`0.0.58` candidate) + arbitrages `.agents/ARBITRAGES_CNV_21_6.adoc`. Rapport `.agents/sessions/102-cnv-21-6-quality-rollout-arbitrages-settings-v2.adoc`.
 
 *Déclencheur pilote* : éviter que les `build.gradle.kts` se complexifient en
 recopiant les comportements récurrents ; la **logique et les défauts vivent dans
@@ -1261,7 +1262,7 @@ et brancher `verifyPublishedPin`/`verifyPublishedPom`/`verifyShardCoverage`.
 | CNV-21-6
 | **Quality rollout + arbitrages CNV-21** : préparation explicit-API/warnings des boroughs, rollout `quality` progressif, arbitrages `verifyPublishedPom` (limite actée) et `verifyShardCoverage` (non-adoption actée), cadrage `quality` v2 (Spotless/CycloneDX/Dokka), settings plugin v2 `extraRepositories`.
 | 3
-| ✅ TERMINÉ S-102 — rollout `quality` sur 21 repos / 22 builds (pilotes document + bureau + 19 repos : flow, review, container-provision, api-key-pool, readme, graphify, asciidoc-kernel, planner, dashboard, image, video-kernel ×2, codex, hyperframes, academy, plantuml, slider, capsule, codebase, bakery ; CI vertes partout où workflow, flow/review sans CI) ; 10 contrats `workspace-bom` migrés conventions `0.0.57` + settings plugin (CI `52473027921` verte) ; `extraRepositories` implémenté **source** (non publié, release candidate `0.0.58`, 5 UT) ; arbitrages persistés `.agents/ARBITRAGES_CNV_21_6.adoc` (`verifyPublishedPom` limite actée, `verifyShardCoverage` non-adoption actée, quality v2 candidat non implémenté) ; aucun bump/publication/tag
+| ✅ TERMINÉ S-102 — rollout `quality` sur 21 repos / 22 builds (pilotes document + bureau + 19 repos : flow, review, container-provision, api-key-pool, readme, graphify, asciidoc-kernel, planner, dashboard, image, video-kernel ×2, codex, hyperframes, academy, plantuml, slider, capsule, codebase, bakery ; CI vertes partout où workflow, flow/review sans CI) ; 10 contrats `workspace-bom` migrés conventions `0.0.57` + settings plugin (CI `52473027921` verte) ; `extraRepositories` publié `0.0.58` (S-103, train `0.0.270`, 5 UT) ; pilote bakery différé (Ivy `Node.js` exige `patternLayout`/`metadataSources`/`content` → v2.1 cadrée) ; arbitrages persistés `.agents/ARBITRAGES_CNV_21_6.adoc` (`verifyPublishedPom` limite actée, `verifyShardCoverage` non-adoption actée, quality v2 candidat non implémenté) ; aucun bump/publication/tag
 |===
 
 *Total* : 6 US ~18 pts — US-1 à US-5 livrées, rollout/arbitrages en cours (CNV-21-6).

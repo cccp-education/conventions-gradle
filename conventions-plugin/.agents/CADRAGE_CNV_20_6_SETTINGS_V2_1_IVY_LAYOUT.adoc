@@ -1,0 +1,39 @@
+= Cadrage CNV-20.6 v2.1 — `extraRepositories` : layout Ivy avancé
+:session: 103
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:statut: 🟡 CADRÉ (non implémenté, release candidate séparée)
+
+== Constat
+
+* La v2 (`conventions-plugin 0.0.58`) expose `workspaceConventions {
+  extraRepository(name, url, kind = "maven"|"ivy") }` + `extraRepositories`.
+* Pour `kind = "ivy"`, le plugin enregistre un dépôt Ivy **simple** (layout par
+  défaut). Les `patternLayout`, `metadataSources` et filtres `content` ne sont
+  pas exprimables.
+* Cas réel `bakery` / `node-gradle` (`Node.js`) :
+  `patternLayout { artifact("v[revision]/[artifact](-v[revision]-[classifier]).[ext]") }`,
+  `metadataSources { artifact() }`, `content { includeModule("org.nodejs", "node") }`.
+  ⇒ le pilote bakery est **différé**, bakery conserve son bloc local en
+  `dependencyResolutionManagement.repositories` (déjà fonctionnel).
+
+== Options (v2.1, à arbitrer)
+
+. **Champs data optionnels** (préserve la règle « extension = donnée »,
+   compatible configuration cache) : ajouter à `WorkspaceExtraRepository`
+   `artifactPattern: String? = null`, `metadataSourcesArtifact: Boolean = false`,
+   `includeModule: String? = null` (format `group:module`) ; le plugin les
+   applique au dépôt Ivy créé. Limite : ne couvre pas les `content` multi-règles
+   ni les layouts arbitraires.
+. **Action par dépôt** (`extraRepository { ivy { ... } }` avec
+   `RepositoryHandler`/lambda) : général, mais introduit une lambda dans
+   l'extension (risque configuration cache) et contourne la règle donnée-only.
+. **Conserver les blocs locaux** : le settings plugin laisse les repos locaux
+   en `dependencyResolutionManagement` ; coût = ~20 lignes dupliquées par
+   borough concerné.
+
+== Recommandation
+
+* Option 1 (data) si seul `node-gradle` est cible ; option 2 si un autre
+  consommateur a un besoin de layout arbitraire. Aucune implémentation dans
+  cette session ; à planifier avec une release conventions dédiée.

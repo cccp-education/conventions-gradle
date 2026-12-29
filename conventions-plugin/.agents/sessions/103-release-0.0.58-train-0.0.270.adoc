@@ -1,0 +1,51 @@
+= Session 103 — Release `conventions-plugin 0.0.58` + train MEMPHIS `0.0.270`
+:session: 103
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: release + train + clôture
+
+== Release `conventions-plugin 0.0.58`
+
+* Bump `0.0.57 → 0.0.58` (commit `d9a10ef`), CI manuelle `Test` run
+  `52532412081` **verte** (5m5s, `scope=all`).
+* Publication : `publishToMavenLocal` VERT ; **Central** bundle nmcp
+  `e3b79f5b-dd6a-45b5-9b07-e49379012bc4` (AUTOMATIC) ; **Portal**
+  `publishPlugins` VERT ; propagation POM/JAR/module + markers
+  `education.cccp.build.workspace`/`quality` 200 (≈8 min).
+* Tag annoté `v0.0.58` poussé (peeled `d9a10ef`).
+* Contenu : settings plugin `education.cccp.build.workspace` v2
+  `extraRepositories` (`extraRepository(name, url, kind = "maven"|"ivy")`,
+  `WorkspaceExtraRepository`, `WorkspaceExtraRepositories`, 5 UT).
+
+== Train MEMPHIS `0.0.270`
+
+* Re-pin `workspace-bom/build.gradle.kts` `build.sources 0.0.57 → 0.0.58`.
+* `workspaceBump` (`conventions-plugin 0.0.57→0.0.58`, `workspace-bom
+  0.0.269→0.0.270`) : commit `428cac8`, tag annoté `v0.0.270` poussé ; Central
+  BOM + catalogue `0.0.270` (bundle nmcp
+  `dfd42d0a-0a27-4ca8-825f-54c6e0848dc6`, AUTOMATIC), propagation 200.
+* Train plan 29 artefacts (conventions `0.0.58` / tag `v0.0.58` / ref
+  `d9a10ef`), lock `895049c` ; gardes vertes : tags 29/29, identité 19 repos,
+  provenance 29, refs pinned 29, version pinned, catalogue/BOM channels,
+  `awaitPropagation` 29 × 9 = 261 fichiers 200 ; CI guards `52535371899` **verte**.
+
+== Pilote `extraRepositories` chez bakery — différé (v2.1)
+
+* Vérification réelle du besoin : le dépôt Ivy `Node.js` de `bakery` exige
+  `patternLayout` (`v[revision]/[artifact](-v[revision]-[classifier]).[ext]`),
+  `metadataSources { artifact() }` et `content { includeModule("org.nodejs", "node") }`.
+  La v2 (`maven|ivy` simple, layout par défaut) ne les exprime pas → **non
+  adoptée** ; bakery conserve son bloc `settings.gradle.kts` (déjà fonctionnel).
+* v2.1 cadrée (`.agents/CADRAGE_CNV_20_6_SETTINGS_V2_1_IVY_LAYOUT.adoc`) :
+  champs data optionnels (`artifactPattern`, `metadataSourcesArtifact`,
+  `includeModule`) ou API action par dépôt ; release séparée si retenue.
+
+== Bilan
+
+* Surface consommateur modifiée : **oui** (`extraRepositories`) → release +
+  train exécutés (décision pilote GO).
+* Zéro secret, zéro Python, aucun test local.
+
+== Rapport
+
+* `.agents/sessions/103-release-0.0.58-train-0.0.270.adoc`.

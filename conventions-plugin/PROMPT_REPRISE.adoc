@@ -1,44 +1,41 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 102
+:session: 103
 :date: 2026-12-29
-:etat: ✅ S-102 — **CNV-21-6 : rollout `quality` (21 repos / 22 builds) + 10 contrats + arbitrages + `extraRepositories` source**
-:epic_actif: CNV-21 (US-1→5 livrées, US-6 quality rollout ✅)
-:epic_suivant: release `conventions 0.0.58` + train MEMPHIS (décision pilote)
+:etat: ✅ S-103 — **release 0.0.58 + train MEMPHIS 0.0.270** (`extraRepositories` publié) ; pilote bakery différé v2.1
+:epic_actif: CNV-21 (US-1→6 livrées) ; CNV-20.6 v2.1 candidat
+:epic_suivant: cadrer/implémenter v2.1 layout Ivy avancé si retenu ; GBL-030 triage CVE ; GBL-010 G-5 (décision office)
 
-== Fait en S-102
+== Fait en S-103
 
-* Convention `quality` adoptée sur 19 boroughs préparés (cadrage + backlog puis
-  `@xp` distincts) : flow, review, container-provision, api-key-pool, readme,
-  graphify, asciidoc-kernel, planner, dashboard, image, video-kernel (2
-  builds), codex, hyperframes, academy, plantuml, slider, capsule, codebase,
-  bakery — CI vertes partout où un workflow existe (flow/review sans CI ;
-  academy `Build & Test` vert, Portal préexistant).
-* Vague `workspace-bom` : 10 contrats migrés conventions `0.0.57` + settings
-  plugin `0.0.57` (`catalogVersion 0.0.269`, `useMavenLocal = true`, ids sans
-  version) ; root settings non migré (mode source/train) ; CI `52473027921`
-  verte (22/22).
-* Settings plugin v2 : `workspaceConventions { extraRepository(name, url,
-  kind = "maven"|"ivy") }` + `WorkspaceExtraRepository` +
-  `WorkspaceExtraRepositories` (5 UT) — **source-only**, release candidate
-  `0.0.58` (surface consommateur modifiée, non publiée).
-* Arbitrages persistés `.agents/ARBITRAGES_CNV_21_6.adoc` :
-  `verifyPublishedPom` **limite actée**, `verifyShardCoverage` **non-adoption
-  actée**, `quality` v2 Spotless/CycloneDX/Dokka **candidat non implémenté**.
-* Rapport `.agents/sessions/102-cnv-21-6-quality-rollout-arbitrages-settings-v2.adoc`.
+* `conventions-plugin 0.0.58` (commit `d9a10ef`, tag `v0.0.58`, CI
+  `52532412081` verte 5m5s) : Central bundle
+  `e3b79f5b-dd6a-45b5-9b07-e49379012bc4` (AUTOMATIC) + Portal
+  `publishPlugins`, propagation 200 (≈8 min).
+* Train MEMPHIS `0.0.270` : re-pin `build.sources 0.0.58`, `workspaceBump`
+  (`conventions-plugin 0.0.57→0.0.58`, `workspace-bom 0.0.269→0.0.270`,
+  commit `428cac8`, tag `v0.0.270`), Central BOM+catalogue `0.0.270`
+  (bundle `dfd42d0a-0a27-4ca8-825f-54c6e0848dc6`, propagation 200), train plan
+  29 artefacts (conventions ref `d9a10ef`), lock `895049c`, gardes vertes
+  (tags 29/29, identité 19 repos, provenance 29, refs pinned, version pinned,
+  channels, `awaitPropagation` 261 fichiers 200), CI guards `52535371899`
+  verte.
+* Pilote bakery `extraRepositories` **différé** : le dépôt Ivy `Node.js`
+  exige `patternLayout` + `metadataSources { artifact() }` + `content
+  includeModule("org.nodejs", "node")`, non exprimables par la v2 simple ;
+  v2.1 cadrée `.agents/CADRAGE_CNV_20_6_SETTINGS_V2_1_IVY_LAYOUT.adoc`.
+* Rapports `.agents/sessions/103-release-0.0.58-train-0.0.270.adoc`.
 
-== Mission S-103
+== Mission S-104 (propositions)
 
-1. **Release `conventions 0.0.58` + train MEMPHIS** (décision pilote) :
-   changement de surface (`extraRepositories`). Bump via
-   `workspaceBump -Pworkspace.bump=conventions-plugin -Pworkspace.confirmBump=true`,
-   tag unique, plan/lock/gardes, `awaitPropagation` (Central + Portal + MEMPHIS).
-2. Adoption pilote de `extraRepositories` chez `bakery` (remplacer le dépôt Ivy
-   local `Node.js` par `workspaceConventions { extraRepository(...) }` — vérifier
-   si le layout Ivy par défaut suffit, sinon v2.1).
-3. `quality` : décider du périmètre restant (workspace-bom contrats ? exemption
-   jhipster/newpipe/dashboard-flow actée).
-4. Cadrage `verifyPublishedPom` v2 (injection `<dependencyManagement>` dans le
-   POM publié) si le pilote le demande.
+1. **v2.1 `extraRepositories`** (si retenue) : champs data
+   `artifactPattern`/`metadataSourcesArtifact`/`includeModule` ou API action
+   par dépôt → release séparée + adoption bakery `extraRepository("Node.js",
+   …, kind="ivy", …)`.
+2. **GBL-030** : triage CVE (5 composants vulnérables / 34 advisories) →
+   allowlist `release/cve-allowlist.txt` ou bumps.
+3. **GBL-010 G-5** cheroliv.com : nécessite décision pilote sur le working
+   tree `office` (suppressions staged S-146).
+4. `quality` contrats workspace-bom : non démarré (non bloquant).
 
 == Règles actives
 
