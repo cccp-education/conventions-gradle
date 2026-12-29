@@ -34,7 +34,7 @@
   `useMavenLocal = true`, `extraRepository("Google", maven)`,
   `extraRepository("Node.js", ivy, artifactPattern, metadataSourcesArtifact,
   includeModule = "org.nodejs:node")`. Gates locales VERTS ; CI manuelle
-  `test.yml` run `52542754306` (consignée après run).
+  `test.yml` run `52542754306` **verte** sur `c2d49449`.
 
 == Bilan
 
