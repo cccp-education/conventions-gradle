@@ -54,3 +54,8 @@
 * Surface consommateur modifiée : **oui** (2 nouveaux plugin ids) → train
   `0.0.268` exécuté.
 * Zéro secret, zéro Python, aucun test local.
+
+== Preuves CI des pilotes
+
+* `document-gradle` : CI `Test` run `52448359981` **verte** (commit `4d7b814`, re-run ciblé du job POM sur flake Plugin Portal `nmcp.settings 1.5.0`).
+* `codebase-gradle` : CI `CI` run `52448374651` **verte** (commit `1c97cb2`).
