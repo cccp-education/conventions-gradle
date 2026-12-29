@@ -382,3 +382,9 @@ au prochain train (décision pilote). Rapport
 * conventions 0.0.57 Central + Portal, BOM/catalogue 0.0.268, locks, gardes vertes.
 * Pilotes document (settings plugin + quality) et codebase (settings plugin).
 * Rapport `.agents/sessions/099-release-0.0.57-train-0.0.268-pilots.adoc`.
+
+== Session 100 (2026-12-29) — Rollout settings plugin build.workspace (7 boroughs)
+
+* 7 boroughs migrés (image, bureau, slider, academy, plantuml, planner, readme).
+* CI vertes sauf CI préexistantes (academy Portal, bureau ktlint local).
+* Rapport `.agents/sessions/100-cnv-21-4-rollout-settings-plugin-7-boroughs.adoc`.

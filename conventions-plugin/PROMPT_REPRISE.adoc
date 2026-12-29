@@ -1,33 +1,35 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 100
+:session: 101
 :date: 2026-12-29
-:etat: ✅ S-099 — **release `0.0.57` + train MEMPHIS `0.0.268` + pilotes CNV-21-4 (document, codebase)**.
-:epic_actif: CNV-21 terminé (US-1 ✅, US-2 ✅, US-3 🟡 partiel, US-4 ✅)
-:epic_suivant: rollout progressif `workspace`/`quality` aux autres boroughs ; arbitrage `verifyPublishedPom` vs issue #5
+:etat: ✅ S-100 — **rollout CNV-21-4 settings plugin `build.workspace` sur 7 boroughs** (CI vertes).
+:epic_actif: CNV-21 terminé (US-1→4 ✅)
+:epic_suivant: bakery (dernier de la vague) ; rollout `quality` ; arbitrage `verifyPublishedPom` vs issue #5
 
-== Fait en S-099
+== Fait en S-100
 
-* Release `conventions 0.0.57` (tag `v0.0.57`, commit `834b571`, CI `52445473578`
-  verte, Central `bac755a4…` + Portal, propagation 200) : settings plugin
-  `education.cccp.build.workspace` + convention `quality`.
-* Train MEMPHIS `0.0.268` : bump `1cd242c`, tag `v0.0.268`, Central BOM+catalogue
-  `d2608e94…`, lock `2518e17`, gardes vertes (tags 28/28, identité 18 repos,
-  provenance 28, propagation 252 fichiers 200).
-* Pilotes : document (`4d7b814` settings plugin + quality) et codebase
-  (`1c97cb2` settings plugin) au catalogue `0.0.268` ; ids conventions/kover
-  sans version (classpath settings).
-* Rapports `.agents/sessions/099-*.adoc`, MEMPHIS `.agents/sessions/459-*.adoc`.
+* 7 boroughs migrés vers le settings plugin 0.0.57 + conventions 0.0.57 +
+  catalogue 0.0.268, ids `education.cccp.build.*` sans version :
+  image (`79d81bb`), bureau (`9ec55fd`), slider (`65bb9e9`), academy (`f4694e4`),
+  plantuml (`9a1cbe7`), planner (`737ad07`+`7adcd0c`), readme (`03d71f0`+`b0da934`).
+* Constats : planner multi-projet → settings racine migré ; readme garde
+  `ReadmePluginPublicationTest` alignée ; image fixture Cucumber préexistante
+  corrigée par session parallèle ; bureau ktlint préexistant ; academy publish
+  Portal ownership préexistant.
+* CI vertes : image `52454687059`, slider `52453627331`, plantuml `52453627117`,
+  planner `52454035726`, readme `52454272982` ; bureau sans CI ; academy tests
+  verts (publish Portal préexistant).
+* Rapport `.agents/sessions/100-cnv-21-4-rollout-settings-plugin-7-boroughs.adoc`.
 
-== Mission S-100
+== Mission S-101
 
-1. Rollout progressif `education.cccp.build.workspace` (settings plugin) sur les
-   autres boroughs pilotes (bakery, slider, image, bureau, academy, plantuml,
-   planner, readme) via `@xp` distincts, catalogue `0.0.268`.
-2. Rollout progressif `quality` sur les boroughs qui dupliquent les gates
-   (document fait ; candidats : codebase, bakery).
-3. Arbitrage `verifyPublishedPom` vs issue #5 (BOM `compileOnly`).
-4. V2 settings plugin : `nmcpSettings` et plugins externes (Spotless/CycloneDX/
-   Dokka) dans `quality` si le POM de `conventions` le permet.
+1. **Bakery** : dernier borough CNV-21-2 à migrer vers le settings plugin
+   (structure `gradle.properties` workspaceCatalogVersion/workspaceBomVersion +
+   catalogue 0.0.268 + conventions 0.0.57).
+2. **Rollout `quality`** progressif (document fait ; candidats codebase/bakery
+   après préparation warnings/explicit API).
+3. **Arbitrage `verifyPublishedPom` vs issue #5** (BOM `compileOnly`).
+4. V2 settings plugin : `nmcpSettings` dans le plugin si dépendance nmcp
+   acceptée ; plugins externes (Spotless/CycloneDX/Dokka) dans `quality`.
 
 == Règles actives
 

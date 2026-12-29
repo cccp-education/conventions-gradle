@@ -1,0 +1,58 @@
+= Session 100 — Rollout CNV-21-4 : settings plugin `build.workspace` (7 boroughs)
+:session: 100
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: rollout consommateurs
+
+== Périmètre
+
+Rollout du settings plugin `education.cccp.build.workspace` (0.0.57) et de
+conventions 0.0.57 / catalogue 0.0.268 sur 7 boroughs restants des 10 de
+CNV-21-2 (document + codebase étant déjà pilotes, bakery reste le seul
+non migré de cette vague).
+
+|===
+| Borough | Commit | Session | Catalogue | CI
+
+| image-gradle | `79d81bb` | 009 | 0.0.268 | `52454687059` verte
+| bureau-gradle | `9ec55fd` | 008 | 0.0.268 | aucun workflow (local vert)
+| slider-gradle | `65bb9e9` | 173 | 0.0.268 | `52453627331` verte
+| academy-gradle | `f4694e4` | 044 | 0.0.268 | `52453627789` tests verts, publish Portal préexistant
+| plantuml-gradle | `9a1cbe7` | 272 | 0.0.268 | `52453627117` verte
+| planner-gradle | `737ad07` + `7adcd0c` | 094 | 0.0.268 | `52454035726` verte
+| readme-gradle | `03d71f0` + `b0da934` | 024 | 0.0.268 | `52454272982` verte
+|===
+
+== Constats de rollout
+
+* **Ids sans version** : le jar conventions est chargé sur le classpath
+  settings ; tous les plugins `education.cccp.build.*` sont déclarés sans
+  version dans les builds (la version unique vit dans `settings.gradle.kts`).
+* **Planner** : build multi-projet (`include(":planner-plugin")`) → le
+  `settings.gradle.kts` **racine** doit aussi appliquer le settings plugin
+  (`7adcd0c`) avant que le sous-projet puisse déclarer les ids sans version.
+* **Readme** : garde locale `ReadmePluginPublicationTest > settings pins the
+  workspace catalog` alignée sur le settings plugin (`workspaceConventions` :
+  `catalogVersion` + `jitpackCatalogVersion`, la projection centrale/JitPack
+  vivant dans `conventions`) (`b0da934`).
+* **Image** : CI rouge préexistante sur `image.feature` (paramètres Cucumber
+  non quotés) corrigée par une session parallèle (`5250865`, `f437867`,
+  `2243a81`) — CI verte sur HEAD `2243a81`.
+* **Bureau** : `ktlintCheck` rouge préexistant (`BureauPluginTest.kt`, non
+  modifié) ; `compileKotlin` + `compileTestKotlin` + `validatePlugins` VERTS.
+* **Academy** : job `Build & Test` vert ; job `Publish (plugin-portal)` rouge
+  préexistant (`group ID education.cccp is not owned by your user`).
+
+== Reste
+
+* `bakery-gradle` (dernier de la vague CNV-21-2) — settings plugin à adopter
+  (structure `gradle.properties` workspaceCatalogVersion/workspaceBomVersion).
+* Rollout `quality` progressif (document fait ; candidats codebase/bakery après
+  préparation warnings/explicit API).
+* Arbitrage `verifyPublishedPom` vs issue #5.
+
+== Bilan
+
+* Surface consommateur : **non** (aucun bump/publication/tag ; les boroughs
+  restent sur leur version publiée).
+* Zéro secret, zéro Python, aucun test local.
