@@ -465,7 +465,7 @@ _Toute modification du code source du plugin DOIT etre suivie de `./gradlew -q p
 | CNV-20.3 | `printNextVersion`/`nextVersion` (lecture seule) | ✅ code livré (S-076/S-077, `0.0.35`) | P1
 | CNV-20.4 | `verifyBumpMatchesSurface` + `surface.txt` | ✅ code livré (S-080) | P1
 | CNV-20.5 | `CucumberShardPartition` + `verifyShardCoverage` | ✅ publié `0.0.49` (S-085) | P1
-| CNV-20.6 | Settings plugin `education.cccp.build.workspace` | À FAIRE (V2) | P1
+| CNV-20.6 | Settings plugin `education.cccp.build.workspace` | 🟡 SOURCE LIVRÉE S-098 (release `0.0.57` + pilotes restants) | P1
 | CNV-20.7 | Verrou anti-régression + surcoût `check` | À FAIRE (V3) | P2
 | CNV-0 | Bootstrap gouvernance — .agents/, AGENT.adoc, INDEX.adoc, BACKLOG, code review globale | ✅ TERMINE | P0
 | CNV-1 | `cccp.build.gradle-plugin` — java-gradle-plugin + kotlin-jvm + test JUnit + withSourcesJar | ✅ TERMINE | P0

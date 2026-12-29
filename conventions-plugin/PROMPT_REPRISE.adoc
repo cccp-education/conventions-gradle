@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
 :session: 099
 :date: 2026-12-29
-:etat: ✅ S-098 — **CNV-21-3 adoption `verifyPublishedPin` (document/bakery/codebase) + CNV-21-4 source (settings plugin + quality)**.
+:etat: ✅ S-098 — **CNV-21-3 adoption `verifyPublishedPin` (document/bakery/codebase) + CNV-21-4 source (settings plugin + quality)** ; CI `52440227201` verte.
 :epic_actif: CNV-21 — conventions over configuration (US-1 ✅, US-2 ✅, US-3 🟡 partiel, US-4 🟡 source livrée)
 :epic_suivant: release `0.0.57` + train MEMPHIS `0.0.268` + pilotes `workspace` (document/codebase) et `quality` (document)
 

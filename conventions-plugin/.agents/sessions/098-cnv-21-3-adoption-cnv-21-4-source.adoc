@@ -64,3 +64,8 @@ Cadrage `.agents/CADRAGE_EPIC_CNV_21_4_SETTINGS_QUALITY.adoc`.
 * Surface consommateur modifiée : **non** (aucun bump, aucun tag, aucune
   publication). Les 3 pilotes CNV-21-3 n'ont pas changé de surface.
 * Zéro secret, zéro Python, zéro test local.
+
+== Preuve CI
+
+* `gh workflow run test.yml --repo cccp-education/conventions-gradle -f scope=all`
+  → run `52440227201` **verte** (commit `e51140b`, 4m35s).
