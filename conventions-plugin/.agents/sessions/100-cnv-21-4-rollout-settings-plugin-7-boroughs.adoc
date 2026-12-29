@@ -65,3 +65,14 @@ non migré de cette vague).
   en E2E. Bakery déclare le dépôt Ivy dans `dependencyResolutionManagement`
   (donnée du dépôt) ; à généraliser en v2 du settings plugin (préserver les
   dépôts projet ou exposer un DSL `extraRepositories`).
+
+== Bakery (dernier borough de la vague CNV-21-2) — migré
+
+* `bakery-gradle` (`5139a048` + `1e5d3b1b`, S-362) : settings plugin 0.0.57,
+  catalogue/BOM `0.0.268` (`gradle.properties`), plugins kotlin/kover/conventions
+  sans version, garde `BakeryPluginPublicationTest` alignée, dépôt Ivy `Node.js`
+  déclaré en settings (`PREFER_SETTINGS` ignore le dépôt projet du plugin
+  node-gradle). CI `52456384375` **verte**.
+* **Vague CNV-21-2 : 10/10** boroughs migrés vers le settings plugin
+  (document, codebase, image, bureau, slider, academy, plantuml, planner,
+  readme, bakery).
