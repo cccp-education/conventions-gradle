@@ -56,3 +56,12 @@ non migré de cette vague).
 * Surface consommateur : **non** (aucun bump/publication/tag ; les boroughs
   restent sur leur version publiée).
 * Zéro secret, zéro Python, aucun test local.
+
+== Constat bakery (à retenir)
+
+* Le settings plugin impose `RepositoriesMode.PREFER_SETTINGS` : les dépôts
+  ajoutés au niveau projet par un plugin tiers sont ignorés. Cas réel :
+  `node-gradle` (`Node.js` ivy repo) → `org.nodejs:node:26.13.1` introuvable
+  en E2E. Bakery déclare le dépôt Ivy dans `dependencyResolutionManagement`
+  (donnée du dépôt) ; à généraliser en v2 du settings plugin (préserver les
+  dépôts projet ou exposer un DSL `extraRepositories`).
