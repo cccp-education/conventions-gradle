@@ -350,3 +350,12 @@ au prochain train (décision pilote). Rapport
 * `scanReleaseCve` publié (Central `6c9cda90…` + Portal, tag `v0.0.55`, CI verte).
 * Train MEMPHIS `0.0.256` : huit gardes vertes (CVE incluse, `failOn=NONE`).
 * Rapport `.agents/sessions/095-release-0.0.55-train-0.0.256.adoc`.
+
+== Session 096 — 2026-12-29 — CNV-21 US-1 (Cucumber + TestKit home figés)
+
+* `CucumberConventionsPlugin` : `failOnNoDiscoveredTests=false` gelé sur la tâche
+  agrégée et les runners ciblés ; `JvmProjectConventions.configureTestKitHome`
+  gelé (home `~/.gradle-testkit` + gradle.properties + systemProperty) et appelé
+  par gradle-plugin/library/functional-test/cucumber.
+* 2 FT ajoutés ; CI `test.yml` run `52428618722` verte. Source-only, pas de bump
+  (release candidate `0.0.56`). Rapport `.agents/sessions/096-cnv-21-freeze-cucumber-testkit.adoc`.

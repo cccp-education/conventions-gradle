@@ -1,30 +1,43 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
 :session: 096
-:date: 2026-12-21
-:etat: ✅ S-095 — **release `0.0.55`** publiée (Central bundle `6c9cda90…` + Portal, tag `v0.0.55`, CI `50842149489` verte) ; train MEMPHIS `0.0.256` à **huit gardes** vertes (dont `scanReleaseCve`). Aucun bump suivant.
+:date: 2026-12-29
+:etat: ✅ S-096 — **CNV-21 US-1** (conventions over configuration) : `failOnNoDiscoveredTests=false` gelé pour toutes les tâches Cucumber + TestKit home partagé gelé ; CI `52428618722` verte ; source-only (release candidate `0.0.56`).
+:epic_actif: CNV-21 — conventions over configuration (US-1 livrée)
+:epic_suivant: release `0.0.56` + rollout nettoyage consommateurs ; adoption CNV-20 ; CNV-20.6 settings plugin
 
-== Mission S-096
+== Mission S-097
 
-. **GBL-033** : dashboard d'intégrité (agrégation `release-integrity.json` côté ALGER).
-. **GBL-030 (suite)** : triage CVE argumenté → allowlist `release/cve-allowlist.txt`
-   puis `-Pworkspace.cve.failOn=any` (décision, pas automatisme).
-. **GBL-017-3/6** et **GBL-021-4** (tâche `workspaceTrain` groupée).
+1. **Release `0.0.56`** (Central + Portal, tag `v0.0.56`) + train MEMPHIS et
+   re-pin des pins `education.cccp.build.*` (document `0.0.33`, bakery `0.0.32`,
+   codebase `0.0.50` → `0.0.55+`/`0.0.56`).
+2. **Rollout CNV-21 US-2** : supprimer les blocs manuels devenus redondants
+   (`failOnNoDiscoveredTests` image/bureau/slider/bakery/academy/plantuml ;
+   TestKit home document/bakery ; `jvmArgs("-XX:+EnableDynamicAgentLoading")`
+   planner/slider/readme/codebase).
+3. **Adoption CNV-20** : supprimer les copies locales de gardes dans un pilote
+   (document) et brancher `verifyPublishedPin`/`verifyPublishedPom`/
+   `verifyShardCoverage`.
+4. **CNV-20.6** settings plugin `build.workspace` (57 blocs settings dupliqués)
+   puis convention `quality` figée (warnings-as-errors, explicit API/ABI,
+   locking, SPDX, SBOM/docs).
 
-== Fait en S-095
+== Fait en S-096
 
-* `0.0.55` : `scanReleaseCve` (GBL-030), surface +1 tâche ; Central
-  `6c9cda90-d089-4299-9787-d9cc0228c55f`, Portal uploadé, propagation 9/9.
-* MEMPHIS `workspace-bom/catalog 0.0.256` : re-pin `build.sources 0.0.55`,
-  `workspaceBump`, `surface.txt` +1, tag `v0.0.256`, lock `4ccae3e`.
-* Gardes : tags 28/28, identité 18 repos, propagation 252 fichiers, checksum
-  7 fichiers/3 artefacts, signature 28/28 (clé CCCP), SBOM 28, smoke 28,
-  CVE 103/5/34 (rapport `failOn=NONE`).
-* CI conventions `50842149489` ; CI MEMPHIS `50852354130`.
+* Audit des 76 builds : `failOnNoDiscoveredTests=false` ×10 (7 dépôts),
+  TestKit home ×2 (document/bakery), `jvmArgs` redondant ×4+, `resolutionStrategy`
+  buildscript ×11 (non gelable par plugin car résolu avant `plugins {}`).
+* `CucumberConventionsPlugin` : `task.failOnNoDiscoveredTests.set(false)` dans
+  `configureJUnitPlatform` (agrégée + runners ciblés).
+* `JvmProjectConventions.configureTestKitHome` : home `~/.gradle-testkit`,
+  `gradle.properties` par défaut créé si absent, `org.gradle.testkit.dir` sur
+  tous les `Test` tasks ; appelé par les 4 conventions (idempotent).
+* 2 FT ajoutés (`CucumberConventionsFunctionalTest`) ; compiles + validatePlugins
+  VERTS ; CI `52428618722` verte. Zéro bump, zéro publication.
 
 == Règles actives
 
 * Un train publie ; un tag = un commit = deux canaux ; jamais republier.
-* CI **manuelle** ; local = build + tests **scopés** ; preuve finale = CI.
+* CI **manuelle** ; local = build + tests scopés ; preuve finale = CI.
 * Jamais de pipe d'un `publish` vers `head`/`grep`.
 * Verifiers réseau dans le train, jamais dans `check`.
 * `record*` **avant** `verify*` quand le lock change ; `@Internal` pour les
@@ -37,9 +50,10 @@
    `9D217B1D23B74C16F2A9F0FFCBE2926CD46D8E8B`.
 . OSV remonte des plages Maven larges sur les versions courantes : rapport
    d'abord, seuil après triage.
+. Conventions over configuration : extension = donnée seulement ; logique et
+  défauts dans le plugin (CNV-21).
 
 == Références
 
+* `.agents/sessions/096-cnv-21-freeze-cucumber-testkit.adoc`
 * `.agents/sessions/095-release-0.0.55-train-0.0.256.adoc`
-* `.agents/sessions/094-gbl-030-cve-scan.adoc`
-* `.agents/sessions/093-release-0.0.54-release-smoke.adoc`

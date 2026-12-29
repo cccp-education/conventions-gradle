@@ -1201,6 +1201,59 @@ pointe le commit `ref` (`vX^{}`) du `release.lock.yml`.
 
 '''
 
+== 🟡 EN COURS — CNV-21 : conventions over configuration (gel de la logique récurrente) — US-1 livrée S-096
+
+*Déclencheur pilote* : éviter que les `build.gradle.kts` se complexifient en
+recopiant les comportements récurrents ; la **logique et les défauts vivent dans
+le plugin**, le build ne porte que son **identité**, ses **dépendances** et ses
+**données** (`CucumberTaskSpec`, seuils/capacités réellement variables).
+
+*Mesure S-096 (76 `build.gradle.kts`)* : `failOnNoDiscoveredTests=false` ×10
+(7 dépôts : bakery ×3, academy, image, slider, bureau, plantuml ×2) ;
+`org.gradle.testkit.dir` ×2 (document, bakery) ;
+`jvmArgs("-XX:+EnableDynamicAgentLoading")` redondant avec le défaut de
+`JvmProjectConventions` (planner, slider, readme, codebase…) ;
+`buildscript { resolutionStrategy force(...) }` ×11 (non gelable par plugin :
+résolu avant le bloc `plugins {}`).
+
+[cols="1,5,1,2", options="header"]
+|===
+| US | Contenu | Pts | Statut
+
+| CNV-21-1
+| **Geler Cucumber + TestKit home** : `failOnNoDiscoveredTests=false` sur la
+tâche agrégée et chaque `CucumberTaskSpec` ; `configureTestKitHome` (home
+`~/.gradle-testkit`, `gradle.properties` par défaut, `org.gradle.testkit.dir`)
+appelé par les 4 conventions ; 2 FT.
+| 2
+| ✅ S-096 (source-only, CI `52428618722` verte ; release candidate `0.0.56`)
+
+| CNV-21-2
+| **Rollout nettoyage consommateurs** (après release) : supprimer les blocs
+`failOnNoDiscoveredTests` (image/bureau/slider/bakery/academy/plantuml), TestKit
+home (document/bakery), `jvmArgs` redondants (planner/slider/readme/codebase) ;
+réaligner les pins conventions (`document 0.0.33`, `bakery 0.0.32`, `codebase
+0.0.50` → `0.0.55+`).
+| 3
+| 🟡 À FAIRE (après release `0.0.56`)
+
+| CNV-21-3
+| **Adoption CNV-20** pilote : supprimer `*PluginPublicationTest` /
+`PublishedPomCharacterizationTest` / gardes de shards locales (document pilote)
+et brancher `verifyPublishedPin`/`verifyPublishedPom`/`verifyShardCoverage`.
+| 3
+| 🟡 À FAIRE
+
+| CNV-21-4
+| **Settings plugin `build.workspace`** (CNV-20.6) : 57 blocs settings dupliqués
+→ un plugin configuré par données ; puis **convention `quality` figée**
+(warnings-as-errors, explicit API/ABI, locking, SPDX, SBOM/docs).
+| 5
+| 🟡 À FAIRE
+|===
+
+*Total* : 4 US ~13 pts — US-1 livrée.
+
 == Synthese — Charge restante
 
 [cols="1,3,2,2"]

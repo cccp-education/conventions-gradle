@@ -1,0 +1,55 @@
+= Session 096 — CNV-21 US-1 : geler la logique récurrente (Cucumber + TestKit home)
+:session: 096
+:date: 2026-12-29
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: build logic (source-only, aucune release)
+:epic: CNV-21 — conventions over configuration
+
+== Origine
+
+Demande pilote : « conventions over configuration » — la logique de convention
+doit être **figée dans le plugin**, le build consommateur ne porte que son
+identité, ses dépendances et ses données. Audit des 76 `build.gradle.kts` :
+
+* `failOnNoDiscoveredTests = false` recopié **10 fois** dans 7 dépôts
+  (bakery ×3, academy, image, slider, bureau, plantuml ×2) ;
+* `org.gradle.testkit.dir` vers `~/.gradle-testkit` recopié dans document
+  (avec création + `gradle.properties`) et bakery ;
+* `jvmArgs("-XX:+EnableDynamicAgentLoading")` déjà posé par défaut par
+  `JvmProjectConventions` mais encore répété dans plusieurs builds (rollout
+  consommateur à faire) ;
+* `useJUnitPlatform()` / `failOnNoDiscoveredTests` encore manuels dans des
+  consommateurs.
+
+== Livré (source-only, pas de bump)
+
+* `CucumberConventionsPlugin.configureJUnitPlatform` : gèle
+  `task.failOnNoDiscoveredTests.set(false)` pour la tâche agrégée **et** chaque
+  `CucumberTaskSpec` — une suite ciblée qui ne découvre aucun test réussit par
+  convention, plus de bloc par consommateur.
+* `JvmProjectConventions.configureTestKitHome` : gèle le home TestKit partagé
+  `~/.gradle-testkit` (hors `build/`, `gradle.properties` par défaut
+  `-Xmx1g -XX:MaxMetaspaceSize=512m` créé s'il est absent) et expose
+  `org.gradle.testkit.dir` à tous les `Test` tasks. Appelé par les conventions
+  `gradle-plugin`, `library`, `functional-test`, `cucumber`.
+* Tests : 2 FT ajoutés à `CucumberConventionsFunctionalTest` (tâche agrégée
+  tolérante `AGGREGATE_FAIL_ON_NO_DISCOVERED=false` ; home TestKit partagé
+  `TESTKIT_DIR=~/.gradle-testkit`).
+* Vérifs locales (Local = Build, aucun test local) : `compileKotlin` +
+  `compileTestKotlin` + `compileFunctionalTestKotlin` + `validatePlugins` VERTS.
+  CI `test.yml` run **`52428618722`** (scope `all`) **verte**.
+
+== Reste (CNV-21 suite)
+
+* **Release `0.0.56`** (candidat) + rollout consommateurs : supprimer les blocs
+  `failOnNoDiscoveredTests` manuels (image, bureau, slider, bakery, academy,
+  plantuml), les blocs TestKit home (document, bakery), les
+  `jvmArgs("-XX:+EnableDynamicAgentLoading")` redondants (planner, slider,
+  readme, codebase, …).
+* Adoption CNV-20 dans les boroughs (suppression des copies locales
+  `*PluginPublicationTest`/`PublishedPomCharacterizationTest`/gardes de shards)
+  et réalignement des pins conventions (`document 0.0.33`, `bakery 0.0.32`,
+  `codebase 0.0.50` → `0.0.55+`).
+* `CNV-20.6` settings plugin `build.workspace` (57 blocs settings dupliqués) ;
+  puis convention `quality` figée (warnings-as-errors, explicit API/ABI,
+  locking, SPDX, SBOM/docs) pour alléger le build document.

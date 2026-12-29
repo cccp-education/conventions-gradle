@@ -6,6 +6,12 @@
 '''
 
 
+== Session 096 — 2026-12-29
+Type:: build logic (source-only, aucune release)
+Code:: CNV-21 US-1 (conventions over configuration)
+Titre:: geler la logique récurrente — Cucumber `failOnNoDiscoveredTests` + TestKit home partagé
+Detail:: audit 76 builds (`failOnNoDiscoveredTests` ×10 dans 7 dépôts ; TestKit home document/bakery ; `jvmArgs` redondants) ; `CucumberConventionsPlugin` pose `failOnNoDiscoveredTests=false` (agrégée + runners ciblés) ; `JvmProjectConventions.configureTestKitHome` gèle `~/.gradle-testkit` + `gradle.properties` + `org.gradle.testkit.dir` pour tous les `Test` tasks, appelé par gradle-plugin/library/functional-test/cucumber ; 2 FT (`CucumberConventionsFunctionalTest`) ; compiles + validatePlugins VERTS ; CI `test.yml` **`52428618722` verte** ; release candidate `0.0.56` + rollout consommateurs à faire. Rapport `.agents/sessions/096-cnv-21-freeze-cucumber-testkit.adoc`.
+
 == Session 095 — 2026-12-21
 Type:: release + train (double canal)
 Code:: GBL-030 / GBL-027 / GBL-028 / GBL-031

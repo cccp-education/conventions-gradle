@@ -575,3 +575,13 @@ producteur (il n'applique pas sa propre convention `lint`).
 * `PropagationProbeTest` étendu : 9 suffixes requis, URL `.jar.sha256`,
   `aggregate` (partiel → premier non-200, liste vide → 0).
 * `TagCommitIdentityTest` reste vert ; 13 tests `build.workspace` au total.
+
+== Session 096 — CNV-21 US-1 (Cucumber + TestKit home)
+
+* `CucumberConventionsFunctionalTest` : +2 FT — `cucumber tasks tolerate no
+  discovered tests by convention` (tâche agrégée `failOnNoDiscoveredTests=false`),
+  `every test task receives the shared testkit home outside build`
+  (`org.gradle.testkit.dir=~/.gradle-testkit`).
+* Aucun test local exécuté (Local = Build, Tests = CI) ; compiles ×3 +
+  validatePlugins VERTS.
+* Preuve CI : `test.yml` run **`52428618722`** (scope all) **verte**.
