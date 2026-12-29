@@ -76,3 +76,13 @@ non migré de cette vague).
 * **Vague CNV-21-2 : 10/10** boroughs migrés vers le settings plugin
   (document, codebase, image, bureau, slider, academy, plantuml, planner,
   readme, bakery).
+
+== Pilote 2 convention `quality` — bureau (S-009)
+
+* `bureau-gradle` (`f57f6c7`) : convention `quality` adoptée (explicit API sur
+  `BureauExtension`/`BureauPlugin`, `allWarningsAsErrors`, `abiValidation`,
+  dependency locking), `api/bureau-plugin.api` + `gradle.lockfile` +
+  `settings-gradle.lockfile` générés, ktlint préexistant corrigé ; gates
+  statiques locaux VERTS (pas de CI dans le dépôt).
+* Préparation mesurée pour les autres boroughs : `image-plugin` 26 fichiers
+  main = 98 erreurs explicit-API (préparation dédiée avant adoption).
