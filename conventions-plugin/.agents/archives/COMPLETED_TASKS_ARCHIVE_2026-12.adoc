@@ -555,3 +555,10 @@ au prochain train (décision pilote). Rapport
   `workspaceSurfaces` pilote `workspace-bom`.
 * Aucun bump/tag/publication distante/test local. Surface consommateur modifiée
   (2 tâches) → candidat train. Rapport `.agents/sessions/113-gbl-021-2-3-train-local-surface.adoc`.
+
+== Session 114 (2026-12-30) — Correctif `workspaceTrain` autorité
+
+* `LocalTrainPlan` : step N0 `workspace-bom` synthétisé si sélectionné hors lock/manifeste ; test unitaire ajouté.
+* `GenerateWorkspaceCompositeTask` : log `affectedAliases.size` corrigé.
+* Gates locales compile ×3 + validatePlugins VERTS ; aucun bump/publication ; surface consommateur non.
+* Rapport `.agents/sessions/114-workspace-train-authority-alias.adoc`.

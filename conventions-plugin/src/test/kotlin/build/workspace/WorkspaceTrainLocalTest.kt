@@ -249,6 +249,34 @@ class WorkspaceTrainLocalTest {
     }
 
     @Test
+    fun `the authority alias is selectable even when absent from the lock`() {
+        val lock =
+            """
+            version: 1
+            artifacts:
+              a:
+                layer: N0
+                coordinate: education.cccp:a:0.0.1
+                tag: v0.0.1
+            """.trimIndent() + "\n"
+        val m = manifest(source("a", "N0"))
+
+        val result =
+            LocalTrainPlan.plan(
+                m,
+                mapOf("a" to "0.0.1", LocalTrainPlan.AUTHORITY_ALIAS to "0.0.279"),
+                root,
+                lock,
+                setOf(LocalTrainPlan.AUTHORITY_ALIAS),
+            )
+
+        assertTrue(result.errors.isEmpty(), result.errors.toString())
+        assertEquals(listOf(LocalTrainPlan.AUTHORITY_ALIAS), result.steps.map { it.alias })
+        assertEquals("education.cccp:workspace-bom:0.0.279", result.steps.single().coordinate)
+        assertEquals(0, result.steps.single().layer)
+    }
+
+    @Test
     fun `the lock referencing an unknown source is a finding`() {
         val lock =
             """

@@ -1,0 +1,37 @@
+= Session 114 — Correctif `workspaceTrain` : alias autorité `workspace-bom` sélectionnable + log composite
+:session: 114
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle
+:type: correctif / local-first
+
+== Contexte
+
+Reliquat non commité après crash, repris en clôture : le train local
+(`workspaceTrain`, GBL-021-2) ne pouvait pas sélectionner explicitement
+l'alias autorité `workspace-bom` (absent de `sources.yml`/lock, car
+`workspace-bom` est le propriétaire du manifeste) ; le log de
+`workspaceComposite` contenait un échappement Kotlin erroné
+(`\${affectedAliases.size}` littéral).
+
+== Livré
+
+* `LocalTrainPlan` : constantes `AUTHORITY_ALIAS = "workspace-bom"`,
+  `AUTHORITY_REPO` ; si `workspace-bom` est sélectionné et absent du lock, un
+  step N0 est synthétisé depuis le catalogue `[versions]` (`layer = N0`,
+  `coordinate = education.cccp:workspace-bom:<version>`, `tag = v<version>`),
+  tri final par couche/alias ; erreur explicite si version absente du catalogue.
+* `GenerateWorkspaceCompositeTask` : log corrigé
+  `"workspaceComposite: narrowed to ${affectedAliases.size} closure source(s) + N0 floor"`.
+* Test ajouté `WorkspaceTrainLocalTest > the authority alias is selectable even when absent from the lock`
+  (plan, coordinate, layer N0).
+* Gates locales (Local = Build, aucun test local) : `compileKotlin`,
+  `compileTestKotlin`, `compileFunctionalTestKotlin`, `validatePlugins` —
+  **BUILD SUCCESSFUL 25s** (configuration cache stocké).
+* Aucun bump, aucun tag, aucune publication distante ; surface consommateur
+  modifiée ? **non** (correctif interne + test).
+
+== Clôture
+
+* Commit/push sur `main` ; CI manuelle `test.yml` (`scope=build-logic`) à
+  suivre pour preuve comportementale.
+* Rapport `.agents/sessions/114-workspace-train-authority-alias.adoc`.

@@ -110,7 +110,7 @@ abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
         val edges = report?.let { WorkspaceAffected.parseEdges(it) } ?: emptyList()
         if (affectedAliases != null) {
             logger.lifecycle(
-                "workspaceComposite: narrowed to \${affectedAliases.size} closure source(s) + N0 floor",
+                "workspaceComposite: narrowed to ${affectedAliases.size} closure source(s) + N0 floor",
             )
         }
 

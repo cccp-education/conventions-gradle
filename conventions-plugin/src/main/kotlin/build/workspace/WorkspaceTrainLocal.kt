@@ -284,6 +284,11 @@ object LocalTrainProbe {
  */
 object LocalTrainPlan {
 
+    /** GBL-021 D21.2 — the authority build publishes the BOM and the catalogue. */
+    const val AUTHORITY_ALIAS: String = "workspace-bom"
+
+    const val AUTHORITY_REPO: String = "https://github.com/cccp-education/workspace-bom"
+
     data class Result(
         val steps: List<WorkspaceTrain.Step>,
         val warnings: List<String>,
@@ -369,14 +374,40 @@ object LocalTrainPlan {
                 Result(plan.steps, plan.warnings, plan.errors)
             }
         val errors = base.errors.toMutableList()
-        val known = base.steps.map { it.alias }.toSet()
+        val allSteps = base.steps.toMutableList()
+        val known = allSteps.map { it.alias }.toMutableSet()
+        // The authority (workspace-bom + workspace-catalog) is not listed in
+        // sources.yml (it is the manifest owner), so an explicit selection has
+        // to synthesize its N0 step from the catalogue.
+        if (AUTHORITY_ALIAS in selected && AUTHORITY_ALIAS !in known) {
+            val version = versions[AUTHORITY_ALIAS]
+            if (version == null) {
+                errors +=
+                    "workspaceTrain: '$AUTHORITY_ALIAS' has no version in the catalogue [versions] block"
+            } else {
+                allSteps +=
+                    WorkspaceTrain.Step(
+                        alias = AUTHORITY_ALIAS,
+                        layer = WorkspaceGraph.layerRank("N0"),
+                        coordinate = "education.cccp:$AUTHORITY_ALIAS:$version",
+                        version = version,
+                        tag = "v$version",
+                        ref = null,
+                        repo = AUTHORITY_REPO,
+                        subdir = "",
+                    )
+                known += AUTHORITY_ALIAS
+            }
+        }
         val unknown = selected - known
         if (unknown.isNotEmpty()) errors += "workspaceTrain: unknown alias(es) ${unknown.sorted()}"
         val steps =
             if (selected.isEmpty()) {
                 base.steps
             } else {
-                base.steps.filter { it.alias in selected }
+                allSteps
+                    .filter { it.alias in selected }
+                    .sortedWith(compareBy({ it.layer }, { it.alias }))
             }
         return Result(steps = steps, warnings = base.warnings, errors = errors)
     }

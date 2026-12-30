@@ -1,9 +1,21 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 114
+:session: 115
 :date: 2026-12-30
-:etat: 🟡 S-113 — GBL-021-2/3 CODE LIVRÉ local-first (`workspaceTrain` local-only + `workspaceSurfaces`) — aucun bump/publication distante
-:candidat_release: oui — 2 tâches ajoutées (`workspaceTrain`, `workspaceSurfaces`), surface consommateur modifiée ; bump/release sur GO pilote
-:epic_actif: GBL-021-2/3 — train local-only prouvé sur l'autorité, rollout surfaces par borough restant
+:etat: 🟡 S-114 — correctif `workspaceTrain` (alias autorité `workspace-bom` + log composite) — aucun bump/publication
+:candidat_release: oui — S-113 (2 tâches) + S-114 (correctif interne) ; bump/release sur GO pilote
+:epic_actif: GBL-021-2/3 — rollout surfaces par borough restant ; rollout CNV-25 (nmcp centralisé) en cours sur les autres boroughs
+
+== Fait en S-114 (correctif `workspaceTrain`, reliquat crash)
+
+* `LocalTrainPlan` : `AUTHORITY_ALIAS = "workspace-bom"` + `AUTHORITY_REPO` ;
+  si `workspace-bom` est sélectionné hors `sources.yml`/lock, step N0 synthétisé
+  depuis le catalogue `[versions]` (coordinate `education.cccp:workspace-bom:<v>`,
+  tag `v<v>`, tri couche/alias, erreur si version absente).
+* `GenerateWorkspaceCompositeTask` : échappement du log `affectedAliases.size` corrigé.
+* Test `WorkspaceTrainLocalTest` ajouté ; gates locales compiles ×3 +
+  `validatePlugins` VERTS (25s). Aucun bump/tag/publication ; surface
+  consommateur **non**.
+* Rapport `.agents/sessions/114-workspace-train-authority-alias.adoc`.
 
 == Fait en S-113 (GBL-021-2/3 local-first, code + preuves locales)
 

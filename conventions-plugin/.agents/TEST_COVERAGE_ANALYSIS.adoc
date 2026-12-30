@@ -666,3 +666,7 @@ SHA-256, `artifactOf`, index trié planned/generated).
 enregistrement tâche) + 3 `build.publishing.WorkspaceSurfacesFunctionalTest`
 (`dryRun` index planifié sans invocation, collecte autorité depuis
 `printSurface`, enregistrement tâche).
+
+== Session 114 (2026-12-30) — Correctif `workspaceTrain` autorité
+
+1 test ajouté (`WorkspaceTrainLocalTest` : alias autorité `workspace-bom` sélectionnable hors lock → coordinate `education.cccp:workspace-bom:0.0.279`, layer N0). Non exécuté localement (Local = Build) ; preuve CI `test.yml` (`scope=build-logic`) à suivre.
