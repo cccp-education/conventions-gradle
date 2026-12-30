@@ -1,0 +1,131 @@
+= Session 127 — GBL-021-2 : preuve locale multi-build réelle du train local (`workspaceTrain`)
+:session: 127
+:date: 2026-12-31
+:borough: ABIDJAN — conventions-gradle
+:epic: GBL-021 (`MEM-RELEASE-BUDGET`) — US-2 (clôture)
+:type: validation locale / gouvernance
+:statut: ✅ TERMINÉ — cible locale uniquement, aucun aller-retour Sonatype
+
+== Contexte
+
+Clôture de l'US **GBL-021-2** (`workspaceTrain` local-only). Décision pilote :
+**pas d'aller-retour Sonatype / pas de publication distante**. Le train est
+**local-only** (`publishToMavenLocal` uniquement, refus explicite
+`target=central`). Aucun bump, aucun tag, aucun test local, aucun `-Pchannel`.
+
+Autorité : `foundry/public/workspace-bom` (vérifiée propre à l'ouverture et à
+la clôture : `git status --porcelain=v1` vide avant/après, `9d83b4c`).
+Conventions consommées en source : `-Pbuild.conventions=source` (profil
+`local`, aucun `ci`/`release`).
+
+== Commandes exécutées et résultats (depuis `foundry/public/workspace-bom`)
+
+=== 1. Dry-run multi-build (plan + rapport, aucune écriture d'état)
+
+[source,bash]
+----
+./gradlew workspaceTrain -Pbuild.conventions=source \
+  -Pworkspace.train.dryRun=true \
+  -Pworkspace.train.aliases=workspace-bom,graphify-plugin \
+  --offline --no-daemon --console=plain
+----
+
+[source,text]
+----
+workspaceTrain (dry-run): skip graphify-plugin (already present in mavenLocal)
+workspaceTrain (dry-run): skip workspace-bom (already present in mavenLocal (state=already-local))
+WORKSPACE TRAIN PLAN OK (dry-run, target=local): 0 to publish, 2 already local — no publication, no state write
+BUILD SUCCESSFUL in 22s
+----
+
+`build/workspace/train-state.json` **non modifié** (horodatage inchangé) ;
+`build/workspace/train-report.md` réécrit en mode `dry-run` (`planned: 0`,
+`already-local: 2`, `published: 0`).
+
+=== 2. Exécution locale réelle sur deux builds (`publishToMavenLocal`)
+
+Les POM `workspace-bom 0.0.279` et `graphify-plugin 0.0.5` étant déjà présents
+dans `mavenLocal`, `force=true` a été utilisé pour exercer réellement le chemin
+`publishToMavenLocal` sur les **deux** alias (même version, même commit —
+aucun bump) :
+
+[source,bash]
+----
+./gradlew workspaceTrain -Pbuild.conventions=source \
+  -Pworkspace.train.aliases=workspace-bom,graphify-plugin \
+  -Pworkspace.train.force=true \
+  --offline --no-daemon --console=plain
+----
+
+[source,text]
+----
+workspaceTrain: publish graphify-plugin (education.cccp:graphify-plugin:0.0.5) in /home/cheroliv/workspace/foundry/public/graphify-gradle/graphify-plugin -> publishToMavenLocal
+workspaceTrain: published locally graphify-plugin (education.cccp:graphify-plugin:0.0.5)
+workspaceTrain: publish workspace-bom (education.cccp:workspace-bom:0.0.279) in /home/cheroliv/workspace/foundry/public/workspace-bom -> publishToMavenLocal
+workspaceTrain: published locally workspace-bom (education.cccp:workspace-bom:0.0.279)
+WORKSPACE TRAIN OK (target=local): 2 published, 0 already local (2 artefact(s), state=/home/cheroliv/workspace/foundry/public/workspace-bom/build/workspace/train-state.json, report=/home/cheroliv/workspace/foundry/public/workspace-bom/build/workspace/train-report.md) — no remote publication
+BUILD SUCCESSFUL in 1m 18s
+----
+
+Ordre DAG respecté (N0 `graphify-plugin` puis N0 `workspace-bom`), commande
+locale `publishToMavenLocal --no-daemon --console=plain` exécutée dans chaque
+répertoire de build (wrapper du build cible).
+
+=== 3. Preuves locales
+
+* `build/workspace/train-state.json` : entrées `workspace-bom`
+  (`education.cccp:workspace-bom:0.0.279`) et `graphify-plugin`
+  (`education.cccp:graphify-plugin:0.0.5`) en `status: published`, détail
+  `publishToMavenLocal OK; local POM present` (entrées antérieures conservées).
+* `build/workspace/train-report.md` : `target: local (local only, no remote
+  publication)`, `mode: local publication`, `published: 2`,
+  `already-local: 0`, `planned: 0`, `failed: 0` ; tableau des 2 artefacts.
+* POM locaux `~/.m2` : horodatage mis à jour par la publication locale —
+  `~/.m2/repository/education/cccp/workspace-bom/0.0.279/workspace-bom-0.0.279.pom`
+  (00:17:58) et
+  `~/.m2/repository/education/cccp/graphify-plugin/0.0.5/graphify-plugin-0.0.5.pom`
+  (00:17:33).
+
+=== 4. Refus explicite d'une cible distante
+
+[source,bash]
+----
+./gradlew workspaceTrain -Pbuild.conventions=source \
+  -Pworkspace.train.aliases=workspace-bom,graphify-plugin \
+  -Pworkspace.train.target=central \
+  --offline --no-daemon --console=plain
+----
+
+[source,text]
+----
+FAILURE: Build failed with an exception.
+> GBL-021 D21.2 — workspaceTrain is local-only: target 'central' is refused.
+  Remote publication (publishAggregationToCentralPortal,
+  publishAllPublicationsToCentralPortal, publishPlugins,
+  publishAggregationToCentralSnapshots,
+  publishAllPublicationsToCentralSnapshots, JitPack, -Pchannel) requires an
+  explicit pilot GO; use only 'local' (publishToMavenLocal).
+BUILD FAILED in 8s   (exit 1)
+----
+
+== Constats
+
+* Aucun bug révélé dans `WorkspaceTrain` / `LocalTrainPlan` : le multi-build
+  réel (deux alias, deux répertoires de build distincts) fonctionne sans
+  modification de code ; le code `conventions-plugin` est **inchangé**.
+* `workspace-bom` et `graphify-gradle` : `git status --porcelain=v1` vide
+  avant/après (aucun fichier suivi modifié) ; seuls les artefacts ignorés
+  `build/workspace/train-state.json` et `train-report.md` et les POM locaux
+  `~/.m2` ont été mis à jour.
+* Aucun test local (`test`/`check`/`cucumberTest`), aucun bump de version,
+  aucun tag, aucune publication distante, aucun `-Pchannel`, zéro secret,
+  zéro Python. **Cible locale uniquement, aucun aller-retour Sonatype.**
+
+== Verdict
+
+* **GBL-021-2 ✅ TERMINÉ (S-127)** — dry-run multi-build, exécution locale
+  réelle `publishToMavenLocal` sur 2 alias (`workspace-bom 0.0.279` +
+  `graphify-plugin 0.0.5`), état `build/workspace/train-state.json`, rapport
+  `build/workspace/train-report.md`, POM locaux `~/.m2` et refus distant
+  actionnable tous prouvés.
+* Surface consommateur modifiée ? **non** (aucun code modifié).

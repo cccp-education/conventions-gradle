@@ -1,9 +1,39 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 126
+:session: 127
 :date: 2026-12-31
-:etat: ✅ S-126 — synchronisation gouvernance CNV-HYGIENE (CNV-HYG-6 ✅ S-122/CI `52853388127` ; CNV-HYG-3 ⛔ bloqué/gelé ; CNV-HYG-1b ⛔ gelé — pas de release pour l'instant) — aucun code/test/build/bump/release/tag/publication/commit
+:etat: ✅ S-127 — GBL-021-2 TERMINÉ (preuve locale multi-build réelle de `workspaceTrain`, cible locale uniquement, aucun aller-retour Sonatype) — aucun code/test/build/bump/release/tag/publication/commit
 :candidat_release: non — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : pas de release pour l'instant ; `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — rollout settings restant ; PINS-BOM-5 release fallback `0.0.279` suspendue (gel CNV-HYG-1b)
+:epic_actif: GBL-021-2 ✅ TERMINÉ S-127 (train local multi-build prouvé) ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — rollout settings restant ; PINS-BOM-5 release fallback `0.0.279` suspendue (gel CNV-HYG-1b)
+
+== Fait en S-127 (GBL-021-2 ✅ TERMINÉ — preuve locale multi-build réelle)
+
+* **GBL-021-2 ✅ TERMINÉ** — preuve locale multi-build réelle de `workspaceTrain`
+  depuis l'autorité `workspace-bom` (`-Pbuild.conventions=source`, `--offline`,
+  profil `local`, sans bump/tag/publication distante/test local, aucun
+  `-Pchannel`) :
+  * **dry-run** `-Pworkspace.train.aliases=workspace-bom,graphify-plugin` →
+    `WORKSPACE TRAIN PLAN OK (dry-run, target=local): 0 to publish, 2 already local —
+    no publication, no state write` (rapport `dry-run`, `train-state.json` non
+    modifié).
+  * **exécution réelle** avec `-Pworkspace.train.force=true` (nécessaire pour
+    exercer le chemin car les POM préexistaient en `mavenLocal`, même version,
+    même commit) → `WORKSPACE TRAIN OK (target=local): 2 published, 0 already local
+    (2 artefact(s), …) — no remote publication` : `graphify-plugin 0.0.5` puis
+    `workspace-bom 0.0.279` publiés par `publishToMavenLocal` dans leur build
+    respectif ; `build/workspace/train-state.json` (`status: published`) +
+    `build/workspace/train-report.md` (`published: 2`) + POM locaux `~/.m2`
+    horodatés vérifiés.
+  * **refus distant** `-Pworkspace.train.target=central` → `BUILD FAILED` (exit 1)
+    `GBL-021 D21.2 — workspaceTrain is local-only: target 'central' is refused`.
+* Aucun bug révélé dans `WorkspaceTrain`/`LocalTrainPlan` → code
+  `conventions-plugin` **inchangé** (aucun code/test modifié) ; `workspace-bom`
+  et `graphify-gradle` propres (`git status --porcelain=v1` vide avant/après).
+* **Cible locale uniquement, aucun aller-retour Sonatype** ; aucun bump, aucun
+  tag, aucune publication distante, aucun test local, zéro secret, zéro Python ;
+  surface consommateur **non**. Gouvernance synchronisée (`BACKLOG`, `TODO`,
+  `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`,
+  archive `2026-12`) ; rapport
+  `.agents/sessions/127-gbl-021-2-train-local-multibuild.adoc`.
 
 == Fait en S-126 (synchronisation gouvernance CNV-HYGIENE + boucle dev locale)
 
@@ -126,7 +156,7 @@
   (16 UT + 13 FT TestKit, gates locales VERTES, aucun bump/publication).
   Rapport `.agents/sessions/119-cnv-hyg-4-changelog-convention.adoc`.
 
-== Mission session suivante (S-126+)
+== Mission session suivante (S-127+)
 
 1. **⛔ Aucune release (`CNV-HYG-1b` gelé, décision pilote S-126)** : ne pas
    exécuter de bump, de tag, de train, ni de publication Sonatype/Portal ;

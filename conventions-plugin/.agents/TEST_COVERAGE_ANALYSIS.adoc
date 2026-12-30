@@ -729,3 +729,24 @@ de production ni build modifié. Aucun test local, aucun `check`. Les 14 UT +
 CI manuelle `test.yml` (aucun run CI documenté pour S-118/S-119). Livrable :
 `CHANGELOG.md` racine + gouvernance S-120 synchronisée. Aucun bump, aucune
 publication, aucun commit.
+
+== Session 127 (2026-12-31) — GBL-021-2 clôture : preuve locale multi-build `workspaceTrain`
+
+**Aucun test ajouté, modifié ou supprimé** (code `conventions-plugin`
+inchangé — aucun bug révélé par le multi-build réel). La couverture existante
+de GBL-021-2 reste : `WorkspaceTrainLocalTest` (garde cible/tâche/commande,
+décision reprise, état, plan, sonde POM, rapport) et
+`WorkspaceTrainLocalFunctionalTest` (refus `target=central`, `dryRun`, skip
+`already-local`, enregistrement tâche), non exécutés localement (Local = Build,
+Tests = CI).
+
+Preuve comportementale de clôture réalisée sans test local, depuis l'autorité
+`workspace-bom` (`-Pbuild.conventions=source`, `--offline`, sans bump/tag/
+publication distante, cible locale uniquement, aucun aller-retour Sonatype) :
+dry-run `workspace-bom,graphify-plugin` (`0 to publish, 2 already local`) puis
+exécution réelle `force=true` → `2 published` (`graphify-plugin 0.0.5` +
+`workspace-bom 0.0.279`) via `publishToMavenLocal` par build,
+`build/workspace/train-state.json` (`status: published`) +
+`build/workspace/train-report.md` (`published: 2`) + POM locaux `~/.m2`
+horodatés, refus distant `-Pworkspace.train.target=central` (`exit 1`).
+Rapport `.agents/sessions/127-gbl-021-2-train-local-multibuild.adoc`.

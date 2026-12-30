@@ -1,5 +1,11 @@
 = TODO — Conventions
 
+== S-127 — GBL-021-2 train local multi-build réel (✅ TERMINÉ, cible locale uniquement, aucun aller-retour Sonatype)
+
+- [x] **GBL-021-2** preuve locale multi-build réelle de `workspaceTrain` depuis l'autorité `workspace-bom` (`-Pbuild.conventions=source`, `--offline`, sans bump/tag/publication distante/test local) : dry-run `workspace-bom,graphify-plugin` (`0 to publish, 2 already local`) ; exécution réelle `force=true` → `2 published` (`graphify-plugin 0.0.5` + `workspace-bom 0.0.279`) par `publishToMavenLocal` ; `build/workspace/train-state.json` (`published`), `build/workspace/train-report.md` (`published: 2`), POM locaux `~/.m2` vérifiés ; refus distant `target=central` (`GBL-021 D21.2 — workspaceTrain is local-only: target 'central' is refused`, exit 1).
+- [x] Aucun bug révélé dans `WorkspaceTrain`/`LocalTrainPlan` → code `conventions-plugin` **inchangé** ; `workspace-bom`/`graphify-gradle` propres (`git status` vide) ; cible locale uniquement, aucun aller-retour Sonatype, aucun bump/tag/publication/test local, zéro secret, zéro Python.
+- [x] Gouvernance S-127 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, archive `2026-12`, rapport `.agents/sessions/127-gbl-021-2-train-local-multibuild.adoc`).
+
 == S-126 — Synchronisation gouvernance CNV-HYGIENE + boucle dev locale (✅ TERMINÉ, aucune release)
 
 - [x] **CNV-HYG-6** ✅ TERMINÉ — implémentation `1539fb1` (S-122, motif `evals`) + fix tests `99ae028` (scorer/rendu findings) ; CI manuelle `test.yml` run **`52853388127`** **verte** (commit `99ae028`).
@@ -72,7 +78,7 @@
 - [x] **Delta baseline** : `workspace-bom/surface.txt` +2 tâches conventions `0.0.61` publiée (`workspaceMaterializeSources`, `workspaceRefreshLocks`) ; `workspaceSurfaces`/`workspaceTrain` (source-only) exclus → candidat release conventions.
 - [ ] **Release conventions sur GO pilote** (S-113/S-114/S-116) + train MEMPHIS.
 - [ ] **CNV-25 vague C** (4 dépôts max) : retrait bloc local `nmcp`, conventions 0.0.61 + lock, `verifyCentralPortalCentralized`.
-- [ ] **GBL-021-2** : train local multi-build réel éventuel (dry-run puis local sur `workspace-bom`).
+- [x] **GBL-021-2** : train local multi-build réel exécuté S-127 (dry-run puis `publishToMavenLocal` sur `workspace-bom` + `graphify-plugin`, cible locale uniquement, aucun aller-retour Sonatype) — ✅ TERMINÉ.
 
 == S-111 — EPIC transverse pins BOM + adhérences Sonatype (Central Portal `nmcp`) — code livré, aucun bump/release/publication/commit
 
