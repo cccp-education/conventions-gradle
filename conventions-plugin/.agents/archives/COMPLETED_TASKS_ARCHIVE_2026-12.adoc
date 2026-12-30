@@ -525,3 +525,11 @@ au prochain train (décision pilote). Rapport
   (suppression bloc local nmcp/globalProps, puis activation garde), re-pin
   catalogue MEMPHIS, vérification classloader settings sur consommateur réel.
 * Rapport `.agents/sessions/111-central-portal-settings-centralization.adoc`.
+
+== Session 112 (2026-12-30) — Release `conventions-plugin 0.0.61` + train MEMPHIS `0.0.279`
+
+* Bump `build.gradle.kts` `0.0.60 → 0.0.61` commit `040c6a2`.
+* CI manuelle `test.yml` (`scope=all`) run `52734227769` **success**.
+* `publishToMavenLocal` VERT ; Central bundle `c6040d7d-5c0b-4cec-a879-56e7a58c6851` (AUTOMATIC) + Portal `publishPlugins` VERT ; propagation **9/9 HTTP 200** (≈13 min) ; tag annoté `v0.0.61` poussé (peeled `040c6a2`).
+* Train MEMPHIS `0.0.279` : re-pin `build.sources 0.0.61`, `workspaceBump` commit `52f4f8a` (`conventions-plugin 0.0.61`, `workspace-bom 0.0.279`), tag `v0.0.279`, Central BOM+catalogue `c66d963a-88b9-4443-994b-27843b764ac6`, propagation 200, train lock 30 artefacts `5137868` (dont `dashboard-flow-plugin 0.0.1`), gardes vertes.
+* Surface consommateur modifiée ? **oui** — release + train sur GO pilote. Rapport `.agents/sessions/112-release-0.0.61-train-0.0.279.adoc`.

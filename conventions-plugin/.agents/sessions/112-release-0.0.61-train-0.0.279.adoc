@@ -1,0 +1,50 @@
+= Session 112 — Release `conventions-plugin 0.0.61` + train MEMPHIS `0.0.279`
+:session: 112
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: release + train + clôture (GO pilote explicite)
+
+== Livré
+
+* Release `conventions-plugin 0.0.61` (S-110 pins BOM + S-111 Central Portal/nmcp) :
+  * bump `build.gradle.kts` `0.0.60 → 0.0.61` — commit **`040c6a2`** ;
+  * CI manuelle `test.yml` (`scope=all`) run **`52734227769`** **success** ;
+  * `publishToMavenLocal` VERT ; **Central** bundle nmcp
+    **`c6040d7d-5c0b-4cec-a879-56e7a58c6851`** (AUTOMATIC) ; **Portal**
+    `publishPlugins` VERT ;
+  * propagation repo1 **9/9 fichiers HTTP 200** (≈13 min) via `awaitPropagation` ;
+  * tag annoté **`v0.0.61`** poussé (peeled **`040c6a2`**).
+* Train MEMPHIS **`0.0.279`** (workspace-bom session 475) : re-pin
+  `build.sources 0.0.60 → 0.0.61`, `workspaceBump` (`conventions-plugin 0.0.61`,
+  `workspace-bom 0.0.279`, commit `52f4f8a`, tag `v0.0.279`), Central BOM +
+  catalogue (bundle `c66d963a-88b9-4443-994b-27843b764ac6`), propagation 200,
+  train lock 30 artefacts (`dashboard-flow-plugin 0.0.1` inclus) commit
+  `5137868`, gardes vertes.
+
+== Contenu 0.0.61
+
+* **Pins BOM (S-110)** : `WorkspaceCatalogCoordinates.workspaceBomNotation`,
+  fallback BOM `0.0.278`, garde `verifyWorkspaceBomPin` opt-in, tâche
+  `workspaceRefreshLocks`.
+* **Central Portal (S-111)** : `WorkspaceSettingsExtension` surcharges
+  `centralPortalUsername/Password/PublishingType`, `CentralPortalSettings` pur,
+  application idempotente de `com.gradleup.nmcp.settings` dans
+  `WorkspaceSettingsPlugin`, garde opt-in `verifyCentralPortalCentralized`.
+
+== Prochaine étape (sur GO / pilote)
+
+* **Pilote 1 consommateur** : retirer son `nmcpSettings`/`globalProps` local,
+  vérifier l'application programmatique nmcp via la convention settings
+  `0.0.61` et activer `verifyCentralPortalCentralized`.
+* Puis rollout par vagues de 4 dépôts max (35 `settings.gradle.kts`), et
+  adoption `verifyWorkspaceBomPin` + `workspaceRefreshLocks` après pilote.
+
+== Bilan
+
+* Surface consommateur modifiée ? **oui** (S-110 + S-111) → release + train
+  exécutés sur GO explicite.
+* Zéro secret, zéro Python, aucun test local.
+
+== Rapport
+
+* `.agents/sessions/112-release-0.0.61-train-0.0.279.adoc`.

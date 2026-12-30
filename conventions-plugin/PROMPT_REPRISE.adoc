@@ -1,57 +1,46 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 112
+:session: 113
 :date: 2026-12-30
-:etat: ✅ S-111 — **EPIC transverse pins BOM + adhérences Sonatype (phase Central Portal `nmcp`) CODE LIVRÉ** (aucune release/bump/tag/publication/commit, arbre modifié laissé)
-:candidat_release: `conventions-plugin 0.0.61/0.0.62` — **sur GO pilote uniquement** (pins S-110 et/ou Central Portal S-111)
-:epic_actif: EPIC transverse pins BOM + adhérences Sonatype (pins S-110 + Central Portal S-111 livrés ; suite = release + rollout sur GO)
+:etat: ✅ S-112 — release `conventions-plugin 0.0.61` (S-110 pins + S-111 Central Portal) + train MEMPHIS `0.0.279` TERMINÉS (GO pilote)
+:candidat_release: aucun — 0.0.61 servie Central + Portal, train 0.0.279 servi
+:epic_actif: EPIC transverse pins BOM + adhérences Sonatype — release faite, rollout consommateurs à faire
 
-== Fait en S-111 (Central Portal `nmcp`)
+== Fait en S-112 (release + train)
 
-* `build.gradle.kts` : `implementation("com.gradleup.nmcp:nmcp:1.5.0")` (API typée) ; plugin reste `0.0.60`.
-* `WorkspaceSettingsExtension` : `centralPortalUsername`/`centralPortalPassword`/`centralPortalPublishingType` optionnels ; `CentralPortalSettings` pur (`extension > ~/.gradle/gradle.properties ossrh* > ""`, `publishingType` défaut `AUTOMATIC`, `toString` masque les credentials).
-* `WorkspaceSettingsPlugin` : applique `com.gradleup.nmcp.settings` idempotemment puis configure `nmcpSettings.centralPortal` (échec explicite si absent) ; reste inchangé.
-* Garde `verifyCentralPortalCentralized` : `CentralPortalSettingsAudit` pur (`nmcpSettings`/plugin/`globalProps`/`ossrh` locaux, commentaires masqués, anti-vacuité) + tâche CC-safe + `CentralPortalCentralizationVerification.register` opt-in `-PverifyCentralPortalCentralized.enabled=true` (enregistrée par `.publishing`).
-* Tests (non exécutés) : `CentralPortalSettingsTest` (7), `CentralPortalSettingsAuditTest` (8).
-* Gates : compiles ×3 + `validatePlugins` **VERTES** (38s) ; `ktlintCheck`/`checkKotlinAbi` absents (préexistant S-088).
-* Gouvernance : rapport `.agents/sessions/111-central-portal-settings-centralization.adoc`, `BACKLOG`, `TODO`, `INDEX`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, archive.
-* Surface consommateur modifiée ? **oui** (config settings + guard) → candidat `0.0.61/0.0.62` sur GO ; aucun bump/release/tag/publication/commit/test.
+* Bump `build.gradle.kts` `0.0.60 → 0.0.61` commit **`040c6a2`**, CI manuelle
+  `test.yml` (`scope=all`) run **`52734227769`** **success**.
+* `publishToMavenLocal` VERT ; Central bundle nmcp
+  **`c6040d7d-5c0b-4cec-a879-56e7a58c6851`** (AUTOMATIC) ; Portal
+  `publishPlugins` VERT ; propagation **9/9 HTTP 200** (≈13 min) ; tag annoté
+  **`v0.0.61`** poussé (peeled `040c6a2`).
+* Train MEMPHIS **`0.0.279`** (workspace-bom S-475) : re-pin
+  `build.sources 0.0.61`, `workspaceBump` (`conventions-plugin 0.0.61`,
+  `workspace-bom 0.0.279`, commit `52f4f8a`, tag `v0.0.279`), Central BOM +
+  catalogue (`c66d963a-88b9-4443-994b-27843b764ac6`), propagation 200, lock
+  30 artefacts `5137868`, gardes vertes ; `dashboard-flow-plugin 0.0.1` publié
+  dans le même train.
+* Surface consommateur modifiée ? **oui** (S-110 + S-111) — release + train
+  exécutés sur GO pilote.
 
-== Fait en S-110 (phase pins, inchangé)
+== Mission S-113 (rollout, sur GO si publication nécessaire)
 
-* `workspaceBomNotation` channel-aware ; fallback BOM `0.0.278` aligné.
-* Garde `verifyWorkspaceBomPin` (opt-in) + `workspaceRefreshLocks` (groupe `workspace`, hors `check`).
-* Gates compiles ×3 + `validatePlugins` VERTES ; CI `52704825414` success (`65b5a94`).
-* Gouvernance : rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc` ; candidat `0.0.61` sur GO ; aucun bump.
-
-== Mission S-112 (sur GO pilote uniquement)
-
-1. Relire diff `conventions-gradle` ; si GO : commit/push, CI manuelle, release
-   `conventions-plugin 0.0.61` (pins S-110) ou `0.0.62` (pins + Central Portal
-   S-111) — Central + Portal, propagation + re-pin consommateurs/catalogue
-   MEMPHIS.
-2. Rollout Central Portal : retirer des 35 `settings.gradle.kts` le plugin
-   `com.gradleup.nmcp.settings`, `globalProps` et le bloc `nmcpSettings`, puis
-   activer `-PverifyCentralPortalCentralized.enabled=true` (ou `ci/run.sh`) ;
-   vérifier sur un consommateur réel que l'application programmatique nmcp
-   fonctionne (classloader settings) après release.
-3. Rollout `verifyWorkspaceBomPin` : activer `-PverifyWorkspaceBomPin.enabled=true`
-   chez les consommateurs ; corriger les littéraux BOM résiduels ; exécuter
-   `workspaceRefreshLocks` sur les sources réelles (après trancher l'inclusion
-   de l'autorité `workspace-bom`, retenue en S-110).
-4. Toujours : aucun test local (preuve = CI manuelle), aucun bump/publication/
-   tag/commit sans GO explicite ce tour-ci.
+1. **Pilote 1 consommateur** (ex. `dashboard-flow` ou `codex`) : retirer le
+   plugin `com.gradleup.nmcp.settings`, `globalProps` et `nmcpSettings` de
+   `settings.gradle.kts`, vérifier que `education.cccp.build.workspace` 0.0.61
+   applique bien nmcp + configure Central Portal, activer
+   `-PverifyCentralPortalCentralized.enabled=true`, CI manuelle verte.
+2. **Rollout vagues de 4 max** : généraliser la suppression des blocs locaux
+   `nmcp` (35 settings) et activer `verifyCentralPortalCentralized` ; puis
+   adoption `verifyWorkspaceBomPin` / `workspaceRefreshLocks`.
+3. Toujours : Local = Build, Tests = CI ; aucun test local, zéro secret,
+   zéro Python.
 
 == Règles actives
 
-* `verifyWorkspaceBomPin` opt-in (`-PverifyWorkspaceBomPin.enabled=true`) ;
-  sans opt-in la tâche est SKIPPED et hors `check`.
+* `verifyWorkspaceBomPin` opt-in (`-PverifyWorkspaceBomPin.enabled=true`).
 * `verifyCentralPortalCentralized` opt-in
-  (`-PverifyCentralPortalCentralized.enabled=true`) ; sans opt-in la tâche est
-  SKIPPED et hors `check` ; rollout = retirer le bloc local d'abord, activer la
-  garde ensuite.
-* Source de vérité BOM : catalogue `ws` puis `gradle/libs.versions.toml` local,
-  jamais un dépôt voisin.
-* `workspaceRefreshLocks` : workspace group, jamais dans `check`, jamais publish.
-* Un tag = un commit = deux canaux ; jamais republier ; version publiée immuable.
-* CI manuelle ; local = build + gates statiques ; preuve finale = CI.
-* Jamais de pipe d'un `publish` vers `head`/`grep`.
+  (`-PverifyCentralPortalCentralized.enabled=true`), rollout = retirer le bloc
+  local d'abord, activer la garde ensuite.
+* Source de vérité BOM : catalogue `ws` puis `gradle/libs.versions.toml` local.
+* `workspaceRefreshLocks` : groupe workspace, jamais `check`, jamais publish.
+* Un tag = un commit = deux canaux ; jamais republier ; CI manuelle.
