@@ -1,5 +1,7 @@
 package build.workspace
 
+import nmcp.CentralPortalOptions
+import nmcp.NmcpSettings
 import org.gradle.api.Action
 import org.gradle.api.Plugin
 import org.gradle.api.artifacts.dsl.RepositoryHandler
@@ -18,8 +20,16 @@ import org.gradle.api.initialization.resolve.RepositoriesMode
  * own `pluginManagement` block (Central/Plugin Portal). Once applied, its
  * `settingsEvaluated` callback configures everything else — including the
  * JitPack repository and shim needed by the *project* plugin resolution.
- * `nmcpSettings` credentials stay a data block in the repository (the plugin
- * does not depend on the nmcp settings plugin).
+ * CNV-25 (S-111): the convention applies `com.gradleup.nmcp.settings`
+ * idempotently and configures `nmcpSettings.centralPortal` through the typed
+ * nmcp API. Credentials default to `~/.gradle/gradle.properties`
+ * (`ossrhUsername`/`ossrhPassword`, empty fallback) with optional overrides in
+ * `workspaceConventions` ([WorkspaceSettingsExtension.centralPortalUsername],
+ * [WorkspaceSettingsExtension.centralPortalPassword],
+ * [WorkspaceSettingsExtension.centralPortalPublishingType]); a consumer no
+ * longer copies the local `plugins`/`globalProps`/`nmcpSettings` block. A
+ * consumer that still applies nmcp in its own `plugins {}` block is idempotent:
+ * the already-created extension is reused.
  *
  * CNV-21-6: `workspaceConventions.extraRepository(name, url, kind, …)` registers
  * extra repositories in `dependencyResolutionManagement.repositories` after the
@@ -38,6 +48,10 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
                 "workspaceConventions",
                 WorkspaceSettingsExtension::class.java,
             )
+        // CNV-25 — apply nmcp right away so the `nmcpSettings` extension exists
+        // before the settings script body; the values are configured once
+        // `workspaceConventions` has been populated (settingsEvaluated).
+        ensureNmcpSettings(settings)
 
         settings.gradle.settingsEvaluated(
             Action { evaluated ->
@@ -59,6 +73,7 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
             extension.useMavenLocal ?: (providers.gradleProperty("useMavenLocal").orNull == "true")
         val jitpack = WorkspaceCatalogCoordinates.isJitpack(channel)
 
+        configureCentralPortal(settings, extension)
         configurePluginManagement(settings, jitpack, useMavenLocal, extension)
         configureDependencyResolution(settings, jitpack, useMavenLocal, extension)
         configureCatalog(settings, channel, extension)
@@ -66,6 +81,60 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
         extension.projectName?.takeIf { it.isNotBlank() }?.let { name ->
             settings.rootProject.name = name
         }
+    }
+
+    /**
+     * CNV-25 — resolves Central Portal values and feeds the typed nmcp options.
+     * Reuses an already-created `nmcpSettings` extension (a consumer may still
+     * declare the plugin in its own `plugins {}` block); otherwise applies
+     * `com.gradleup.nmcp.settings` from the conventions runtime classpath and
+     * fails with an actionable message if it cannot.
+     */
+    private fun configureCentralPortal(
+        settings: Settings,
+        extension: WorkspaceSettingsExtension,
+    ) {
+        val nmcp = ensureNmcpSettings(settings)
+        val values =
+            CentralPortalSettings.resolve(
+                extension,
+                CentralPortalSettings.readGlobalProperties(),
+            )
+        nmcp.centralPortal(
+            Action { options: CentralPortalOptions ->
+                options.username.set(values.username)
+                options.password.set(values.password)
+                options.publishingType.set(values.publishingType)
+            },
+        )
+    }
+
+    private fun ensureNmcpSettings(settings: Settings): NmcpSettings {
+        if (settings.extensions.findByName(NMCP_EXTENSION_NAME) == null) {
+            try {
+                settings.pluginManager.apply(NMCP_SETTINGS_PLUGIN_ID)
+            } catch (exception: Exception) {
+                throw IllegalStateException(
+                    "education.cccp.build.workspace requires the NMCP settings plugin " +
+                        "'$NMCP_SETTINGS_PLUGIN_ID' but could not apply it from the build classpath. " +
+                        "Ensure com.gradleup.nmcp:nmcp:1.5.0 is available to the conventions plugin " +
+                        "(it is a runtime dependency) and that plugin resolution is not blocking it.",
+                    exception,
+                )
+            }
+        }
+        val nmcp =
+            settings.extensions.findByName(NMCP_EXTENSION_NAME)
+                ?: throw IllegalStateException(
+                    "NMCP settings plugin '$NMCP_SETTINGS_PLUGIN_ID' was applied but extension " +
+                        "'$NMCP_EXTENSION_NAME' is missing — Central Portal configuration cannot be centralized.",
+                )
+        return nmcp as? NmcpSettings
+            ?: throw IllegalStateException(
+                "NMCP extension '$NMCP_EXTENSION_NAME' has unexpected type ${nmcp.javaClass.name} " +
+                    "(expected ${NmcpSettings::class.java.name}); ensure nmcp 1.5.0 is loaded from the " +
+                    "conventions runtime classpath.",
+            )
     }
 
     private fun configurePluginManagement(
@@ -205,5 +274,10 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
                 catalog.from(notation)
             },
         )
+    }
+
+    private companion object {
+        const val NMCP_SETTINGS_PLUGIN_ID: String = "com.gradleup.nmcp.settings"
+        const val NMCP_EXTENSION_NAME: String = "nmcpSettings"
     }
 }

@@ -1,0 +1,129 @@
+= Session 111 — EPIC transverse pins BOM + adhérences Sonatype (phase Central Portal) : centralisation `nmcp` dans la convention settings `education.cccp.build.workspace`
+:session: 111
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: implémentation source (aucune release, aucun bump, aucun tag, aucune publication, aucun commit/push, aucun test local)
+:statut: ✅ CODE LIVRÉ — candidat release `conventions-plugin 0.0.61/0.0.62` sur GO pilote
+
+== Mission
+
+Centraliser la configuration `nmcp` / Central Portal (aujourd'hui recopiée dans
+35 `settings.gradle.kts` du workspace : plugin `com.gradleup.nmcp.settings`
+`1.5.0`, `globalProps`, bloc `nmcpSettings { centralPortal { ... } }`) dans la
+convention settings `education.cccp.build.workspace`, avec surcharge optionnelle
+dans `workspaceConventions` et garde de rollout opt-in. Source uniquement.
+
+== Livrables techniques
+
+[cols="2,5"]
+|===
+| Fichier | Contenu
+
+| `src/main/kotlin/build/workspace/CentralPortalSettings.kt`
+| Objet pur `CentralPortalSettings` : `DEFAULT_PUBLISHING_TYPE = "AUTOMATIC"`, `USERNAME_PROPERTY = "ossrhUsername"`, `PASSWORD_PROPERTY = "ossrhPassword"`, `DEFAULT_GLOBAL_PROPERTIES_PATH = ".gradle/gradle.properties"` ; `resolve(extension, globalProperties: Map)` (extension > global props > `""`/`AUTOMATIC`) + surcharge `Properties` ; `readGlobalProperties(homeDirectory: File)` (fichier absent = map vide) + `readGlobalProperties()` (home courant) ; `CentralPortalValues` dont `toString` masque username/password (`<redacted>`).
+
+| `src/main/kotlin/build/workspace/WorkspaceSettingsExtension.kt`
+| Nouveaux champs optionnels documentés KDoc : `centralPortalUsername: String? = null`, `centralPortalPassword: String? = null`, `centralPortalPublishingType: String? = null` (défaut effectif `AUTOMATIC`, `null` = lecture `~/.gradle/gradle.properties`). Aucun secret en dur.
+
+| `src/main/kotlin/build/workspace/WorkspaceSettingsPlugin.kt`
+| Applique `com.gradleup.nmcp.settings` idempotemment (`settings.pluginManager.apply` seulement si l'extension `nmcpSettings` n'existe pas déjà), puis configure `nmcpSettings.centralPortal` via l'API typée `nmcp.NmcpSettings` / `nmcp.CentralPortalOptions` (`username`, `password`, `publishingType`). Échec explicite et actionnable si le plugin/extension/type est absent (jamais de no-op silencieux). KDoc mis à jour. Le reste (canal, dépôts, catalogue `ws`, shim, profils, `extraRepositories`) est inchangé.
+
+| `src/main/kotlin/build/workspace/CentralPortalSettingsAudit.kt`
+| Domaine pur `CentralPortalSettingsAudit` : scanne `settings.gradle.kts` / `settings.gradle` (map ou répertoire), signale `nmcpSettings { ... }` local, déclaration locale de `com.gradleup.nmcp.settings`, bloc `globalProps`/`ossrhUsername`/`ossrhPassword` local ; commentaires ligne/bloc masqués (plugin id en chaîne toujours visible) ; anti-vacuité (aucun settings ou settings vide = finding) ; findings triés.
+
+| `src/main/kotlin/build/workspace/VerifyCentralPortalCentralizedTask.kt`
+| Tâche mince `@DisableCachingByDefault`, groupe `verification`, `outputs.upToDateWhen { false }`, CC-safe (`DirectoryProperty` interne), message d'échec actionnable.
+
+| `src/main/kotlin/build/workspace/CentralPortalCentralizationVerification.kt`
+| `register(project)` idempotent : tâche `verifyCentralPortalCentralized`, `onlyIf { enabled }` avec opt-in `-PverifyCentralPortalCentralized.enabled=true`, câblage `check` seulement si opt-in.
+
+| `src/main/kotlin/build/PublishingConventionsPlugin.kt`
+| Appelle `CentralPortalCentralizationVerification.register(project)` (idempotent) dans `apply` — aucun impact sans opt-in.
+
+| `build.gradle.kts`
+| `implementation("com.gradleup.nmcp:nmcp:1.5.0")` (coordonnée vérifiée présente dans le cache local, servie par Maven Central / Plugin Portal, même artefact que le plugin consommateur). POM conceptuel : dépendance runtime transitivement fournie au classpath settings du consommateur pour appliquer `com.gradleup.nmcp.settings` et typer les options ; aucune release ici. Version du plugin laissée `0.0.60`.
+|===
+
+== Tests ajoutés (non exécutés — Local = Build, Tests = CI)
+
+* `CentralPortalSettingsTest` (7 tests) : défauts (`""`, `AUTOMATIC`),
+  credentials depuis les global props, overrides extension (credentials +
+  `USER_MANAGED`), `publishingType` blanc → `AUTOMATIC`, champs extension
+  nullables/assignables, lecture fichier global + fichier manquant, `toString`
+  sans fuite de credentials.
+* `CentralPortalSettingsAuditTest` (8 tests) : settings centralisé propre,
+  `nmcpSettings` local, plugin local, bloc `globalProps`/`ossrh` local,
+  commentaires ignorés, anti-vacuité fichier absent, anti-vacuité fichier vide,
+  settings Groovy analysé.
+
+== Décisions
+
+* **API extension** : champs plats `centralPortalUsername` / `centralPortalPassword` /
+  `centralPortalPublishingType` (cohérent avec les champs existants de
+  `WorkspaceSettingsExtension`), pas de DSL imbriqué supplémentaire — résolution
+  pure dans `CentralPortalSettings.resolve`.
+* **nmcp déjà appliqué** : détection par présence de l'extension `nmcpSettings`
+  avant `pluginManager.apply` ; si présente elle est réutilisée (le bloc local
+  legacy du consommateur reste accepté jusqu'au rollout), sinon le plugin est
+  appliqué depuis le classpath runtime de la convention. Extension/type absent →
+  `IllegalStateException` explicite avec coordonnée attendue.
+* **Surcharge** : override extension non-null gagne (y compris chaîne vide
+  explicite), sinon global props, sinon `""` ; `publishingType` null/blanc →
+  `AUTOMATIC`.
+* **Garde opt-in** : `-PverifyCentralPortalCentralized.enabled=true` (miroir
+  `verifyWorkspaceBomPin` / `verifyNoJdbc`), tâche SKIPPED et hors `check` sans
+  opt-in pour ne casser aucun consommateur avant rollout.
+* **Producer `settings.gradle.kts` non migré** : le build producteur ne
+  s'auto-applique pas sa convention settings (bootstrap precompiled script
+  plugin) ; son bloc local reste inchangé, la migration des 35 consommateurs
+  appartient au rollout sur GO.
+* **`ktlintCheck` / `checkKotlinAbi`** : toujours non enregistrées dans le build
+  autonome `conventions-plugin` (préexistant S-088), et
+  `verifyCentralPortalCentralized` n'y est pas enregistrée (le producteur
+  n'applique pas sa propre convention `publishing`).
+
+== Gates locales exécutées
+
+[source,bash]
+----
+cd conventions-plugin
+./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain
+----
+
+Résultat : **BUILD SUCCESSFUL in 38s** — 10 actionable tasks (7 executed,
+3 up-to-date), configuration cache stocké ; `compileKotlin`,
+`compileTestKotlin`, `compileFunctionalTestKotlin`, `validatePlugins` VERT.
+Contrôle `./gradlew tasks --all` : ni `ktlintCheck`, ni `checkKotlinAbi`, ni
+`verifyCentralPortalCentralized` dans le build producteur (préexistant / non
+applicable). Aucun `test`, `check`, `functionalTest`, `cucumberTest`, `build`,
+`publish*`, `tag`, `bump`.
+
+== Surface consommateur
+
+**Surface consommateur modifiée ? oui** (nouvelle configuration settings +
+dépendance runtime nmcp + nouvelle tâche guard `verifyCentralPortalCentralized`)
+→ **candidat release `conventions-plugin 0.0.61/0.0.62` sur GO pilote**.
+Aucun bump (`gradle/libs.versions.toml` et `build.gradle.kts` restent `0.0.60`),
+aucune release/tag/publication, **aucun commit/push**, aucun autre dépôt touché.
+
+== Points à trancher par le pilote
+
+* GO release `conventions-plugin 0.0.61` (phase pins S-110) ou `0.0.62`
+  (pins + Central Portal S-111) — un seul train ou deux.
+* Rollout des 35 `settings.gradle.kts` : suppression du plugin nmcp local,
+  `globalProps` et bloc `nmcpSettings`, activation
+  `-PverifyCentralPortalCentralized.enabled=true` (ou `ci/run.sh`), puis re-pin
+  catalogue MEMPHIS.
+* Vérifier sur un consommateur réel après release que l'application
+  programmatique de `com.gradleup.nmcp.settings` depuis le classpath runtime de
+  la convention fonctionne avec le classloader settings (le cas « nmcp déjà
+  déclaré localement » est réutilisé par extension).
+* Ordre de migration : retirer d'abord le bloc local, puis activer la garde
+  (sinon la garde opt-in échoue tant que le legacy subsiste).
+
+== Statut
+
+* Aucune release, aucun bump, aucun tag, aucune publication, **aucun commit/push**
+  (arbre laissé modifié).
+* Aucun test local exécuté.
+* Aucun autre dépôt touché, `workspace-bom` non touché.

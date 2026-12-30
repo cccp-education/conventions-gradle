@@ -628,3 +628,24 @@ producteur (il n'applique pas sa propre convention `lint`).
 **Gates locales** : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
 validatePlugins` VERTS (37s, CC stocké). `ktlintCheck`/`checkKotlinAbi` non
 enregistrées dans le build autonome (préexistant S-088). Aucun test exécuté.
+
+== Session 111 — EPIC transverse pins BOM + adhérences Sonatype (phase Central Portal `nmcp`)
+
+**Unit (JVM Jupiter, non exécutés — Local = Build, Tests = CI)** :
+
+* `CentralPortalSettingsTest` **7** : défauts (`""`, `AUTOMATIC`), credentials
+  depuis les global props (`ossrhUsername`/`ossrhPassword`), overrides extension
+  (`centralPortalUsername`/`centralPortalPassword`/`centralPortalPublishingType`),
+  `publishingType` blanc → `AUTOMATIC`, champs extension nullables/assignables,
+  lecture fichier global + fichier absent, `toString` sans fuite de credentials.
+* `CentralPortalSettingsAuditTest` **8** : settings centralisé propre,
+  `nmcpSettings` local flaggé, déclaration locale `com.gradleup.nmcp.settings`
+  flaggée, bloc `globalProps`/`ossrhUsername`/`ossrhPassword` local flaggé,
+  commentaires ligne/bloc ignorés, anti-vacuité fichier absent, anti-vacuité
+  fichier vide, settings Groovy analysé.
+
+**Functional/Cucumber** : aucun ajout (unitaires suffisants ; preuve = CI manuelle).
+
+**Gates locales** : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
+validatePlugins` VERTS (38s, CC stocké). `ktlintCheck`/`checkKotlinAbi` non
+enregistrées dans le build autonome (préexistant S-088). Aucun test exécuté.

@@ -1,57 +1,43 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 111
+:session: 112
 :date: 2026-12-30
-:etat: ✅ S-110 — **EPIC transverse pins BOM (phase pins) CODE LIVRÉ** (aucune release/bump/tag/publication/commit, arbre modifié laissé)
-:candidat_release: `conventions-plugin 0.0.61` — **sur GO pilote uniquement**
-:epic_actif: EPIC transverse pins BOM + adhérences Sonatype (phase pins livrée S-110 ; suite = release + rollout sur GO)
+:etat: ✅ S-111 — **EPIC transverse pins BOM + adhérences Sonatype (phase Central Portal `nmcp`) CODE LIVRÉ** (aucune release/bump/tag/publication/commit, arbre modifié laissé)
+:candidat_release: `conventions-plugin 0.0.61/0.0.62` — **sur GO pilote uniquement** (pins S-110 et/ou Central Portal S-111)
+:epic_actif: EPIC transverse pins BOM + adhérences Sonatype (pins S-110 + Central Portal S-111 livrés ; suite = release + rollout sur GO)
 
-== Fait en S-110
+== Fait en S-111 (Central Portal `nmcp`)
 
-* `WorkspaceCatalogCoordinates.workspaceBomNotation(channel, version, jitpackVersion = null)` :
-  central `education.cccp:workspace-bom:<v>` / jitpack
-  `com.github.cccp-education.workspace-bom:workspace-bom:<jitpackVersion ?: v>`.
-* Fallback BOM aligné `0.0.278` : `gradle/libs.versions.toml [versions].workspace-bom`,
-  `WorkspaceBom.FALLBACK_VERSION`, `WorkspaceBomTest` ; plateformes de test de
-  `build.gradle.kts` dérivées de `libs.versions.workspace.bom` (plus de `0.0.140`/`0.0.136`).
-* Garde `verifyWorkspaceBomPin` : domaine pur `build.pin.WorkspaceBomPinAudit`
-  (zéro littéral coordonnée BOM versionnée + `platform(...)` en dur ; catalogue
-  `[versions].workspace-bom` légitime non flaggé ; lockfiles `workspace-bom`/
-  `workspace-catalog` alignés ; anti-vacuité version vide / zéro fichier),
-  tâche `VerifyWorkspaceBomPinTask` (`@DisableCachingByDefault`, CC-safe),
-  `WorkspaceBomPinVerification.register(project)` idempotent, opt-in
-  `-PverifyWorkspaceBomPin.enabled=true`, source de vérité catalogue `ws` puis
-  `gradle/libs.versions.toml` du projet (jamais un voisin). Enregistrée par
-  `gradle-plugin`, `library`, `cucumber`, `functional-test`.
-* `workspaceRefreshLocks` (convention `sources`, groupe `workspace`, jamais dans
-  `check`, aucune publication) : plan pur `WorkspaceLockRefresh` (autorité
-  `workspace-bom` + builds uniques `(repo, subdir)` de `sources.yml`, skip
-  `artifact`), tâche `WorkspaceRefreshLocksTask` exécutant
-  `./gradlew dependencies --write-locks --no-daemon --console=plain` par build,
-  échec explicite sans wrapper/checkout.
-* Tests unitaires ajoutés (non exécutés, Local = Build, Tests = CI) :
-  `WorkspaceCatalogCoordinatesTest` (+3), `WorkspaceBomPinAuditTest` (13),
-  `WorkspaceLockRefreshTest` (4), `WorkspaceBomTest` fallback `0.0.278`.
-* Gates locales : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
-  validatePlugins` **VERTS** (37s, CC stocké). `ktlintCheck`/`checkKotlinAbi`
-  **non enregistrées** dans le build autonome (préexistant S-088).
-* CI manuelle `test.yml` (`scope=all`) run **`52704825414`** **success**
-  (commit `65b5a94`).
-* Gouvernance synchronisée : rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc`,
-  `BACKLOG` (section EPIC pins BOM), `TODO`, `INDEX`, `SESSIONS_HISTORY`,
-  `TEST_COVERAGE_ANALYSIS`, archive `2026-12`.
-* Surface consommateur modifiée ? **oui** (helper + 2 tâches) → candidat release
-  `0.0.61` sur GO ; **aucun bump** (`conventions-plugin` reste `0.0.60`), aucune
-  release/tag/publication, **aucun commit/push**, aucun autre dépôt touché.
+* `build.gradle.kts` : `implementation("com.gradleup.nmcp:nmcp:1.5.0")` (API typée) ; plugin reste `0.0.60`.
+* `WorkspaceSettingsExtension` : `centralPortalUsername`/`centralPortalPassword`/`centralPortalPublishingType` optionnels ; `CentralPortalSettings` pur (`extension > ~/.gradle/gradle.properties ossrh* > ""`, `publishingType` défaut `AUTOMATIC`, `toString` masque les credentials).
+* `WorkspaceSettingsPlugin` : applique `com.gradleup.nmcp.settings` idempotemment puis configure `nmcpSettings.centralPortal` (échec explicite si absent) ; reste inchangé.
+* Garde `verifyCentralPortalCentralized` : `CentralPortalSettingsAudit` pur (`nmcpSettings`/plugin/`globalProps`/`ossrh` locaux, commentaires masqués, anti-vacuité) + tâche CC-safe + `CentralPortalCentralizationVerification.register` opt-in `-PverifyCentralPortalCentralized.enabled=true` (enregistrée par `.publishing`).
+* Tests (non exécutés) : `CentralPortalSettingsTest` (7), `CentralPortalSettingsAuditTest` (8).
+* Gates : compiles ×3 + `validatePlugins` **VERTES** (38s) ; `ktlintCheck`/`checkKotlinAbi` absents (préexistant S-088).
+* Gouvernance : rapport `.agents/sessions/111-central-portal-settings-centralization.adoc`, `BACKLOG`, `TODO`, `INDEX`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, archive.
+* Surface consommateur modifiée ? **oui** (config settings + guard) → candidat `0.0.61/0.0.62` sur GO ; aucun bump/release/tag/publication/commit/test.
 
-== Mission S-111 (sur GO pilote uniquement)
+== Fait en S-110 (phase pins, inchangé)
+
+* `workspaceBomNotation` channel-aware ; fallback BOM `0.0.278` aligné.
+* Garde `verifyWorkspaceBomPin` (opt-in) + `workspaceRefreshLocks` (groupe `workspace`, hors `check`).
+* Gates compiles ×3 + `validatePlugins` VERTES ; CI `52704825414` success (`65b5a94`).
+* Gouvernance : rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc` ; candidat `0.0.61` sur GO ; aucun bump.
+
+== Mission S-112 (sur GO pilote uniquement)
 
 1. Relire diff `conventions-gradle` ; si GO : commit/push, CI manuelle, release
-   `conventions-plugin 0.0.61` (Central + Portal), propagation + re-pin
-   consommateurs/catalogue MEMPHIS.
-2. Rollout `verifyWorkspaceBomPin` : activer `-PverifyWorkspaceBomPin.enabled=true`
-   (ou `ci/run.sh`) chez les consommateurs ; corriger les littéraux BOM résiduels.
-3. Exécuter `workspaceRefreshLocks` sur les sources réelles (après trancher
-   l'inclusion de l'autorité `workspace-bom`, retenue en S-110).
+   `conventions-plugin 0.0.61` (pins S-110) ou `0.0.62` (pins + Central Portal
+   S-111) — Central + Portal, propagation + re-pin consommateurs/catalogue
+   MEMPHIS.
+2. Rollout Central Portal : retirer des 35 `settings.gradle.kts` le plugin
+   `com.gradleup.nmcp.settings`, `globalProps` et le bloc `nmcpSettings`, puis
+   activer `-PverifyCentralPortalCentralized.enabled=true` (ou `ci/run.sh`) ;
+   vérifier sur un consommateur réel que l'application programmatique nmcp
+   fonctionne (classloader settings) après release.
+3. Rollout `verifyWorkspaceBomPin` : activer `-PverifyWorkspaceBomPin.enabled=true`
+   chez les consommateurs ; corriger les littéraux BOM résiduels ; exécuter
+   `workspaceRefreshLocks` sur les sources réelles (après trancher l'inclusion
+   de l'autorité `workspace-bom`, retenue en S-110).
 4. Toujours : aucun test local (preuve = CI manuelle), aucun bump/publication/
    tag/commit sans GO explicite ce tour-ci.
 
@@ -59,6 +45,10 @@
 
 * `verifyWorkspaceBomPin` opt-in (`-PverifyWorkspaceBomPin.enabled=true`) ;
   sans opt-in la tâche est SKIPPED et hors `check`.
+* `verifyCentralPortalCentralized` opt-in
+  (`-PverifyCentralPortalCentralized.enabled=true`) ; sans opt-in la tâche est
+  SKIPPED et hors `check` ; rollout = retirer le bloc local d'abord, activer la
+  garde ensuite.
 * Source de vérité BOM : catalogue `ws` puis `gradle/libs.versions.toml` local,
   jamais un dépôt voisin.
 * `workspaceRefreshLocks` : workspace group, jamais dans `check`, jamais publish.

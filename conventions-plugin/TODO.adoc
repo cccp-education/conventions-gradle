@@ -1,5 +1,16 @@
 = TODO — Conventions
 
+== S-111 — EPIC transverse pins BOM + adhérences Sonatype (Central Portal `nmcp`) — code livré, aucun bump/release/publication/commit
+
+- [x] **CNV-25-1** `implementation("com.gradleup.nmcp:nmcp:1.5.0")` dans `conventions-plugin/build.gradle.kts` (API typée, coordonnée en cache local) ; version plugin laissée `0.0.60`.
+- [x] **CNV-25-2** `WorkspaceSettingsExtension` (`centralPortalUsername`, `centralPortalPassword`, `centralPortalPublishingType`, KDoc) + `CentralPortalSettings` pur (extension > `~/.gradle/gradle.properties` `ossrh*` > `""`, `publishingType` défaut `AUTOMATIC`, fichier absent = map vide, `toString` masque les credentials) + 7 tests unitaires.
+- [x] **CNV-25-3** `WorkspaceSettingsPlugin` applique `com.gradleup.nmcp.settings` idempotemment (extension `nmcpSettings` existante réutilisée) puis configure `nmcpSettings.centralPortal` via l'API typée ; échec explicite/actionnable si plugin/extension/type absent ; reste inchangé.
+- [x] **CNV-25-4** garde opt-in `verifyCentralPortalCentralized` : `CentralPortalSettingsAudit` pur (`nmcpSettings`/plugin/`globalProps`/`ossrh` locaux, commentaires masqués, anti-vacuité), tâche CC-safe `@DisableCachingByDefault`, `CentralPortalCentralizationVerification.register` idempotent (`-PverifyCentralPortalCentralized.enabled=true`, `check` seulement si opt-in), enregistrée par `PublishingConventionsPlugin` + 8 tests unitaires.
+- [x] Gates locales : `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS (38s, CC stocké) ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
+- [ ] **CNV-25-5** (GO pilote) release `conventions-plugin 0.0.61` (pins) / `0.0.62` (pins + Central Portal), rollout des 35 `settings.gradle.kts` (retrait bloc local puis activation garde), re-pin catalogue MEMPHIS, vérification classloader nmcp sur consommateur réel.
+- [x] Littérature S-111 synchronisée (`BACKLOG`, `TODO`, `PROMPT_REPRISE` S-112, `INDEX`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, rapport `.agents/sessions/111-central-portal-settings-centralization.adoc`, archive `2026-12`) ; aucun commit/push.
+- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (pins S-110), rollout `verifyWorkspaceBomPin`, exécution réelle `workspaceRefreshLocks`, re-pin catalogue/BOM.
+
 == S-110 — EPIC transverse pins BOM (phase pins) — code livré, aucun bump/release/publication/commit
 
 - [x] **PINS-BOM-1** helper `WorkspaceCatalogCoordinates.workspaceBomNotation(channel, version, jitpackVersion = null)` + 3 tests unitaires.

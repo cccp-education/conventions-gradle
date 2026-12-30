@@ -147,6 +147,11 @@ dependencies {
     // from the convention plugin (the consumer's plugin-publish 2.1+ applies
     // the plugin itself; this dependency only provides the compile/runtime types).
     implementation("org.gradle.plugin:compatibility-plugin:1.1.0")
+    // CNV-25 (S-111) — typed Central Portal options used by the workspace
+    // settings convention (applies/configure nmcp by default). Same coordinate
+    // the consumers already declare in their settings plugins block (cached
+    // locally, served by Maven Central / Gradle Plugin Portal).
+    implementation("com.gradleup.nmcp:nmcp:1.5.0")
 
     testImplementation(platform(workspaceBomPlatform))
     testImplementation(libs.kotlin.test.junit5)

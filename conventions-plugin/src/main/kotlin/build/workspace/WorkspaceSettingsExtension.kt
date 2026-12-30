@@ -27,6 +27,28 @@ open class WorkspaceSettingsExtension {
     var useMavenLocal: Boolean? = null
 
     /**
+     * CNV-25 (S-111) — optional Central Portal (nmcp) username override. `null`
+     * (default) reads `ossrhUsername` from `~/.gradle/gradle.properties`, with an
+     * empty-string fallback so an isolated CI checkout still configures. Never
+     * hardcode a secret here: this lives in a versioned settings file.
+     */
+    var centralPortalUsername: String? = null
+
+    /**
+     * Optional Central Portal (nmcp) password override. `null` (default) reads
+     * `ossrhPassword` from `~/.gradle/gradle.properties`; prefer a file-backed
+     * secret or an external property, never a committed literal.
+     */
+    var centralPortalPassword: String? = null
+
+    /**
+     * Optional Central Portal publishing type (`AUTOMATIC` / `USER_MANAGED`).
+     * `null` or blank (default) resolves to `AUTOMATIC`, preserving the historic
+     * repository-local block.
+     */
+    var centralPortalPublishingType: String? = null
+
+    /**
      * CNV-21-6 — extra repositories registered in
      * `dependencyResolutionManagement.repositories` after the standard
      * repositories, in both channel modes (`central` and `jitpack`).

@@ -495,3 +495,33 @@ au prochain train (décision pilote). Rapport
   rollout `verifyWorkspaceBomPin`, exécution réelle de `workspaceRefreshLocks`.
 * Aucun bump (`0.0.60`), aucune release/tag/publication/commit en S-110.
 * Rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc`.
+
+== Session 111 (2026-12-30) — EPIC transverse pins BOM + adhérences Sonatype (Central Portal `nmcp`) CODE LIVRÉ
+
+=== Fait
+* Dépendance runtime `implementation("com.gradleup.nmcp:nmcp:1.5.0")` (API typée
+  `nmcp.NmcpSettings`/`CentralPortalOptions`, coordonnée en cache local).
+* `WorkspaceSettingsExtension` surcharges `centralPortalUsername`/
+  `centralPortalPassword`/`centralPortalPublishingType` (KDoc).
+* `CentralPortalSettings` pur (extension > global props > `""`, `AUTOMATIC` par
+  défaut, lecture fichier absente = map vide, `toString` masque les credentials).
+* `WorkspaceSettingsPlugin` applique `com.gradleup.nmcp.settings` idempotemment
+  puis configure `nmcpSettings.centralPortal` via l'API typée ; échec explicite
+  si plugin/extension/type absent ; reste inchangé.
+* Garde opt-in `verifyCentralPortalCentralized` : `CentralPortalSettingsAudit`
+  pur + tâche CC-safe `@DisableCachingByDefault` +
+  `CentralPortalCentralizationVerification.register` (`-P...enabled=true`,
+  `check` seulement si opt-in), enregistrée par `PublishingConventionsPlugin`.
+* Tests unitaires ajoutés : `CentralPortalSettingsTest` (7),
+  `CentralPortalSettingsAuditTest` (8) — non exécutés (Local = Build, Tests = CI).
+* Gates locales : compiles ×3 + `validatePlugins` VERTS (38s, CC stocké) ;
+  `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088).
+* Aucun bump (`0.0.60`), aucune release/tag/publication, aucun commit/push,
+  aucun test local, aucun autre dépôt touché.
+
+=== Prochaine session
+* GO pilote : release `conventions-plugin 0.0.61` (pins S-110) / `0.0.62`
+  (pins + Central Portal S-111), rollout des 35 `settings.gradle.kts`
+  (suppression bloc local nmcp/globalProps, puis activation garde), re-pin
+  catalogue MEMPHIS, vérification classloader settings sur consommateur réel.
+* Rapport `.agents/sessions/111-central-portal-settings-centralization.adoc`.
