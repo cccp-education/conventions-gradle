@@ -1,5 +1,14 @@
 = TODO — Conventions
 
+== S-116 — GBL-021-3 rollout surfaces par borough (✅ TERMINÉ)
+
+- [x] **GBL-021-3 rollout** : baselines `surface.txt` générées/committées sur 31 alias / 20 dépôts (autorité + 10 contrats, 18 N0/N1/N2, `conventions-plugin`, `video-kernel` ×2) ; aucun bump/tag/publication.
+- [x] **`printSurface` build logic** : registration idempotente dans `conventions-plugin/build.gradle.kts` (contrat `SurfaceManifest`, CC-safe, hors surface) → `workspaceSurfaces` collecte **31/31** (2m11s).
+- [x] **Delta baseline** : `workspace-bom/surface.txt` +2 tâches conventions `0.0.61` publiée (`workspaceMaterializeSources`, `workspaceRefreshLocks`) ; `workspaceSurfaces`/`workspaceTrain` (source-only) exclus → candidat release conventions.
+- [ ] **Release conventions sur GO pilote** (S-113/S-114/S-116) + train MEMPHIS.
+- [ ] **CNV-25 vague C** (4 dépôts max) : retrait bloc local `nmcp`, conventions 0.0.61 + lock, `verifyCentralPortalCentralized`.
+- [ ] **GBL-021-2** : train local multi-build réel éventuel (dry-run puis local sur `workspace-bom`).
+
 == S-111 — EPIC transverse pins BOM + adhérences Sonatype (Central Portal `nmcp`) — code livré, aucun bump/release/publication/commit
 
 - [x] **CNV-25-1** `implementation("com.gradleup.nmcp:nmcp:1.5.0")` dans `conventions-plugin/build.gradle.kts` (API typée, coordonnée en cache local) ; version plugin laissée `0.0.60`.

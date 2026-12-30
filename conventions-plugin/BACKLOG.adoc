@@ -5,7 +5,8 @@
 :icons: font
 :sectnums:
 
-_Derniere mise a jour_ : 2026-12-30 — **S-115 — Clôture documentaire : exception `office` local-only + profils `local`/`ci`** : exception `office/` consignée dans `AGENT.adoc` + `WORKSPACE_PROFILES_RUNBOOK.adoc` (commit `478bc38`, miroir workspace-bom `2f1ccf9`) — tout en local pour `office/` (CI bloquée facturation), règle `local` = `compile`/`lint` maximum, `ci` = CI uniquement ; cohérence vérifiée ; GBL-021-2/3 confirmés CODE LIVRÉ local-first (source-only, preuves locales S-113/S-114, aucun test local ni publication distante) ; GBL-021-4 (CI scopée) suivi côté workspace-bom/racine (absent de ce BACKLOG) ; rapport `.agents/sessions/115-office-exception-local-ci.adoc` ; aucun code/test local/bump/publication/tag.
+_Derniere mise a jour_ : 2026-12-30 — **S-116 — GBL-021-3 rollout surfaces (31 alias / 20 dépôts)** : baselines `surface.txt` générées par `printSurface` et committées (autorité + 10 contrats `workspace-bom`, 18 N0/N1/N2, `conventions-plugin`, `video-kernel` ×2) ; `conventions-plugin` doté de `printSurface` (registration idempotente build logic, CC-safe, hors surface) → `workspaceSurfaces` collecte **31/31** (`WORKSPACE SURFACES OK: 31 surface(s)`, 2m11s) ; delta baseline `workspace-bom` **+2** (`workspaceMaterializeSources`, `workspaceRefreshLocks`) ; aucun bump/tag/publication, aucun test local ; surface consommateur **non** ; rapport `.agents/sessions/116-gbl-021-3-surface-rollout.adoc`.
+_Derniere mise a jour (anterieure)_ : 2026-12-30 — **S-115 — Clôture documentaire : exception `office` local-only + profils `local`/`ci`** : exception `office/` consignée dans `AGENT.adoc` + `WORKSPACE_PROFILES_RUNBOOK.adoc` (commit `478bc38`, miroir workspace-bom `2f1ccf9`) — tout en local pour `office/` (CI bloquée facturation), règle `local` = `compile`/`lint` maximum, `ci` = CI uniquement ; cohérence vérifiée ; GBL-021-2/3 confirmés CODE LIVRÉ local-first (source-only, preuves locales S-113/S-114, aucun test local ni publication distante) ; GBL-021-4 (CI scopée) suivi côté workspace-bom/racine (absent de ce BACKLOG) ; rapport `.agents/sessions/115-office-exception-local-ci.adoc` ; aucun code/test local/bump/publication/tag.
 _Derniere mise a jour (anterieure)_ : 2026-12-30 — **S-115 (avant clôture)** — Profils workspace `local`/`ci` : littérature alignée règle pilote (local = compile/lint maximum, `ci` en CI uniquement) + garde `workspace-bom` affiné : `WORKSPACE_PROFILES_RUNBOOK.adoc` et `AGENT.adoc` mis à jour (jamais `assemble`/`workspaceAssemble`/`workspaceMaterializeSources`/`workspaceComposite`/`workspaceTrain` réel ni `test`/`check` en local ; profil `ci` uniquement via `source-ci.yml`) ; `workspace-bom/settings.gradle.kts` aligné `WorkspaceProfileGuard`/`workspace-init.gradle.kts` (validation `workspace.mode`, refus `source` en train `workspace.mode=release`, `CI` insensible à la casse) ; aucun code conventions modifié, compiles VERTES, aucun test local, aucun bump/publication/tag.
 _Derniere mise a jour (anterieure)_ : 2026-12-30 — **S-114 — correctif `workspaceTrain`** : `LocalTrainPlan` rend l'alias autorité `workspace-bom` sélectionnable hors lock/manifeste (step N0 synthétisé depuis `[versions]`, coordinate `education.cccp:workspace-bom:<v>`, tri couche/alias) + log composite corrigé ; test ajouté ; gates locales compile ×3 + validatePlugins VERTS ; aucun bump/publication, surface consommateur non.
 _Derniere mise a jour (anterieure)_ : 2026-12-30 — **S-113 — GBL-021-2/3 CODE LIVRÉ (local-first, aucun bump/publication distante, aucun test local)** : `workspaceTrain` local-only (`LocalTrainGuard` refuse toute cible/tâche distante, `TrainState` reprise `build/workspace/train-state.json`, `LocalTrainProbe` sonde POM `mavenLocal`, `LocalTrainPlan` DAG N0→N4 depuis `release.lock.yml`, rapport `train-report.md`, `dryRun`/`aliases`/`force`) + `workspaceSurfaces` (plan `WorkspaceSurfaces` par borough + collecte `printSurface` → `build/workspace/surfaces/<alias>.surface.txt` + `index.txt` SHA-256, `dryRun`). Preuves locales : compiles ×3 + `validatePlugins` + `assemble` VERTS, `publishToMavenLocal` conventions et authority VERTS, `workspaceTrain` skip/reprise + refus distant + `workspaceSurfaces` pilote autorité. **Surface consommateur modifiée (2 tâches) → candidat train** ; rapport `.agents/sessions/113-gbl-021-2-3-train-local-surface.adoc`.
@@ -1213,20 +1214,23 @@ pointe le commit `ref` (`vX^{}`) du `release.lock.yml`.
 
 '''
 
-== 🟡 GBL-021-2 / GBL-021-3 — train local-only + surface par borough (CODE LIVRÉ local-first, source-only) — S-113/S-114, clôture doc S-115
+== 🟡 GBL-021-2 / ✅ GBL-021-3 — train local-only + surface par borough (GBL-021-3 ✅ TERMINÉ S-116)
 
-_Dernière mise à jour_ : 2026-12-30 — S-115 : clôture documentaire, cohérence
-vérifiée (exception `office` local-only + profils `local`/`ci`). S-113 : GO
-pilote **sans aller-retour Sonatype**, publication **locale uniquement**
-(`publishToMavenLocal`), aucun bump/publication distante, aucun test local
-(Local = Build, Tests = CI). Rapport
-`.agents/sessions/113-gbl-021-2-3-train-local-surface.adoc`.
+_Dernière mise à jour_ : 2026-12-30 — S-116 : **GBL-021-3 TERMINÉ** — rollout
+`surface.txt` sur 31 alias / 20 dépôts (dont `conventions-plugin` via
+`printSurface` build logic) ; collecte `workspaceSurfaces` 31/31. S-115 :
+clôture documentaire, cohérence vérifiée (exception `office` local-only + profils
+`local`/`ci`). S-113 : GO pilote **sans aller-retour Sonatype**, publication
+**locale uniquement** (`publishToMavenLocal`), aucun bump/publication distante,
+aucun test local (Local = Build, Tests = CI). Rapports
+`.agents/sessions/113-gbl-021-2-3-train-local-surface.adoc` et
+`.agents/sessions/116-gbl-021-3-surface-rollout.adoc`.
 
 [cols="1,4,1,2", options="header"]
 |===
 | US | Contenu | Pts | Statut
 | GBL-021-2 | **`workspaceTrain` local-only** : `LocalTrainGuard` (refus explicite cible distante / tâche distante / `-Pchannel`), `TrainState` reprise JSON incrémentale (`build/workspace/train-state.json`, statuts `published`/`already-local`/`failed`/`planned`), `LocalTrainProbe` (POM dans `mavenLocal`), `LocalTrainPlan` (DAG N0→N4 depuis `release.lock.yml`/manifeste, filtre alias), `LocalTrainReport`, tâche `workspaceTrain` (groupe `workspace`, `sources`), `dryRun`/`aliases`/`force`/`mavenLocal` ; aucun `publishAggregationToCentralPortal`/`publishPlugins`/JitPack | 5 | 🟡 CODE LIVRÉ local-first (source-only, preuves locales S-113/S-114) — train multi-build réel non exécuté ; aucun test local/CI sur ce delta
-| GBL-021-3 | **`workspaceSurfaces`** : plan `WorkspaceSurfaces` par borough/artefact (manifeste + autorité `workspace-bom`), collecte `printSurface` → `build/workspace/surfaces/<alias>.surface.txt` + `index.txt` (TSV SHA-256, sans version), `dryRun`, preuve pilote autorité ; pas de version écrite, pas de publication | 3 | 🟡 CODE LIVRÉ local-first (source-only, preuve locale pilote) — rollout des `surface.txt` par borough restant
+| GBL-021-3 | **`workspaceSurfaces`** : plan `WorkspaceSurfaces` par borough/artefact (manifeste + autorité `workspace-bom`), collecte `printSurface` → `build/workspace/surfaces/<alias>.surface.txt` + `index.txt` (TSV SHA-256, sans version), `dryRun`, preuve pilote autorité ; pas de version écrite, pas de publication ; **rollout ✅ S-116** (31 alias / 20 dépôts, `surface.txt` committés, `printSurface` build logic) | 3 | ✅ TERMINÉ (S-116)
 |===
 
 _Note_ : **GBL-021-4 (CI scopée)** n'est pas suivi dans ce BACKLOG ; il est

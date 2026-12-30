@@ -1,0 +1,91 @@
+= Session 116 — GBL-021-3 : rollout des surfaces consommateur par borough
+:session: 116
+:date: 2026-12-30
+:epic: GBL-021 (`MEM-RELEASE-BUDGET`) — US-3 (surface générée/committée par borough) + CNV-25 non touché
+:statut: ✅ TERMINÉ — 31 baselines / 20 dépôts, aucun bump ni publication distante
+
+== Contexte
+
+`workspaceSurfaces` et `printSurface` existaient (conventions S-113) mais seule
+l'autorité `workspace-bom` avait un `surface.txt` committé. Mission : généraliser
+la surface générée/committée par borough via `workspaceSurfaces` / `printSurface`,
+sans bump ni publication, et vérifier les deltas vs la baseline existante.
+
+== Constat (défaut corrigé)
+
+`workspaceSurfaces` échouait sur `conventions-plugin` : le build logic ne peut pas
+appliquer sa propre convention `publishing` (bootstrap), donc il n'avait **pas**
+`printSurface`. Ajout d'une registration idempotente de `printSurface` dans
+`conventions-plugin/build.gradle.kts` (même contrat `SurfaceManifest` : coordonnée,
+plugin ids, publications, tâches des groupes surface — version-free, CC-safe,
+capture de valeurs hors closure). `workspaceSurfaces` collecte désormais **31/31**
+cibles.
+
+== Rollout (31 alias / 20 dépôts)
+
+Génération via `printSurface` par build (Local = Build, contrôles statiques —
+aucun test), avec `-Dmaven.repo.local=/tmp/empty-m2` pour les 5 builds sur
+conventions `0.0.61` (+ l'autorité `workspace-bom`) afin de ne pas capturer le
+jar HEAD local de `~/.m2` (S-113 a republié localement `0.0.61` source). Collecte
+complète de contrôle : `workspaceSurfaces -Pbuild.conventions=source` →
+`WORKSPACE SURFACES OK: 31 surface(s)` (2m11s).
+
+[cols="2,2,1,3"]
+|===
+| Dépôt | Commit | Alias | Surfaces
+
+| workspace-bom | (commit de session) | 11 | `workspace-bom` + 10 contrats N0 (`agent-contracts`, `catalog-contracts`, `codebase-contracts`, `i18n-contracts`, `llm-pool-contracts`, `ocr-contracts`, `opencode-session-contracts`, `pipeline-contracts`, `plantuml-contracts`, `runtime-contracts`)
+| conventions-gradle | (commit de session) | 1 | `conventions-plugin` (+ `printSurface` build logic)
+| api-key-pool-gradle | `e11e5b1` | 1 | `api-key-pool`
+| asciidoc-kernel-gradle | `1c3a7de` | 1 | `asciidoc-kernel`
+| bakery-gradle | `3dac3f96` | 1 | `bakery-plugin`
+| capsule-gradle | `7596541` | 1 | `capsule-plugin`
+| codebase-gradle | `8079b9f` | 1 | `codebase-plugin`
+| codex-gradle | `ac4e729` | 1 | `codex-plugin`
+| container-provision-gradle | `9e69ac4` | 1 | `container-provision-plugin`
+| dashboard-flow-gradle | `389059a` | 1 | `dashboard-flow-plugin`
+| dashboard-gradle | `fc3091b` | 1 | `dashboard-plugin`
+| document-gradle | `0bd550d` | 1 | `document-plugin`
+| graphify-gradle | `14cdd02` | 1 | `graphify-plugin`
+| hyperframes-gradle | `6b283cf` | 1 | `hyperframes-plugin`
+| image-gradle | `b7735e2` | 1 | `image-plugin`
+| planner-gradle | `7a2ca15` | 1 | `planner-plugin`
+| plantuml-gradle | `ddd4048` | 1 | `plantuml-plugin`
+| readme-gradle | `d56665c` | 1 | `readme-plugin`
+| slider-gradle | `eb23875` | 1 | `slider-plugin`
+| video-kernel-gradle | `37c5888` + `3c2e947` | 2 | `video-kernel`, `youtube-auth-plugin`
+|===
+
+== Deltas de surface
+
+* `workspace-bom/surface.txt` (seule baseline existante) : delta **+2 tâches**
+  (`workspaceMaterializeSources`, `workspaceRefreshLocks`) — conventions `0.0.61`
+  publiée (relevé avec `-Dmaven.repo.local=/tmp/empty-m2`). Les tâches
+  `workspaceSurfaces`/`workspaceTrain` (S-113, source-only, non publiées) sont
+  **exclues** de la baseline release ; elles constituent le delta de la prochaine
+  release `conventions` (candidat train sur GO).
+* 30 autres `surface.txt` : **nouvelles baselines** (aucune baseline committée
+  auparavant) ; aucun changement de comportement, aucun bump.
+* Repos publiant hors manifeste `sources.yml` (academy, bureau, flow, review,
+  jhipster, newpipe) : **hors périmètre** du rollout (non des cibles
+  `workspaceSurfaces`).
+
+== Preuves (Local = Build, aucun test local)
+
+* `conventions-plugin` : `./gradlew compileKotlin compileTestKotlin` VERT ;
+  `./gradlew printSurface` VERT (`SURFACE WRITTEN: education.cccp.build:conventions-plugin`).
+* 30 builds : `./gradlew printSurface --no-daemon --console=plain` OK (30/30,
+  `build/surface.txt` écrit).
+* Collecte : `workspace-bom` `./gradlew workspaceSurfaces -Pbuild.conventions=source`
+  → **31/31** surfaces, `index.txt` SHA-256 généré (2m11s).
+* Aucun `test`/`check`/`functionalTest`/`cucumberTest`/`build`/`publish*` local ;
+  aucun bump, aucun tag, aucune publication distante.
+
+== Bilan
+
+* Surface consommateur modifiée ? **non** (ajout de baselines + `printSurface` du
+  build logic, exclu de sa propre surface ; API/versions inchangées).
+* Gouvernance : `BACKLOG`/`TODO`/`PROMPT_REPRISE`/`INDEX`/`SESSIONS_HISTORY`/
+  archive mis à jour ; rapport `.agents/sessions/116-gbl-021-3-surface-rollout.adoc`.
+* Suite : release `conventions` (sur GO) pour publier S-113/S-114/S-116 ;
+  CNV-25 vague C ; adoption `verifyWorkspaceBomPin`/`workspaceRefreshLocks`.

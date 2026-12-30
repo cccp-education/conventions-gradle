@@ -387,3 +387,39 @@ providers.gradleProperty("test.scope").orNull?.let { scope ->
         }
     }
 }
+
+// ── GBL-021 D21.3 — consumer surface for the build logic itself ──────────────
+// The convention publishes itself but cannot apply its own publishing
+// convention (bootstrap); register the same `printSurface` contract so
+// `workspaceSurfaces` collects it like every other source build.
+afterEvaluate {
+    val pluginIds = gradlePlugin.plugins.names.toList()
+    val publicationNames = publishing.publications.names.toList()
+    val taskNames =
+        tasks
+            .filter { it.group in setOf("workspace", "verification", "publishing", "catalogue", "surface", "documentation") }
+            .map { it.name }
+            .sorted()
+            .filterNot { it == "printSurface" }
+    val coordinate = "${project.group}:${project.name}"
+    val rendered =
+        buildString {
+            appendLine("# GBL-021 — consumer surface (sorted, byte-stable)")
+            appendLine("artifact: $coordinate")
+            pluginIds.sorted().forEach { appendLine("plugin: $it") }
+            publicationNames.sorted().forEach { appendLine("publication: $it") }
+            taskNames.forEach { appendLine("task: $it") }
+        }
+    val outputFile = layout.buildDirectory.file("surface.txt").get().asFile
+    tasks.register("printSurface") {
+        group = "surface"
+        description = "GBL-021 — writes the consumer surface (coordinate, plugin ids, publications, task names)"
+        outputs.file(outputFile)
+        outputs.upToDateWhen { false }
+        doLast {
+            outputFile.parentFile?.mkdirs()
+            outputFile.writeText(rendered)
+            logger.lifecycle("SURFACE WRITTEN: $coordinate -> ${outputFile.path}")
+        }
+    }
+}
