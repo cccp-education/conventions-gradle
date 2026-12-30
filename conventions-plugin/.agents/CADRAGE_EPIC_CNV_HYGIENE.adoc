@@ -1,7 +1,7 @@
 = Cadrage — EPIC transverse CNV-HYGIENE : hygiène d'ingénierie transverse (pins SHA, CHANGELOG, evals)
 :session: 117
 :date: 2026-12-30
-:statut: 🟡 EN COURS — CNV-HYG-0 ✅ S-117 ; CNV-HYG-1 ✅ S-118 ; CNV-HYG-2→6 à faire
+:statut: 🟡 EN COURS — CNV-HYG-0 ✅ S-117 ; CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-2/3/5/6 à faire
 :owner: conventions-gradle (ABIDJAN 🟤, N0)
 :depends: GBL-017 (boucle de dev), GBL-022 (bump explicite / train), CNV-22/CNV-23 (profils workspace)
 :provenance: `jbaruch/koog-plugin` — méthode uniquement, aucune licence, aucune copie
@@ -194,13 +194,18 @@ Mesures faites sur `foundry/public/**` et `foundry/private/**` (hors caches
 | 🟡 À FAIRE
 
 | CNV-HYG-4
-| **Convention `CHANGELOG`** : template Keep a Changelog 1.1.0 + SemVer,
-  règles d'écriture (anglais dans les artefacts de code, section
-  `### Validation`), garde `verifyChangelogEntry` liée au **bump/GBL-022**
-  (entrée de la version publiée ou déplacement d'`Unreleased`), dans
-  `publishingConventions` ; documentation.
+| **Convention `CHANGELOG`** — ✅ livré S-119 : domaine pur
+  `build.hygiene.ChangelogValidator` (Keep a Changelog 1.1.0 + SemVer strict,
+  `# Changelog`, `Unreleased`/version datée, catégories non vides,
+  `missing-version-entry` lié au bump, `### Validation` ERROR/WARNING),
+  extension `hygieneConventions { changelog { enabled; file; version;
+  requireValidationSection } }` (plugin `education.cccp.build.hygiene`
+  inchangé), tâche `verifyChangelogEntry` (groupe `verification`, câblée à
+  `check`, overrides CLI), template anglais
+  `src/main/resources/build/hygiene/CHANGELOG.template.md` ; 16 UT + 13 FT
+  TestKit (non exécutés localement, preuve CI).
   | 4
-| 🟡 À FAIRE
+| ✅ TERMINÉ (S-119)
 
 | CNV-HYG-5
 | **Rollout `CHANGELOG` sur les dépôts pilotes** : au moins `codebase-gradle`
@@ -278,8 +283,15 @@ CNV-22/CNV-23.
   bump/release/tag/publication ; surface consommateur modifiée (nouvelle
   convention) → candidat train ; tests à valider en CI (`test.yml` manuelle).
   Rapport `.agents/sessions/118-cnv-hyg-1-verify-actions-pinned.adoc`.
-* Prochaine session : **CNV-HYG-2** (pilote `codebase-gradle` : pins SHA des
-  actions tierces + composites, garde active, configuration Renovate versionnée,
-  CI manuelle verte) puis rollout CNV-HYG-3 (vagues de 4). Release `conventions`
-  sur GO pilote pour publier la garde et servir de SHA de référence aux
-  composites.
+* **CNV-HYG-4 livré S-119** : convention `CHANGELOG` + garde
+  `verifyChangelogEntry` (domaine pur `ChangelogValidator` + extension
+  `hygieneConventions.changelog` + tâche câblée à `check` + template ressource)
+  + 16 UT + 13 FT TestKit ; gates locales compiles ×3 + `validatePlugins`
+  VERTS ; aucun test local, aucun bump/release/tag/publication ; surface
+  consommateur modifiée (convention étendue + nouvelle tâche) → candidat
+  train ; tests à valider en CI (`test.yml` manuelle). Rapport
+  `.agents/sessions/119-cnv-hyg-4-changelog-convention.adoc`.
+* Prochaine session : **CNV-HYG-5** (pilote CHANGELOG sur `codebase-gradle`
+  puis `conventions-gradle`), **CNV-HYG-1b** (release `conventions` sur GO
+  pilote pour servir les gardes) et **CNV-HYG-3** (rollout SHA-pinning, vagues
+  de 4) ; **CNV-HYG-2** reste le pilote `codebase-gradle` pins SHA + Renovate.

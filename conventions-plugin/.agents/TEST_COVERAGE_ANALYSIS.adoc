@@ -694,3 +694,29 @@ fichier, workflow pinné passe (`ACTIONS PIN OK`), workflow non pinné échoue
 validatePlugins --offline` VERTS. `ktlintCheck`/`checkKotlinAbi` non enregistrées
 dans le build autonome (préexistant S-088). Aucun test exécuté localement ;
 preuve = CI manuelle `test.yml` à déclencher.
+
+== Session 119 (2026-12-30) — CNV-HYG-4 convention `CHANGELOG` + garde `verifyChangelogEntry`
+
+**Unit (JVM Jupiter, non exécutés — Local = Build, Tests = CI)** :
+`ChangelogValidatorTest` **16** cas — fichier valide Unreleased + Validation,
+entrée de version datée, `missing-title`, titre après commentaire, heading
+malformé + ligne, date malformée, section vide sans catégorie, catégorie
+blanche, `missing-unreleased-or-version`, `missing-version-entry`, version
+attendue trouvée, `requireValidationSection` true (ERROR) vs false (WARNING),
+multi-sections, contenu `Validation` informatif, rendu des findings.
+
+**Functional TestKit (non exécutés — Local = Build, Tests = CI)** :
+`ChangelogConventionFunctionalTest` **13** cas — tâche enregistrée et câblée à
+`check` par défaut, désactivée hors `check`, CHANGELOG valide passe
+(`CHANGELOG OK`), chemin custom relatif, fichier absent échoue, invalide échoue
+(`[ERROR] missing-title`), version attendue DSL absente échoue, présente passe,
+override CLI `-PverifyChangelogEntry.version` échoue, `Validation` requis
+échoue, `Validation` non requis = WARNING + succès, tâche `SKIPPED` si
+désactivée, override CLI `-PverifyChangelogEntry.enabled=false`.
+
+**BDD** : non ajouté (optionnel ; domaine couvert par unitaires + TestKit).
+
+**Gates locales** : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
+validatePlugins --offline` VERTS. `ktlintCheck`/`checkKotlinAbi` non enregistrées
+dans le build autonome (préexistant S-088). Aucun test exécuté localement ;
+preuve = CI manuelle `test.yml` à déclencher.

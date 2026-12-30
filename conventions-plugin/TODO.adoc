@@ -1,5 +1,14 @@
 = TODO — Conventions
 
+== S-119 — CNV-HYG-4 convention CHANGELOG + garde verifyChangelogEntry (✅ TERMINÉ, tests à valider en CI)
+
+- [x] **CNV-HYG-4** convention `CHANGELOG` (Keep a Changelog 1.1.0 + SemVer) + garde `verifyChangelogEntry` : domaine pur `ChangelogValidator`, extension `hygieneConventions.changelog` (plugin `education.cccp.build.hygiene` inchangé), tâche câblée à `check`, template ressource `CHANGELOG.template.md`, 16 UT + 13 FT TestKit écrits (non exécutés localement).
+- [x] Gates locales `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline` VERTES ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
+- [x] Gouvernance S-119 synchronisée (`CADRAGE_EPIC_CNV_HYGIENE`, `BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE` S-120, `SESSIONS_HISTORY`, archive, `TEST_COVERAGE_ANALYSIS`, `AGENT.adoc`) ; aucun bump/release/tag/publication ; surface consommateur modifiée (convention étendue + tâche) → candidat train.
+- [ ] **CI CNV-HYG-4** : lancer `test.yml` manuel (scope `all` ou `build-logic`) et vérifier les 16 UT + 13 FT TestKit.
+- [ ] **CNV-HYG-5** pilote CHANGELOG `codebase-gradle` puis `conventions-gradle` (template + historique initial + garde active + entrée prochaine release).
+- [ ] **CNV-HYG-1b** release `conventions-plugin` sur GO pilote (gardes `hygiene` + train MEMPHIS).
+
 == S-118 — CNV-HYG-1 guard verifyActionsPinned (✅ TERMINÉ, tests à valider en CI)
 
 - [x] **CNV-HYG-1** garde `verifyActionsPinned` + convention `education.cccp.build.hygiene` : domaine pur `ActionsPinningScanner`, extension `hygieneConventions.actionsPinned`, tâche câblée à `check`, 14 UT + 8 FT TestKit écrits (non exécutés localement).
@@ -15,7 +24,7 @@
 - [x] **CNV-HYG-1** garde `verifyActionsPinned` + convention `education.cccp.build.hygiene` — livré S-118 (14 UT + 8 FT TestKit, gates locales VERTES, aucun test local ; CI à valider).
 - [ ] **CNV-HYG-2** pilote `codebase-gradle` (pins SHA + garde + config Renovate).
 - [ ] **CNV-HYG-3** rollout SHA-pinning `foundry/public/**` + privés testables via release/train.
-- [ ] **CNV-HYG-4** convention `CHANGELOG` + template + garde `verifyChangelogEntry` liée au bump.
+- [x] **CNV-HYG-4** convention `CHANGELOG` + template + garde `verifyChangelogEntry` liée au bump — livré S-119 (16 UT + 13 FT TestKit, gates locales VERTES, aucun test local ; CI à valider).
 - [ ] **CNV-HYG-5** rollout CHANGELOG pilotes (`codebase-gradle` + `conventions-gradle`).
 - [ ] **CNV-HYG-6** motif `evals` (workflow réutilisable + doc ; implémentation par borough hors US).
 - [x] Gouvernance S-117 synchronisée (`INDEX`, `PROMPT_REPRISE`, `BACKLOG`, `SESSIONS_HISTORY`, archive, rapport) ; aucun code/test local/bump/publication/tag ; surface consommateur **non**.

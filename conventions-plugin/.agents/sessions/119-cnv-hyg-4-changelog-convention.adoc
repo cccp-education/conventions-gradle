@@ -1,0 +1,174 @@
+= Session 119 — CNV-HYG-4 : convention `CHANGELOG` (Keep a Changelog 1.1.0 + SemVer) + garde `verifyChangelogEntry`
+:session: 119
+:date: 2026-12-30
+:epic: CNV-HYGIENE — US CNV-HYG-4 (✅ TERMINÉ)
+:statut: ✅ CODE LIVRÉ + GATES LOCALES VERTES — aucun bump, aucune release, aucun tag, aucune publication, tests à valider en CI
+
+== Objectif
+
+Implémenter **CNV-HYG-4** (cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`,
+décisions D3/D6) : convention `CHANGELOG` Keep a Changelog 1.1.0 + SemVer,
+template canonique anglais, garde `verifyChangelogEntry` liée au bump
+(version attendue `X.Y.Z`) et section `### Validation` recommandée/obligatoire
+selon option, dans la convention existante `education.cccp.build.hygiene`
+(extension du bloc `hygieneConventions`, aucun nouvel id de plugin), puis
+clôture documentaire S-119.
+
+== Livré
+
+=== 1. Domaine pur — `build.hygiene.ChangelogValidator`
+
+Fichier : `src/main/kotlin/build/hygiene/ChangelogValidator.kt` (sans API
+Gradle, sans I/O, déterministe, ligne à ligne).
+
+* Types : `ChangelogSeverity { ERROR, WARNING }`,
+  `ChangelogFinding(severity, line: Int?, code, message)` avec
+  `render(file)` = `file:line [SEVERITY] code — message` (ou
+  `file [SEVERITY] code — message` si `line == null`),
+  `ChangelogValidationResult(findings)` avec `hasErrors`/`errors`/`warnings`.
+* `validate(markdown, expectedVersion = null, requireValidationSection = false)` :
+  * titre top-level `# Changelog` requis → sinon ERROR `missing-title` ;
+  * section `## [Unreleased]` ou section de version
+    `## [<X.Y.Z>] - YYYY-MM-DD` (SemVer strict `X.Y.Z`, date regex
+    `YYYY-MM-DD`) requise → sinon ERROR `missing-unreleased-or-version` ;
+  * tout heading `## [...]` malformé (semver court, préfixe `v`, date invalide,
+    etc.) → ERROR `malformed-version-heading` (ligne exacte) ;
+  * `expectedVersion != null` : section
+    `## [<expectedVersion>] - <date>` requise → sinon ERROR
+    `missing-version-entry` (garde liée au bump/GBL-022) ;
+  * chaque section release/Unreleased doit contenir au moins un heading de
+    catégorie non vide parmi `Added`, `Changed`, `Deprecated`, `Removed`,
+    `Fixed`, `Security` avec au moins une ligne de contenu non blanche → sinon
+    ERROR `empty-release-section` (ligne du heading de section) ;
+  * `### Validation` : sur la release ciblée (`expectedVersion` si fourni, sinon
+    `Unreleased`, sinon première release) ; absent → ERROR
+    `missing-validation-section` si `requireValidationSection = true`, sinon
+    WARNING non bloquant `missing-validation-section` ; contenu informatif
+    (aucun format imposé).
+* Findings triés par ligne (puis code), déterministes.
+
+=== 2. Convention Gradle — extension de `education.cccp.build.hygiene`
+
+Fichiers : `HygieneConventionsExtension.kt` (DSL ajouté),
+`VerifyChangelogEntryTask.kt` (nouvelle tâche), `HygieneConventionsPlugin.kt`
+(enregistrement + câblage), `CHANGELOG.template.md` (ressource).
+
+* DSL additif : `hygieneConventions { changelog { enabled = true (défaut);
+  file = "CHANGELOG.md" (relatif à `rootDir`); version = "" (optionnel,
+  `expectedVersion`); requireValidationSection = false } }`.
+* Overrides CLI : `-PverifyChangelogEntry.enabled=true|false`,
+  `-PverifyChangelogEntry.file=<chemin relatif>`,
+  `-PverifyChangelogEntry.version=<X.Y.Z>`,
+  `-PverifyChangelogEntry.requireValidationSection=true|false`.
+* Tâche `verifyChangelogEntry` (groupe `verification`,
+  `@DisableCachingByDefault`) : fichier absent → échec avec message clair
+  (« CHANGELOG file not found … » + chemin + remède) ; sinon délègue au
+  validateur, journalise chaque finding `file:line [SEVERITY] code — message`,
+  échoue sur ERROR (message récapitulatif actionnable), succède avec les
+  WARNING seuls (`CHANGELOG OK: <file> (N warning(s))`).
+* Câblage : `verifyChangelogEntry` câblée à `check` à l'application de la
+  convention quand le bloc `changelog` est activé (miroir
+  `verifyActionsPinned`) ; `enabled = false` → tâche `SKIPPED` et hors
+  `check`. Enregistrement des deux tâches **séparé et idempotent** (aucun
+  court-circuit croisé entre `verifyActionsPinned` et `verifyChangelogEntry`).
+* Id de plugin inchangé : `education.cccp.build.hygiene` (description
+  `gradlePlugin` inchangée, aucun nouvel id).
+* Template canonique : `src/main/resources/build/hygiene/CHANGELOG.template.md`
+  (anglais, embarqué dans le jar ; `# Changelog`, `## [Unreleased]`, les 6
+  catégories, section `### Validation`, exemple `## [0.0.1] - 2026-01-01`).
+  Pas de dossier `docs/` dans le dépôt → ressource de classe (choix documenté,
+  accessible aux consommateurs et au message d'échec de la tâche).
+
+=== 3. Tests (écrits, non exécutés localement — Local = Build, Tests = CI)
+
+* `src/test/kotlin/build/hygiene/ChangelogValidatorTest.kt` — **16** tests
+  unitaires : fichier valide Unreleased + Validation, entrée de version
+  datée, `missing-title`, titre après commentaire, heading malformé + ligne,
+  date malformée, section vide (sans catégorie / catégorie blanche),
+  `missing-unreleased-or-version`, `missing-version-entry`, version attendue
+  trouvée, `requireValidationSection` true (ERROR) vs false (WARNING),
+  multi-sections, contenu `Validation` informatif, rendu des findings.
+* `src/functionalTest/kotlin/build/hygiene/ChangelogConventionFunctionalTest.kt`
+  — **13** tests TestKit : enregistrement + câblage `check` par défaut,
+  désactivé hors `check`, CHANGELOG valide passe (`CHANGELOG OK`), chemin
+  custom relatif, fichier absent échoue, invalide échoue avec
+  `[ERROR] missing-title`, version attendue DSL absente échoue, présent passe,
+  override CLI `-PverifyChangelogEntry.version` échoue, `Validation` requis
+  échoue, `Validation` non requis = WARNING + succès, tâche `SKIPPED` si
+  désactivée, override CLI `enabled=false`.
+* Cucumber/BDD : non ajouté (optionnel ; domaine couvert par unitaires +
+  TestKit).
+
+=== 4. Gouvernance synchronisée
+
+Cadrage `CNV-HYG-4 ✅ TERMINÉ (S-119)`, `BACKLOG.adoc` (en-tête, section
+CNV-HYGIENE, synthèse), `.agents/INDEX.adoc` (nouvelle première ligne S-119,
+précédente en antérieure), `PROMPT_REPRISE.adoc` (S-119 → S-120),
+`.agents/SESSIONS_HISTORY.adoc`,
+`.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`, `TODO.adoc`,
+`.agents/TEST_COVERAGE_ANALYSIS.adoc`, `AGENT.adoc` (table des conventions,
+ligne `hygiene` étendue CNV-HYG-4).
+
+== Décisions
+
+* **DSL** : bloc `changelog` dans l'extension existante `HygieneConventionsExtension`
+  (pas de nouvel id de plugin, pas de nouvelle convention sœur) — cohérent
+  avec S-118 et le cadrage D3 (« convention + template + garde »).
+* **`### Validation` absent** : toujours signalé ; WARNING par défaut
+  (recommandation non bloquante, cadrage), ERROR seulement quand
+  `requireValidationSection = true`. Ciblage de la release : `expectedVersion`
+  si fourni, sinon `Unreleased`, sinon première release.
+* **Chemin du fichier** : `file` en `String` relatif à `project.rootDir`
+  (résolu à la configuration), surchargeable CLI ; pas de `rootDir` dédié
+  (celui-ci reste `project.rootDir`).
+* **Fichier absent** : `@Internal` + vérification dans l'action (message
+  explicite « CHANGELOG file not found »), la tâche n'ayant aucune sortie et
+  étant `@DisableCachingByDefault` (pas de piège de validation d'`@InputFile`
+  manquant).
+* **Template** : ressource de classe `build/hygiene/CHANGELOG.template.md`
+  (pas de dossier `docs/` dans le dépôt ; modèle anglais, artefacts de code
+  English only).
+* **Idempotence** : les deux gardes (`verifyActionsPinned`,
+  `verifyChangelogEntry`) s'enregistrent indépendamment (chacune vérifie
+  seulement l'existence de sa propre tâche avant `register`).
+
+== Gates locales exécutées
+
+Depuis `conventions-plugin/` (profil local, `--offline`, aucun test/check) :
+
+[source,bash]
+----
+./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline -q
+# BUILD SUCCESSFUL (exit 0)
+----
+
+* `compileKotlin` / `compileTestKotlin` / `compileFunctionalTestKotlin` : VERT.
+* `validatePlugins` : VERT.
+* `ktlintCheck` / `checkKotlinAbi` : tâches non enregistrées dans ce build
+  autonome (préexistant S-088) — non exécutées.
+* Aucun `test` / `functionalTest` / `cucumberTest` / `check` exécuté en local ;
+  la CI (`test.yml` manuelle) est la preuve de validité des 29 nouveaux tests.
+* Zéro secret, zéro Python, aucune dépendance externe ajoutée.
+
+== Surface, release, risques
+
+* **Surface consommateur modifiée ? oui** — convention `education.cccp.build.hygiene`
+  étendue (bloc DSL `changelog` + tâche `verifyChangelogEntry` câblée à
+  `check`) → **candidat train** ; baseline `surface.txt` non régénérée dans
+  cette session.
+* Release / bump / tag / publication : **aucun** (`0.0.61` reste la version
+  publiée) ; aucune CI déclenchée à ce stade.
+* Risques pour la CI / le rollout :
+  * Tests unitaires + TestKit à valider en CI manuelle (`test.yml` scope `all`
+    ou `build-logic`) — premier run à surveiller (`build.hygiene` étendu).
+  * La garde est activée par défaut à l'application de la convention : les
+    consommateurs qui appliquent déjà `education.cccp.build.hygiene` sans
+    `CHANGELOG.md` verront `verifyChangelogEntry` échouer (comportement voulu) ;
+    le rollout CNV-HYG-5 doit ajouter un `CHANGELOG.md` valide ou poser
+    `changelog { enabled = false }` avant d'activer.
+  * Un `### Validation` absent n'est qu'un WARNING par défaut ; ne pas durcir
+    (`requireValidationSection = true`) sans décision pilote.
+  * Le validateur ne vérifie pas la sémantique des dates (regex
+    `YYYY-MM-DD` uniquement, conformément au cadrage) ; il ne réécrit jamais
+    le fichier (pas de déplacement automatique `Unreleased` → version, acte du
+    borough / bump).
