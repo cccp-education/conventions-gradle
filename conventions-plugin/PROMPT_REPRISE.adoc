@@ -1,9 +1,35 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 113
+:session: 114
 :date: 2026-12-30
-:etat: ✅ S-112 — release `conventions-plugin 0.0.61` (S-110 pins + S-111 Central Portal) + train MEMPHIS `0.0.279` TERMINÉS (GO pilote)
-:candidat_release: aucun — 0.0.61 servie Central + Portal, train 0.0.279 servi
-:epic_actif: EPIC transverse pins BOM + adhérences Sonatype — release faite, rollout consommateurs à faire
+:etat: 🟡 S-113 — GBL-021-2/3 CODE LIVRÉ local-first (`workspaceTrain` local-only + `workspaceSurfaces`) — aucun bump/publication distante
+:candidat_release: oui — 2 tâches ajoutées (`workspaceTrain`, `workspaceSurfaces`), surface consommateur modifiée ; bump/release sur GO pilote
+:epic_actif: GBL-021-2/3 — train local-only prouvé sur l'autorité, rollout surfaces par borough restant
+
+== Fait en S-113 (GBL-021-2/3 local-first, code + preuves locales)
+
+* **GBL-021-2** : domaine pur `LocalTrainGuard` (refus explicite toute cible
+  distante, tâche distante, `-Pchannel` ; seule `publishToMavenLocal` autorisée),
+  `TrainState` (reprise incrémentale `build/workspace/train-state.json`,
+  `published`/`already-local`/`failed`/`planned`), `LocalTrainProbe` (POM dans
+  `mavenLocal`, zéro réseau), `LocalTrainPlan` (DAG N0→N4 depuis
+  `release.lock.yml`/manifeste, filtre alias), `LocalTrainReport` ; tâche
+  `workspaceTrain` (groupe `workspace`, `sources`) avec `dryRun`, `aliases`,
+  `force`, `mavenLocal`.
+* **GBL-021-3** : `WorkspaceSurfaces` (plan par borough/artefact + autorité) et
+  tâche `workspaceSurfaces` collectant `printSurface` →
+  `build/workspace/surfaces/<alias>.surface.txt` + `index.txt` (SHA-256, sans
+  version) ; `dryRun`.
+* Tests ajoutés (non exécutés, Local = Build) : 13 UT + 6 UT + 4 FT + 3 FT.
+  Gates : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
+  validatePlugins assemble` VERTES.
+* Preuves locales : `CI=true ./gradlew publishToMavenLocal` (conventions +
+  workspace-bom) VERT ; `workspaceTrain` sur authority en `-Pbuild.conventions=source`
+  (dry-run + skip/reprise `already-local`) ; refus distant `target=central` ;
+  `workspaceSurfaces` pilote `workspace-bom` (surface + index).
+* Aucun bump, aucun tag, aucune publication distante, aucun test local.
+  `workspace-bom` était sale (docs S-475) : seul son `BACKLOG.adoc` (statuts
+  GBL-021) est adapté. Rapport
+  `.agents/sessions/113-gbl-021-2-3-train-local-surface.adoc`.
 
 == Fait en S-112 (release + train)
 

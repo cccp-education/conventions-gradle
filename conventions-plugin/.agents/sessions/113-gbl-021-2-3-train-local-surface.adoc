@@ -1,0 +1,143 @@
+= Session 113 — GBL-021-2/3 : train local-only et surface générée par borough
+:session: 113
+:date: 2026-12-30
+:epic: GBL-021 (`MEM-RELEASE-BUDGET`) — US-2 / US-3, contrainte local-first
+:statut: ✅ code livré (compiles vertes, preuves locales) — aucun test local, aucun bump, aucune publication distante
+
+== Contexte
+
+Le pilote a donné le GO pour la suite de GBL-020/021/022 **sans aller-retour
+Sonatype** : publication **locale uniquement** (`publishToMavenLocal` /
+`mavenLocal`), aucune publication Central/Portal/JitPack, aucun bump de version
+distant. Cibles de session : **GBL-021-2** (`workspaceTrain` : train groupé,
+reprise `train-state.json`, sonde locale) et **GBL-021-3** (surface générée par
+borough), à partir de l'existant (`WorkspaceTrain`, `printSurface`,
+`WorkspaceSurface`).
+
+== GBL-021-2 — `workspaceTrain` local-only
+
+=== Domaine pur (testable sans build)
+
+* `LocalTrainGuard` : refuse explicitement toute cible ≠ `local` (message
+  actionnable : publication distante `publishAggregationToCentralPortal`,
+  `publishPlugins`, JitPack, `-Pchannel` interdite sans GO pilote) ; refuse toute
+  tâche/argument de publication autre que `publishToMavenLocal` et tout
+  `-Pchannel` ; construit l'unique commande locale exécutée.
+* `TrainState` : état JSON versionné (`train`, `target`, `updatedAt`,
+  `artifacts[]` avec `alias`/`coordinate`/`status`/`detail`) ; statuts
+  `published` / `already-local` / `failed` / `planned` ; parse strict (état
+  corrompu = échec actionnable, jamais de redémarrage silencieux) ; décision de
+  reprise : présence locale ⇒ skip sauf `force`, échec précédent ⇒ retry,
+  « published » dont le POM a disparu ⇒ re-run.
+* `LocalTrainProbe` : sonde locale — POM
+  `<mavenLocal>/<group>/<artifact>/<version>/<artifact>-<version>.pom` ; aucun
+  réseau.
+* `LocalTrainPlan` : plan DAG N0→N4 lu depuis `release.lock.yml` (sinon
+  `WorkspaceTrain.plan`), filtre `-Pworkspace.train.aliases`, validation des
+  alias inconnus et des sources absentes du manifeste ; dérivation du répertoire
+  de build et du wrapper.
+* `LocalTrainReport` : rapport markdown final (compteurs + tableau).
+
+=== Tâche Gradle
+
+* `WorkspaceTrainLocalTask` enregistrée sous **`workspaceTrain`** (groupe
+  `workspace`) par `education.cccp.build.sources` :
+  * ordre DAG, `publishToMavenLocal --no-daemon --console=plain` dans chaque build
+    concerné (aucune autre tâche de publication, aucun `-Pchannel`) ;
+  * reprise incrémentale : `build/workspace/train-state.json` écrit après chaque
+    artefact (skip / published / failed) ;
+  * sonde locale après publication (POM présent dans `mavenLocal`, sinon échec
+    explicite) ;
+  * rapport `build/workspace/train-report.md` ;
+  * `-Pworkspace.train.dryRun=true` : plan + rapport sans publication ni écriture
+    d'état ;
+  * `-Pworkspace.train.aliases=a,b`, `-Pworkspace.train.force=true`,
+    `-Pworkspace.train.mavenLocal=<path>`, `-Pworkspace.train.target=local`
+    (défaut).
+* Extension `sourcesConventions` : `trainState`, `trainReport`.
+* Aucune tâche existante modifiée ; `workspaceTrainPlan`,
+  `verifyTrainLockMatchesTags`, `awaitPropagation`, `workspaceBump` inchangés.
+
+== GBL-021-3 — surface générée par borough
+
+* Constat : `printSurface` existait (une surface `build/surface.txt` par build
+  publiant, sans version) mais **aucun agrégateur par borough** ni index ;
+  `surface.txt` committé seulement à la racine `workspace-bom`, et périmé
+  (`workspaceMaterializeSources`, `workspaceRefreshLocks` absents avant session).
+* Nouveau domaine pur `WorkspaceSurfaces` : plan des cibles depuis `sources.yml`
+  (skip `mode: artifact`, autorité `workspace-bom` en premier puis couche/alias,
+  filtre `-Pworkspace.surfaces.aliases`, refus des alias inconnus), nommage
+  déterministe `<alias>.surface.txt`, index TSV trié avec SHA-256, extraction de
+  la ligne `artifact:`.
+* Tâche **`workspaceSurfaces`** (groupe `workspace`, `sources`) : collecte la
+  surface de chaque build (`wrapper printSurface`, ou sortie `printSurface` du
+  build courant pour l'autorité — pas d'auto-invocation récursive) vers
+  `build/workspace/surfaces/<alias>.surface.txt` + `index.txt`. Jamais dans
+  `check`, aucune version écrite, aucune publication.
+  `-Pworkspace.surfaces.dryRun=true` écrit l'index planifié sans invocation.
+* Extension `sourcesConventions` : `surfacesOutput`.
+* Rollout restant : les boroughs n'ont pas encore de `surface.txt` committé ; la
+  collecte est outillée et prouvée sur le pilote autorité. Édition des ~20 dépôts
+  hors périmètre (une passe dédiée sur GO).
+
+== Fichiers
+
+* `src/main/kotlin/build/workspace/WorkspaceTrainLocal.kt` (nouveau)
+* `src/main/kotlin/build/workspace/WorkspaceTrainLocalTask.kt` (nouveau)
+* `src/main/kotlin/build/publishing/WorkspaceSurfaces.kt` (nouveau)
+* `src/main/kotlin/build/sources/SourcesConventionsExtension.kt` (3 champs)
+* `src/main/kotlin/build/sources/SourcesConventionsPlugin.kt` (2 tâches + constantes)
+* `src/test/kotlin/build/workspace/WorkspaceTrainLocalTest.kt` (13 tests)
+* `src/test/kotlin/build/publishing/WorkspaceSurfacesTest.kt` (6 tests)
+* `src/functionalTest/kotlin/build/workspace/WorkspaceTrainLocalFunctionalTest.kt` (4 tests)
+* `src/functionalTest/kotlin/build/publishing/WorkspaceSurfacesFunctionalTest.kt` (3 tests)
+
+== Preuves locales (aucune publication distante)
+
+* **Compilation / gates** (conventions) :
+  `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins assemble`
+  → **BUILD SUCCESSFUL** (8s). Aucun `test`/`check`/`cucumberTest` exécuté.
+* **`publishToMavenLocal` local** (autorisé local-only) :
+  * conventions `CI=true ./gradlew publishToMavenLocal --no-daemon` → BUILD
+    SUCCESSFUL (59s), `conventions-plugin-0.0.61.jar` 960 027 o dans
+    `~/.m2/.../conventions-plugin/0.0.61/` (signature désactivée par CI=true).
+  * authority `CI=true ./gradlew publishToMavenLocal --no-daemon` → BUILD
+    SUCCESSFUL (17s), `workspace-bom-0.0.279.pom` et
+    `workspace-catalog-0.0.279.toml` dans `~/.m2`.
+* **`workspaceTrain` sur l'autorité** (`-Pbuild.conventions=source`, aucune
+  publication distante) :
+  * dry-run `-Pworkspace.train.aliases=conventions-plugin` →
+    `WORKSPACE TRAIN PLAN OK (dry-run, target=local): 0 to publish, 1 already local`.
+  * exécution réelle (skip/reprise) → `WORKSPACE TRAIN OK (target=local): 0
+    published, 1 already local`, `build/workspace/train-state.json` contient
+    `status: already-local`, `build/workspace/train-report.md` écrit.
+  * refus distant `-Pworkspace.train.target=central` → échec explicite
+    `workspaceTrain is local-only: target 'central' is refused`.
+* **`workspaceSurfaces` sur le pilote autorité** :
+  `workspaceSurfaces -Pbuild.conventions=source -Pworkspace.surfaces.aliases=workspace-bom`
+  → `WORKSPACE SURFACES OK: 1 surface(s)`,
+  `build/workspace/surfaces/workspace-bom.surface.txt` +
+  `index.txt` (sha256 `ff158d9c…`, `artifact: education.cccp:workspace-bom`).
+  Diff avec `surface.txt` committé : **delta attendu** (ajout
+  `workspaceMaterializeSources`, `workspaceRefreshLocks` déjà périmés +
+  `workspaceSurfaces`, `workspaceTrain`) → **surface modifiée, candidat train**
+  (aucun bump ni édition de `surface.txt` committé ici).
+
+== Limites / écarts
+
+* Le train local n'est pas exécuté en réel sur les 30 artefacts (orchestration
+  multi-build lourde) : la boucle de publication externe est couverte par
+  l'unit/FT (garde, décision, sonde) et par la reprise prouvée sur l'autorité.
+  La commande locale réelle par build est `./gradlew publishToMavenLocal`.
+* Aucun bump de version ; l'artefact local `0.0.61` a été republié localement
+  (contenu HEAD), aucune version distante modifiée.
+* `surface.txt` committé n'a pas été mis à jour (pas de bump, pas de rollout) ;
+  le rollout des surfaces par borough reste à faire.
+* `workspace-bom` était déjà sale (docs S-475) : seules les statuts GBL-021 de
+  son `BACKLOG.adoc` sont adaptés ; ses autres docs ne sont pas touchées.
+
+== Surface consommateur modifiée ?
+
+**Oui** (2 tâches `workspaceTrain` et `workspaceSurfaces` + extension) → candidat
+train. Aucune release, aucun bump, aucun tag, aucune publication distante,
+aucun test local.

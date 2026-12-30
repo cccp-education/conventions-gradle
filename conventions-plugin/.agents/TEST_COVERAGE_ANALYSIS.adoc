@@ -649,3 +649,20 @@ enregistrées dans le build autonome (préexistant S-088). Aucun test exécuté.
 **Gates locales** : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
 validatePlugins` VERTS (38s, CC stocké). `ktlintCheck`/`checkKotlinAbi` non
 enregistrées dans le build autonome (préexistant S-088). Aucun test exécuté.
+
+== Session 113
+
+**Unit tests ajoutés (non exécutés — Local = Build, Tests = CI)** : 13
+`build.workspace.WorkspaceTrainLocalTest` (garde cible/tâche/commande, décision
+reprise skip/force/retry/stale, render/parse state, parse strict, update merge,
+sonde POM, plan lock + filtre alias + source inconnue, répertoire/wrapper,
+rapport) + 6 `build.publishing.WorkspaceSurfacesTest` (plan autorité/couches/
+alias, chemin contrat workspace-bom, filtre/alias inconnu, noms déterministes +
+SHA-256, `artifactOf`, index trié planned/generated).
+
+**Functional tests ajoutés (non exécutés — Local = Build, Tests = CI)** : 4
+`build.workspace.WorkspaceTrainLocalFunctionalTest` (refus `target=central`,
+`dryRun` rapport sans état, skip `already-local` sur POM préexistant,
+enregistrement tâche) + 3 `build.publishing.WorkspaceSurfacesFunctionalTest`
+(`dryRun` index planifié sans invocation, collecte autorité depuis
+`printSurface`, enregistrement tâche).

@@ -18,7 +18,11 @@ import build.workspace.WriteWorkspaceLoopReportTask
 import build.workspace.VerifyBumpMatchesSurfaceTask
 import build.workspace.VerifyTagCommitIdentityTask
 import build.workspace.VerifyTrainLockTask
+import build.workspace.LocalTrainGuard
 import build.workspace.WorkspaceProfile
+import build.workspace.WorkspaceTrainLocalTask
+import build.publishing.GenerateWorkspaceSurfacesTask
+import build.publishing.WorkspaceSurfaces
 import build.workspace.WorkspaceProfileResolver
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -284,6 +288,75 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.remoteTags.set(project.layout.projectDirectory.file(extension.trainTagsRemote))
             task.lockFile.set(project.layout.projectDirectory.file(extension.trainOutput))
             task.runbookFile.set(project.layout.projectDirectory.file(extension.trainRunbook))
+        }
+
+        project.tasks.register(TRAIN_LOCAL_TASK, WorkspaceTrainLocalTask::class.java) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description =
+                "GBL-021 D21.2 — local-only train: publishToMavenLocal in DAG order, resumable " +
+                    "(train-state.json), local probe; remote publication refused"
+            task.manifest.set(manifestFile)
+            task.catalogue.set(catalogueFile)
+            task.lock.set(project.layout.projectDirectory.file(extension.trainOutput))
+            task.workspaceRoot.set(root)
+            task.stateFile.set(project.layout.projectDirectory.file(extension.trainState))
+            task.reportFile.set(project.layout.projectDirectory.file(extension.trainReport))
+            // Resolved eagerly: a provider closure over `project` breaks the
+            // configuration cache (`DefaultProject` not serializable).
+            val mavenLocalRepo =
+                project.providers.gradleProperty(LocalTrainGuard.MAVEN_LOCAL_PROPERTY).orNull?.let { java.io.File(it) }
+                    ?: System.getProperty("maven.repo.local")?.let { java.io.File(it) }
+                    ?: java.io.File(System.getProperty("user.home"), ".m2/repository")
+            task.mavenLocal.set(mavenLocalRepo)
+            task.target.set(
+                project.providers
+                    .gradleProperty(LocalTrainGuard.TARGET_PROPERTY)
+                    .orElse(LocalTrainGuard.LOCAL_TARGET),
+            )
+            task.train.set(project.providers.gradleProperty("workspace.train").orElse("local"))
+            task.aliases.set(
+                project.providers
+                    .gradleProperty(LocalTrainGuard.ALIASES_PROPERTY)
+                    .orElse("")
+                    .map { value -> value.split(',').map { it.trim() }.filter { it.isNotEmpty() } },
+            )
+            task.force.set(
+                project.providers
+                    .gradleProperty(LocalTrainGuard.FORCE_PROPERTY)
+                    .orElse("false")
+                    .map { it.toBoolean() },
+            )
+            task.dryRun.set(
+                project.providers
+                    .gradleProperty(LocalTrainGuard.DRY_RUN_PROPERTY)
+                    .orElse("false")
+                    .map { it.toBoolean() },
+            )
+        }
+
+        project.tasks.register(SURFACES_TASK, GenerateWorkspaceSurfacesTask::class.java) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description =
+                "GBL-021 D21.3 — collects the consumer surface of every source build " +
+                    "(printSurface -> build/workspace/surfaces); no version, no publication"
+            task.manifest.set(manifestFile)
+            task.workspaceRoot.set(root)
+            task.outputDirectory.set(project.layout.projectDirectory.dir(extension.surfacesOutput))
+            task.selected.set(
+                project.providers
+                    .gradleProperty("workspace.surfaces.aliases")
+                    .orElse("")
+                    .map { value -> value.split(',').map { it.trim() }.filter { it.isNotEmpty() } },
+            )
+            task.dryRun.set(
+                project.providers
+                    .gradleProperty("workspace.surfaces.dryRun")
+                    .orElse("false")
+                    .map { it.toBoolean() },
+            )
+            task.authoritySurface.set(project.layout.buildDirectory.file("surface.txt"))
+            task.authorityAlias.set(WorkspaceSurfaces.AUTHORITY_ALIAS)
+            task.dependsOn(project.tasks.matching { it.name == "printSurface" })
         }
 
         project.tasks.register(VERIFY_TRAIN_TASK, VerifyTrainLockTask::class.java) { task ->
@@ -625,6 +698,8 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val AFFECTED_TASK = "workspaceAffected"
         const val LOCK_TASK = "workspaceLock"
         const val TRAIN_TASK = "workspaceTrainPlan"
+        const val TRAIN_LOCAL_TASK = "workspaceTrain"
+        const val SURFACES_TASK = "workspaceSurfaces"
         const val SURFACE_TASK = "verifyBumpMatchesSurface"
         const val PREPARE_VERIFY_TASK = "prepareWorkspaceVerify"
         const val VERIFY_TASK = "workspaceVerify"

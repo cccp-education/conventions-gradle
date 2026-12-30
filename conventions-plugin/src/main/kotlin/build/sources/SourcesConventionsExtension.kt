@@ -55,6 +55,15 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** The train manifest produced by `workspaceTrainPlan` (US-5). */
     var trainOutput: String = "build/workspace/release.lock.yml"
 
+    /** GBL-021-2 — resumable state of the local-only `workspaceTrain` (D21.2). */
+    var trainState: String = "build/workspace/train-state.json"
+
+    /** GBL-021-2 — final local train report (human-readable, never versioned). */
+    var trainReport: String = "build/workspace/train-report.md"
+
+    /** GBL-021-3 — directory where `workspaceSurfaces` collects the per-borough surfaces. */
+    var surfacesOutput: String = "build/workspace/surfaces"
+
     /** The throw-away fixture of the local loop gate (`workspaceVerify`, D20.2). */
     var verifyFixture: String = "build/workspace-verify"
 
