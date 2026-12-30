@@ -1,5 +1,5 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 128
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 128 TERMINÉE → 129
+:session: 129
 :date: 2026-12-31
 :etat: ✅ S-128 — PINS-BOM-5 (reste) TERMINÉ : 2 racines consommatrices migrées `0.0.57 → 0.0.61`, 37/37 `settings.gradle.kts` workspace à `0.0.61` — aucun code/test/build du plugin, aucun bump/release/tag/publication/commit, aucune preuve CI
 :candidat_release: non — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : pas de release pour l'instant ; `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
@@ -177,7 +177,7 @@
   (16 UT + 13 FT TestKit, gates locales VERTES, aucun bump/publication).
   Rapport `.agents/sessions/119-cnv-hyg-4-changelog-convention.adoc`.
 
-== Mission session suivante (S-128+)
+== Mission session suivante (S-129)
 
 1. **⛔ Aucune release (`CNV-HYG-1b` gelé, décision pilote S-126)** : ne pas
    exécuter de bump, de tag, de train, ni de publication Sonatype/Portal ;
