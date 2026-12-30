@@ -18,7 +18,7 @@ class CentralPortalSettingsAuditTest {
                     }
 
                     workspaceConventions {
-                        catalogVersion = "0.0.278"
+                        catalogVersion = "0.0.279"
                         jitpackConventionsVersion = "0.0.60"
                         projectName = "fixture-plugin"
                     }

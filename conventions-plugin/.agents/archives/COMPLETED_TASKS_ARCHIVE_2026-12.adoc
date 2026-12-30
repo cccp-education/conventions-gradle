@@ -623,3 +623,8 @@ au prochain train (décision pilote). Rapport
 
 * Relevé `printSurface` des 31 alias / 20 dépôts (`-Dmaven.repo.local=/tmp/empty-m2` pour les builds conventions `0.0.61` et l'autorité `workspace-bom`) : 13 surfaces modifiées / 12 dépôts (`api-key-pool` `e021366`, `asciidoc-kernel` `adf2931`, `bakery` `3d38b02f`, `capsule` `877a89f`, `codex` `f104b72`, `container-provision` `976dc4d`, `dashboard` `dc2b4ca`, `document` `d1a0e0e`, `image` `8eb2496`, `plantuml` `944cad6`, `readme` `fb46703`, `video-kernel` `574259a` avec 2 surfaces), 18 surfaces inchangées.
 * Working tree sale (`codebase` S-324, `conventions` S-122) non écrasé, deltas nuls ; vérification `^task: (workspaceSurfaces|workspaceTrain)$` = 0 match sur les 31 baselines ; aucun code modifié, aucun bump/tag/publication/test local ; surface consommateur **non**. Rapport `.agents/sessions/123-refresh-surfaces-post-0-0-61.adoc`.
+
+== Session 125 (2026-12-30) — Fallback BOM source aligné `0.0.279`
+
+* Fallback BOM source aligné : `gradle/libs.versions.toml [versions].workspace-bom = "0.0.279"`, `WorkspaceBom.FALLBACK_VERSION = "0.0.279"`, `WorkspaceBomTest` + fixtures (`WorkspaceCatalogCoordinatesTest`, `WorkspaceBomPinAuditTest`, `CentralPortalSettingsAuditTest`) alignés.
+* Gates locales (aucun test local) : `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain` → `BUILD SUCCESSFUL` ; aucun bump (`0.0.61` inchangé), aucune release/tag/publication ; surface consommateur **non**. Rapport `.agents/sessions/125-fallback-bom-0-0-279.adoc`.

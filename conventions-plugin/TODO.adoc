@@ -1,5 +1,14 @@
 = TODO — Conventions
 
+== S-125 — Fallback BOM source aligné `0.0.279` (✅ TERMINÉ, aucune publication)
+
+- [x] `gradle/libs.versions.toml [versions].workspace-bom = "0.0.279"` + `WorkspaceBom.FALLBACK_VERSION = "0.0.279"`.
+- [x] Tests/goldens alignés : `WorkspaceBomTest` (`0.0.279`), fixtures `WorkspaceCatalogCoordinatesTest`, `WorkspaceBomPinAuditTest`, `CentralPortalSettingsAuditTest`.
+- [x] Gates locales : `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain` → `BUILD SUCCESSFUL` ; aucun test/check local.
+- [x] Aucun bump (`0.0.61` inchangé), aucune release/tag/publication ; surface consommateur **non** (fallback interne).
+- [x] Gouvernance S-125 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive `2026-12`, rapport `.agents/sessions/125-fallback-bom-0-0-279.adoc`).
+- [ ] Release conventions publiant le fallback `0.0.279` (GO pilote) — décision pilote, hors S-125.
+
 == S-121 — PINS-BOM-5 rollout `verifyWorkspaceBomPin` + refresh locks + re-pin (🟡 PARTIEL, aucune publication)
 
 - [x] `workspaceRefreshLocks` réel : `WORKSPACE REFRESH LOCKS OK: 31 build(s) refreshed` (échec isolé `document` verification-metadata corrigé ; `review`/`flow` manuels).
@@ -7,7 +16,7 @@
 - [x] Re-pin catalogue/BOM `0.0.279` sur 15 consommateurs + locks + verification-metadata `document`.
 - [ ] Reste rollout garde : consommateurs conventions settings `< 0.0.61` (bakery 0.0.59 ; codebase/academy/video-kernel/bureau/planner-racine/container-racine/flow-racine + 10 contrats `workspace-bom` 0.0.57) ; `api-key-pool`/`asciidoc-kernel` n'appliquent pas les 4 conventions.
 - [ ] Activation durable `verifyWorkspaceBomPin` (propriété/workflow) — décision pilote.
-- [ ] Release conventions bumpant le fallback BOM `0.0.278 → 0.0.279` (GO pilote).
+- [ ] Release conventions publiant le fallback BOM `0.0.279` (source alignée S-125 ; GO pilote).
 - [x] Gouvernance S-121 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive) ; aucun bump/release/tag/publication distante, aucun test local, surface consommateur **oui** (builds consommateurs re-pinnés, pas le plugin).
 
 == S-120 — CNV-HYG-5 pilote CHANGELOG `conventions-gradle` (✅ TERMINÉ, documentation seule)
@@ -65,7 +74,7 @@
 - [x] Gates locales : `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS (38s, CC stocké) ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
 - [ ] **CNV-25-5** (GO pilote) release `conventions-plugin 0.0.61` (pins) / `0.0.62` (pins + Central Portal) — **0.0.61 publiée S-112**, rollout vague A/B fait (`dashboard-flow` pilote, `planner`, `slider`, `hyperframes`, `graphify`) ; **reste** rollout des autres `settings.gradle.kts` (retrait bloc local puis activation garde), re-pin catalogue MEMPHIS, vérification classloader nmcp sur consommateur réel.
 - [x] Littérature S-111 synchronisée (`BACKLOG`, `TODO`, `PROMPT_REPRISE` S-112, `INDEX`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, rapport `.agents/sessions/111-central-portal-settings-centralization.adoc`, archive `2026-12`) ; aucun commit/push.
-- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (pins S-110) — **publiée S-112** ; **S-121 : 🟡 PARTIEL** — refresh locks 31/31 ✅, garde 15/15 builds exposés ✅, re-pin 0.0.279 ✅ ; reste consommateurs `< 0.0.61` + activation durable + release fallback 0.0.279.
+- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (pins S-110) — **publiée S-112** ; **S-121 : 🟡 PARTIEL** — refresh locks 31/31 ✅, garde 15/15 builds exposés ✅, re-pin 0.0.279 ✅ ; reste consommateurs `< 0.0.61` + activation durable + release fallback 0.0.279 (source alignée S-125).
 
 == S-110 — EPIC transverse pins BOM (phase pins) — code livré, aucun bump/release/publication/commit
 
@@ -74,7 +83,7 @@
 - [x] **PINS-BOM-3** garde `verifyWorkspaceBomPin` (domaine pur `WorkspaceBomPinAudit`, tâche CC-safe `@DisableCachingByDefault`, `WorkspaceBomPinVerification.register` idempotent, opt-in `-PverifyWorkspaceBomPin.enabled=true`, source de vérité `ws` puis `gradle/libs.versions.toml`, 4 conventions) + 13 tests unitaires.
 - [x] **PINS-BOM-4** tâche `workspaceRefreshLocks` (`sources`, groupe `workspace`, hors `check`, aucune publication) : `WorkspaceLockRefresh` pur + `WorkspaceRefreshLocksTask` + 4 tests unitaires.
 - [x] Gates locales : `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS (37s, CC stocké) ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
-- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (surface modifiée : oui) — **publiée S-112** ; **S-121 : 🟡 PARTIEL** — refresh locks 31/31 ✅, garde 15/15 builds exposés ✅, re-pin 0.0.279 ✅ ; reste consommateurs `< 0.0.61` + activation durable + release fallback 0.0.279.
+- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (surface modifiée : oui) — **publiée S-112** ; **S-121 : 🟡 PARTIEL** — refresh locks 31/31 ✅, garde 15/15 builds exposés ✅, re-pin 0.0.279 ✅ ; reste consommateurs `< 0.0.61` + activation durable + release fallback 0.0.279 (source alignée S-125).
 - [x] Littérature S-110 synchronisée (`BACKLOG`, `TODO`, `PROMPT_REPRISE` S-111, `INDEX`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc`, archive `2026-12`) ; aucun commit/push.
 
 == S-109 — Clôture CNV-22 / CNV-23 / CNV-23.5 (documentation seule, aucun bump/publication/tag/test local)

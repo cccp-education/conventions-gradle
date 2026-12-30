@@ -1,0 +1,52 @@
+= Session 125 — Fallback BOM source aligné `0.0.279`
+:session: 125
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: alignement source / gouvernance (aucun bump, aucun tag, aucune publication distante, aucun test local)
+:statut: ✅ TERMINÉ
+
+== Mission
+
+Aligner le fallback BOM source de `conventions-plugin` sur la dernière version
+publiée/servie `workspace-bom 0.0.279` (PINS-BOM-5), sans bump de
+`conventions-plugin`, sans release/tag/publication.
+
+== Occurrences traitées
+
+* Fallback BOM (source unique) :
+  * `conventions-plugin/gradle/libs.versions.toml` `[versions].workspace-bom` :
+    `0.0.278` → `0.0.279` ;
+  * `conventions-plugin/src/main/kotlin/build/WorkspaceBom.kt`
+    `FALLBACK_VERSION` : `0.0.278` → `0.0.279`.
+* Tests / goldens alignés :
+  * `WorkspaceBomTest` (`assertEquals("0.0.279", WorkspaceBom.FALLBACK_VERSION)`) ;
+  * `WorkspaceCatalogCoordinatesTest` (fixtures `workspaceBomNotation`
+    `0.0.278` → `0.0.279`) ;
+  * `WorkspaceBomPinAuditTest` (fixtures/attentes `0.0.278` → `0.0.279`) ;
+  * `CentralPortalSettingsAuditTest` (exemple `catalogVersion` `0.0.278` → `0.0.279`).
+* Littérature : `TODO.adoc` (section S-125 + PINS-BOM-5 release fallback),
+  `BACKLOG.adoc`, `.agents/INDEX.adoc`, `PROMPT_REPRISE.adoc`,
+  `.agents/SESSIONS_HISTORY.adoc`, archive `2026-12`, `CHANGELOG.md`
+  (`## [Unreleased]`). Les mentions historiques `0.0.278` (entrées passées
+  S-109/S-110/S-121, release 0.0.61, train 0.0.278) sont conservées comme faits
+  datés.
+
+== Vérifications
+
+* Gates locales (aucun test/check local) :
+  `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain`
+  → `BUILD SUCCESSFUL` (1m10s, configuration cache stocké).
+* `ktlintCheck` / `checkKotlinAbi` non enregistrées (préexistant S-088).
+* Aucun bump (`conventions-plugin` reste `0.0.61`), aucun tag, aucune release,
+  aucune publication.
+
+== Décisions / Constat
+
+* Fallback = comportement interne du plugin (safety net si la ressource
+  `build/workspace-bom.properties` est absente) ; surface consommateur
+  **non modifiée**.
+* `WorkspaceBomFunctionalTest` lit la version injectée par Gradle depuis
+  `libs.versions.workspace.bom` : alignement automatique, aucun littéral à
+  changer.
+* La release conventions publiant ce fallback reste une décision pilote
+  (PINS-BOM-5), hors périmètre de cette session.

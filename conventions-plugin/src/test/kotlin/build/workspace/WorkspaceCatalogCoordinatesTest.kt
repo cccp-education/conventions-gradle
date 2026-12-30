@@ -39,24 +39,24 @@ class WorkspaceCatalogCoordinatesTest {
     @Test
     fun `central workspace bom notation uses the education cccp coordinates`() {
         assertEquals(
-            "education.cccp:workspace-bom:0.0.278",
-            WorkspaceCatalogCoordinates.workspaceBomNotation("central", "0.0.278"),
+            "education.cccp:workspace-bom:0.0.279",
+            WorkspaceCatalogCoordinates.workspaceBomNotation("central", "0.0.279"),
         )
         assertEquals(
-            "education.cccp:workspace-bom:0.0.278",
-            WorkspaceCatalogCoordinates.workspaceBomNotation(null, "0.0.278"),
+            "education.cccp:workspace-bom:0.0.279",
+            WorkspaceCatalogCoordinates.workspaceBomNotation(null, "0.0.279"),
         )
     }
 
     @Test
     fun `jitpack workspace bom notation keeps the plain version unless overridden`() {
         assertEquals(
-            "com.github.cccp-education.workspace-bom:workspace-bom:0.0.278",
-            WorkspaceCatalogCoordinates.workspaceBomNotation("jitpack", "0.0.278"),
+            "com.github.cccp-education.workspace-bom:workspace-bom:0.0.279",
+            WorkspaceCatalogCoordinates.workspaceBomNotation("jitpack", "0.0.279"),
         )
         assertEquals(
-            "com.github.cccp-education.workspace-bom:workspace-bom:v0.0.278",
-            WorkspaceCatalogCoordinates.workspaceBomNotation("jitpack", "0.0.278", "v0.0.278"),
+            "com.github.cccp-education.workspace-bom:workspace-bom:v0.0.279",
+            WorkspaceCatalogCoordinates.workspaceBomNotation("jitpack", "0.0.279", "v0.0.279"),
         )
     }
 

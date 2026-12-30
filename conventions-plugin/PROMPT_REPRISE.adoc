@@ -1,9 +1,23 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 123
+:session: 125
 :date: 2026-12-30
-:etat: ✅ S-123 — Rafraîchissement des baselines `surface.txt` après conventions `0.0.61` (13 surfaces / 12 dépôts, 18 inchangées, deltas poussés) — aucun code modifié, aucune release/bump/tag/publication distante, aucun test local
+:etat: ✅ S-125 — Fallback BOM source aligné `0.0.279` (toml, `WorkspaceBom.FALLBACK_VERSION`, tests/goldens alignés) — aucun bump, aucune release/tag/publication, aucun test local
 :candidat_release: oui — S-118 (`hygiene` + `verifyActionsPinned`) + S-119 (extension `changelog` + `verifyChangelogEntry`) + S-113/S-114/S-116 ; bump/release sur GO pilote (CNV-HYG-1b)
-:epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-2/3/6 à faire, CNV-HYG-1b release à faire) ; CNV-25 — rollout settings restant
+:epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-2/3/6 à faire, CNV-HYG-1b release à faire) ; CNV-25 — rollout settings restant ; PINS-BOM-5 release fallback `0.0.279` restant (source alignée S-125)
+
+== Fait en S-125 (fallback BOM aligné source `0.0.279`)
+
+* Fallback BOM source aligné sur la version publiée/servie `0.0.279` :
+  `gradle/libs.versions.toml [versions].workspace-bom`, `WorkspaceBom.FALLBACK_VERSION`,
+  `WorkspaceBomTest` (`assert "0.0.279"`) ; fixtures/exemples de tests alignés
+  (`WorkspaceCatalogCoordinatesTest`, `WorkspaceBomPinAuditTest`,
+  `CentralPortalSettingsAuditTest`).
+* Gates locales (aucun test local) :
+  `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain`
+  → `BUILD SUCCESSFUL` ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088).
+* Aucun bump (`conventions-plugin` reste `0.0.61`), aucune release/tag/publication ;
+  surface consommateur **non** (fallback = comportement interne du plugin).
+* Rapport `.agents/sessions/125-fallback-bom-0-0-279.adoc`.
 
 == Fait en S-123 (refresh surfaces post-conventions 0.0.61)
 
@@ -42,7 +56,7 @@
   15/15 VERTS (Local = Build).
 * **PINS-BOM-5 🟡 PARTIEL** : reste consommateurs conventions settings `< 0.0.61`
   (dont 10 contrats `workspace-bom`), activation durable/workflow (décision pilote),
-  release conventions bumpant le fallback BOM `0.0.278 → 0.0.279`.
+  release conventions publiant le fallback BOM `0.0.279` (source alignée S-125, release à décider).
 * Rapport `.agents/sessions/121-pins-bom-5-rollout-garde-locks.adoc` (+ détail
   autorité `workspace-bom/.agents/sessions/481-pins-bom-5-rollout-garde-locks.adoc`).
 

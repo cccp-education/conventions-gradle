@@ -62,6 +62,13 @@ and this project adheres to
 - **CNV-HYG-4 (session 119)** — `education.cccp.build.hygiene` now registers
   both `verifyActionsPinned` and `verifyChangelogEntry` independently and
   idempotently (no cross short-circuit between the two tasks).
+- **BOM fallback alignment (session 125)** — the source fallback `workspace-bom`
+  version is aligned on the current published/served `0.0.279` in
+  `conventions-plugin/gradle/libs.versions.toml` (`[versions].workspace-bom`),
+  `WorkspaceBom.FALLBACK_VERSION`, and the aligned test fixtures
+  (`WorkspaceBomTest`, `WorkspaceCatalogCoordinatesTest`,
+  `WorkspaceBomPinAuditTest`, `CentralPortalSettingsAuditTest`). Internal
+  fallback behavior only; plugin version stays `0.0.61`, no release or tag.
 
 ### Validation
 
@@ -90,6 +97,11 @@ and this project adheres to
   → `BUILD SUCCESSFUL`; `./gradlew publishToMavenLocal --offline -q` → artifact
   `0.0.61` refreshed in `~/.m2`. No local tests, no version bump, no release,
   no tag, no remote publication (`## [Unreleased]` preserved).
+- Session 125 (BOM fallback alignment on `0.0.279`) local gates (compilation
+  profile, no local tests):
+  `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain`
+  → `BUILD SUCCESSFUL`. No local tests, no version bump (`0.0.61` unchanged),
+  no release, no tag, no remote publication (`## [Unreleased]` preserved).
 
 ## [0.0.61] - 2026-12-30
 

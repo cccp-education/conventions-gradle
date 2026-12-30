@@ -15,14 +15,14 @@ class WorkspaceBomPinAuditTest {
                     """
                     [versions]
                     gradle = "9.9.4"
-                    workspace-bom = "0.0.278"
+                    workspace-bom = "0.0.279"
 
                     [libraries]
                     workspace-bom = { module = "education.cccp:workspace-bom", version.ref = "workspace-bom" }
                     """.trimIndent(),
             )
 
-        val result = WorkspaceBomPinAudit.audit(contents, "0.0.278")
+        val result = WorkspaceBomPinAudit.audit(contents, "0.0.279")
 
         assertTrue(result.ok, result.findings.joinToString { it.render() })
         assertEquals(1, result.analyzedFiles)
@@ -40,7 +40,7 @@ class WorkspaceBomPinAuditTest {
                     """.trimIndent(),
             )
 
-        val result = WorkspaceBomPinAudit.audit(contents, "0.0.278")
+        val result = WorkspaceBomPinAudit.audit(contents, "0.0.279")
 
         assertFalse(result.ok)
         assertTrue(
@@ -66,7 +66,7 @@ class WorkspaceBomPinAuditTest {
                     """.trimIndent(),
             )
 
-        val result = WorkspaceBomPinAudit.audit(contents, "0.0.278")
+        val result = WorkspaceBomPinAudit.audit(contents, "0.0.279")
 
         assertFalse(result.ok)
         assertTrue(
@@ -87,7 +87,7 @@ class WorkspaceBomPinAuditTest {
                     """.trimIndent(),
             )
 
-        val result = WorkspaceBomPinAudit.audit(contents, "0.0.278")
+        val result = WorkspaceBomPinAudit.audit(contents, "0.0.279")
 
         assertFalse(result.ok)
         assertTrue(
@@ -109,7 +109,7 @@ class WorkspaceBomPinAuditTest {
                     """.trimIndent(),
             )
 
-        val result = WorkspaceBomPinAudit.audit(contents, "0.0.278")
+        val result = WorkspaceBomPinAudit.audit(contents, "0.0.279")
 
         assertTrue(result.ok, result.findings.joinToString { it.render() })
     }
@@ -118,16 +118,16 @@ class WorkspaceBomPinAuditTest {
     fun `comments in properties and toml files are ignored`() {
         val contents =
             mapOf(
-                "gradle.properties" to "# workspaceCatalogVersion=0.0.278\norg.gradle.caching=true\n",
+                "gradle.properties" to "# workspaceCatalogVersion=0.0.279\norg.gradle.caching=true\n",
                 "gradle/libs.versions.toml" to
                     """
                     [versions]
                     # workspace-bom = "0.0.136"
-                    workspace-bom = "0.0.278" # inline comment
+                    workspace-bom = "0.0.279" # inline comment
                     """.trimIndent(),
             )
 
-        val result = WorkspaceBomPinAudit.audit(contents, "0.0.278")
+        val result = WorkspaceBomPinAudit.audit(contents, "0.0.279")
 
         assertTrue(result.ok, result.findings.joinToString { it.render() })
     }
@@ -140,15 +140,15 @@ class WorkspaceBomPinAuditTest {
                 "gradle.lockfile" to
                     """
                     # This is a Gradle generated file for dependency locking.
-                    education.cccp:workspace-bom:0.0.278=compileClasspath,runtimeClasspath
-                    education.cccp:agent-contracts:0.0.278=compileClasspath
+                    education.cccp:workspace-bom:0.0.279=compileClasspath,runtimeClasspath
+                    education.cccp:agent-contracts:0.0.279=compileClasspath
                     empty=testCompileClasspath
                     """.trimIndent(),
                 "settings-gradle.lockfile" to
-                    "com.github.cccp-education.workspace-bom:workspace-catalog:v0.0.278=incremental\n",
+                    "com.github.cccp-education.workspace-bom:workspace-catalog:v0.0.279=incremental\n",
             )
 
-        val result = WorkspaceBomPinAudit.audit(contents, "0.0.278")
+        val result = WorkspaceBomPinAudit.audit(contents, "0.0.279")
 
         assertTrue(result.ok, result.findings.joinToString { it.render() })
         assertEquals(3, result.analyzedFiles)
@@ -164,7 +164,7 @@ class WorkspaceBomPinAuditTest {
                     "com.github.cccp-education.workspace-bom:workspace-catalog:0.0.276=incremental\n",
             )
 
-        val result = WorkspaceBomPinAudit.audit(contents, "0.0.278")
+        val result = WorkspaceBomPinAudit.audit(contents, "0.0.279")
 
         assertFalse(result.ok)
         assertEquals(2, result.findings.size)
@@ -174,7 +174,7 @@ class WorkspaceBomPinAuditTest {
 
     @Test
     fun `anti-vacuity fails when no file is analyzed`() {
-        val result = WorkspaceBomPinAudit.audit(emptyMap(), "0.0.278")
+        val result = WorkspaceBomPinAudit.audit(emptyMap(), "0.0.279")
 
         assertFalse(result.ok)
         assertEquals(0, result.analyzedFiles)
@@ -201,10 +201,10 @@ class WorkspaceBomPinAuditTest {
 
             [versions]
             gradle = "9.9.4"
-            workspace-bom = "0.0.278" # trailing comment
+            workspace-bom = "0.0.279" # trailing comment
             """.trimIndent()
 
-        assertEquals("0.0.278", WorkspaceBomPinAudit.expectedVersionFromToml(content))
+        assertEquals("0.0.279", WorkspaceBomPinAudit.expectedVersionFromToml(content))
     }
 
     @Test
