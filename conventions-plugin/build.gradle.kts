@@ -269,7 +269,7 @@ gradlePlugin {
         register("hygiene") {
             id = "education.cccp.build.hygiene"
             displayName = "Engineering Hygiene Conventions"
-            description = "Registers verifyActionsPinned: every external GitHub Actions uses: reference must be pinned to a full 40-hex commit SHA (CNV-HYG-1). Local ./ and docker:// references are allowed; a missing version comment is a warning"
+            description = "Registers engineering hygiene guards: verifyActionsPinned (CNV-HYG-1), verifyChangelogEntry (CNV-HYG-4) and verifyEvals (CNV-HYG-6 deterministic offline eval rubric/scenario fixtures); opt-in budgeted non-blocking LLM-judge workflow skeleton"
             implementationClass = "build.hygiene.HygieneConventionsPlugin"
             tags = listOf("cccp", "conventions", "hygiene", "github-actions", "sha-pinning")
         }

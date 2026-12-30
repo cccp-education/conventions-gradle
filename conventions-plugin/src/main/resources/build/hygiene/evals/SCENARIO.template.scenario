@@ -1,0 +1,15 @@
+# CNV-HYG-6 — scored eval scenario template.
+# Copy to .evals/scenarios/<id>.scenario and adapt to the borough content.
+# expectedScore and expectedVerdict are golden values checked offline by
+# `verifyEvals` against the deterministic scorer of the referenced rubric.
+schemaVersion=1
+id=example-scenario
+rubric=example-rubric
+expectedVerdict=ACCEPT
+expectedScore=100
+input<<
+Describe the task given to the candidate.
+>>
+output<<
+Reuse verifySourceManifest and add a focused test.
+>>

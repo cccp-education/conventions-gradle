@@ -1,0 +1,104 @@
+= Evals motif (CNV-HYG-6)
+
+Reusable engineering-hygiene motif for deterministic offline evals in CI plus
+an opt-in, budgeted, non-blocking LLM judge. No external eval runner (no Tessl),
+no copied upstream content: the method is original, the fixtures belong to each
+borough.
+
+== Two stages
+
+. *Deterministic offline stage* is gated by `verifyEvals` (wired to `check`
+  when the `education.cccp.build.hygiene` convention is applied). It parses
+  rubric and scenario fixtures, validates their contract, re-scores every
+  scored scenario with the pure scorer and fails on any error. No network, no
+  LLM, fully reproducible.
+. *LLM-judge stage* is an opt-in GitHub workflow skeleton:
+  `workflow_dispatch` only, `continue-on-error: true`, hard `budget_tokens` and
+  `max_scenarios` caps enforced before any LLM call. It never gates the default
+  CI.
+
+== Fixture layout
+
+[source,text]
+----
+.evals/
+  rubrics/<id>.rubric
+  scenarios/<id>.scenario
+----
+
+Rubric grammar (`<TAB>` separated directives):
+
+[source,text]
+----
+schemaVersion=1
+id=<rubric-id>
+title=<human title>
+threshold=<0..100, default 60>
+CRITERION<TAB><criterion-id><TAB>requirement|refuse-over-engineering<TAB><weight><TAB><title>
+CHECK<TAB><criterion-id><TAB>REQUIRE|FORBID<TAB><regex>
+----
+
+Scenario grammar:
+
+[source,text]
+----
+schemaVersion=1
+id=<scenario-id>
+rubric=<rubric-id>
+expectedVerdict=ACCEPT|REJECT
+expectedScore=<0..100>
+input<<
+...
+>>
+output<<
+...
+>>
+----
+
+Scoring: a criterion passes when every `REQUIRE` regex matches the scenario
+output and no `FORBID` regex matches it. Weighted score is the floored
+percentage `earned * 100 / total`. Verdict is `REJECT` when any
+`refuse-over-engineering` criterion fails or the score is below the rubric
+threshold, `ACCEPT` otherwise. `expectedScore` and `expectedVerdict` are golden
+values checked offline: a fixture drift fails `verifyEvals`.
+
+== Convention and overrides
+
+[source,kotlin]
+----
+hygieneConventions {
+    evals {
+        enabled = true
+        fixturesDir = ".evals"
+        requireOverEngineeringCriterion = true
+    }
+}
+----
+
+CLI overrides: `-PverifyEvals.enabled=true|false`,
+`-PverifyEvals.fixturesDir=<relative path>`,
+`-PverifyEvals.requireOverEngineeringCriterion=true|false`.
+
+`verifyEvals` (group `verification`) succeeds when no fixture file exists. A
+rubric without scenario is a non-blocking warning. A rubric missing a
+`refuse-over-engineering` criterion is an error when
+`requireOverEngineeringCriterion` is true (default).
+
+== Templates
+
+Classpath resources under `build/hygiene/evals/`:
+
+* `RUBRIC.template.rubric` — rubric example with a `refuse-over-engineering`
+  criterion and a requirement criterion;
+* `SCENARIO.template.scenario` — scored scenario example;
+* `evals-llm-judge.workflow.template.yml` — opt-in, budgeted, non-blocking
+  LLM-judge workflow skeleton (pin external `uses:` to a 40-hex SHA, CNV-HYG-1).
+
+== Fixture ownership
+
+Each borough owns its fixtures and content (implementation per borough is out
+of scope of CNV-HYG-6). Indicative ownership: `codebase` = agent/tools,
+`document` = translation, `plantuml` = diagram translation, `slider` = deck
+pipeline, `capsule` = transcript/viral content, `planner` = intention
+planning, `bakery` = i18n/site content. Conventions ships the contract, the
+scorer, the guard and the workflow skeleton only.

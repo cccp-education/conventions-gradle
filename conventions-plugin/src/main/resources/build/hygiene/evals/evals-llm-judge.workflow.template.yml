@@ -1,0 +1,111 @@
+# CNV-HYG-6 — opt-in LLM-judge workflow skeleton (non-blocking, budgeted).
+#
+# Provenance: method-only inspiration, no external runner (no Tessl), no copied
+# content. Copy this file to .github/workflows/evals-llm-judge.yml in a borough,
+# pin every external `uses:` to a full 40-hex commit SHA with a version comment
+# (CNV-HYG-1 / verifyActionsPinned), and wire the borough judge client below.
+#
+# Contract:
+# - opt-in: workflow_dispatch only, never push/pull_request, never a required check;
+# - non-blocking: `continue-on-error: true`, report-only, the deterministic
+#   offline stage remains the only gating eval (verifyEvals in `check`);
+# - budgeted: explicit hard caps on judge tokens (budget_tokens) and on the
+#   number of judged scenarios (max_scenarios), enforced before any LLM call.
+name: Evals (LLM judge, opt-in)
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Judge model identifier (provider configured by the borough)"
+        required: true
+        default: "deepseek-v4.1-flash:cloud"
+      max_scenarios:
+        description: "Hard cap on the number of judged scenarios"
+        required: true
+        default: "5"
+        type: choice
+        options:
+          - "1"
+          - "3"
+          - "5"
+          - "10"
+      budget_tokens:
+        description: "Hard token budget for the whole judge run"
+        required: true
+        default: "20000"
+        type: choice
+        options:
+          - "5000"
+          - "10000"
+          - "20000"
+          - "50000"
+      fixtures_dir:
+        description: "Directory holding rubrics/ and scenarios/ fixtures"
+        required: true
+        default: ".evals"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-llm-judge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  judge:
+    name: LLM judge (opt-in, budgeted, non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      EVAL_LLM_API_KEY: ${{ secrets.EVAL_LLM_API_KEY }}
+    steps:
+      - name: Checkout (pin this reference to a full 40-hex SHA, CNV-HYG-1)
+        uses: actions/checkout@<40-hex-commit-sha> # vX.Y.Z
+
+      - name: Deterministic offline stage (always first, no network)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew verifyEvals --no-daemon
+
+      - name: Enforce budget cap before judging
+        id: budget
+        shell: bash
+        env:
+          EVAL_FIXTURES_DIR: ${{ inputs.fixtures_dir }}
+          EVAL_MAX_SCENARIOS: ${{ inputs.max_scenarios }}
+          EVAL_BUDGET_TOKENS: ${{ inputs.budget_tokens }}
+        run: |
+          set -euo pipefail
+          scenarios=$(find "${EVAL_FIXTURES_DIR:-.evals}/scenarios" -name '*.scenario' -type f 2>/dev/null | wc -l | tr -d ' ')
+          echo "scenarios=${scenarios} max=${EVAL_MAX_SCENARIOS} budget_tokens=${EVAL_BUDGET_TOKENS}"
+          if [ "$scenarios" -le 0 ]; then
+            echo "::notice::no eval scenario fixture found; judge stage skipped"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$scenarios" -gt "$EVAL_MAX_SCENARIOS" ]; then
+            echo "::notice::scenario count ${scenarios} exceeds cap ${EVAL_MAX_SCENARIOS}; judge stage skipped (non-blocking)"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+      - name: LLM judge stage (opt-in, budgeted, non-blocking)
+        if: steps.budget.outputs.run == 'true' && env.EVAL_LLM_API_KEY != ''
+        shell: bash
+        continue-on-error: true
+        env:
+          EVAL_FIXTURES_DIR: ${{ inputs.fixtures_dir }}
+          EVAL_MODEL: ${{ inputs.model }}
+          EVAL_MAX_SCENARIOS: ${{ inputs.max_scenarios }}
+          EVAL_BUDGET_TOKENS: ${{ inputs.budget_tokens }}
+        run: |
+          set -uo pipefail
+          # Borough wiring point: call the judge client with EVAL_FIXTURES_DIR,
+          # EVAL_MODEL and the hard EVAL_BUDGET_TOKENS / EVAL_MAX_SCENARIOS caps.
+          # Never gate `check`, never upload a failure status.
+          echo "LLM judge template: provider client not wired in this skeleton (non-blocking)."
+          echo "budget_tokens=${EVAL_BUDGET_TOKENS} max_scenarios=${EVAL_MAX_SCENARIOS} model=${EVAL_MODEL}"

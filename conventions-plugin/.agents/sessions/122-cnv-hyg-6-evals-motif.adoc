@@ -1,0 +1,133 @@
+= Session 122 — CNV-HYG-6 : motif `evals` réutilisable (rubriques déterministes hors-ligne + workflow LLM-judge opt-in)
+:session: 122
+:date: 2026-12-30
+:epic: CNV-HYGIENE — US CNV-HYG-6 (✅ CODE LIVRÉ sur l'arbre de travail)
+:statut: ✅ CODE LIVRÉ + GATES LOCALES DE COMPILATION VERTES — aucun bump, aucune release, aucun tag, aucune publication, aucun commit/push, tests à valider en CI
+
+== Objectif
+
+Implémenter **CNV-HYG-6** (cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`,
+décisions D4/D6) : squelette réutilisable « evals » dans `conventions-plugin` —
+rubriques déterministes hors-ligne exécutées en CI, scénarios notés, critère
+« refuser la sur-ingénierie », workflow GitHub opt-in juge LLM budgété non
+bloquant, fixtures/contenus par borough (propriété documentée, implémentation
+par borough hors US). Zéro dépendance Tessl, zéro copie de
+`jbaruch/koog-plugin` (méthode uniquement, aucune licence amont).
+
+== Livré
+
+=== 1. Domaine pur — `build.hygiene.evals`
+
+* `EvalFixtures.kt` — modèles purs : `EvalSeverity`, `EvalFinding` (rendu
+  `file:line [SEVERITY] code — message`), `EvalCriterionKind`
+  (`requirement` / `refuse-over-engineering`), `EvalCheckMode`
+  (`REQUIRE` / `FORBID`), `EvalVerdict` (`ACCEPT` / `REJECT`),
+  `EvalCriterion`, `EvalCheck`, `EvalRubric`, `EvalScenario`,
+  `EvalFixtureFile`.
+* `EvalFixtureParser.kt` — parseurs stricts ligne à ligne des fixtures texte
+  (zéro dépendance JSON, zéro I/O) : rubrique (`schemaVersion`, `id`, `title`,
+  `threshold` défaut 60, directives `CRITERION<TAB>…` et `CHECK<TAB>…`) ;
+  scénario (`schemaVersion`, `id`, `rubric`, `expectedVerdict`,
+  `expectedScore`, blocs `input<< … >>` et `output<< … >>`). Toute erreur est un
+  `EvalFinding` avec numéro de ligne exact.
+* `EvalScorer.kt` — scoring déterministe hors-ligne : critère = tous les
+  `REQUIRE` matchent et aucun `FORBID` ne matche ; score pondéré tronqué
+  `earned * 100 / total` ; verdict `REJECT` si un critère
+  `refuse-over-engineering` échoue ou si le score < `threshold`, sinon `ACCEPT`.
+* `EvalsValidator.kt` — validation croisée : unicité des ids rubrique/scénario,
+  référence de rubrique valide, critère sans `CHECK` = erreur, critère
+  `refuse-over-engineering` obligatoire par défaut (option CLI/DSL),
+  re-scoring des scénarios comparé aux valeurs d'or (`score-mismatch`,
+  `verdict-mismatch`), rubrique sans scénario = WARNING non bloquant, findings
+  triés par fichier/ligne/code.
+
+=== 2. Tâche et convention — `education.cccp.build.hygiene`
+
+* `VerifyEvalsTask.kt` (`@DisableCachingByDefault`, groupe `verification`,
+  CC-safe) : lit `.evals/rubrics/*.rubric` et `.evals/scenarios/*.scenario`
+  (`@InputFiles` relatifs), `rootDirectory` `@Internal`,
+  `requireOverEngineeringCriterion` `@Input` ; succès si aucun fichier
+  (`EVALS OK: 0 rubric(s), 0 scenario(s), 0 warning(s)`), échec avec
+  `Eval fixtures are not compliant (CNV-HYG-6, N error(s))`, succès
+  `EVALS OK: R rubric(s), S scenario(s), W warning(s)`.
+* `HygieneConventionsExtension.kt` — bloc DSL additif
+  `hygieneConventions { evals { enabled; fixturesDir; requireOverEngineeringCriterion } }`.
+* `HygieneConventionsPlugin.kt` — enregistrement idempotent de `verifyEvals`
+  (indépendant de `verifyActionsPinned` / `verifyChangelogEntry`), câblage à
+  `check` seulement si activé, overrides CLI
+  `-PverifyEvals.enabled|fixturesDir|requireOverEngineeringCriterion`.
+* `build.gradle.kts` — description du plugin `hygiene` étendue (id inchangé,
+  version `0.0.61` inchangée).
+
+=== 3. Templates et documentation
+
+* `src/main/resources/build/hygiene/evals/RUBRIC.template.rubric`
+* `src/main/resources/build/hygiene/evals/SCENARIO.template.scenario`
+* `src/main/resources/build/hygiene/evals/evals-llm-judge.workflow.template.yml`
+  — squelette de workflow réutilisable : `workflow_dispatch` uniquement,
+  `continue-on-error: true`, plafonds `budget_tokens` et `max_scenarios`
+  vérifiés avant tout appel LLM, étape déterministe `verifyEvals` d'abord,
+  actions externes à épingler SHA (CNV-HYG-1). Aucun client payant par défaut.
+* `src/main/resources/build/hygiene/evals/README.adoc` — référence anglaise.
+* `.agents/EVALS_MOTIF.adoc` — documentation française du motif, format,
+  scoring, surcharges, templates et **propriété des fixtures par borough**.
+
+=== 4. Tests (écrits, non exécutés localement — Local = Build, Tests = CI)
+
+* `src/test/kotlin/build/hygiene/evals/EvalFixtureParserTest.kt` — 27 tests
+  unitaires (rubrique valide/défaut threshold/commentaires, erreurs de schéma,
+  champs, poids, kind, mode, regex, références, scénario/heredoc/erreurs).
+* `src/test/kotlin/build/hygiene/evals/EvalScorerTest.kt` — 9 tests unitaires
+  (score 100, rejet sur-ingénierie, score sous/sur seuil, division tronquée,
+  `FORBID` absent, `REQUIRE` anywhere, critère sans check défensif, ordre).
+* `src/test/kotlin/build/hygiene/evals/EvalsValidatorTest.kt` — 15 tests
+  unitaires (set valide, critère sur-ingénierie obligatoire/désactivé, critère
+  sans check, doublons, rubrique inconnue, warning couverture, score/verdict
+  mismatch, golden rejet sur-ingénierie, propagation parse, skip scoring,
+  set vide, tri déterministe).
+* `src/functionalTest/kotlin/build/hygiene/evals/EvalsConventionFunctionalTest.kt`
+  — 13 tests TestKit (enregistrement + câblage `check`, désactivation DSL/CLI,
+  aucun fichier, set valide, erreurs structurelles/score/référence, répertoire
+  custom DSL et CLI, warning couverture, option sur-ingénierie CLI).
+
+=== 5. Gouvernance
+
+* `CHANGELOG.md` (racine) — entrée `## [Unreleased]` seulement (aucun bump).
+* `.agents/EVALS_MOTIF.adoc` + ce rapport dédié.
+* Fichiers de gouvernance partagés **non modifiés** conformément à la consigne
+  (`.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`, `PROMPT_REPRISE.adoc`,
+  `BACKLOG.adoc`, `TODO.adoc`).
+* Aucun commit/push ; changements laissés dans l'arbre de travail.
+
+== Gates locales exécutées
+
+Depuis `conventions-plugin/` (profil local, `--offline`, aucun test/check) :
+
+[source,bash]
+----
+./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline -q
+# BUILD SUCCESSFUL (exit 0)
+----
+
+* `compileKotlin`, `compileTestKotlin`, `compileFunctionalTestKotlin`,
+  `validatePlugins` : VERT.
+* `ktlintCheck` / `checkKotlinAbi` non enregistrées dans ce build autonome
+  (préexistant) — non exécutées.
+* Aucun `test` / `functionalTest` / `cucumberTest` / `check` exécuté en local ;
+  la CI manuelle (`test.yml`) reste la preuve de validité des 64 tests ajoutés.
+* Zéro secret, zéro Python, aucune dépendance externe ajoutée.
+
+== Surface, release, risques
+
+* **Surface consommateur modifiée ? oui** — convention
+  `education.cccp.build.hygiene` étendue (bloc DSL `evals` + tâche
+  `verifyEvals` câblée à `check`) → candidat train (aucun bump exécuté,
+  `0.0.61` conservé, `CHANGELOG.md` reste `Unreleased`, aucune publication).
+* Tests à valider en CI manuelle ; premier run à surveiller (`build.hygiene`
+  étendu, nouveaux packages `build.hygiene.evals`).
+* La garde est activée par défaut à l'application de la convention ; un
+  consommateur sans répertoire `.evals` passe (succès, 0 fixture) — aucun
+  rollout cassant. Un borough qui ajoute des fixtures doit les rendre
+  conformes.
+* Le squelette de workflow n'est pas activé dans `.github/workflows/` : modèle
+  à copier et à épingler SHA par le borough (CNV-HYG-1 / CNV-HYG-3).

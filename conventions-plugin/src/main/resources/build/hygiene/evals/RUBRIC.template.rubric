@@ -1,0 +1,11 @@
+# CNV-HYG-6 — eval rubric template.
+# Copy to .evals/rubrics/<id>.rubric and adapt to the borough content.
+# Fields are TAB-separated. Blank lines and lines starting with '#' are ignored.
+schemaVersion=1
+id=example-rubric
+title=Example rubric
+threshold=70
+CRITERION	refuse-over-engineering	refuse-over-engineering	3	Refuse over-engineering
+CHECK	refuse-over-engineering	FORBID	(?i)\b(microservice|new framework|new orchestrator)\b
+CRITERION	uses-existing-task	requirement	2	Reuse the existing task
+CHECK	uses-existing-task	REQUIRE	(?i)\bverifySourceManifest\b

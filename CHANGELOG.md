@@ -32,6 +32,19 @@ and this project adheres to
   SemVer `CHANGELOG.md` at the repository root (documentation only, no code or
   build changes; the convention is not yet enabled on the `conventions-plugin`
   build itself).
+- **CNV-HYG-6 (session 122)** — reusable deterministic offline `evals` motif
+  in `education.cccp.build.hygiene`: pure domain `build.hygiene.evals`
+  (`EvalFixtureParser`, `EvalScorer`, `EvalsValidator`) for text rubric and
+  scored scenario fixtures (`.evals/rubrics/<id>.rubric`,
+  `.evals/scenarios/<id>.scenario`), with a required
+  `refuse-over-engineering` criterion; DSL
+  `hygieneConventions { evals { enabled; fixturesDir; requireOverEngineeringCriterion } }`
+  and task `verifyEvals` wired to `check`; templates
+  `build/hygiene/evals/RUBRIC.template.rubric`,
+  `SCENARIO.template.scenario`, `README.adoc` and the opt-in, budgeted,
+  non-blocking LLM-judge workflow skeleton
+  `evals-llm-judge.workflow.template.yml`. No Tessl dependency, no copied
+  upstream content; per-borough fixtures remain owned by each borough.
 
 ### Changed
 
@@ -54,6 +67,12 @@ and this project adheres to
 - Session 120 is documentation only: no code, test, or build change, so no CI
   run is required. The latest published version remains `0.0.61` until the
   release candidate (CNV-HYG-1b) publishes `education.cccp.build.hygiene`.
+- Session 122 (CNV-HYG-6) local gates (compilation profile, no local tests):
+  `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline`
+  → `BUILD SUCCESSFUL`. Tests are committed but not run locally (Local = Build,
+  Tests = CI): 27 parser + 9 scorer + 15 validator unit cases and 13 TestKit
+  functional cases. No CI run id is recorded yet for these changes; no version
+  bump, no release, no tag, no publication (`## [Unreleased]` preserved).
 
 ## [0.0.61] - 2026-12-30
 

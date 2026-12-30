@@ -1,0 +1,143 @@
+= Motif `evals` réutilisable (CNV-HYG-6)
+:epic: CNV-HYGIENE — US CNV-HYG-6
+:date: 2026-12-30
+:provenance: `jbaruch/koog-plugin` — méthode uniquement, aucune licence, aucune copie
+
+== Principe
+
+Le motif `evals` du workspace fournit une évaluation **reproductible** des
+sorties (agents, contenus, traductions…) en **deux étages** (décision D4 du
+cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`) :
+
+. **Étage déterministe hors-ligne** — gated par la tâche Gradle `verifyEvals`
+   (convention `education.cccp.build.hygiene`, câblée à `check`). Rubriques et
+   scénarios notés sont validés et re-scorés hors-ligne : zéro réseau, zéro
+   LLM, zéro runner externe.
+. **Étage juge LLM** — **opt-in** (`workflow_dispatch` uniquement), **budgété**
+   (`budget_tokens`, `max_scenarios`), **non bloquant**
+   (`continue-on-error: true`). Squelette de workflow livré en ressource
+   `build/hygiene/evals/evals-llm-judge.workflow.template.yml`. Jamais dans la
+   CI par défaut, jamais un check requis.
+
+Aucune dépendance Tessl, aucun runner Tessl, aucun contenu copié : méthode et
+idées originales uniquement.
+
+== Fixtures — propriété par borough
+
+Chaque borough possède ses fixtures et son contenu (**hors US** de CNV-HYG-6) :
+
+[source,text]
+----
+.evals/
+  rubrics/<id>.rubric
+  scenarios/<id>.scenario
+----
+
+Propriété indicative (chaque borough adapte à son domaine) :
+
+[cols="2,4"]
+|===
+| Borough | Fixtures attendues
+| `codebase` | sélection d'outils / agent, refus de sur-ingénierie
+| `document` | traduction, préservation de structure
+| `plantuml` | traduction de diagrammes, note/labels
+| `slider` | pipeline de deck, garde de contexte
+| `capsule` | transcript / contenu viral
+| `planner` | planification d'intention
+| `bakery` | i18n / contenu de site
+|===
+
+== Format des fixtures
+
+=== Rubrique (`.evals/rubrics/<id>.rubric`)
+
+[source,text]
+----
+schemaVersion=1
+id=<identifiant-rubrique>
+title=<titre lisible>
+threshold=<0..100, défaut 60>
+CRITERION<TAB><id-critère><TAB>requirement|refuse-over-engineering<TAB><poids><TAB><titre>
+CHECK<TAB><id-critère><TAB>REQUIRE|FORBID<TAB><regex>
+----
+
+* Lignes vides et `#` commentaires ignorés.
+* Chaque rubrique doit déclarer au moins un critère de kind
+  `refuse-over-engineering` (critère « refuser la sur-ingénierie », option
+  `requireOverEngineeringCriterion = true` par défaut).
+* Chaque critère doit avoir au moins une ligne `CHECK`.
+* `REQUIRE` : la regex doit matcher la sortie candidate ; `FORBID` : elle ne
+  doit pas matcher.
+
+=== Scénario noté (`.evals/scenarios/<id>.scenario`)
+
+[source,text]
+----
+schemaVersion=1
+id=<identifiant-scénario>
+rubric=<identifiant-rubrique>
+expectedVerdict=ACCEPT|REJECT
+expectedScore=<0..100>
+input<<
+...
+>>
+output<<
+...
+>>
+----
+
+`expectedScore` et `expectedVerdict` sont des **valeurs d'or** vérifiées
+hors-ligne par `verifyEvals` : toute dérive de fixture fait échouer la tâche.
+
+=== Scoring déterministe
+
+* Un critère passe si tous ses `REQUIRE` matchent la sortie candidate et aucun
+  de ses `FORBID` ne matche.
+* Score pondéré = pourcentage tronqué `earned * 100 / total`.
+* Verdict = `REJECT` si un critère `refuse-over-engineering` échoue **ou** si le
+  score est sous le `threshold` ; sinon `ACCEPT`.
+
+== Convention et surcharges
+
+[source,kotlin]
+----
+hygieneConventions {
+    evals {
+        enabled = true                       // défaut
+        fixturesDir = ".evals"               // relatif à project.rootDir
+        requireOverEngineeringCriterion = true
+    }
+}
+----
+
+Surcharges CLI : `-PverifyEvals.enabled=true|false`,
+`-PverifyEvals.fixturesDir=<chemin relatif>`,
+`-PverifyEvals.requireOverEngineeringCriterion=true|false`.
+
+`verifyEvals` (groupe `verification`) réussit si aucun fichier n'existe ; une
+rubrique sans scénario est un WARNING non bloquant ; une erreur fait échouer la
+tâche avec `file:line [SEVERITY] code — message`.
+
+== Templates livrés (ressources de classe)
+
+* `build/hygiene/evals/RUBRIC.template.rubric` — rubrique exemple avec critère
+  `refuse-over-engineering` + critère d'exigence.
+* `build/hygiene/evals/SCENARIO.template.scenario` — scénario noté exemple.
+* `build/hygiene/evals/evals-llm-judge.workflow.template.yml` — squelette de
+  workflow juge LLM opt-in, budgété, non bloquant (épingler les `uses:` à un SHA
+  40-hex, CNV-HYG-1).
+* `build/hygiene/evals/README.adoc` — référence anglaise du format.
+
+== Workflow LLM-judge (opt-in)
+
+Le squelette définit : déclenchement `workflow_dispatch` seulement, plafonds
+`budget_tokens` et `max_scenarios` vérifiés avant tout appel LLM, étape
+déterministe `./gradlew verifyEvals` exécutée d'abord, job en
+`continue-on-error: true`. Le client juge (fournisseur, modèle, endpoint) est
+câblé **par borough** ; le motif ne fournit aucun client payant par défaut.
+
+== Provenance
+
+Inspiration méthode seulement (`jbaruch/koog-plugin` sans fichier de licence).
+Aucun texte, exemple, rubrique ni configuration amont n'est copié. Aucune
+dépendance Tessl.

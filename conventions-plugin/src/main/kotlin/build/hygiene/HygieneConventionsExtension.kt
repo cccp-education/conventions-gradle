@@ -5,8 +5,8 @@ import java.io.File
 import javax.inject.Inject
 
 /**
- * CNV-HYG-1 / CNV-HYG-4 — declarative configuration of the engineering
- * hygiene guards.
+ * CNV-HYG-1 / CNV-HYG-4 / CNV-HYG-6 — declarative configuration of the
+ * engineering hygiene guards.
  *
  * Each guard is enabled by default once the `education.cccp.build.hygiene`
  * convention is applied: a consumer opts in by applying the convention, just
@@ -18,12 +18,18 @@ open class HygieneConventionsExtension @Inject constructor() {
 
     val changelog: ChangelogConventionsExtension = ChangelogConventionsExtension()
 
+    val evals: EvalsConventionsExtension = EvalsConventionsExtension()
+
     fun actionsPinned(action: Action<ActionsPinnedConventionsExtension>) {
         action.execute(actionsPinned)
     }
 
     fun changelog(action: Action<ChangelogConventionsExtension>) {
         action.execute(changelog)
+    }
+
+    fun evals(action: Action<EvalsConventionsExtension>) {
+        action.execute(evals)
     }
 }
 
@@ -69,4 +75,27 @@ open class ChangelogConventionsExtension @Inject constructor() {
 
     /** When true a missing `### Validation` section is an error instead of a warning. */
     var requireValidationSection: Boolean = false
+}
+
+/**
+ * Configuration of `verifyEvals` (CNV-HYG-6).
+ *
+ * All properties can be overridden from the command line with
+ * `-PverifyEvals.enabled=true|false`,
+ * `-PverifyEvals.fixturesDir=<relative path>` and
+ * `-PverifyEvals.requireOverEngineeringCriterion=true|false`.
+ *
+ * [fixturesDir] is resolved relative to `project.rootDir` and is expected to
+ * contain `rubrics/<id>.rubric` and `scenarios/<id>.scenario`.
+ */
+open class EvalsConventionsExtension @Inject constructor() {
+
+    /** Default true once the convention is applied. */
+    var enabled: Boolean = true
+
+    /** Fixtures directory relative to `project.rootDir`. */
+    var fixturesDir: String = ".evals"
+
+    /** When true every rubric must declare a `refuse-over-engineering` criterion. */
+    var requireOverEngineeringCriterion: Boolean = true
 }
