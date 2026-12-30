@@ -346,6 +346,26 @@ CLI (-Pproperty=value) > gradle.properties > DSL (extension { ... }) > fichier Y
 ./gradlew check
 ----
 
+=== Boucle de développement locale (sans release ni bump)
+
+Pour itérer sur la build-logic à version constante `0.0.61` sans publier ni
+incrémenter de version :
+
+[source,bash]
+----
+# Depuis la racine du dépôt (conventions-gradle/)
+ci/dev-local.sh
+----
+
+Le script refuse toute dérive de version ou publication distante, purge
+uniquement les entrées téléchargées du cache Gradle pour
+`education.cccp.build*` à la version courante, compile les gates
+(`compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins
+--offline -q`) et publie en local (`publishToMavenLocal --offline -q`).
+Détails, limites (CI aveugle à une convention non publiée, CNV-HYG-3) et
+exemple consommateur `mavenLocal()` : `.agents/DEV_LOCAL_LOOP.adoc`.
+Les tests restent en CI (Local = Build, Tests = CI).
+
 == Gestion du Contexte — CRITIQUE
 
 * **Que faire ensuite ?** -> **`BACKLOG.adoc`** (suivi autoritaire et prioritaire)

@@ -1,0 +1,130 @@
+= Boucle de développement locale — `conventions-plugin` (sans release ni bump)
+:toc: left
+:toclevels: 2
+
+== Principe
+
+Développer la build-logic (`build.*`, `src/main`, `src/test`) à **version
+constante `0.0.61`** : aucun incrément de version, aucun tag, aucune publication
+distante. La boucle locale :
+
+. refuse toute dérive de version et toute demande de publication distante ;
+. **purge uniquement** les entrées *téléchargées* du cache Gradle pour
+  `education.cccp.build*` / `conventions-plugin` (+ markers
+  `education.cccp.build.<id>.gradle.plugin`) à la version courante ;
+. compile la build-logic (gates de compilation seulement, aucun test) ;
+. publie en local (`publishToMavenLocal`) à la même version `0.0.61`.
+
+Le consommateur local résout ainsi le jar fraîchement construit depuis
+`~/.m2` (prioritaire) au lieu de l'artefact distant mis en cache.
+
+== Commande
+
+Depuis la racine du dépôt (`conventions-gradle/`) :
+
+[source,bash]
+----
+ci/dev-local.sh
+----
+
+Étapes exécutées (dans l'ordre) :
+
+. Garde de version : lit la version par défaut de
+  `conventions-plugin/build.gradle.kts` (`versionProperty.getOrElse("0.0.61")`)
+  et échoue (`exit 2`) si elle diffère de `0.0.61`.
+. Refus explicite (`exit 2`) de toute publication distante / release / tag /
+  train (`publishPlugins`, `publishAggregationToCentralPortal`,
+  `publishToMavenCentral`, `release`, `tag`, `train`, `-Pchannel=jitpack`,
+  `-Pversion=…`, `CCCP_PUBLISH=true`).
+. Purge ciblée du cache Gradle :
+  `~/.gradle/caches/modules-2/files-2.1/education.cccp.build*/<artifact>/<version>`
+  (y compris les markers `*.gradle.plugin`), rien d'autre.
+. Compilation (gates uniquement) :
+[source,bash]
+----
+./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline -q
+----
+. Publication locale uniquement :
+[source,bash]
+----
+./gradlew publishToMavenLocal --offline -q
+----
+. Vérifications et résumé : présence du jar/POM dans `~/.m2`, cache ciblé vidé
+  pour `0.0.61`, rappel « aucune publication distante, aucun test local ».
+
+L'option `--help` affiche l'usage sans rien exécuter. Le script est vérifiable
+sans exécution destructive par `bash -n ci/dev-local.sh`.
+
+== Portée
+
+* Dépôt `conventions-gradle`, sous-build autonome `conventions-plugin/`.
+* Version figée `0.0.61` — livrable de développement, jamais publié.
+* Les tests restent hors boucle locale : **Local = Build, Tests = CI**
+  (`ci/run.sh fast|test` et workflows manuels).
+* La purge ne touche **jamais** :
+  - le reste du cache Gradle (dépendances tierces, autres groupes/versions) ;
+  - `~/.m2` (seul `publishToMavenLocal` l'alimente, volontairement).
+
+== Garde-fous
+
+* **Pas de bump** : la version `0.0.61` est unique et vérifiée avant toute
+  action ; un override `-Pversion=…` est refusé.
+* **Pas de release** : aucun `tag`, aucun `publishPlugins` (Plugin Portal),
+  aucun `publishAggregationToCentralPortal` / Sonatype (nmcp), aucun
+  `workspaceTrain` / `workspaceBump`. En cas de demande, le script échoue
+  proprement (`exit 2`) sans exécuter Gradle.
+* **Purge ciblée uniquement** : seuls les répertoires de version des groupes
+  `education.cccp.build*` sont supprimés, pour la version courante seulement.
+  Les versions historiques et le reste du cache sont préservés.
+* **Aucun test local** : `test`, `functionalTest`, `cucumberTest`, `check`
+  restent hors session locale.
+* Zéro secret, zéro Python.
+
+== Exemple consommateur (mavenLocal prioritaire)
+
+Un consommateur local qui veut tester la convention en cours de développement
+doit résoudre `mavenLocal()` **avant** tout dépôt distant pour le groupe
+`education.cccp.build`, et épingler la même version `0.0.61` :
+
+[source,kotlin]
+----
+pluginManagement {
+    repositories {
+        mavenLocal()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    resolutionStrategy.eachPlugin {
+        if (requested.id.id.startsWith("education.cccp.build.")) {
+            useModule("education.cccp.build:conventions-plugin:0.0.61")
+        }
+    }
+}
+----
+
+Sans shim `useModule` (canal Central), les markers
+`education.cccp.build.<id>.gradle.plugin` sont publiés en local par
+`publishToMavenLocal` et résolus depuis `mavenLocal()`.
+
+Après `ci/dev-local.sh`, le consommateur peut rebuilder hors `--offline` si ses
+propres dépendances doivent être résolues, mais la convention `0.0.61` vient
+bien de `~/.m2` (les entrées distantes téléchargées de cette version ont été
+supprimées du cache Gradle).
+
+== Limites
+
+* **La CI ne voit pas une convention non publiée.** Un build CI standard
+  résout `education.cccp.build.*` depuis les dépôts distants (release publiée),
+  pas depuis `~/.m2` du poste local. Une évolution de convention n'est donc
+  visible en CI qu'après release (bump + tag + publication), ou via une
+  substitution explicite (`includeBuild` / profil source hors CI classique).
+* **CNV-HYG-3 est bloqué en CI classique sans release/substitution** : le
+  rollout SHA-pinning s'appuie sur la convention publiée (`verifyActionsPinned`
+  de `education.cccp.build.hygiene`). Tant que la nouvelle version n'est pas
+  publiée, la garde ne peut pas être prouvée par la CI standard — seule la
+  boucle locale (ou un profil source) permet de l'itérer sans bump.
+* La purge ciblée ne nettoie pas les métadonnées Gradle internes
+  (`metadata-*`) : le rebuild `--offline` reste valide car les dépendances
+  tierces sont en cache et `mavenLocal()` est consulté en premier.
+* `--offline` exige un cache Gradle déjà chaud pour les dépendances tierces ;
+  sur un poste froid, un premier build en ligne est nécessaire.

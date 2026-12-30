@@ -45,6 +45,17 @@ and this project adheres to
   non-blocking LLM-judge workflow skeleton
   `evals-llm-judge.workflow.template.yml`. No Tessl dependency, no copied
   upstream content; per-borough fixtures remain owned by each borough.
+- **Local dev loop (session 124)** — `ci/dev-local.sh` and
+  `.agents/DEV_LOCAL_LOOP.adoc`: source development of the conventions
+  build-logic at the constant version `0.0.61` (no bump, no release, no tag).
+  The script refuses version drift and any remote publication request, purges
+  only the downloaded Gradle cache entries for
+  `education.cccp.build*` / `conventions-plugin` and its plugin markers at the
+  current version (`~/.gradle/caches/modules-2/files-2.1/education.cccp.build*/…/<version>`),
+  runs the compilation gates
+  (`compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline -q`),
+  then publishes locally (`publishToMavenLocal --offline -q`) without touching
+  the rest of the Gradle cache or `~/.m2`.
 
 ### Changed
 
@@ -73,6 +84,12 @@ and this project adheres to
   Tests = CI): 27 parser + 9 scorer + 15 validator unit cases and 13 TestKit
   functional cases. No CI run id is recorded yet for these changes; no version
   bump, no release, no tag, no publication (`## [Unreleased]` preserved).
+- Session 124 (local dev loop) tooling/documentation only: `bash -n ci/dev-local.sh`
+  → OK; local compilation gates
+  `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline -q`
+  → `BUILD SUCCESSFUL`; `./gradlew publishToMavenLocal --offline -q` → artifact
+  `0.0.61` refreshed in `~/.m2`. No local tests, no version bump, no release,
+  no tag, no remote publication (`## [Unreleased]` preserved).
 
 ## [0.0.61] - 2026-12-30
 

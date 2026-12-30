@@ -1,0 +1,65 @@
+= Session 124 — Boucle de développement locale `conventions-plugin` (sans release ni bump)
+:session: 124
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: outillage / gouvernance (aucun bump, aucun tag, aucune publication distante, aucun test local)
+:statut: ✅ TERMINÉ
+
+== Mission
+
+Formaliser et outiller la boucle de développement locale de la build-logic
+`conventions-plugin` à version constante `0.0.61` : rebuild local sans
+incrément de version, purge ciblée des seuls artefacts téléchargés du cache
+Gradle, garde-fous anti-bump / anti-release.
+
+== Fait
+
+* **`ci/dev-local.sh`** (exécutable, `bash -n` OK) :
+  - garde la version `0.0.61` (lecture de la version par défaut de
+    `conventions-plugin/build.gradle.kts`, échec `exit 2` si dérive) ;
+  - refuse (`exit 2`) toute publication distante / release / tag / train
+    (`publishPlugins`, `publishAggregationToCentralPortal`,
+    `publishToMavenCentral`, `release`, `tag`, `train`, `-Pchannel=jitpack`,
+    `-Pversion=…`, `CCCP_PUBLISH=true`) ;
+  - purge uniquement les entrées téléchargées
+    `~/.gradle/caches/modules-2/files-2.1/education.cccp.build*/<artifact>/0.0.61`
+    (conventions-plugin + markers `*.gradle.plugin`), sans toucher au reste du
+    cache ni à `~/.m2` ;
+  - compile les gates
+    (`compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline -q`) ;
+  - publie en local (`publishToMavenLocal --offline -q`) et imprime un résumé
+    (version, entrées purgées, artefact local, aucune publication distante,
+    aucun test local).
+* **`.agents/DEV_LOCAL_LOOP.adoc`** : principe, commandes, portée,
+  garde-fous, exemple consommateur (`mavenLocal()` prioritaire), limites
+  (CI aveugle à une convention non publiée — CNV-HYG-3 bloqué en CI classique
+  sans release/substitution).
+* **`CHANGELOG.md`** `## [Unreleased]` (anglais) : entrée Added + note
+  Validation.
+* **`AGENT.adoc`** : sous-section « Boucle de développement locale » sous
+  `Commandes Utiles`.
+* **Rapport** : ce fichier.
+
+== Vérifications
+
+* `bash -n ci/dev-local.sh` → OK.
+* `ci/dev-local.sh --help` → usage ; refus `publishPlugins` et
+  `-Pversion=0.0.62` → `exit 2` sans exécuter Gradle.
+* Gates de compilation locales (sans tests) :
+  `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline -q`
+  → `BUILD SUCCESSFUL`.
+* Publication locale :
+  `./gradlew publishToMavenLocal --offline -q` → artefact `0.0.61` rafraîchi
+  dans `~/.m2/repository/education/cccp/build/conventions-plugin/0.0.61/`.
+* Purge ciblée non exécutée en vérification (pas d'exécution destructive
+  inutile) ; logique validée par `bash -n`.
+
+== Décisions / Constat
+
+* Aucun bump (version `0.0.61`), aucun tag, aucune publication distante
+  (Sonatype / Plugin Portal / train), aucun test local.
+* Aucun fichier de gouvernance partagé modifié (`INDEX.adoc`,
+  `SESSIONS_HISTORY.adoc`, `PROMPT_REPRISE.adoc`, `BACKLOG.adoc`,
+  `TODO.adoc` laissés intacts).
+* Workflow de test `test.yml` non déclenché (documentation/outillage seuls,
+  aucun code de production modifié).
