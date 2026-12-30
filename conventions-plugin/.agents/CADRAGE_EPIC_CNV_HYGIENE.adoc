@@ -1,7 +1,7 @@
 = Cadrage — EPIC transverse CNV-HYGIENE : hygiène d'ingénierie transverse (pins SHA, CHANGELOG, evals)
 :session: 117
 :date: 2026-12-30
-:statut: 🟡 EN COURS — CNV-HYG-0 ✅ S-117 ; CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-2/3/6 à faire
+:statut: 🟡 EN COURS — CNV-HYG-0 ✅ S-117 ; CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 (fix tests `99ae028`, CI run `52853388127`) ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 (pas de release pour l'instant)
 :owner: conventions-gradle (ABIDJAN 🟤, N0)
 :depends: GBL-017 (boucle de dev), GBL-022 (bump explicite / train), CNV-22/CNV-23 (profils workspace)
 :provenance: `jbaruch/koog-plugin` — méthode uniquement, aucune licence, aucune copie
@@ -189,9 +189,15 @@ Mesures faites sur `foundry/public/**` et `foundry/private/**` (hors caches
 | **Rollout SHA-pinning** sur `foundry/public/**` + privés testables (vagues
   de 4) via release `conventions` / train : remplacement des 58 `@main` et des
   tags tiers, activation de la garde, configuration Renovate par dépôt
-  (exclut `office/` et dépôts de sites).
+  (exclut `office/` et dépôts de sites). ⛔ **BLOQUÉ / GELÉ S-126** : pilote
+  `codebase-gradle` tenté puis **reverté** ; la convention
+  `education.cccp.build.hygiene` n'est pas publiée (gel CNV-HYG-1b, version
+  constante `0.0.61`) → la CI classique reste rouge sans release ou
+  substitution source ; gel jusqu'à décision pilote. Boucle de développement
+  locale livrée : `ci/dev-local.sh` + `.agents/DEV_LOCAL_LOOP.adoc` (commit
+  `01b3074`).
   | 5
-| 🟡 À FAIRE
+| ⛔ BLOQUÉ / GELÉ (S-126 — décision release/substitution source requise)
 
 | CNV-HYG-4
 | **Convention `CHANGELOG`** — ✅ livré S-119 : domaine pur
@@ -219,7 +225,7 @@ Mesures faites sur `foundry/public/**` et `foundry/private/**` (hors caches
   documentation seule (aucun code, aucun build, convention non activée sur
   `conventions-plugin` dans cette session).
   | 3
-| ✅ TERMINÉ (S-120 — pilote conventions-gradle + pilote codebase-gradle S-322 ; garde `verifyChangelogEntry` publiée via CNV-HYG-1b à faire)
+| ✅ TERMINÉ (S-120 — pilote conventions-gradle + pilote codebase-gradle S-322 ; publication des gardes suspendue par CNV-HYG-1b gelé S-126 — pas de release pour l'instant)
 
 | CNV-HYG-6
 | **Motif `evals` (workflow réutilisable + doc)** : squelette de workflow
@@ -227,14 +233,25 @@ Mesures faites sur `foundry/public/**` et `foundry/private/**` (hors caches
   scénarios notés, critère « refuse over-engineering »), workflow opt-in
   `workflow_dispatch` **juge LLM** avec budget, non bloquant. Documentation
   du motif et de la propriété des fixtures par borough. **Implémentation des
-  fixtures/contenus par borough : hors US.**
+  fixtures/contenus par borough : hors US.** ✅ livré S-122 (commits `1539fb1`
+  implémentation + `99ae028` fix tests scorer/rendu findings) ; CI manuelle
+  `test.yml` run `52853388127` **verte** (commit `99ae028`).
   | 4
-| 🟡 À FAIRE
+| ✅ TERMINÉ (S-122 — `1539fb1` + `99ae028`, CI `52853388127` verte)
+
+| CNV-HYG-1b
+| **Release des gardes `hygiene`** (`verifyActionsPinned`,
+  `verifyChangelogEntry`, `verifyEvals`) — ⛔ **GELÉ S-126 (décision pilote :
+  pas de release pour l'instant)** : développement sans bump/version,
+  `conventions-plugin` reste `0.0.61`, pas de Sonatype/Portal/tag/train ;
+  toute release exige une décision pilote explicite.
+  | —
+| ⛔ GELÉ (S-126 — pas de release pour l'instant)
 |===
 
-*Total CNV-HYGIENE* : 7 lignes (cadrage + 6 US), ~23 pts indicatifs, ~4-6
-sessions. _Owner_ : `conventions-gradle` (N0). _Depends_ : GBL-017, GBL-022,
-CNV-22/CNV-23.
+*Total CNV-HYGIENE* : 8 lignes (cadrage + 6 US + release CNV-HYG-1b gelée),
+~23 pts indicatifs, ~4-6 sessions. _Owner_ : `conventions-gradle` (N0).
+_Depends_ : GBL-017, GBL-022, CNV-22/CNV-23.
 
 == Risques
 
@@ -307,8 +324,19 @@ CNV-22/CNV-23.
   configurer `changelog { file = "../CHANGELOG.md" }` ; convention non activée
   dans cette session ; pilote `codebase-gradle` coordonné session 322.
   Rapport `.agents/sessions/120-cnv-hyg-5-changelog-pilot.adoc`.
-* Prochaine session : **CNV-HYG-1b** (release `conventions-plugin` sur GO pilote
-  pour publier `education.cccp.build.hygiene` et servir les gardes), **CNV-HYG-3**
-  (rollout SHA-pinning, vagues de 4) et adoption `CHANGELOG` (garde active
-  `verifyChangelogEntry`) sur les dépôts ; **CNV-HYG-2** reste le pilote
-  `codebase-gradle` pins SHA + Renovate.
+* **CNV-HYG-6 ✅ TERMINÉ S-122** : motif `evals` livré (domaine pur
+  `build.hygiene.evals`, convention `education.cccp.build.hygiene` étendue,
+  templates, documentation `.agents/EVALS_MOTIF.adoc`) ; fix tests commit
+  `99ae028` ; CI manuelle `test.yml` run **`52853388127` verte** (commit
+  `99ae028`). Rapport `.agents/sessions/122-cnv-hyg-6-evals-motif.adoc`.
+* **S-126 — synchronisation gouvernance** : **CNV-HYG-3 ⛔ BLOQUÉ/GELÉ** —
+  pilote `codebase-gradle` tenté puis reverté, convention non publiée → CI
+  rouge ; gel jusqu'à décision pilote (release ou substitution source) ;
+  boucle locale `ci/dev-local.sh` + `.agents/DEV_LOCAL_LOOP.adoc` livrée
+  (`01b3074`). **CNV-HYG-1b ⛔ GELÉ** — décision pilote : **pas de release
+  pour l'instant** ; développement sans bump/version, `conventions-plugin`
+  reste `0.0.61`, pas de Sonatype/Portal/tag/train. Rapport
+  `.agents/sessions/126-governance-sync-cnvhygiene.adoc`.
+* Prochaine session : aucune action de release. **CNV-HYG-2** (pilote
+  `codebase-gradle` pins SHA + Renovate) ou reprise CNV-HYG-3 **uniquement
+  sur décision pilote explicite** (release ou substitution source).

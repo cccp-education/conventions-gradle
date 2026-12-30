@@ -83,13 +83,16 @@ and this project adheres to
   changes; a manual `test.yml` run is still required (tracked under CNV-HYG-1b).
   No CI run id is recorded yet for these changes.
 - Session 120 is documentation only: no code, test, or build change, so no CI
-  run is required. The latest published version remains `0.0.61` until the
-  release candidate (CNV-HYG-1b) publishes `education.cccp.build.hygiene`.
+  run is required. The latest published version remains `0.0.61`; CNV-HYG-1b
+  (release of `education.cccp.build.hygiene`) is frozen by pilot decision
+  (session 126): no release for now (`0.0.61` kept, no Sonatype/Portal/tag/
+  train).
 - Session 122 (CNV-HYG-6) local gates (compilation profile, no local tests):
   `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline`
   → `BUILD SUCCESSFUL`. Tests are committed but not run locally (Local = Build,
   Tests = CI): 27 parser + 9 scorer + 15 validator unit cases and 13 TestKit
-  functional cases. No CI run id is recorded yet for these changes; no version
+  functional cases. Test expectations were fixed in commit `99ae028`; manual CI
+  `test.yml` run `52853388127` is **green** (commit `99ae028`). No version
   bump, no release, no tag, no publication (`## [Unreleased]` preserved).
 - Session 124 (local dev loop) tooling/documentation only: `bash -n ci/dev-local.sh`
   → OK; local compilation gates
@@ -104,6 +107,12 @@ and this project adheres to
   **success** (commit `6d19e47`, 4m29s). No local tests, no version bump
   (`0.0.61` unchanged), no release, no tag, no remote publication
   (`## [Unreleased]` preserved).
+- Session 126 is governance only (no code, test, or build change): CNV-HYG-6 is
+  marked done (CI `52853388127` green on `99ae028`); CNV-HYG-3 is blocked/frozen
+  (codebase pilot attempted then reverted, unpublished convention -> red CI);
+  CNV-HYG-1b is frozen (pilot decision: no release for now, `0.0.61` constant,
+  no Sonatype/Portal/tag/train). Local development loop `ci/dev-local.sh` +
+  `.agents/DEV_LOCAL_LOOP.adoc` delivered in commit `01b3074`.
 
 ## [0.0.61] - 2026-12-30
 

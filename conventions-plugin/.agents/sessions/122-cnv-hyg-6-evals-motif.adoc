@@ -1,8 +1,8 @@
 = Session 122 — CNV-HYG-6 : motif `evals` réutilisable (rubriques déterministes hors-ligne + workflow LLM-judge opt-in)
 :session: 122
 :date: 2026-12-30
-:epic: CNV-HYGIENE — US CNV-HYG-6 (✅ CODE LIVRÉ sur l'arbre de travail)
-:statut: ✅ CODE LIVRÉ + GATES LOCALES DE COMPILATION VERTES — aucun bump, aucune release, aucun tag, aucune publication, aucun commit/push, tests à valider en CI
+:epic: CNV-HYGIENE — US CNV-HYG-6 (✅ TERMINÉ)
+:statut: ✅ TERMINÉ — implémentation `1539fb1` + fix tests `99ae028` ; CI manuelle `test.yml` run `52853388127` **verte** (commit `99ae028`) ; aucun bump, aucune release, aucun tag, aucune publication
 
 == Objectif
 
@@ -131,3 +131,16 @@ Depuis `conventions-plugin/` (profil local, `--offline`, aucun test/check) :
   conformes.
 * Le squelette de workflow n'est pas activé dans `.github/workflows/` : modèle
   à copier et à épingler SHA par le borough (CNV-HYG-1 / CNV-HYG-3).
+
+== Mise à jour S-126 — clôture et preuve CI
+
+* Commit correctif des attentes de tests : `99ae028`
+  (`test(hygiene): fix evals scorer verdict and finding render expectations (CNV-HYG-6)`).
+* CI manuelle `test.yml` run **`52853388127`** **verte** sur le commit
+  `99ae028` — `CNV-HYG-6` passe ✅ TERMINÉ.
+* Gouvernance synchronisée en S-126 (`BACKLOG`, `TODO`, `INDEX`,
+  `PROMPT_REPRISE`, `CADRAGE_EPIC_CNV_HYGIENE`, `SESSIONS_HISTORY`, archive
+  `2026-12`, `CHANGELOG.md`) ; rapport
+  `.agents/sessions/126-governance-sync-cnvhygiene.adoc`.
+* Aucun bump (`conventions-plugin` reste `0.0.61`), aucune release/tag/train/
+  publication (gel CNV-HYG-1b, décision pilote S-126).

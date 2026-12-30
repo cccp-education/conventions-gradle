@@ -1,9 +1,34 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 125
-:date: 2026-12-30
-:etat: ✅ S-125 — Fallback BOM source aligné `0.0.279` (toml, `WorkspaceBom.FALLBACK_VERSION`, tests/goldens alignés) — aucun bump, aucune release/tag/publication, aucun test local
-:candidat_release: oui — S-118 (`hygiene` + `verifyActionsPinned`) + S-119 (extension `changelog` + `verifyChangelogEntry`) + S-113/S-114/S-116 ; bump/release sur GO pilote (CNV-HYG-1b)
-:epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-2/3/6 à faire, CNV-HYG-1b release à faire) ; CNV-25 — rollout settings restant ; PINS-BOM-5 release fallback `0.0.279` restant (source alignée S-125)
+:session: 126
+:date: 2026-12-31
+:etat: ✅ S-126 — synchronisation gouvernance CNV-HYGIENE (CNV-HYG-6 ✅ S-122/CI `52853388127` ; CNV-HYG-3 ⛔ bloqué/gelé ; CNV-HYG-1b ⛔ gelé — pas de release pour l'instant) — aucun code/test/build/bump/release/tag/publication/commit
+:candidat_release: non — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : pas de release pour l'instant ; `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
+:epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — rollout settings restant ; PINS-BOM-5 release fallback `0.0.279` suspendue (gel CNV-HYG-1b)
+
+== Fait en S-126 (synchronisation gouvernance CNV-HYGIENE + boucle dev locale)
+
+* **CNV-HYG-6 ✅ TERMINÉ** — implémentation S-122 (commit `1539fb1`, motif
+  `evals` : domaine `build.hygiene.evals`, convention
+  `education.cccp.build.hygiene` étendue, templates, doc
+  `.agents/EVALS_MOTIF.adoc`) + fix tests commit `99ae028` (scorer/rendu
+  findings). CI manuelle `test.yml` run **`52853388127`** **verte** (commit
+  `99ae028`). Seule l'implémentation des fixtures/contenus par borough reste
+  hors US.
+* **CNV-HYG-3 ⛔ BLOQUÉ/GELÉ** — pilote `codebase-gradle` tenté puis
+  **reverté** ; la convention `education.cccp.build.hygiene` n'est pas publiée
+  (CNV-HYG-1b gelé, `0.0.61` constant) → CI classique rouge sans release ou
+  substitution source. Gel jusqu'à décision pilote explicite (release ou
+  substitution source). Boucle de développement locale livrée : `ci/dev-local.sh`
+  + `.agents/DEV_LOCAL_LOOP.adoc` (commit `01b3074`).
+* **CNV-HYG-1b ⛔ GELÉ** — décision pilote : **pas de release pour l'instant**.
+  Développement sans bump/version (`conventions-plugin` reste `0.0.61`), pas de
+  Sonatype/Portal/tag/train. Toute release exige une décision pilote explicite.
+* Aucun code/test/build modifié, aucun bump/release/commit/push ; surface
+  consommateur **non**. Gouvernance synchronisée (`BACKLOG`, `TODO`, `INDEX`,
+  `CADRAGE_EPIC_CNV_HYGIENE`, `SESSIONS_HISTORY`, archive `2026-12`,
+  `CHANGELOG.md`) ; rapport `.agents/sessions/126-governance-sync-cnvhygiene.adoc`.
+
+== Fait en S-125 (fallback BOM aligné source `0.0.279`)
 
 == Fait en S-125 (fallback BOM aligné source `0.0.279`)
 
@@ -101,27 +126,23 @@
   (16 UT + 13 FT TestKit, gates locales VERTES, aucun bump/publication).
   Rapport `.agents/sessions/119-cnv-hyg-4-changelog-convention.adoc`.
 
-== Mission S-121
+== Mission session suivante (S-126+)
 
-1. **CNV-HYG-1b (PRIORITÉ)** : release `conventions-plugin` sur GO pilote
-   (S-118 + S-119 + S-113/S-114/S-116) via train/DAG — publier
-   `education.cccp.build.hygiene` (`verifyActionsPinned` +
-   `verifyChangelogEntry`) ; CI manuelle `test.yml` (`scope=all` ou
-   `build-logic`) pour valider les 14+8 et 16+13 tests ; Central/Portal + train
-   MEMPHIS ; la garde `verifyChangelogEntry` devient disponible pour les
-   consommateurs.
-2. **CNV-HYG-3** : rollout SHA-pinning `foundry/public/**` + privés testables
-   (vagues de 4) via release/train ; exclut `office/` et sites ; pinner avant
-   d'activer la garde.
-3. **Adoption CHANGELOG** : ajouter un `CHANGELOG.md` valide dans chaque dépôt
-   (ou désactiver le bloc avant application) ; activer la convention
-   `education.cccp.build.hygiene` ; sur `conventions-plugin` configurer
-   `changelog { file = "../CHANGELOG.md" }` (rootDir = `conventions-plugin/`).
-4. **CNV-HYG-5 (suite)** : extension sur GO pilote / dépôts après pilotes
-   `conventions-gradle` (S-120) et `codebase-gradle` (session 322).
-5. **CNV-HYG-2 / CNV-25** (sur décision pilote) : pilote `codebase-gradle`
-   pins SHA + Renovate ; poursuivre rollout `settings.gradle.kts` restants ;
-   CNV-HYG-6 motif `evals`.
+1. **⛔ Aucune release (`CNV-HYG-1b` gelé, décision pilote S-126)** : ne pas
+   exécuter de bump, de tag, de train, ni de publication Sonatype/Portal ;
+   `conventions-plugin` reste à la version constante `0.0.61`. Toute release
+   exige une **décision pilote explicite** dans la session.
+2. **Boucle locale** : développement via `ci/dev-local.sh` +
+   `.agents/DEV_LOCAL_LOOP.adoc` (commit `01b3074`) — rebuild local sans bump,
+   purge ciblée du cache Gradle, garde-fous anti-release.
+3. **CNV-HYG-3 ⛔ BLOQUÉ/GELÉ** : ne pas relancer le rollout SHA-pinning tant
+   que le pilote n'a pas tranché entre release et substitution source
+   (pilote `codebase-gradle` tenté puis reverté, convention non publiée → CI
+   rouge).
+4. **CNV-HYG-6 ✅ TERMINÉ S-122** (fix tests `99ae028`, CI `52853388127`
+   verte) — aucune action restante hors fixtures/contenus par borough.
+5. **CNV-HYG-2** (pilote `codebase-gradle` pins SHA + Renovate) et CNV-25
+   (rollout settings restant) : uniquement sur décision pilote.
 6. Toujours : Local = Build (compile/lint max), Tests = CI ; exception
    `office/` tout en local ; zéro secret, zéro Python.
 
@@ -142,3 +163,7 @@
   `gradle/libs.versions.toml` local.
 * `workspaceRefreshLocks` : groupe workspace, jamais `check`, jamais publish.
 * Un tag = un commit = deux canaux ; jamais republier ; CI manuelle.
+* **Gel release CNV-HYG-1b (décision pilote S-126)** : pas de release pour
+  l'instant — `conventions-plugin` reste `0.0.61`, pas de Sonatype/Portal/tag/train,
+  pas de bump/version. Développement en source/local uniquement ; toute release
+  exige une décision pilote explicite.

@@ -628,3 +628,11 @@ au prochain train (décision pilote). Rapport
 
 * Fallback BOM source aligné : `gradle/libs.versions.toml [versions].workspace-bom = "0.0.279"`, `WorkspaceBom.FALLBACK_VERSION = "0.0.279"`, `WorkspaceBomTest` + fixtures (`WorkspaceCatalogCoordinatesTest`, `WorkspaceBomPinAuditTest`, `CentralPortalSettingsAuditTest`) alignés.
 * Gates locales (aucun test local) : `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain` → `BUILD SUCCESSFUL` ; CI manuelle `test.yml` (`scope=all`) run `52855734075` **success** (commit `6d19e47`, 4m29s) ; aucun bump (`0.0.61` inchangé), aucune release/tag/publication ; surface consommateur **non**. Rapport `.agents/sessions/125-fallback-bom-0-0-279.adoc`.
+
+== Session 126 (2026-12-31) — Synchronisation gouvernance CNV-HYGIENE + boucle dev locale
+
+* **CNV-HYG-6 ✅ TERMINÉ** : implémentation S-122 (`1539fb1`) + fix tests (`99ae028`) ; CI manuelle `test.yml` run `52853388127` **verte** (commit `99ae028`).
+* **CNV-HYG-3 ⛔ BLOQUÉ/GELÉ** : pilote `codebase-gradle` tenté puis reverté, convention non publiée → CI rouge ; gel jusqu'à décision release/substitution source ; boucle locale `ci/dev-local.sh` + `.agents/DEV_LOCAL_LOOP.adoc` livrés (`01b3074`).
+* **CNV-HYG-1b ⛔ GELÉ** : décision pilote — **pas de release pour l'instant** (`conventions-plugin` reste `0.0.61`, pas de Sonatype/Portal/tag/train ; toute release exige une décision pilote explicite).
+* **CNV-HYG-2** reste 🟡 À FAIRE (sur décision pilote).
+* Gouvernance synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `CADRAGE_EPIC_CNV_HYGIENE`, `SESSIONS_HISTORY`, présent archive, `CHANGELOG.md`) ; aucun code/test/build/bump/release/commit/push, zéro secret, zéro Python ; surface consommateur **non**. Rapport `.agents/sessions/126-governance-sync-cnvhygiene.adoc`.

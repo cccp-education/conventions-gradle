@@ -1,0 +1,94 @@
+= Session 126 — Synchronisation gouvernance CNV-HYGIENE + boucle dev locale
+:session: 126
+:date: 2026-12-31
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: gouvernance seule (aucun code, aucun test, aucun build, aucun bump/release/tag/publication/commit/push)
+:statut: ✅ TERMINÉ
+
+== Mission
+
+Synchroniser la gouvernance de l'EPIC `CNV-HYGIENE` et de la boucle de
+développement locale à partir de l'état réel du dépôt (commits et rapports
+existants) :
+
+* `CNV-HYG-6` : implémentation + fix tests, CI verte run `52853388127`
+  (commit `99ae028`) → ✅ ;
+* `CNV-HYG-3` : consigner le blocage réel (pilote `codebase-gradle` tenté
+  puis reverté, convention non publiée → CI rouge) et le gel jusqu'à décision
+  release/substitution source ; boucle locale `ci/dev-local.sh` +
+  `.agents/DEV_LOCAL_LOOP.adoc` livrés (`01b3074`) ;
+* `CNV-HYG-1b` : décision pilote = **pas de release pour l'instant**
+  (développement sans bump/version, `conventions-plugin` reste `0.0.61`, pas
+  de Sonatype/Portal/tag/train).
+
+== État réel constaté
+
+* `99ae028` — `test(hygiene): fix evals scorer verdict and finding render expectations (CNV-HYG-6)`.
+* `1539fb1` — `feat(hygiene): reusable offline evals rubric convention and LLM-judge template (CNV-HYG-6)`.
+* `01b3074` — `chore(dev): local rebuild loop without release with targets-only cache purge`
+  (`ci/dev-local.sh`, `.agents/DEV_LOCAL_LOOP.adoc`, rapport S-124, `AGENT.adoc`, `CHANGELOG.md`).
+* `8e6fa52` / `6d19e47` — S-125 fallback BOM aligné `0.0.279`, CI `52855734075` verte.
+* Working tree propre avant/après (aucun code/test/build touché).
+
+== Livré (gouvernance seule)
+
+* `conventions-plugin/BACKLOG.adoc` : ligne d'en-tête S-126 ; section
+  détaillée `CNV-HYGIENE` (statut S-126, lignes `CNV-HYG-3` ⛔ bloqué/gelé,
+  `CNV-HYG-6` ✅, `CNV-HYG-1b` ⛔ gelé, handoff) ; table de synthèse.
+  _Note_ : `.agents/BACKLOG.adoc` n'existe pas — le BACKLOG opératoire est
+  `conventions-plugin/BACKLOG.adoc`.
+* `conventions-plugin/TODO.adoc` : section S-126 en tête ; `CNV-HYG-6` coché ;
+  `CNV-HYG-3` annoté bloqué/gelé ; `CNV-HYG-1b` acté gelé (pas de release) ;
+  releases fallback BOM `0.0.279` annotées suspendues (gel CNV-HYG-1b).
+* `conventions-plugin/.agents/INDEX.adoc` : nouvelle ligne S-126 (ancienne
+  S-125 passée en antérieure).
+* `conventions-plugin/PROMPT_REPRISE.adoc` : session 126, `candidat_release:
+  non` (gel), section S-126, mission suivante remplacée par la consigne
+  anti-release explicite et l'état `CNV-HYG-3` gelé.
+* `conventions-plugin/.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc` : statut, lignes
+  `CNV-HYG-3` ⛔, `CNV-HYG-6` ✅, ajout `CNV-HYG-1b` ⛔ gelé, handoff.
+* `conventions-plugin/.agents/sessions/122-cnv-hyg-6-evals-motif.adoc` :
+  statut ✅ TERMINÉ + mise à jour S-126 (commit `99ae028`, CI `52853388127`).
+* `conventions-plugin/.agents/sessions/126-governance-sync-cnvhygiene.adoc` :
+  présent rapport.
+* `conventions-plugin/.agents/SESSIONS_HISTORY.adoc` : entrée S-126.
+* `conventions-plugin/.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc` :
+  entrée S-126.
+* `CHANGELOG.md` (anglais) : section `### Validation` mise à jour (CI
+  `52853388127` du commit `99ae028` ; décision gel release CNV-HYG-1b).
+
+== Statuts avant / après
+
+[cols="1,2,2"]
+|===
+| US | Avant | Après
+
+| CNV-HYG-6
+| 🟡 À FAIRE / « CODE LIVRÉ sur l'arbre de travail », aucun run CI
+| ✅ TERMINÉ (S-122, `1539fb1` + `99ae028`, CI `52853388127` verte)
+
+| CNV-HYG-3
+| 🟡 À FAIRE
+| ⛔ BLOQUÉ/GELÉ S-126 (pilote codebase reverté, convention non publiée → CI rouge ; décision release/substitution source requise ; boucle locale livrée `01b3074`)
+
+| CNV-HYG-1b
+| release sur GO pilote à faire (priorité S-121)
+| ⛔ GELÉ S-126 — décision pilote : pas de release pour l'instant (`0.0.61` constant, pas de Sonatype/Portal/tag/train)
+
+| CNV-HYG-2
+| 🟡 À FAIRE
+| 🟡 À FAIRE (inchangé, sur décision pilote)
+|===
+
+== Vérifications effectuées
+
+* `git status --short` avant/après : seuls les fichiers de gouvernance listés
+  ci-dessus sont modifiés/créés ; aucun code, test ou build touché.
+* `grep -n "🟡\|⏳\|À FAIRE\|À PLANIFIER" conventions-plugin/BACKLOG.adoc` :
+  les seuls marqueurs restants pour `CNV-HYGIENE` concernent `CNV-HYG-2`
+  (réellement ouvert) ; les EPICs/US terminés (`CNV-HYG-1`, `4`, `5`, `6`)
+  n'ont plus de marqueur périmé.
+* Commit `99ae028` et fichier `ci/dev-local.sh` vérifiés présents (lecture
+  seule, `git show --stat`).
+* Aucun test, build, bump, release, tag, publication, commit/push ; zéro
+  secret, zéro Python.
