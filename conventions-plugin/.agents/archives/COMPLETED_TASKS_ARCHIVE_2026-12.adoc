@@ -649,3 +649,9 @@ au prochain train (décision pilote). Rapport
 * Preuves locales `--offline` : `help` VERT sur les 4 builds ; `compileKotlin compileTestKotlin` VERTS sur les 2 sous-builds et la racine flow ; `compileKotlin` non enregistrée à la racine `container-provision` (configuration prouvée par `help`) ; `git status` : seul `settings.gradle.kts` modifié par dépôt, aucun lock modifié, aucun `build/` suivi.
 * Aucun bump (`conventions-plugin` reste `0.0.61`), aucune release/tag/publication/train, aucun test local, zéro secret, zéro Python, aucune preuve CI ; surface plugin **non**.
 * **PINS-BOM-5 🟡 PARTIEL** : volet pins settings terminé ; reste activation durable de la garde + release fallback `0.279` (gel CNV-HYG-1b). Gouvernance synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, présent archive) ; rapport `.agents/sessions/128-pins-bom-5-remaining-2-repos.adoc`.
+
+== Session 129 (2026-12-31) — Sync CNV-HYGIENE : pilote codebase CNV-HYG-3 par substitution source
+
+* **CNV-HYG-3 pilote `codebase-gradle` ✅ TERMINÉ** (S-328 `8944e0f`, CI `52865078082` verte) par substitution source (`includeBuild` conditionnel + checkout CI `.deps/conventions-gradle`), gardes `verifyActionsPinned`/`verifyChangelogEntry`/`verifyEvals` actives ; reste rollout autres boroughs.
+* **CNV-HYG-2 ✅ TERMINÉ** (S-317/S-328 : pins SHA + Dependabot + garde locale + garde convention active via substitution source) ; **CNV-HYG-1b ⛔ GELÉ** (pas de release, `0.0.61` constant) ; **CNV-HYG-6 ✅** (S-122, CI `52853388127`).
+* Gouvernance seule, aucun code/test/build conventions, aucune publication/tag/train ; rapport `.agents/sessions/129-cnv-hyg-3-codebase-pilot-sync.adoc`.

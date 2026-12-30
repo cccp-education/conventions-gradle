@@ -1,0 +1,48 @@
+= Session 129 — 2026-12-31 — Sync CNV-HYGIENE : pilote codebase CNV-HYG-3 par substitution source
+:session: 129
+:date: 2026-12-31
+:borough: ABIDJAN — conventions-gradle (N0)
+
+== Contexte
+
+Après la clôture S-128 (PINS-BOM-5 settings 37/37 à `0.0.61`), le pilote
+`codebase-gradle` a exécuté **CNV-HYG-3** sans release ni bump, par
+**substitution par arbre source** de `conventions-plugin` dans son build
+(`includeBuild` conditionnel + checkout CI dans `.deps/conventions-gradle`).
+Cette session synchronise la gouvernance `conventions-gradle` avec cet état
+réel.
+
+== Fait
+
+* **CNV-HYG-3 — pilote `codebase-gradle` ✅ TERMINÉ** (côté codebase S-328,
+  commit `8944e0f`) : convention `education.cccp.build.hygiene` adoptée
+  (`verifyActionsPinned`, `verifyChangelogEntry`, `verifyEvals`), preuves
+  locales + **CI réelle `52865078082` verte**. Reste : rollout de l'hygiène
+  (SHA-pinning + CHANGELOG) sur les autres boroughs (`foundry/public/**` +
+  privés testables), à planifier (substitution source généralisée ou release
+  `CNV-HYG-1b` sur décision pilote).
+* **CNV-HYG-2 — pilote `codebase-gradle` ✅ TERMINÉ** : actions GitHub
+  SHA-pinned + garde `WorkflowActionsPinnedTest` + Dependabot `github-actions`
+  (Renovate documenté comme alternative) ; garde `verifyActionsPinned`
+  désormais active via la convention `hygiene` en substitution source.
+* **CNV-HYG-1b — ⛔ GELÉ** : décision pilote S-126 = pas de release pour
+  l'instant (`conventions-plugin` reste `0.0.61`, pas de Sonatype/Portal/tag/
+  train, pas de bump/version). Toute release exige une décision pilote explicite.
+* **PINS-BOM-5** : volet pins settings terminé S-128 (37/37 settings à
+  `0.0.61`) ; reste activation durable de `verifyWorkspaceBomPin` + release
+  fallback BOM `0.0.279` (gelée avec CNV-HYG-1b).
+
+== Validation
+
+* Documentation/gouvernance seule côté conventions ; aucun code/test/build
+  conventions modifié ; aucune preuve CI conventions fabriquée ; zéro bump/
+  release/tag/publication/train ; zéro secret ; zéro Python.
+
+== Reprise (session 130)
+
+* Lire `PROMPT_REPRISE.adoc` (mission S-130) et `.agents/BACKLOG.adoc`.
+* Priorités restantes : CNV-HYG-3 rollout autres boroughs (substitution source
+  ou release), CNV-HYG-2 clôture, CNV-HYG-1b sur décision pilote explicite,
+  PINS-BOM-5 activation durable, CNV-25 rollout nmcp/activation, CNV-21-3
+  points actés (verifyPublishedPom/verifyShardCoverage), fixtures `evals`
+  optionnelles par borough.

@@ -1,5 +1,13 @@
 = TODO — Conventions
 
+== S-129 — Sync CNV-HYGIENE : pilote codebase CNV-HYG-3 par substitution source (✅ TERMINÉ, gouvernance seule)
+
+- [x] **CNV-HYG-3 pilote `codebase-gradle` ✅ TERMINÉ** (S-328, `8944e0f`, CI `52865078082` verte) : `education.cccp.build.hygiene` adoptée par substitution source (`includeBuild` conditionnel + checkout CI `.deps/conventions-gradle`), gardes `verifyActionsPinned`/`verifyChangelogEntry`/`verifyEvals` actives.
+- [x] **CNV-HYG-2 ✅ TERMINÉ** : pins SHA actions + Dependabot (`pinDigests`/équivalent) + garde locale conservée, garde convention active via CNV-HYG-3.
+- [x] **CNV-HYG-1b ⛔ GELÉ** (décision pilote S-126 : pas de release, `0.0.61` constant, pas de Sonatype/Portal/tag/train). Toute release exige décision pilote explicite.
+- [ ] **CNV-HYG-3 rollout autres boroughs** : généraliser substitution source ou release `CNV-HYG-1b` sur décision ; ne pas adopter par artefact publié tant que `hygiene` n'est pas publié (`office/` et sites exclus).
+- [x] Gouvernance S-129 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive, rapport `.agents/sessions/129-cnv-hyg-3-codebase-pilot-sync.adoc`) ; aucun code/test/build conventions modifié, aucune publication/tag/train, zéro secret, zéro Python.
+
 == S-128 — PINS-BOM-5 reste du rollout settings (✅ TERMINÉ, aucune publication/preuve CI)
 
 - [x] `container-provision-gradle/settings.gradle.kts` : `education.cccp.build.workspace` `0.0.57 → 0.0.61` ; `catalogVersion = "0.0.268"` et absence de lockfile racine inchangés ; sous-build `container-provision-plugin` déjà `0.0.61` (`catalogVersion = "0.0.279"`, locks inchangés).
@@ -49,7 +57,7 @@
 - [x] Pilote `codebase-gradle` coordonné session 322 ; documentation seule (aucun code/test/build modifié, convention non activée sur `conventions-plugin`) ; note d'adoption `changelog { file = "../CHANGELOG.md" }` pour le build `conventions-plugin/` (rootDir `conventions-plugin/`).
 - [x] Gouvernance S-120 synchronisée (`CADRAGE_EPIC_CNV_HYGIENE` CNV-HYG-5 ✅, `BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE` S-121, `SESSIONS_HISTORY`, archive `2026-12`, `TEST_COVERAGE_ANALYSIS`) ; aucun bump/release/tag/publication/commit.
 - [x] **CNV-HYG-1b** release `conventions-plugin` — ⛔ **décidé pilote S-126 : pas de release pour l'instant** (développement sans bump/version, `0.0.61` constant, pas de Sonatype/Portal/tag/train ; toute release exige une décision pilote explicite).
-- [ ] **CNV-HYG-3** rollout SHA-pinning + adoption `CHANGELOG`/garde `verifyChangelogEntry` (configurer `changelog { file = "../CHANGELOG.md" }` sur `conventions-plugin`, ajouter un `CHANGELOG.md` valide dans chaque dépôt ou désactiver le bloc avant application) — ⛔ **BLOQUÉ/GELÉ S-126** (pilote codebase tenté puis reverté, convention non publiée → CI rouge ; gel jusqu'à décision release/substitution source ; boucle locale `ci/dev-local.sh` + `DEV_LOCAL_LOOP.adoc` livrée `01b3074`).
+- [x] **CNV-HYG-3 pilote codebase** ✅ TERMINÉ S-328 (substitution source, CI `52865078082` verte) ; [ ] **reste rollout autres boroughs** (décision release `CNV-HYG-1b` ou généralisation substitution source ; `office/` et sites exclus ; boucle locale `ci/dev-local.sh` + `DEV_LOCAL_LOOP.adoc`).
 
 == S-119 — CNV-HYG-4 convention CHANGELOG + garde verifyChangelogEntry (✅ TERMINÉ, tests à valider en CI)
 

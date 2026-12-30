@@ -1519,7 +1519,8 @@ _Owner_ : `conventions-gradle` (N0). _Périmètre S-111_ : centralisation `nmcp`
 
 == 🟡 EN COURS — CNV-HYGIENE : hygiène d'ingénierie transverse (pins SHA, CHANGELOG, evals)
 
-_Dernière mise à jour_ : 2026-12-31 — S-126 : **synchronisation gouvernance CNV-HYGIENE** — **CNV-HYG-6 ✅ TERMINÉ** (S-122 `1539fb1` + fix tests `99ae028`, CI `52853388127` verte) ; **CNV-HYG-3 ⛔ BLOQUÉ/GELÉ** (pilote `codebase-gradle` tenté puis reverté, convention non publiée → CI rouge ; gel jusqu'à décision release/substitution source ; `ci/dev-local.sh` + `.agents/DEV_LOCAL_LOOP.adoc` livrés `01b3074`) ; **CNV-HYG-1b ⛔ GELÉ** (décision pilote : **pas de release pour l'instant**, `0.0.61` constant, pas de Sonatype/Portal/tag/train). **Reste CNV-HYG-2 🟡 À FAIRE.** Rapport `.agents/sessions/126-governance-sync-cnvhygiene.adoc`.
+_Dernière mise à jour_ : 2026-12-31 — S-129 : **sync CNV-HYGIENE post pilote codebase** — **CNV-HYG-3 pilote `codebase-gradle` ✅ TERMINÉ** par substitution source (S-328 `8944e0f`, CI `52865078082` verte ; reste rollout autres boroughs) ; **CNV-HYG-2 ✅ TERMINÉ** (pins SHA + Dependabot, garde active via convention `hygiene`) ; **CNV-HYG-1b ⛔ GELÉ** (pas de release pour l'instant, `0.0.61` constant) ; **CNV-HYG-6 ✅** (S-122, CI `52853388127`). Rapport `.agents/sessions/129-cnv-hyg-3-codebase-pilot-sync.adoc`.
+_Dernière mise à jour (antérieure)_ : 2026-12-31 — S-126 : **synchronisation gouvernance CNV-HYGIENE** — **CNV-HYG-6 ✅ TERMINÉ** (S-122 `1539fb1` + fix tests `99ae028`, CI `52853388127` verte) ; **CNV-HYG-3 ⛔ BLOQUÉ/GELÉ** (pilote `codebase-gradle` tenté puis reverté, convention non publiée → CI rouge ; gel jusqu'à décision release/substitution source ; `ci/dev-local.sh` + `.agents/DEV_LOCAL_LOOP.adoc` livrés `01b3074`) ; **CNV-HYG-1b ⛔ GELÉ** (décision pilote : **pas de release pour l'instant**, `0.0.61` constant, pas de Sonatype/Portal/tag/train). **Reste CNV-HYG-2 🟡 À FAIRE.** Rapport `.agents/sessions/126-governance-sync-cnvhygiene.adoc`.
 _Dernière mise à jour (antérieure)_ : 2026-12-30 — S-120 : **CNV-HYG-5 ✅ TERMINÉ** — pilote CHANGELOG `conventions-gradle` (`CHANGELOG.md` racine Keep a Changelog 1.1.0 + SemVer, anglais, `Unreleased` S-117→S-120 avec `### Validation`, backfill 0.0.50→0.0.61 documenté ; pilote `codebase-gradle` session 322 ; documentation seule, aucun code/build, convention non activée ; aucun bump/release). **Reste CNV-HYG-2/3 + CNV-HYG-1b (release gardes).** Rapport `.agents/sessions/120-cnv-hyg-5-changelog-pilot.adoc`.
 _Dernière mise à jour (antérieure)_ : 2026-12-30 — S-119 : **CNV-HYG-4 ✅ TERMINÉ** — convention `CHANGELOG` Keep a Changelog 1.1.0 + SemVer + garde `verifyChangelogEntry` (domaine pur `ChangelogValidator`, DSL `hygieneConventions.changelog`, tâche câblée à `check`, template ressource, 16 UT + 13 FT TestKit, gates locales compiles ×3 + `validatePlugins` VERTS, aucun test local, aucun bump/tag/publication, surface consommateur modifiée → candidat train). **Reste CNV-HYG-2/3/5/6.** Rapport `.agents/sessions/119-cnv-hyg-4-changelog-convention.adoc`.
 _Dernière mise à jour (antérieure)_ : 2026-12-30 — S-118 : **CNV-HYG-1 ✅ TERMINÉ** — garde `verifyActionsPinned` + convention `education.cccp.build.hygiene` (domaine pur `ActionsPinningScanner`, DSL `hygieneConventions.actionsPinned`, tâche câblée à `check`, 14 UT + 8 FT TestKit, gates locales compiles ×3 + `validatePlugins` VERTS, aucun test local, aucun bump/tag/publication, surface consommateur modifiée → candidat train). **Reste CNV-HYG-2→6.** Rapport `.agents/sessions/118-cnv-hyg-1-verify-actions-pinned.adoc`.
@@ -1542,14 +1543,14 @@ _Owner_ : `conventions-gradle` (ABIDJAN 🟤, N0). _Depends_ : GBL-017, GBL-022 
 | ✅ TERMINÉ (S-118)
 
 | CNV-HYG-2
-| **Pilote `codebase-gradle`** (premier consommateur) : pins SHA des actions tierces + composites (SHA de release conventions), garde `verifyActionsPinned` câblée, **Renovate** versionné (`pinDigests`), CI manuelle verte.
+| **Pilote `codebase-gradle`** (premier consommateur) : pins SHA des actions tierces + composites (SHA de release conventions), garde `verifyActionsPinned` câblée, Renovate/Dependabot versionné, CI manuelle verte. ✅ **TERMINÉ** : actions SHA-pinned + garde locale `WorkflowActionsPinnedTest` + Dependabot `github-actions` (S-317) ; garde `verifyActionsPinned` active via la convention `hygiene` en substitution source (CNV-HYG-3 S-328, CI `52865078082` verte). Renovate reste documenté comme alternative.
 | 3
-| 🟡 À FAIRE
+| ✅ TERMINÉ (S-317 + S-328/S-129)
 
 | CNV-HYG-3
-| **Rollout SHA-pinning** sur `foundry/public/**` + privés testables (vagues de 4) via release `conventions` / train : remplacement des 58 `@main` et des tags tiers, garde active, config Renovate par dépôt (`office/` et sites exclus). ⛔ **BLOQUÉ / GELÉ S-126** : pilote `codebase-gradle` tenté puis **reverté** ; convention `education.cccp.build.hygiene` non publiée (gel CNV-HYG-1b, version constante `0.0.61`) → CI classique rouge sans release ou substitution source ; gel jusqu'à décision pilote. Boucle locale : `ci/dev-local.sh` + `.agents/DEV_LOCAL_LOOP.adoc` (commit `01b3074`).
+| **Rollout SHA-pinning** sur `foundry/public/**` + privés testables (vagues de 4) : remplacement des 58 `@main` et des tags tiers, garde active, config Renovate par dépôt (`office/` et sites exclus). **Pilote `codebase-gradle` ✅ TERMINÉ S-328** par **substitution source** (sans release : `includeBuild` conventions conditionnel + checkout CI `.deps/conventions-gradle`, preuves locales + CI `52865078082` verte). **Reste : rollout autres boroughs** (substitution source généralisée ou release `CNV-HYG-1b` sur décision pilote) ; ne pas adopter par artefact publié tant que `hygiene` n'est pas publié (gel CNV-HYG-1b). Boucle locale : `ci/dev-local.sh` + `.agents/DEV_LOCAL_LOOP.adoc` (`01b3074`).
 | 5
-| ⛔ BLOQUÉ / GELÉ (S-126 — décision release/substitution source requise)
+| 🟡 PARTIEL — pilote codebase ✅ S-328/S-129 ; rollout autres boroughs restant (décision release/substitution)
 
 | CNV-HYG-4
 | **Convention `CHANGELOG`** — ✅ livré S-119 : domaine pur `build.hygiene.ChangelogValidator` (Keep a Changelog 1.1.0 + SemVer strict, `# Changelog`, `Unreleased`/version datée, catégories non vides, `missing-version-entry` lié au bump, `### Validation` ERROR/WARNING), extension `hygieneConventions { changelog { enabled; file; version; requireValidationSection } }` (plugin `education.cccp.build.hygiene` inchangé), tâche `verifyChangelogEntry` (groupe `verification`, câblée à `check`, overrides CLI), template anglais `src/main/resources/build/hygiene/CHANGELOG.template.md` ; 16 UT + 13 FT TestKit (non exécutés localement).
@@ -1572,7 +1573,7 @@ _Owner_ : `conventions-gradle` (ABIDJAN 🟤, N0). _Depends_ : GBL-017, GBL-022 
 | ⛔ GELÉ (S-126 — pas de release pour l'instant)
 |===
 
-*Total CNV-HYGIENE* : 8 lignes (cadrage + 6 US + release CNV-HYG-1b gelée), ~23 pts indicatifs, ~4-6 sessions. _Handoff_ : CNV-HYG-1 livré S-118, CNV-HYG-4 livré S-119, CNV-HYG-5 livré S-120 et CNV-HYG-6 ✅ terminé S-122 (CI `52853388127` verte) ; **CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126** (pilote codebase reverté, convention non publiée → CI rouge, décision release/substitution source requise ; boucle locale `ci/dev-local.sh` + `DEV_LOCAL_LOOP.adoc` livrée `01b3074`) ; **CNV-HYG-1b ⛔ GELÉ S-126 — pas de release pour l'instant** ; seul **CNV-HYG-2** reste 🟡 À FAIRE (sur décision pilote).
+*Total CNV-HYGIENE* : 8 lignes (cadrage + 6 US + release CNV-HYG-1b gelée), ~23 pts indicatifs, ~4-6 sessions. _Handoff_ : CNV-HYG-1 livré S-118, CNV-HYG-4 livré S-119, CNV-HYG-5 livré S-120, CNV-HYG-6 ✅ S-122 (CI `52853388127` verte), CNV-HYG-2 ✅ S-317/S-328, **CNV-HYG-3 pilote codebase ✅ S-328** (substitution source, CI `52865078082` verte ; reste rollout autres boroughs) ; **CNV-HYG-1b ⛔ GELÉ S-126 — pas de release pour l'instant** ; seules actions restantes : rollout CNV-HYG-3 autres boroughs + décision release CNV-HYG-1b + fixtures `evals` optionnelles.
 
 == Synthese — Charge restante
 
@@ -1626,7 +1627,7 @@ _Owner_ : `conventions-gradle` (ABIDJAN 🟤, N0). _Depends_ : GBL-017, GBL-022 
 | CNV-24 | Acceptation des innovations dans la littérature agentique | 9 | ✅ TERMINÉ S-107
 | PINS-BOM | EPIC transverse pins BOM + adhérences Sonatype (phase pins) | 11 | 🟡 CODE LIVRÉ S-110 + rollout garde/locks/re-pin S-121 PARTIEL + pins settings S-128 terminés (37/37 à 0.0.61 ; reste activation durable + release fallback 0.279)
 | CNV-25 | EPIC transverse pins BOM + adhérences Sonatype (Central Portal `nmcp`) | 10 | ✅ CODE LIVRÉ S-111 (release 0.0.61/0.0.62 sur GO ; volet pins settings 37/37 ✅ S-128 ; rollout nmcp/activation restant)
-| CNV-HYGIENE | Hygiène d'ingénierie transverse — pins SHA actions, convention CHANGELOG, motif evals | 23 | 🟡 EN COURS S-126 (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release)
+| CNV-HYGIENE | Hygiène d'ingénierie transverse — pins SHA actions, convention CHANGELOG, motif evals | 23 | 🟡 EN COURS S-129 (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 ✅ S-317/S-328 ; CNV-HYG-3 pilote codebase ✅ S-328 — rollout autres boroughs restant ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release)
 | *Total* | | *230* |
 |===
 

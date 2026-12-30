@@ -5,6 +5,14 @@
 
 '''
 
+== Session 129 — 2026-12-31
+Type:: sync gouvernance (gouvernance seule, aucun code/test/build conventions, aucune release/publication/tag/train, zéro secret, zéro Python)
+Code:: CNV-HYGIENE (pilote codebase CNV-HYG-3 par substitution source)
+Titre:: CNV-HYG-3 pilote `codebase-gradle` ✅ par substitution source (S-328) ; CNV-HYG-2 ✅ ; CNV-HYG-1b ⛔ gelé ; rollout autres boroughs restant
+Statut:: ✅ TERMINÉ (sync) — CNV-HYG-2/3-pilote/S-328/6 ✅ ; reste rollout CNV-HYG-3 autres boroughs + décision release CNV-HYG-1b + fixtures evals
+Preuves:: côté codebase S-328 `8944e0f`, CI `52865078082` verte ; preuves locales `verifyActionsPinned`/`verifyChangelogEntry`/`verifyEvals` + compiles ; aucune preuve CI conventions
+Rapport:: `.agents/sessions/129-cnv-hyg-3-codebase-pilot-sync.adoc`
+
 == Session 128 — 2026-12-31
 Type:: rollout / gouvernance (aucune release, aucun bump, aucun tag, aucune publication distante, aucun test local, aucune preuve CI)
 Code:: PINS-BOM-5 (reste du rollout settings conventions)
