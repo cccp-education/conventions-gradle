@@ -292,10 +292,15 @@ class ChangelogValidatorTest {
             - First release.
             """.trimIndent()
 
-        val result = ChangelogValidator.validate(markdown, requireValidationSection = true)
+        val withoutExpected = ChangelogValidator.validate(markdown, requireValidationSection = true)
 
-        assertTrue(result.hasErrors)
-        val finding = result.findings.single { it.code == "missing-validation-section" }
+        assertFalse(withoutExpected.hasErrors)
+        assertTrue(withoutExpected.findings.none { it.code == "missing-validation-section" })
+
+        val withExpected = ChangelogValidator.validate(markdown, expectedVersion = "0.2.0", requireValidationSection = true)
+
+        assertTrue(withExpected.hasErrors)
+        val finding = withExpected.findings.single { it.code == "missing-validation-section" }
         assertEquals(ChangelogSeverity.ERROR, finding.severity)
         assertEquals(11, finding.line)
     }

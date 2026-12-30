@@ -1,7 +1,7 @@
 = Cadrage — EPIC transverse CNV-HYGIENE : hygiène d'ingénierie transverse (pins SHA, CHANGELOG, evals)
 :session: 117
 :date: 2026-12-30
-:statut: 🟡 EN COURS — CNV-HYG-0 ✅ S-117 ; CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-2/3/5/6 à faire
+:statut: 🟡 EN COURS — CNV-HYG-0 ✅ S-117 ; CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-2/3/6 à faire
 :owner: conventions-gradle (ABIDJAN 🟤, N0)
 :depends: GBL-017 (boucle de dev), GBL-022 (bump explicite / train), CNV-22/CNV-23 (profils workspace)
 :provenance: `jbaruch/koog-plugin` — méthode uniquement, aucune licence, aucune copie
@@ -211,8 +211,15 @@ Mesures faites sur `foundry/public/**` et `foundry/private/**` (hors caches
 | **Rollout `CHANGELOG` sur les dépôts pilotes** : au moins `codebase-gradle`
   et `conventions-gradle` (template + historique initial), garde active,
   entrée de la prochaine release ; puis extension sur GO pilote.
+  ✅ livré S-120 : `CHANGELOG.md` racine `conventions-gradle` (Keep a Changelog
+  1.1.0 + SemVer, anglais, `Unreleased` S-117→S-120, `### Validation` par
+  release, backfill 0.0.50→0.0.61 depuis `.agents/SESSIONS_HISTORY.adoc`,
+  note adoption `changelog { file = "../CHANGELOG.md" }` pour le build
+  `conventions-plugin/`) ; pilote `codebase-gradle` coordonné session 322 ;
+  documentation seule (aucun code, aucun build, convention non activée sur
+  `conventions-plugin` dans cette session).
   | 3
-| 🟡 À FAIRE
+| ✅ TERMINÉ (S-120 — pilote conventions-gradle + pilote codebase-gradle S-322 ; garde `verifyChangelogEntry` publiée via CNV-HYG-1b à faire)
 
 | CNV-HYG-6
 | **Motif `evals` (workflow réutilisable + doc)** : squelette de workflow
@@ -291,7 +298,17 @@ CNV-22/CNV-23.
   consommateur modifiée (convention étendue + nouvelle tâche) → candidat
   train ; tests à valider en CI (`test.yml` manuelle). Rapport
   `.agents/sessions/119-cnv-hyg-4-changelog-convention.adoc`.
-* Prochaine session : **CNV-HYG-5** (pilote CHANGELOG sur `codebase-gradle`
-  puis `conventions-gradle`), **CNV-HYG-1b** (release `conventions` sur GO
-  pilote pour servir les gardes) et **CNV-HYG-3** (rollout SHA-pinning, vagues
-  de 4) ; **CNV-HYG-2** reste le pilote `codebase-gradle` pins SHA + Renovate.
+* **CNV-HYG-5 livré S-120** (documentation seule, aucun code/test/build) :
+  `CHANGELOG.md` racine `conventions-gradle` (Keep a Changelog 1.1.0 + SemVer,
+  anglais, `## [Unreleased]` S-117→S-120 avec `### Validation`, backfill
+  documenté des releases 0.0.50→0.0.61 depuis `.agents/SESSIONS_HISTORY.adoc`,
+  renvoi pour l'historique complet) ; note d'adoption posée dans le rapport de
+  session : pour le build `conventions-plugin` (rootDir `conventions-plugin/`),
+  configurer `changelog { file = "../CHANGELOG.md" }` ; convention non activée
+  dans cette session ; pilote `codebase-gradle` coordonné session 322.
+  Rapport `.agents/sessions/120-cnv-hyg-5-changelog-pilot.adoc`.
+* Prochaine session : **CNV-HYG-1b** (release `conventions-plugin` sur GO pilote
+  pour publier `education.cccp.build.hygiene` et servir les gardes), **CNV-HYG-3**
+  (rollout SHA-pinning, vagues de 4) et adoption `CHANGELOG` (garde active
+  `verifyChangelogEntry`) sur les dépôts ; **CNV-HYG-2** reste le pilote
+  `codebase-gradle` pins SHA + Renovate.

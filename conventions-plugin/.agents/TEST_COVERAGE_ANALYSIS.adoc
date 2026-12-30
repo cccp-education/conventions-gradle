@@ -720,3 +720,12 @@ désactivée, override CLI `-PverifyChangelogEntry.enabled=false`.
 validatePlugins --offline` VERTS. `ktlintCheck`/`checkKotlinAbi` non enregistrées
 dans le build autonome (préexistant S-088). Aucun test exécuté localement ;
 preuve = CI manuelle `test.yml` à déclencher.
+
+== Session 120 (2026-12-30) — CNV-HYG-5 pilote CHANGELOG `conventions-gradle`
+
+**Documentation seule** : aucun test ajouté, modifié ou supprimé ; aucun code
+de production ni build modifié. Aucun test local, aucun `check`. Les 14 UT +
+8 FT TestKit (S-118) et 16 UT + 13 FT TestKit (S-119) restent en attente de la
+CI manuelle `test.yml` (aucun run CI documenté pour S-118/S-119). Livrable :
+`CHANGELOG.md` racine + gouvernance S-120 synchronisée. Aucun bump, aucune
+publication, aucun commit.

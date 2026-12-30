@@ -1,12 +1,20 @@
 = TODO — Conventions
 
+== S-120 — CNV-HYG-5 pilote CHANGELOG `conventions-gradle` (✅ TERMINÉ, documentation seule)
+
+- [x] **CNV-HYG-5** `CHANGELOG.md` racine `conventions-gradle` : Keep a Changelog 1.1.0 + SemVer, anglais, `## [Unreleased]` S-117→S-120 (`Added` `education.cccp.build.hygiene` CNV-HYG-1 + CNV-HYG-4, `Changed` enregistrement indépendant/idempotent, `### Validation`) + backfill releases documentées 0.0.50→0.0.61 depuis `.agents/SESSIONS_HISTORY.adoc` + renvoi historique complet.
+- [x] Pilote `codebase-gradle` coordonné session 322 ; documentation seule (aucun code/test/build modifié, convention non activée sur `conventions-plugin`) ; note d'adoption `changelog { file = "../CHANGELOG.md" }` pour le build `conventions-plugin/` (rootDir `conventions-plugin/`).
+- [x] Gouvernance S-120 synchronisée (`CADRAGE_EPIC_CNV_HYGIENE` CNV-HYG-5 ✅, `BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE` S-121, `SESSIONS_HISTORY`, archive `2026-12`, `TEST_COVERAGE_ANALYSIS`) ; aucun bump/release/tag/publication/commit.
+- [ ] **CNV-HYG-1b** release `conventions-plugin` sur GO pilote (publier `education.cccp.build.hygiene` : `verifyActionsPinned` + `verifyChangelogEntry`) → Central/Portal + train MEMPHIS.
+- [ ] **CNV-HYG-3** rollout SHA-pinning + adoption `CHANGELOG`/garde `verifyChangelogEntry` (configurer `changelog { file = "../CHANGELOG.md" }` sur `conventions-plugin`, ajouter un `CHANGELOG.md` valide dans chaque dépôt ou désactiver le bloc avant application).
+
 == S-119 — CNV-HYG-4 convention CHANGELOG + garde verifyChangelogEntry (✅ TERMINÉ, tests à valider en CI)
 
 - [x] **CNV-HYG-4** convention `CHANGELOG` (Keep a Changelog 1.1.0 + SemVer) + garde `verifyChangelogEntry` : domaine pur `ChangelogValidator`, extension `hygieneConventions.changelog` (plugin `education.cccp.build.hygiene` inchangé), tâche câblée à `check`, template ressource `CHANGELOG.template.md`, 16 UT + 13 FT TestKit écrits (non exécutés localement).
 - [x] Gates locales `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline` VERTES ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
 - [x] Gouvernance S-119 synchronisée (`CADRAGE_EPIC_CNV_HYGIENE`, `BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE` S-120, `SESSIONS_HISTORY`, archive, `TEST_COVERAGE_ANALYSIS`, `AGENT.adoc`) ; aucun bump/release/tag/publication ; surface consommateur modifiée (convention étendue + tâche) → candidat train.
 - [ ] **CI CNV-HYG-4** : lancer `test.yml` manuel (scope `all` ou `build-logic`) et vérifier les 16 UT + 13 FT TestKit.
-- [ ] **CNV-HYG-5** pilote CHANGELOG `codebase-gradle` puis `conventions-gradle` (template + historique initial + garde active + entrée prochaine release).
+- [x] **CNV-HYG-5** pilote CHANGELOG `codebase-gradle` (session 322) puis `conventions-gradle` (session 120, `CHANGELOG.md` racine + historique initial ; garde `verifyChangelogEntry` non activée sur `conventions-plugin`, publication via CNV-HYG-1b).
 - [ ] **CNV-HYG-1b** release `conventions-plugin` sur GO pilote (gardes `hygiene` + train MEMPHIS).
 
 == S-118 — CNV-HYG-1 guard verifyActionsPinned (✅ TERMINÉ, tests à valider en CI)
@@ -25,7 +33,7 @@
 - [ ] **CNV-HYG-2** pilote `codebase-gradle` (pins SHA + garde + config Renovate).
 - [ ] **CNV-HYG-3** rollout SHA-pinning `foundry/public/**` + privés testables via release/train.
 - [x] **CNV-HYG-4** convention `CHANGELOG` + template + garde `verifyChangelogEntry` liée au bump — livré S-119 (16 UT + 13 FT TestKit, gates locales VERTES, aucun test local ; CI à valider).
-- [ ] **CNV-HYG-5** rollout CHANGELOG pilotes (`codebase-gradle` + `conventions-gradle`).
+- [x] **CNV-HYG-5** rollout CHANGELOG pilotes (`codebase-gradle` session 322 + `conventions-gradle` session 120 — documentation seule, garde non activée).
 - [ ] **CNV-HYG-6** motif `evals` (workflow réutilisable + doc ; implémentation par borough hors US).
 - [x] Gouvernance S-117 synchronisée (`INDEX`, `PROMPT_REPRISE`, `BACKLOG`, `SESSIONS_HISTORY`, archive, rapport) ; aucun code/test local/bump/publication/tag ; surface consommateur **non**.
 

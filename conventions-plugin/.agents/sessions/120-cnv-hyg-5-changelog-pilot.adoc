@@ -1,0 +1,106 @@
+= Session 120 — CNV-HYG-5 : pilote CHANGELOG `conventions-gradle`
+:session: 120
+:date: 2026-12-30
+:epic: CNV-HYGIENE — US CNV-HYG-5 (✅ TERMINÉ)
+:statut: ✅ DOCUMENTATION SEULE — aucun code/test/build modifié, aucun bump/release/tag/publication/commit
+
+== Objectif
+
+Implémenter le pilote **CNV-HYG-5** côté `conventions-gradle`
+(cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`, décision D3) : créer le
+`CHANGELOG.md` Keep a Changelog 1.1.0 + SemVer (anglais) au **racine du
+dépôt**, documenter les travaux vérifiés récents S-117→S-120 et backfiller les
+releases documentées, puis clôturer la gouvernance S-120. Pilote
+`codebase-gradle` coordonné session 322.
+
+== Livré
+
+=== 1. `CHANGELOG.md` racine (`conventions-gradle/CHANGELOG.md`)
+
+* Vérification préalable : **aucun CHANGELOG existant** dans le dépôt
+  (ni racine ni `conventions-plugin/`) — création (pas d'écrasement).
+* Emplacement : **racine du dépôt** (standard GitHub) ; décision documentée
+  ci-dessous pour le build `conventions-plugin/`.
+* Format Keep a Changelog 1.1.0 + SemVer, **anglais** (artefact de code),
+  `### Validation` par release, dates `YYYY-MM-DD` issues des rapports.
+* `## [Unreleased]` (travaux vérifiés S-117→S-120, 2026-12-30) :
+  * `Added` — convention `education.cccp.build.hygiene` (CNV-HYG-1, S-118) :
+    DSL `hygieneConventions { actionsPinned { enabled; rootDir } }` + tâche
+    `verifyActionsPinned` (`ActionsPinningScanner` : `uses:` externe = SHA
+    complet 40-hex, `./` et `docker://` autorisés, commentaire de version =
+    warning) câblée à `check` ; convention `CHANGELOG` (CNV-HYG-4, S-119) :
+    DSL `hygieneConventions { changelog { enabled; file; version;
+    requireValidationSection } }` + tâche `verifyChangelogEntry`
+    (`ChangelogValidator`, Keep a Changelog 1.1.0, `### Validation`
+    warning/error, `expectedVersion` lié au bump) câblée à `check` ; template
+    `CHANGELOG.template.md` ; pilote CHANGELOG S-120.
+  * `Changed` — `education.cccp.build.hygiene` enregistre désormais
+    `verifyActionsPinned` et `verifyChangelogEntry` indépendamment et
+    idempotemment.
+  * `### Validation` — gates locales S-118/S-119 (`compileKotlin
+    compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline`
+    VERTES ; `ktlintCheck`/`checkKotlinAbi` non enregistrées, préexistant
+    S-088) ; 14 UT + 8 FT TestKit (S-118) et 16 UT + 13 FT TestKit (S-119) en
+    attente de CI manuelle `test.yml` ; **aucun run CI documenté pour
+    S-118/S-119** (pas de run id inventé) ; S-120 documentation seule (aucune
+    CI requise) ; dernière version publiée = `0.0.61` jusqu'à CNV-HYG-1b.
+* Releases backfillées depuis `.agents/SESSIONS_HISTORY.adoc` /
+  `.agents/INDEX.adoc` (contenu, date, `### Validation` documentés) :
+  **0.0.61** (2026-12-30, train `0.0.279`), **0.0.60** (2026-12-30, train
+  `0.0.278`), **0.0.59** (2026-12-29, train `0.0.271`), **0.0.58**
+  (2026-12-29, train `0.0.270`), **0.0.57** (2026-12-29, train `0.0.268`),
+  **0.0.56** (2026-12-29, train `0.0.267`), **0.0.55** (2026-12-21, train
+  `0.0.256`), **0.0.54** (2026-12-21, train `0.0.255`), **0.0.53** /
+  **0.0.52** (2026-12-20, train `0.0.254`), **0.0.51** / **0.0.50**
+  (2026-12-20, train `0.0.254`/intégrité). Renvoi en pied de fichier vers
+  `.agents/SESSIONS_HISTORY.adoc` pour l'historique complet (antérieur 0.0.50).
+* Aucune donnée fabricée : seuls les run ids, bundles, tags et propagations
+  explicitement documentés dans les rapports de session sont cités.
+
+=== 2. Note d'adoption (non exécutée dans cette session)
+
+* La convention n'est **pas activée** sur le build `conventions-plugin` dans
+  cette session (aucun changement de build). Lors de l'adoption
+  (`education.cccp.build.hygiene` sur le build dont `rootDir` est
+  `conventions-plugin/`), configurer :
+  `changelog { file = "../CHANGELOG.md" }` pour pointer vers le CHANGELOG
+  racine du dépôt.
+* La garde `verifyChangelogEntry` sera disponible chez les consommateurs après
+  **CNV-HYG-1b** (release `conventions-plugin` publiant
+  `education.cccp.build.hygiene`).
+
+=== 3. Gouvernance synchronisée
+
+* `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc` : en-tête + ligne CNV-HYG-5 ✅ TERMINÉ
+  (S-120 — pilote conventions-gradle + pilote codebase-gradle S-322 ; garde
+  `verifyChangelogEntry` publiée via CNV-HYG-1b à faire) + handoff S-120.
+* `conventions-plugin/BACKLOG.adoc` : en-tête, section CNV-HYGIENE, ligne
+  CNV-HYG-5 ✅, handoff, synthèse.
+* `.agents/INDEX.adoc` : nouvelle première ligne S-120, précédente passée en
+  `_Derniere mise a jour (anterieure)_`.
+* `conventions-plugin/PROMPT_REPRISE.adoc` (opératoire ; `.agents/` reste
+  pointeur) : S-120 → S-121, mission CNV-HYG-1b puis CNV-HYG-3 + adoption
+  CHANGELOG.
+* `.agents/SESSIONS_HISTORY.adoc` : entrée `[2026-12-30] Session 120`.
+* `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc` : section S-120.
+* `conventions-plugin/TODO.adoc` : section S-120 + cases CNV-HYG-5 cochées.
+* `.agents/TEST_COVERAGE_ANALYSIS.adoc` : note S-120 (documentation seule,
+  aucun test modifié).
+* Rapport `.agents/sessions/120-cnv-hyg-5-changelog-pilot.adoc` (ce fichier).
+
+== Validation
+
+* Documentation seule : **aucun** `gradle`, aucun code/test/build modifié,
+  aucun test local, aucun `check`, aucune CI déclenchée.
+* Preuves = faits documentés dans les rapports S-118/S-119 (gates locales
+  VERTES, tests en attente CI, aucun run CI) et les releases backfillées
+  (run ids/bundles/tags/propagation documentés dans `SESSIONS_HISTORY.adoc`).
+* Zéro secret, zéro Python.
+
+== Surface et release
+
+* Surface consommateur modifiée ? **non** (documentation seule).
+* Aucun bump/release/tag/publication/commit.
+* Prochaine session : **CNV-HYG-1b** (release `conventions-plugin` sur GO
+  pilote publiant `education.cccp.build.hygiene` via train/DAG), puis
+  **CNV-HYG-3** (rollout SHA-pinning + adoption CHANGELOG/garde).

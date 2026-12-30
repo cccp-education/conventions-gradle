@@ -1,69 +1,71 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 120
+:session: 121
 :date: 2026-12-30
-:etat: ✅ S-119 — CNV-HYG-4 TERMINÉ (convention `CHANGELOG` + garde `verifyChangelogEntry`) — code livré, gates locales VERTES, aucun bump/release/tag/publication, tests à valider en CI
-:candidat_release: oui — S-118 (`hygiene` + `verifyActionsPinned`) + S-119 (extension `changelog` + `verifyChangelogEntry`) + S-113/S-114/S-116 ; bump/release sur GO pilote
-:epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-2/3/5/6 à faire) ; CNV-25 — rollout settings restant
+:etat: ✅ S-120 — CNV-HYG-5 TERMINÉ (pilote CHANGELOG `conventions-gradle`) — documentation seule, aucun code/build, aucun bump/release/tag/publication
+:candidat_release: oui — S-118 (`hygiene` + `verifyActionsPinned`) + S-119 (extension `changelog` + `verifyChangelogEntry`) + S-113/S-114/S-116 ; bump/release sur GO pilote (CNV-HYG-1b)
+:epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-2/3/6 à faire, CNV-HYG-1b release à faire) ; CNV-25 — rollout settings restant
 
-== Fait en S-119 (CNV-HYG-4)
+== Fait en S-120 (CNV-HYG-5)
 
-* Domaine pur `build.hygiene.ChangelogValidator` (Keep a Changelog 1.1.0 +
-  SemVer strict, déterministe, ligne à ligne) : `# Changelog` requis ;
-  `## [Unreleased]` ou version `## [<X.Y.Z>] - YYYY-MM-DD` ; heading `## [...]`
-  malformé signalé ; catégories non vides (`Added`/`Changed`/`Deprecated`/
-  `Removed`/`Fixed`/`Security`) ; `missing-version-entry` liée au bump ;
-  `### Validation` ERROR si `requireValidationSection` sinon WARNING non
-  bloquant ; `ChangelogFinding.render(file)` = `file:line [SEVERITY] code — message`.
-* Extension `hygieneConventions { changelog { enabled (défaut true); file
-  (défaut "CHANGELOG.md", relatif à rootDir); version (optionnel);
-  requireValidationSection (défaut false) } }` sur le plugin
-  `education.cccp.build.hygiene` inchangé (aucun nouvel id) ; overrides CLI
-  `-PverifyChangelogEntry.enabled|file|version|requireValidationSection`.
-* Tâche `verifyChangelogEntry` (groupe `verification`,
-  `@DisableCachingByDefault`) câblée à `check` à l'application si le bloc
-  `changelog` est activé (miroir `verifyActionsPinned`, enregistrement des deux
-  tâches séparé et idempotent) ; fichier absent = échec clair ; findings
-  journalisés ; échec sur ERROR, succès si WARNING seuls (`CHANGELOG OK`).
-* Template anglais `src/main/resources/build/hygiene/CHANGELOG.template.md`
-  (Keep a Changelog 1.1.0, `Unreleased`, 6 catégories, `### Validation`,
-  exemple `## [0.0.1] - 2026-01-01`).
-* Tests écrits, **non exécutés localement** (Local = Build, Tests = CI) :
-  16 UT `ChangelogValidatorTest` + 13 FT TestKit
-  `ChangelogConventionFunctionalTest`. BDD non ajouté (optionnel).
-* Gates locales (`--offline`) : `compileKotlin compileTestKotlin
-  compileFunctionalTestKotlin validatePlugins` **VERTES** ; `ktlintCheck` /
-  `checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
-* Surface consommateur **modifiée** (convention étendue + nouvelle tâche) →
-  candidat train ; aucun bump/release/tag/publication ; CI non déclenchée.
+* `CHANGELOG.md` **racine** `conventions-gradle` créé (Keep a Changelog 1.1.0 +
+  SemVer, anglais) :
+  * `## [Unreleased]` S-117→S-120 : `Added` convention
+    `education.cccp.build.hygiene` (CNV-HYG-1 : DSL
+    `hygieneConventions { actionsPinned { enabled; rootDir } }` + tâche
+    `verifyActionsPinned` / `ActionsPinningScanner` SHA 40-hex, `./` et
+    `docker://` autorisés, warning commentaire de version ; CNV-HYG-4 : DSL
+    `hygieneConventions { changelog { enabled; file; version;
+    requireValidationSection } }` + tâche `verifyChangelogEntry` /
+    `ChangelogValidator`, `### Validation` warning/error, `expectedVersion`
+    lié au bump, template `CHANGELOG.template.md`) ; `Changed` enregistrement
+    indépendant/idempotent des deux gardes ; `### Validation` (gates locales
+    S-118/S-119 VERTES, tests en attente CI manuelle, aucun run CI documenté
+    pour S-118/S-119).
+  * Backfill des releases documentées **0.0.50→0.0.61** depuis
+    `.agents/SESSIONS_HISTORY.adoc` avec `### Validation` (run ids, bundles
+    Central, Portal, tags, propagation, trains MEMPHIS) + renvoi pour
+    l'historique complet.
+* Pilote `codebase-gradle` coordonné **session 322**.
+* **Documentation seule** : aucun code/test/build modifié ; convention
+  `verifyChangelogEntry` **non activée** sur `conventions-plugin` ; note
+  d'adoption pour ce build (rootDir `conventions-plugin/`) :
+  `changelog { file = "../CHANGELOG.md" }`.
+* Aucun bump/release/tag/publication/commit ; surface consommateur **non**.
+* Gouvernance synchronisée (`CADRAGE_EPIC_CNV_HYGIENE` CNV-HYG-5 ✅,
+  `BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE` S-121, `SESSIONS_HISTORY`,
+  archive `2026-12`, `TEST_COVERAGE_ANALYSIS`) ; rapport
+  `.agents/sessions/120-cnv-hyg-5-changelog-pilot.adoc`.
+
+== Fait en S-118 / S-119 (rappel)
+
+* **S-118** : convention `education.cccp.build.hygiene` + garde
+  `verifyActionsPinned` (14 UT + 8 FT TestKit, gates locales VERTES, aucun
+  bump/publication). Rapport `.agents/sessions/118-cnv-hyg-1-verify-actions-pinned.adoc`.
+* **S-119** : extension `changelog` + garde `verifyChangelogEntry` + template
+  (16 UT + 13 FT TestKit, gates locales VERTES, aucun bump/publication).
   Rapport `.agents/sessions/119-cnv-hyg-4-changelog-convention.adoc`.
 
-== Fait en S-118 (CNV-HYG-1)
+== Mission S-121
 
-* Convention `education.cccp.build.hygiene` + garde `verifyActionsPinned`
-  (domaine pur `ActionsPinningScanner`, SHA 40-hex obligatoire pour `uses:`
-  externe, `./…`/`docker://` exclus, commentaire de version = warning),
-  14 UT + 8 FT TestKit ; gates locales VERTES, aucun bump/publication.
-  Rapport `.agents/sessions/118-cnv-hyg-1-verify-actions-pinned.adoc`.
-
-== Mission S-120
-
-1. **CNV-HYG-5** : pilote `CHANGELOG` sur `codebase-gradle` puis
-   `conventions-gradle` (template anglais + historique initial, garde
-   `verifyChangelogEntry` active, entrée liée à la prochaine release, CI
-   manuelle verte) ; puis extension sur GO pilote.
-2. **CNV-HYG-1b** : release `conventions-plugin` sur GO pilote (S-118 +
-   S-119 + S-113/S-114/S-116) → Central/Portal + train MEMPHIS ; publie les
-   gardes `verifyActionsPinned` et `verifyChangelogEntry` et sert de SHA de
-   référence aux composites.
-3. **CNV-HYG-3** : rollout SHA-pinning `foundry/public/**` + privés testables
+1. **CNV-HYG-1b (PRIORITÉ)** : release `conventions-plugin` sur GO pilote
+   (S-118 + S-119 + S-113/S-114/S-116) via train/DAG — publier
+   `education.cccp.build.hygiene` (`verifyActionsPinned` +
+   `verifyChangelogEntry`) ; CI manuelle `test.yml` (`scope=all` ou
+   `build-logic`) pour valider les 14+8 et 16+13 tests ; Central/Portal + train
+   MEMPHIS ; la garde `verifyChangelogEntry` devient disponible pour les
+   consommateurs.
+2. **CNV-HYG-3** : rollout SHA-pinning `foundry/public/**` + privés testables
    (vagues de 4) via release/train ; exclut `office/` et sites ; pinner avant
-   d'activer la garde (et ajouter un `CHANGELOG.md` valide ou désactiver le
-   bloc `changelog` avant d'appliquer `hygiene`).
-4. **Valider S-118/S-119 en CI** : lancer `test.yml` manuel (scope `all` ou
-   `build-logic`) et vérifier 14+16 UT + 8+13 FT TestKit ; corriger si besoin
-   (aucun test local hors `office/`).
+   d'activer la garde.
+3. **Adoption CHANGELOG** : ajouter un `CHANGELOG.md` valide dans chaque dépôt
+   (ou désactiver le bloc avant application) ; activer la convention
+   `education.cccp.build.hygiene` ; sur `conventions-plugin` configurer
+   `changelog { file = "../CHANGELOG.md" }` (rootDir = `conventions-plugin/`).
+4. **CNV-HYG-5 (suite)** : extension sur GO pilote / dépôts après pilotes
+   `conventions-gradle` (S-120) et `codebase-gradle` (session 322).
 5. **CNV-HYG-2 / CNV-25** (sur décision pilote) : pilote `codebase-gradle`
-   pins SHA + Renovate ; poursuivre rollout `settings.gradle.kts` restants.
+   pins SHA + Renovate ; poursuivre rollout `settings.gradle.kts` restants ;
+   CNV-HYG-6 motif `evals`.
 6. Toujours : Local = Build (compile/lint max), Tests = CI ; exception
    `office/` tout en local ; zéro secret, zéro Python.
 
@@ -76,6 +78,9 @@
 * `verifyChangelogEntry` : `file` relatif à `rootDir`, `version` = version
   attendue `X.Y.Z` (bump), `requireValidationSection` défaut `false`
   (WARNING `missing-validation-section`), `true` = ERROR.
+* `CHANGELOG.md` = Keep a Changelog 1.1.0 + SemVer, anglais (artefact de code),
+  `### Validation` par release, dates `YYYY-MM-DD` uniquement documentées ;
+  aucune fabrication de preuve (run id / bundle / tag uniquement documentés).
 * `verifyWorkspaceBomPin` / `verifyCentralPortalCentralized` opt-in par
   propriété. Source de vérité BOM : catalogue `ws` puis
   `gradle/libs.versions.toml` local.
