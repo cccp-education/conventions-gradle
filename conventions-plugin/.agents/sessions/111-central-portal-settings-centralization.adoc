@@ -123,7 +123,8 @@ aucune release/tag/publication, **aucun commit/push**, aucun autre dépôt touch
 
 == Statut
 
-* Aucune release, aucun bump, aucun tag, aucune publication, **aucun commit/push**
-  (arbre laissé modifié).
+* Aucune release, aucun bump, aucun tag, aucune publication.
+* CI manuelle `test.yml` (`scope=all`) run **`52729697084`** **success**
+  (commit `9a8db09`, job `Build & Test (UT + Functional + Cucumber)` VERT).
 * Aucun test local exécuté.
 * Aucun autre dépôt touché, `workspace-bom` non touché.
