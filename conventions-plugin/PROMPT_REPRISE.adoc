@@ -1,9 +1,31 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 121
+:session: 123
 :date: 2026-12-30
-:etat: 🟡 S-121 — PINS-BOM-5 PARTIEL (refresh locks 31/31 ✅, garde `verifyWorkspaceBomPin` 15/15 builds exposés ✅, re-pin 0.0.279 ✅ ; reste consommateurs conventions < 0.0.61 + activation durable) — aucune release/bump/tag/publication distante, aucun test local
+:etat: ✅ S-123 — Rafraîchissement des baselines `surface.txt` après conventions `0.0.61` (13 surfaces / 12 dépôts, 18 inchangées, deltas poussés) — aucun code modifié, aucune release/bump/tag/publication distante, aucun test local
 :candidat_release: oui — S-118 (`hygiene` + `verifyActionsPinned`) + S-119 (extension `changelog` + `verifyChangelogEntry`) + S-113/S-114/S-116 ; bump/release sur GO pilote (CNV-HYG-1b)
 :epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-2/3/6 à faire, CNV-HYG-1b release à faire) ; CNV-25 — rollout settings restant
+
+== Fait en S-123 (refresh surfaces post-conventions 0.0.61)
+
+* Relevé `printSurface` des **31 alias / 20 dépôts** (`workspace-bom/sources.yml`) ;
+  builds conventions `0.0.61` et autorité `workspace-bom` avec
+  `-Dmaven.repo.local=/tmp/empty-m2` (release publiée, pas le jar HEAD local).
+* **13 surfaces modifiées / 12 dépôts** (deltas `+1`/`+2` :
+  `verifyCentralPortalCentralized`, `verifyWorkspaceBomPin`), commits poussés
+  par dépôt (message `build(surface): refresh GBL-021 surface after conventions 0.0.61`) :
+  `api-key-pool` `e021366`, `asciidoc-kernel` `adf2931`, `bakery` `3d38b02f`,
+  `capsule` `877a89f`, `codex` `f104b72`, `container-provision` `976dc4d`,
+  `dashboard` `dc2b4ca`, `document` `d1a0e0e`, `image` `8eb2496`,
+  `plantuml` `944cad6`, `readme` `fb46703`, `video-kernel` `574259a` (2 surfaces).
+* **18 surfaces inchangées** : autorité + 10 contrats, `dashboard-flow`, `graphify`,
+  `hyperframes`, `planner`, `slider`, `codebase-plugin`, `conventions-plugin`.
+* Working tree sale (`codebase-gradle` S-324, `conventions-gradle` S-122) :
+  aucun fichier écrasé, deltas de surface nuls ; seuls les docs de session 123
+  sont commités ici.
+* Vérification exacte `^task: (workspaceSurfaces|workspaceTrain)$` sur les 31
+  baselines : **0 match**. Aucun bump/tag/publication/test local, zéro secret,
+  zéro Python ; surface consommateur **non**.
+* Rapport `.agents/sessions/123-refresh-surfaces-post-0-0-61.adoc`.
 
 == Fait en S-121 (PINS-BOM-5 — rollout garde + locks + re-pin)
 

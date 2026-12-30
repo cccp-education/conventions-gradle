@@ -618,3 +618,8 @@ au prochain train (décision pilote). Rapport
 
 * `workspaceRefreshLocks` réel 31/31 (`WORKSPACE REFRESH LOCKS OK`) ; échec isolé `document` verification-metadata corrigé ; 15 consommateurs re-pinnés `0.0.279` + locks ; garde `WORKSPACE BOM PIN OK: expected '0.0.279'` 15/15 ; compiles VERTS.
 * **PINS-BOM-5 🟡 PARTIEL** (reste consommateurs conventions `< 0.0.61` + activation durable + release fallback 0.279) ; aucune publication distante, aucun bump/tag, aucun test local ; rapport `.agents/sessions/121-pins-bom-5-rollout-garde-locks.adoc`.
+
+== Session 123 (2026-12-30) — Rafraîchissement des baselines surface.txt après conventions 0.0.61
+
+* Relevé `printSurface` des 31 alias / 20 dépôts (`-Dmaven.repo.local=/tmp/empty-m2` pour les builds conventions `0.0.61` et l'autorité `workspace-bom`) : 13 surfaces modifiées / 12 dépôts (`api-key-pool` `e021366`, `asciidoc-kernel` `adf2931`, `bakery` `3d38b02f`, `capsule` `877a89f`, `codex` `f104b72`, `container-provision` `976dc4d`, `dashboard` `dc2b4ca`, `document` `d1a0e0e`, `image` `8eb2496`, `plantuml` `944cad6`, `readme` `fb46703`, `video-kernel` `574259a` avec 2 surfaces), 18 surfaces inchangées.
+* Working tree sale (`codebase` S-324, `conventions` S-122) non écrasé, deltas nuls ; vérification `^task: (workspaceSurfaces|workspaceTrain)$` = 0 match sur les 31 baselines ; aucun code modifié, aucun bump/tag/publication/test local ; surface consommateur **non**. Rapport `.agents/sessions/123-refresh-surfaces-post-0-0-61.adoc`.

@@ -1,0 +1,52 @@
+= Session 123 — Rafraîchissement des baselines `surface.txt` consommateurs après conventions `0.0.61`
+:session: 123
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: gouvernance / surfaces (aucun code, aucun bump, aucun tag, aucune publication distante, aucun test local)
+:statut: ✅ TERMINÉ — 13 surfaces rafraîchies (12 dépôts), 18 inchangées, zéro tâche source-only dans les baselines
+
+== Mission
+
+Après le rollout `nmcp` centralisé via conventions `0.0.61` (CNV-25, sessions
+112 et MEMPHIS 482) et le rollout GBL-021-3 des surfaces (session 116 / MEMPHIS
+479), plusieurs `surface.txt` consommateurs étaient périmés : la surface publiée
+de conventions `0.0.61` expose `verifyCentralPortalCentralized` et selon le build
+`verifyWorkspaceBomPin`.
+
+== Fait
+
+* Relevé `printSurface` sur les **31 alias / 20 dépôts** du manifeste
+  `workspace-bom/sources.yml` ; builds sur conventions `0.0.61` et autorité
+  `workspace-bom` relevés avec `-Dmaven.repo.local=/tmp/empty-m2` (release
+  publiée, pas le jar HEAD local `~/.m2` de S-113).
+* **13 surfaces modifiées** sur **12 dépôts** (deltas `+1` ou `+2` :
+  `verifyCentralPortalCentralized`, `verifyWorkspaceBomPin`), baselines mises à
+  jour et poussées par dépôt :
+  `api-key-pool` (`e021366`), `asciidoc-kernel` (`adf2931`),
+  `bakery-plugin` (`3d38b02f`), `capsule-plugin` (`877a89f`),
+  `codex-plugin` (`f104b72`), `container-provision-plugin` (`976dc4d`),
+  `dashboard-plugin` (`dc2b4ca`), `document-plugin` (`d1a0e0e`),
+  `image-plugin` (`8eb2496`), `plantuml-plugin` (`944cad6`),
+  `readme-plugin` (`fb46703`), `video-kernel-gradle` (`574259a`, 2 surfaces).
+* **18 surfaces inchangées** : autorité `workspace-bom` + 10 contrats N0,
+  `dashboard-flow-plugin`, `graphify-plugin`, `hyperframes-plugin`,
+  `planner-plugin`, `slider-plugin`, `codebase-plugin`, `conventions-plugin`.
+* Working tree sale (`codebase-gradle` session 324, `conventions-gradle`
+  session 122) : aucun fichier écrasé ; deltas de surface nuls.
+* Vérification exacte `^task: (workspaceSurfaces|workspaceTrain)$` sur les 31
+  baselines : **0 match**.
+* **Aucun changement de code** dans `conventions-gradle` : seuls les documents
+  de gouvernance de cette session sont ajoutés/commités (les modifications
+  concurrentes non liées restent intactes).
+
+== Décisions
+
+* Aucun bump/release/tag/publication, aucun test/check local, zéro secret,
+  zéro Python.
+* Surface consommateur modifiée ? **non** (alignement sur la surface publiée
+  de conventions `0.0.61`).
+
+== Statut
+
+✅ TERMINÉ. Rapport détaillé côté autorité :
+`workspace-bom/.agents/sessions/483-refresh-surfaces-post-0-0-61.adoc`.
