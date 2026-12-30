@@ -1,0 +1,50 @@
+= Session 115 — Exception `office` local-only + profils workspace `local`/`ci` (clôture documentaire)
+:session: 115
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: documentation / gouvernance
+
+== Règle pilote (rappel)
+
+* Profil `local` : en session locale, **maximum `compile`/`lint`** (`compileKotlin`,
+  `compileTestKotlin`, `ktlintCheck`, `help`, contrôles statiques) ; ne pas lancer
+  `assemble`, `workspaceAssemble`, `workspaceMaterializeSources`,
+  `workspaceComposite`, `workspaceTrain` réel ni aucun `test`/`check`.
+* Profil `ci` : uniquement en CI (`workspace-bom/.github/workflows/source-ci.yml`,
+  `WORKSPACE_PROFILE=ci`) ; ne pas simuler en local.
+* **Exception `office/`** : pour tout ce qui concerne `office/` (sites, métiers),
+  **tout se fait en local** — compilation, tests, `check`, validation — la CI
+  `office` étant bloquée par la facturation GitHub Actions. Exception limitée à
+  `office/`, sans effet sur les boroughs publics/privés hors `office/`.
+* GBL-021-2/3 **local-first** (déjà S-113/S-114) : `workspaceTrain` et
+  `workspaceSurfaces` sont **source-only**, avec preuves locales, **aucun bump,
+  aucune publication distante, aucun test local**.
+
+== Livré dans la session (documentation seule)
+
+* Vérification de cohérence de l'exception `office` déjà consignée dans
+  `AGENT.adoc` et `WORKSPACE_PROFILES_RUNBOOK.adoc` (commit conventions
+  `478bc38`, commit workspace-bom `2f1ccf9`) : règle `local` = `compile`/`lint`
+  maximum, `ci` = CI uniquement, exception `office/` tout en local (CI bloquée
+  facturation) ; aucune contradiction détectée.
+* Création du présent rapport de session.
+* Synchronisation `PROMPT_REPRISE.adoc` (session suivante 116),
+  `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`, `BACKLOG.adoc`,
+  `TODO.adoc` et archive mensuelle.
+* `BACKLOG.adoc` : GBL-021-2/3 confirmés **CODE LIVRÉ local-first (source-only,
+  preuve locale)** ; GBL-021-4 (CI scopée) suivi côté `workspace-bom`/racine
+  (absent du BACKLOG conventions) — signalé sans faux statut.
+* `TODO.adoc` : CNV-25-5 et PINS-BOM-5 mis à jour de façon factuelle (release
+  `0.0.61` publiée + rollout vague A/B ; restent rollout restant et adoption
+  `verifyWorkspaceBomPin`/`workspaceRefreshLocks`) sans cocher ce qui reste.
+
+== Limites / reste
+
+* GBL-021-2 : train multi-build réel non exécuté (seules les preuves locales
+  unit/FT/authority existent).
+* GBL-021-3 : rollout des `surface.txt` par borough restant.
+* CNV-25 : rollout des `settings.gradle.kts` restants (vagues C+) et adoption
+  `verifyWorkspaceBomPin`/`workspaceRefreshLocks` sur GO.
+* Aucun test local, aucune CI déclenchée : session documentaire (preuve
+  Asciidoctor + `git status` propre).
+* Surface consommateur modifiée ? **non** (docs only).

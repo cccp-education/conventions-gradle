@@ -562,3 +562,10 @@ au prochain train (décision pilote). Rapport
 * `GenerateWorkspaceCompositeTask` : log `affectedAliases.size` corrigé.
 * Gates locales compile ×3 + validatePlugins VERTS ; aucun bump/publication ; surface consommateur non.
 * Rapport `.agents/sessions/114-workspace-train-authority-alias.adoc`.
+
+== Session 115 (2026-12-30) — Exception `office` local-only + clôture documentaire profils `local`/`ci`
+
+* Exception `office/` consignée (`AGENT.adoc` + `WORKSPACE_PROFILES_RUNBOOK.adoc`, commit `478bc38`, miroir workspace-bom `2f1ccf9`) : tout en local pour `office/` (CI bloquée facturation), limitée à `office/`.
+* Règle vérifiée cohérente : `local` = `compile`/`lint` maximum ; `ci` = CI uniquement ; GBL-021-2/3 confirmés CODE LIVRÉ local-first (source-only, preuves locales S-113/S-114).
+* Littérature synchronisée (`PROMPT_REPRISE` S-116, `BACKLOG`, `TODO`, `INDEX`, `SESSIONS_HISTORY`, présent archive, rapport `.agents/sessions/115-office-exception-local-ci.adoc`).
+* Aucun code/test local/bump/publication/tag ; surface consommateur **non**.

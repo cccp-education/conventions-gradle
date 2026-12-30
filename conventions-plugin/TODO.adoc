@@ -7,9 +7,9 @@
 - [x] **CNV-25-3** `WorkspaceSettingsPlugin` applique `com.gradleup.nmcp.settings` idempotemment (extension `nmcpSettings` existante réutilisée) puis configure `nmcpSettings.centralPortal` via l'API typée ; échec explicite/actionnable si plugin/extension/type absent ; reste inchangé.
 - [x] **CNV-25-4** garde opt-in `verifyCentralPortalCentralized` : `CentralPortalSettingsAudit` pur (`nmcpSettings`/plugin/`globalProps`/`ossrh` locaux, commentaires masqués, anti-vacuité), tâche CC-safe `@DisableCachingByDefault`, `CentralPortalCentralizationVerification.register` idempotent (`-PverifyCentralPortalCentralized.enabled=true`, `check` seulement si opt-in), enregistrée par `PublishingConventionsPlugin` + 8 tests unitaires.
 - [x] Gates locales : `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS (38s, CC stocké) ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
-- [ ] **CNV-25-5** (GO pilote) release `conventions-plugin 0.0.61` (pins) / `0.0.62` (pins + Central Portal), rollout des 35 `settings.gradle.kts` (retrait bloc local puis activation garde), re-pin catalogue MEMPHIS, vérification classloader nmcp sur consommateur réel.
+- [ ] **CNV-25-5** (GO pilote) release `conventions-plugin 0.0.61` (pins) / `0.0.62` (pins + Central Portal) — **0.0.61 publiée S-112**, rollout vague A/B fait (`dashboard-flow` pilote, `planner`, `slider`, `hyperframes`, `graphify`) ; **reste** rollout des autres `settings.gradle.kts` (retrait bloc local puis activation garde), re-pin catalogue MEMPHIS, vérification classloader nmcp sur consommateur réel.
 - [x] Littérature S-111 synchronisée (`BACKLOG`, `TODO`, `PROMPT_REPRISE` S-112, `INDEX`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, rapport `.agents/sessions/111-central-portal-settings-centralization.adoc`, archive `2026-12`) ; aucun commit/push.
-- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (pins S-110), rollout `verifyWorkspaceBomPin`, exécution réelle `workspaceRefreshLocks`, re-pin catalogue/BOM.
+- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (pins S-110) — **publiée S-112** ; **reste** rollout `verifyWorkspaceBomPin`, exécution réelle `workspaceRefreshLocks`, re-pin catalogue/BOM.
 
 == S-110 — EPIC transverse pins BOM (phase pins) — code livré, aucun bump/release/publication/commit
 
@@ -18,7 +18,7 @@
 - [x] **PINS-BOM-3** garde `verifyWorkspaceBomPin` (domaine pur `WorkspaceBomPinAudit`, tâche CC-safe `@DisableCachingByDefault`, `WorkspaceBomPinVerification.register` idempotent, opt-in `-PverifyWorkspaceBomPin.enabled=true`, source de vérité `ws` puis `gradle/libs.versions.toml`, 4 conventions) + 13 tests unitaires.
 - [x] **PINS-BOM-4** tâche `workspaceRefreshLocks` (`sources`, groupe `workspace`, hors `check`, aucune publication) : `WorkspaceLockRefresh` pur + `WorkspaceRefreshLocksTask` + 4 tests unitaires.
 - [x] Gates locales : `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS (37s, CC stocké) ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
-- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (surface modifiée : oui), rollout `verifyWorkspaceBomPin`, exécution réelle `workspaceRefreshLocks`, re-pin catalogue/BOM.
+- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (surface modifiée : oui) — **publiée S-112** ; **reste** rollout `verifyWorkspaceBomPin`, exécution réelle `workspaceRefreshLocks`, re-pin catalogue/BOM.
 - [x] Littérature S-110 synchronisée (`BACKLOG`, `TODO`, `PROMPT_REPRISE` S-111, `INDEX`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc`, archive `2026-12`) ; aucun commit/push.
 
 == S-109 — Clôture CNV-22 / CNV-23 / CNV-23.5 (documentation seule, aucun bump/publication/tag/test local)

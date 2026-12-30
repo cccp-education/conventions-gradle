@@ -1,77 +1,74 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 115
+:session: 116
 :date: 2026-12-30
-:etat: 🟡 S-114 — correctif `workspaceTrain` (alias autorité `workspace-bom` + log composite) — aucun bump/publication
+:etat: ✅ S-115 — clôture documentaire (exception `office` local-only + profils `local`/`ci`) — aucun code/bump/publication/tag
 :candidat_release: oui — S-113 (2 tâches) + S-114 (correctif interne) ; bump/release sur GO pilote
-:epic_actif: GBL-021-2/3 — rollout surfaces par borough restant ; rollout CNV-25 (nmcp centralisé) en cours sur les autres boroughs
+:epic_actif: GBL-021-2/3 — rollout surfaces par borough restant ; CNV-25 — rollout settings restant
+
+== Fait en S-115 (documentation seule)
+
+* Exception `office/` consignée dans `AGENT.adoc` et
+  `WORKSPACE_PROFILES_RUNBOOK.adoc` (commit `478bc38`, miroir workspace-bom
+  `2f1ccf9`) : pour `office/` **tout se fait en local** (compilation, tests,
+  `check`, validation) car la CI `office` est bloquée par la facturation GitHub
+  Actions ; exception limitée à `office/`.
+* Règle `local`/`ci` rappelée et vérifiée cohérente : `local` = maximum
+  `compile`/`lint` (`compileKotlin`, `compileTestKotlin`, `ktlintCheck`, `help`,
+  contrôles statiques) ; `ci` = CI uniquement (`source-ci.yml`,
+  `WORKSPACE_PROFILE=ci`), jamais simulé en local.
+* GBL-021-2/3 (S-113/S-114) confirmés **CODE LIVRÉ local-first, source-only,
+  preuves locales** ; `BACKLOG`/`TODO`/`INDEX`/`SESSIONS_HISTORY`/archive
+  synchronisés ; rapport `.agents/sessions/115-office-exception-local-ci.adoc`.
+* Aucun test local, aucune CI déclenchée (session documentaire) ; surface
+  consommateur **non** modifiée.
 
 == Fait en S-114 (correctif `workspaceTrain`, reliquat crash)
 
 * `LocalTrainPlan` : `AUTHORITY_ALIAS = "workspace-bom"` + `AUTHORITY_REPO` ;
-  si `workspace-bom` est sélectionné hors `sources.yml`/lock, step N0 synthétisé
-  depuis le catalogue `[versions]` (coordinate `education.cccp:workspace-bom:<v>`,
-  tag `v<v>`, tri couche/alias, erreur si version absente).
-* `GenerateWorkspaceCompositeTask` : échappement du log `affectedAliases.size` corrigé.
-* Test `WorkspaceTrainLocalTest` ajouté ; gates locales compiles ×3 +
-  `validatePlugins` VERTS (25s). Aucun bump/tag/publication ; surface
-  consommateur **non**.
+  step N0 synthétisé depuis le catalogue `[versions]` si l'alias autorité est
+  sélectionné hors `sources.yml`/lock.
+* `GenerateWorkspaceCompositeTask` : échappement du log `affectedAliases.size`
+  corrigé ; test `WorkspaceTrainLocalTest` ajouté ; gates locales compiles ×3 +
+  `validatePlugins` VERTS. CI `test.yml` `scope=all` run `52762085159` verte.
 * Rapport `.agents/sessions/114-workspace-train-authority-alias.adoc`.
 
 == Fait en S-113 (GBL-021-2/3 local-first, code + preuves locales)
 
-* **GBL-021-2** : domaine pur `LocalTrainGuard` (refus explicite toute cible
-  distante, tâche distante, `-Pchannel` ; seule `publishToMavenLocal` autorisée),
-  `TrainState` (reprise incrémentale `build/workspace/train-state.json`,
-  `published`/`already-local`/`failed`/`planned`), `LocalTrainProbe` (POM dans
-  `mavenLocal`, zéro réseau), `LocalTrainPlan` (DAG N0→N4 depuis
-  `release.lock.yml`/manifeste, filtre alias), `LocalTrainReport` ; tâche
-  `workspaceTrain` (groupe `workspace`, `sources`) avec `dryRun`, `aliases`,
-  `force`, `mavenLocal`.
-* **GBL-021-3** : `WorkspaceSurfaces` (plan par borough/artefact + autorité) et
-  tâche `workspaceSurfaces` collectant `printSurface` →
-  `build/workspace/surfaces/<alias>.surface.txt` + `index.txt` (SHA-256, sans
-  version) ; `dryRun`.
-* Tests ajoutés (non exécutés, Local = Build) : 13 UT + 6 UT + 4 FT + 3 FT.
-  Gates : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
-  validatePlugins assemble` VERTES.
-* Preuves locales : `CI=true ./gradlew publishToMavenLocal` (conventions +
-  workspace-bom) VERT ; `workspaceTrain` sur authority en `-Pbuild.conventions=source`
-  (dry-run + skip/reprise `already-local`) ; refus distant `target=central` ;
-  `workspaceSurfaces` pilote `workspace-bom` (surface + index).
-* Aucun bump, aucun tag, aucune publication distante, aucun test local.
-  `workspace-bom` était sale (docs S-475) : seul son `BACKLOG.adoc` (statuts
-  GBL-021) est adapté. Rapport
+* **GBL-021-2** : `LocalTrainGuard` (refus cible/tâche distante et `-Pchannel` ;
+  seule `publishToMavenLocal` autorisée), `TrainState` (reprise
+  `build/workspace/train-state.json`), `LocalTrainProbe` (POM `mavenLocal`, zéro
+  réseau), `LocalTrainPlan` (DAG N0→N4 depuis `release.lock.yml`),
+  `LocalTrainReport`, tâche `workspaceTrain` (`dryRun`/`aliases`/`force`).
+* **GBL-021-3** : `WorkspaceSurfaces` + tâche `workspaceSurfaces` collectant
+  `printSurface` → `build/workspace/surfaces/<alias>.surface.txt` +
+  `index.txt` (SHA-256, sans version), `dryRun`.
+* Tests ajoutés (non exécutés, Local = Build) : 13 UT + 6 UT + 4 FT + 3 FT ;
+  preuves locales `publishToMavenLocal`, `workspaceTrain` skip/reprise + refus
+  `target=central`, `workspaceSurfaces` pilote autorité.
+* Aucun bump/tag/publication distante/test local ; surface consommateur
+  modifiée (2 tâches) → candidat train. Rapport
   `.agents/sessions/113-gbl-021-2-3-train-local-surface.adoc`.
 
 == Fait en S-112 (release + train)
 
-* Bump `build.gradle.kts` `0.0.60 → 0.0.61` commit **`040c6a2`**, CI manuelle
-  `test.yml` (`scope=all`) run **`52734227769`** **success**.
-* `publishToMavenLocal` VERT ; Central bundle nmcp
-  **`c6040d7d-5c0b-4cec-a879-56e7a58c6851`** (AUTOMATIC) ; Portal
-  `publishPlugins` VERT ; propagation **9/9 HTTP 200** (≈13 min) ; tag annoté
-  **`v0.0.61`** poussé (peeled `040c6a2`).
-* Train MEMPHIS **`0.0.279`** (workspace-bom S-475) : re-pin
-  `build.sources 0.0.61`, `workspaceBump` (`conventions-plugin 0.0.61`,
-  `workspace-bom 0.0.279`, commit `52f4f8a`, tag `v0.0.279`), Central BOM +
-  catalogue (`c66d963a-88b9-4443-994b-27843b764ac6`), propagation 200, lock
-  30 artefacts `5137868`, gardes vertes ; `dashboard-flow-plugin 0.0.1` publié
-  dans le même train.
-* Surface consommateur modifiée ? **oui** (S-110 + S-111) — release + train
-  exécutés sur GO pilote.
+* `conventions-plugin 0.0.61` : bump `040c6a2`, CI `52734227769` verte, Central
+  bundle `c6040d7d-5c0b-4cec-a879-56e7a58c6851` + Portal, propagation 9/9 200,
+  tag `v0.0.61` ; train MEMPHIS `0.0.279` (`52f4f8a`, Central `c66d963a`, lock
+  30 artefacts `5137868`, `dashboard-flow-plugin 0.0.1` inclus).
+* Rapport `.agents/sessions/112-release-0.0.61-train-0.0.279.adoc`.
 
-== Mission S-113 (rollout, sur GO si publication nécessaire)
+== Mission S-116
 
-1. **Pilote 1 consommateur** (ex. `dashboard-flow` ou `codex`) : retirer le
-   plugin `com.gradleup.nmcp.settings`, `globalProps` et `nmcpSettings` de
-   `settings.gradle.kts`, vérifier que `education.cccp.build.workspace` 0.0.61
-   applique bien nmcp + configure Central Portal, activer
-   `-PverifyCentralPortalCentralized.enabled=true`, CI manuelle verte.
-2. **Rollout vagues de 4 max** : généraliser la suppression des blocs locaux
-   `nmcp` (35 settings) et activer `verifyCentralPortalCentralized` ; puis
-   adoption `verifyWorkspaceBomPin` / `workspaceRefreshLocks`.
-3. Toujours : Local = Build, Tests = CI ; aucun test local, zéro secret,
-   zéro Python.
+1. **GBL-021-3** : rollout des `surface.txt` par borough (une passe dédiée sur
+   GO) ; vérifier le delta attendu (`workspaceTrain`, `workspaceSurfaces`).
+2. **CNV-25** : poursuivre le rollout des `settings.gradle.kts` restants
+   (vagues C+, 4 dépôts max) — retirer le bloc local `nmcp` puis activer
+   `verifyCentralPortalCentralized` ; puis adoption `verifyWorkspaceBomPin` /
+   `workspaceRefreshLocks` sur GO.
+3. **GBL-021-2** : train multi-build réel local restant éventuel (preuves
+   locales existantes sur l'autorité).
+4. Toujours : Local = Build (compile/lint max), Tests = CI ; exception `office/`
+   tout en local ; aucun test local hors `office/`, zéro secret, zéro Python.
 
 == Règles actives
 
