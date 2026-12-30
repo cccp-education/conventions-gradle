@@ -271,6 +271,11 @@ Le profil est une **propriété de build**, jamais une branche :
   aucune publication.
 * `release` — inchangé : artefacts publiés (Central/Portal), `build.conventions=source`
   interdit, publication par le train uniquement (`workspaceBump`, GBL-022).
+* **Exception `office`** : pour tout ce qui concerne `office/` (sites,
+  métiers), **tout se fait en local** — compilation, tests, `check`,
+  validation — car la CI `office` est bloquée par la facturation GitHub
+  Actions. Cette exception ne s'applique pas aux boroughs publics/privés hors
+  `office` (règle § 0 : local = `compile`/`lint` maximum, `ci` en CI).
 
 Gardes du parapluie généré (`workspaceGuards`) : `verifyLayerMonotonicity`,
 `verifyDagAcyclic`, `verifyNoRemoteInternalResolution` (aucun artefact interne

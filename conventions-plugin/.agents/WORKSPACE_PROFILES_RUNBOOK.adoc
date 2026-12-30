@@ -46,6 +46,11 @@ inconnue est refusée (`WorkspaceProfile.parse`).
   `workspaceAssemble` (build-only) ; les tests/`check` restent dans les workflows
   CI des dépôts. **Ne pas simuler le profil `ci` en local.**
 * Aucune publication distante (Sonatype/Central/Portal/JitPack) ; aucun bump/tag.
+* **Exception `office`** : pour tout ce qui concerne `office/` (sites, métiers),
+  **tout se fait en local** (compilation, tests, `check`, validation) — la CI
+  `office` est bloquée par la facturation GitHub Actions. Cette exception est
+  limitée à `office/` et ne s'applique pas aux boroughs publics/privés hors
+  `office` (règle § 0 : local = `compile`/`lint` maximum, `ci` en CI).
 
 == 1. Profil `local` — développement contre les arbres de travail
 
