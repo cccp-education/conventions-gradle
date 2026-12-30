@@ -442,3 +442,31 @@ au prochain train (décision pilote). Rapport
   run manuel `source-ci.yml` + mesure `workspaceAssemble` vs
   `workspaceIntegration` (décision pilote).
 * Rapport `.agents/sessions/107-cnv-24-acceptation-litterature.adoc`.
+
+== Session 109 (2026-12-30) — CNV-22 / CNV-23 / CNV-23.5 TERMINÉS (clôture documentaire)
+
+* **CNV-22** ✅ TERMINÉ (S-109) : profils workspace source `local` / `ci` /
+  `release`, `workspaceMaterializeSources` + cache `.gradle/workspace-cache`,
+  `workspaceComposite` profile-aware, tests & goldens (S-105 cadrage, S-106
+  code, S-107 revue acceptée, S-109 clôture).
+* **CNV-23** ✅ TERMINÉ (S-109) : `workspaceAssemble` build-only, garde
+  d'étanchéité, workflow `workspace-bom/.github/workflows/source-ci.yml`,
+  runbook + `AGENT.adoc`.
+* **CNV-23.5** ✅ TERMINÉ (S-109) : adoption pilote `workspace-bom` + mesure.
+* **Preuves** : CI `conventions` verte run `52692612334` (commit `a45451a`) ;
+  release `conventions-plugin 0.0.60` commit `47ba7d7` (Central bundle
+  `ce15a425-aec7-4d67-9ca5-98922e074b8e` + Portal, propagation 16/16 HTTP 200,
+  tag `v0.0.60` inchangé) ; train MEMPHIS `0.0.278` commit `01625ea` (Central
+  `3a4d9d6c-d4f0-40d5-b31b-391d58aa6e17`, propagation 200, locks `d153798`,
+  gardes vertes 29/29) ; workflow `source-ci.yml` run `52700555438` **SUCCESS**
+  (6m01s total, matérialisation 36s, `workspaceAssemble` 4m33s, 27 builds
+  inclus / 14 plugins, 19 repos, 29 alias, 0 `test`/`check`/`kover`/`publish*`,
+  artefacts `sources.ci.lock.yml` + `affected.json` 10/29 affectés, closure 24 ;
+  premier run `52700166659` échoué sur le chemin `-I`, corrigé `af88e3f`).
+* **Note transversale** : CI manuelle `runAllTests` `scope=guards` `52699259421`
+  de `workspace-bom` échouée sur un test préexistant hors périmètre
+  (`N0 · contracts`, `agent-contracts` `ac_6_version_catalog.feature` :
+  `planner-plugin` attend `0.0.2` vs `0.0.3`) — signalée, non corrigée ici.
+* **Aucun EPIC ouvert côté `conventions`.** Aucun bump, aucune publication,
+  aucun tag, aucun test local, aucun autre dépôt touché.
+* Rapport `.agents/sessions/109-cnv-23-5-adoption-pilote.adoc`.

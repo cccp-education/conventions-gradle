@@ -6,6 +6,12 @@
 '''
 
 
+== Session 109 — 2026-12-30
+Type:: clôture documentaire (aucun code, aucun bump/publication/tag, aucun test local)
+Code:: CNV-22.1→22.4, CNV-23.1→23.4, CNV-23.5
+Titre:: `CNV-22` / `CNV-23` / `CNV-23.5` TERMINÉS — release `0.0.60`, train MEMPHIS `0.0.278`, workflow `source-ci.yml` vert
+Detail:: **Preuves acquises hors session S-109** : CI `conventions` verte run `52692612334` (commit `a45451a`, job `Build & Test` success) ; release `conventions-plugin 0.0.60` commit `47ba7d7` (Central bundle `ce15a425-aec7-4d67-9ca5-98922e074b8e` + Portal, propagation 16/16 HTTP 200, tag `v0.0.60`, inchangé sur `47ba7d7`) ; train MEMPHIS `0.0.278` commit bump/tag `01625ea` (Central bundle `3a4d9d6c-d4f0-40d5-b31b-391d58aa6e17`, propagation 200, locks `d153798`, gardes vertes `verifyTrainLockMatchesTags`/`verifyTagCommitIdentity`/`verifySourceRefsPinned`/`awaitPropagation` 29/29) ; workflow pilote `workspace-bom/.github/workflows/source-ci.yml` run `52700555438` **SUCCESS** (6m01s total, matérialisation 36s, `workspaceAssemble` 4m33s, 27 builds inclus / 14 plugins, 19 repos, 29 alias, 0 `test`/`check`/`kover`/`publish*`, artefacts `sources.ci.lock.yml` + `affected.json` 10/29 affectés, closure 24) après correction `af88e3f` du premier run `52700166659` (chemin `-I`). **Note** : CI manuelle `runAllTests` `scope=guards` `52699259421` de `workspace-bom` échouée sur un test préexistant hors périmètre (`N0 · contracts`, scénario catalogue `agent-contracts` `ac_6_version_catalog.feature` : `planner-plugin` attend `0.0.2` vs `0.0.3`) — signalée, non corrigée ici. **CNV-22, CNV-23 et CNV-23.5 TERMINÉS (S-109)** ; aucun EPIC ouvert côté `conventions`. Littérature synchronisée : `BACKLOG.adoc`, `TODO.adoc`, `PROMPT_REPRISE.adoc` (session 110), `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`, rapport `.agents/sessions/109-cnv-23-5-adoption-pilote.adoc`, archive `COMPLETED_TASKS_ARCHIVE_2026-12.adoc`, note d'exécution en tête de `.agents/PROPOSITION_RELEASE_CNV_23_5.adoc` (proposition conservée). Commit/push documentaire `conventions-plugin` ; aucun bump, aucune publication, tag `v0.0.60` non déplacé, aucun autre dépôt touché, aucun test local.
+
 == Session 108 — 2026-12-30
 Type:: proposition de release (lecture seule, aucun code, aucun bump/publication/commit)
 Code:: CNV-23.5 (proposition)

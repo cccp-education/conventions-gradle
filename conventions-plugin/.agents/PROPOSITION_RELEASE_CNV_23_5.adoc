@@ -1,7 +1,7 @@
 = PROPOSITION DE RELEASE — CNV-23.5 (adoption pilote & mesure)
 :session: 108
 :date: 2026-12-30
-:statut: 🟡 PROPOSÉ — décision pilote requise (aucun bump/publication/tag/commit exécuté)
+:statut: ✅ EXÉCUTÉ (S-109) — proposition historique conservée ; release `0.0.60`, train `0.0.278`, `source-ci.yml` vert
 :owner: ABIDJAN — conventions-gradle (N0)
 :depends: CNV-22, CNV-23, CNV-24, GBL-022 D22.7
 
@@ -11,6 +11,22 @@
 `workspaceTrainPlan`, aucune publication, aucun tag, aucun commit/push, aucun
 test local. Le pilote décide (GBL-022 D22.7) : « l'agent propose, le pilote
 décide ».
+====
+
+[NOTE]
+====
+**EXÉCUTÉ (S-109)** — la proposition ci-dessous est conservée pour mémoire.
+Exécution réelle : CI `conventions` verte run `52692612334` (commit `a45451a`) ;
+release `conventions-plugin 0.0.60` commit `47ba7d7` (Central bundle
+`ce15a425-aec7-4d67-9ca5-98922e074b8e` + Portal, propagation 16/16 HTTP 200,
+tag `v0.0.60`) ; train MEMPHIS `0.0.278` commit `01625ea` (Central
+`3a4d9d6c-d4f0-40d5-b31b-391d58aa6e17`, propagation 200, locks `d153798`,
+gardes vertes 29/29) ; workflow `source-ci.yml` run `52700555438` **SUCCESS**
+(6m01s total, `workspaceAssemble` 4m33s, 27 builds / 14 plugins, 19 repos,
+29 alias, 0 `test`/`check`/`kover`/`publish*`, artefacts `sources.ci.lock.yml`
++ `affected.json` 10/29 affectés, closure 24) après correction `af88e3f` du
+premier run `52700166659` (chemin `-I`). Voir
+`.agents/sessions/109-cnv-23-5-adoption-pilote.adoc`.
 ====
 
 == Objet

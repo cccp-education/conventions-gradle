@@ -1,0 +1,95 @@
+= Session 109 — CNV-22 / CNV-23 / CNV-23.5 : clôture documentaire (adoption pilote & mesure)
+:session: 109
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: clôture documentaire (aucun code, aucun bump/publication/tag, aucun test local, aucun autre dépôt touché)
+:statut: ✅ TERMINÉ
+
+== Mission
+
+Clôturer dans la littérature `conventions` **CNV-23.5** (adoption pilote &
+mesure), **CNV-23** et **CNV-22** sur la base des preuves déjà acquises :
+CI `conventions` verte, release `conventions-plugin 0.0.60`, train MEMPHIS
+`0.0.278` et workflow pilote `source-ci.yml` vert. Documentation seule ; aucun
+test local ; aucun bump/publication/tag.
+
+== Preuves d'exécution (acquises hors session S-109)
+
+[cols="2,5"]
+|===
+| Preuve | Détail
+
+| CI `conventions`
+| Run **`52692612334`** — commit `a45451a`, job `Build & Test` **success**.
+
+| Release `conventions-plugin 0.0.60`
+| Commit **`47ba7d7`** ; Central bundle `ce15a425-aec7-4d67-9ca5-98922e074b8e` + Portal ; propagation **16/16 HTTP 200** ; tag **`v0.0.60`** (non déplacé, toujours sur `47ba7d7`).
+
+| Train MEMPHIS `0.0.278`
+| Commit bump/tag **`01625ea`** ; Central bundle `3a4d9d6c-d4f0-40d5-b31b-391d58aa6e17` ; propagation 200 ; locks `d153798` ; gardes vertes : `verifyTrainLockMatchesTags`, `verifyTagCommitIdentity`, `verifySourceRefsPinned`, `awaitPropagation` **29/29**.
+
+| Workflow pilote `source-ci.yml`
+| Run **`52700555438`** **SUCCESS** ; premier run `52700166659` échoué sur le chemin `-I`, corrigé par commit `af88e3f` (`workspace-bom`).
+
+| Échec CI préexistant (signalé)
+| `workspace-bom` `runAllTests` `scope=guards` run **`52699259421`** : échec sur un test **préexistant hors périmètre** — `N0 · contracts`, scénario catalogue `agent-contracts` `ac_6_version_catalog.feature` : `planner-plugin` attend `0.0.2` vs `0.0.3`. **Non corrigé ici.**
+|===
+
+== Mesure CNV-23.5 (`workspace-bom`, profil `ci`)
+
+* **Durée totale** : 6m01s.
+* **Matérialisation** (`workspaceMaterializeSources`) : 36s.
+* **`workspaceAssemble`** : 4m33s.
+* **Périmètre** : 27 builds inclus / 14 plugins, 19 repos, 29 alias.
+* **Zéro test/publication** : 0 `test`, 0 `check`, 0 `kover`, 0 `publish*`.
+* **Artefacts** : `sources.ci.lock.yml` + `affected.json` (10/29 affectés,
+  closure 24).
+
+== Limites assumées
+
+* Le profil `ci` ne rejoue aucun test : les suites sont portées par les CI de
+  chaque dépôt.
+* Un commit amont non testé est accepté en `ci` (aucune publication, aucun
+  bump).
+* Rollback = autre SHA (release/train reste la seule voie de publication).
+* Périmètre exclusif au dépôt `conventions-gradle` : aucun autre dépôt modifié
+  en S-109 (tag `v0.0.60` laissé sur `47ba7d7`).
+
+== Synchronisation documentaire
+
+* `conventions-plugin/BACKLOG.adoc` — CNV-22.1→22.4, CNV-23.1→23.4 et
+  CNV-23.5 passés ✅ TERMINÉ (S-109) avec preuves ; en-têtes CNV-22/CNV-23
+  ✅ TERMINÉ (S-109) ; marqueurs `🟡 CODE LIVRÉ`/`🟡 PROPOSÉ` retirés des
+  sections actives ; ligne de synthèse et `_Derniere mise a jour_` mises à jour ;
+  mesure CNV-23.5 et note sur le run guards préexistant consignées.
+* `conventions-plugin/TODO.adoc` — section S-109 ajoutée ; CNV-22.x, CNV-23.x
+  et CNV-23.5 cochés ; CNV-24 reste terminé.
+* `conventions-plugin/PROMPT_REPRISE.adoc` — session 110, état S-109, aucun
+  EPIC ouvert côté `conventions` ; CI guards `workspace-bom` préexistante
+  signalée ; suite sur décision pilote.
+* `.agents/INDEX.adoc` — entrée session 109 au sommet + lignes roadmap
+  CNV-22/CNV-23/CNV-24.
+* `.agents/SESSIONS_HISTORY.adoc` — entrée session 109.
+* `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc` — bloc session 109
+  (CNV-22/CNV-23/CNV-23.5 terminés + preuves).
+* `.agents/PROPOSITION_RELEASE_CNV_23_5.adoc` — note **EXÉCUTÉ (S-109)** en
+  tête et `:statut:` mis à jour ; proposition conservée intégralement.
+
+== Gates documentaires
+
+* `Asciidoctor.load_file` : **0 ERROR / 0 WARNING** sur les 8 `.adoc` touchés
+  (`BACKLOG`, `TODO`, `PROMPT_REPRISE`, `INDEX`, `SESSIONS_HISTORY`, archive,
+  proposition, présent rapport).
+* Grep secrets sur le delta : aucun credential (seules occurrences du mot
+  « secret » en prose).
+* Grep marqueurs périmés `BACKLOG.adoc` : 0 marqueur actif pour CNV-22/23
+  (seuls les marqueurs légitimes CNV-20.x/CNV-21.x/GBL-034 et l'historique daté
+  subsistent).
+* `git status --short` : uniquement le delta documentaire `conventions-plugin`.
+* Aucun test local ; aucun bump ; aucune publication ; aucun tag créé ou
+  déplacé ; aucun autre dépôt touché.
+
+== Commit / push
+
+Commit documentaire `conventions-plugin` sur `main` :
+`docs(conventions): close CNV-22/CNV-23/CNV-23.5 — release 0.0.60, train 0.0.278, source-ci green`.
