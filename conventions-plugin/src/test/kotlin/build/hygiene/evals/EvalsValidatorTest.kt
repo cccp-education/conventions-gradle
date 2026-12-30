@@ -276,6 +276,6 @@ class EvalsValidatorTest {
         val files = result.findings.map { it.file }
         assertEquals(files.sorted(), files)
         val rendered = result.findings.map { it.render() }
-        assertTrue(rendered.first().startsWith(".evals/rubrics/alpha.rubric "), rendered.first())
+        assertTrue(rendered.first().startsWith(".evals/rubrics/alpha.rubric:"), rendered.first())
     }
 }

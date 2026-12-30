@@ -210,7 +210,7 @@ class EvalScorerTest {
         val score = EvalScorer.score(rubric, scenario("anything"))
 
         assertEquals(50, score.score)
-        assertEquals(EvalVerdict.ACCEPT, score.verdict)
+        assertEquals(EvalVerdict.REJECT, score.verdict)
         assertFalse(score.outcomes[1].passed)
         assertEquals(listOf("no-check"), score.outcomes[1].failedChecks)
     }
