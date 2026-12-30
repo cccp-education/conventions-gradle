@@ -1,5 +1,14 @@
 = TODO — Conventions
 
+== S-128 — PINS-BOM-5 reste du rollout settings (✅ TERMINÉ, aucune publication/preuve CI)
+
+- [x] `container-provision-gradle/settings.gradle.kts` : `education.cccp.build.workspace` `0.0.57 → 0.0.61` ; `catalogVersion = "0.0.268"` et absence de lockfile racine inchangés ; sous-build `container-provision-plugin` déjà `0.0.61` (`catalogVersion = "0.0.279"`, locks inchangés).
+- [x] `flow-gradle/settings.gradle.kts` : `education.cccp.build.workspace` `0.0.57 → 0.0.61` ; `catalogVersion = "0.0.268"` inchangé, `settings-gradle.lockfile` racine (`workspace-catalog:0.0.268`) inchangé ; sous-build `flow-plugin` déjà `0.0.61` (`catalogVersion = "0.0.279"`, locks inchangés).
+- [x] Inventaire après migration (hors `.gradle/`, `build/`, caches) : **37/37** `settings.gradle.kts` workspace à `0.0.61` (27 plugins + 10 contrats), **0** `< 0.0.61`.
+- [x] Preuves locales `--offline` : `./gradlew help --offline -q` VERT sur les 4 builds ; `./gradlew compileKotlin compileTestKotlin --offline -q` VERT sur `container-provision-plugin`, `flow-plugin` (via wrapper parent `-p flow-plugin`) et racine `flow-gradle` ; `compileKotlin` non enregistrée à la racine `container-provision-gradle` (`Task not found`, build racine sans plugin Kotlin) → configuration prouvée par `help`.
+- [x] `git status` : seul `settings.gradle.kts` modifié dans chaque dépôt ; aucun lock modifié, aucun `build/` suivi ; aucun commit/push, aucun bump (`conventions-plugin` `0.0.61`), aucune release/tag/publication/train, aucun test local, zéro secret, zéro Python, aucune preuve CI.
+- [x] Gouvernance S-128 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive `2026-12`, rapport `.agents/sessions/128-pins-bom-5-remaining-2-repos.adoc`).
+
 == S-127 — GBL-021-2 train local multi-build réel (✅ TERMINÉ, cible locale uniquement, aucun aller-retour Sonatype)
 
 - [x] **GBL-021-2** preuve locale multi-build réelle de `workspaceTrain` depuis l'autorité `workspace-bom` (`-Pbuild.conventions=source`, `--offline`, sans bump/tag/publication distante/test local) : dry-run `workspace-bom,graphify-plugin` (`0 to publish, 2 already local`) ; exécution réelle `force=true` → `2 published` (`graphify-plugin 0.0.5` + `workspace-bom 0.0.279`) par `publishToMavenLocal` ; `build/workspace/train-state.json` (`published`), `build/workspace/train-report.md` (`published: 2`), POM locaux `~/.m2` vérifiés ; refus distant `target=central` (`GBL-021 D21.2 — workspaceTrain is local-only: target 'central' is refused`, exit 1).
@@ -29,7 +38,7 @@
 - [x] `workspaceRefreshLocks` réel : `WORKSPACE REFRESH LOCKS OK: 31 build(s) refreshed` (échec isolé `document` verification-metadata corrigé ; `review`/`flow` manuels).
 - [x] Garde `verifyWorkspaceBomPin` : findings corrigés (littéraux/plateformes → `WorkspaceCatalogCoordinates.workspaceBomNotation` + `ws` catalogue, `compileOnly`/`testImplementation`, exclusion `workspace-bom` du transitif `asciidoc-kernel`) ; **15/15 builds exposés `WORKSPACE BOM PIN OK: expected '0.0.279'`** ; compiles 15/15 VERTS.
 - [x] Re-pin catalogue/BOM `0.0.279` sur 15 consommateurs + locks + verification-metadata `document`.
-- [ ] Reste rollout garde : consommateurs conventions settings `< 0.0.61` (bakery 0.0.59 ; codebase/academy/video-kernel/bureau/planner-racine/container-racine/flow-racine + 10 contrats `workspace-bom` 0.0.57) ; `api-key-pool`/`asciidoc-kernel` n'appliquent pas les 4 conventions.
+- [x] Reste rollout garde : consommateurs conventions settings `< 0.0.61` — **soldé S-128** (`container-provision-gradle` + `flow-gradle` racine `0.0.57 → 0.0.61` ; 37/37 `settings.gradle.kts` workspace à `0.0.61` ; sous-builds déjà `0.0.61` ; garde exposée déjà 15/15 en S-121).
 - [ ] Activation durable `verifyWorkspaceBomPin` (propriété/workflow) — décision pilote.
 - [ ] Release conventions publiant le fallback BOM `0.0.279` (source alignée S-125) — ⏸ suspendue (gel release CNV-HYG-1b, décision pilote S-126 : pas de release pour l'instant).
 - [x] Gouvernance S-121 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive) ; aucun bump/release/tag/publication distante, aucun test local, surface consommateur **oui** (builds consommateurs re-pinnés, pas le plugin).
@@ -77,7 +86,7 @@
 - [x] **`printSurface` build logic** : registration idempotente dans `conventions-plugin/build.gradle.kts` (contrat `SurfaceManifest`, CC-safe, hors surface) → `workspaceSurfaces` collecte **31/31** (2m11s).
 - [x] **Delta baseline** : `workspace-bom/surface.txt` +2 tâches conventions `0.0.61` publiée (`workspaceMaterializeSources`, `workspaceRefreshLocks`) ; `workspaceSurfaces`/`workspaceTrain` (source-only) exclus → candidat release conventions.
 - [ ] **Release conventions sur GO pilote** (S-113/S-114/S-116) + train MEMPHIS.
-- [ ] **CNV-25 vague C** (4 dépôts max) : retrait bloc local `nmcp`, conventions 0.0.61 + lock, `verifyCentralPortalCentralized`.
+- [ ] **CNV-25 vague C** (4 dépôts max) : retrait bloc local `nmcp`, conventions 0.0.61 + lock, `verifyCentralPortalCentralized`. *(S-128 : volet pins settings terminé — plus aucun `settings.gradle.kts` workspace `< 0.0.61`, 37/37 à `0.0.61` ; reste rollout nmcp/activation garde sur décision pilote.)*
 - [x] **GBL-021-2** : train local multi-build réel exécuté S-127 (dry-run puis `publishToMavenLocal` sur `workspace-bom` + `graphify-plugin`, cible locale uniquement, aucun aller-retour Sonatype) — ✅ TERMINÉ.
 
 == S-111 — EPIC transverse pins BOM + adhérences Sonatype (Central Portal `nmcp`) — code livré, aucun bump/release/publication/commit
@@ -87,7 +96,7 @@
 - [x] **CNV-25-3** `WorkspaceSettingsPlugin` applique `com.gradleup.nmcp.settings` idempotemment (extension `nmcpSettings` existante réutilisée) puis configure `nmcpSettings.centralPortal` via l'API typée ; échec explicite/actionnable si plugin/extension/type absent ; reste inchangé.
 - [x] **CNV-25-4** garde opt-in `verifyCentralPortalCentralized` : `CentralPortalSettingsAudit` pur (`nmcpSettings`/plugin/`globalProps`/`ossrh` locaux, commentaires masqués, anti-vacuité), tâche CC-safe `@DisableCachingByDefault`, `CentralPortalCentralizationVerification.register` idempotent (`-PverifyCentralPortalCentralized.enabled=true`, `check` seulement si opt-in), enregistrée par `PublishingConventionsPlugin` + 8 tests unitaires.
 - [x] Gates locales : `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS (38s, CC stocké) ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
-- [ ] **CNV-25-5** (GO pilote) release `conventions-plugin 0.0.61` (pins) / `0.0.62` (pins + Central Portal) — **0.0.61 publiée S-112**, rollout vague A/B fait (`dashboard-flow` pilote, `planner`, `slider`, `hyperframes`, `graphify`) ; **reste** rollout des autres `settings.gradle.kts` (retrait bloc local puis activation garde), re-pin catalogue MEMPHIS, vérification classloader nmcp sur consommateur réel.
+- [ ] **CNV-25-5** (GO pilote) release `conventions-plugin 0.0.61` (pins) / `0.0.62` (pins + Central Portal) — **0.0.61 publiée S-112**, rollout vague A/B fait (`dashboard-flow` pilote, `planner`, `slider`, `hyperframes`, `graphify`) ; **S-128** : volet pins settings soldé (37/37 `settings.gradle.kts` workspace à `0.0.61`, 2 racines restantes migrées) ; **reste** rollout nmcp/activation garde, re-pin catalogue MEMPHIS, vérification classloader nmcp sur consommateur réel.
 - [x] Littérature S-111 synchronisée (`BACKLOG`, `TODO`, `PROMPT_REPRISE` S-112, `INDEX`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, rapport `.agents/sessions/111-central-portal-settings-centralization.adoc`, archive `2026-12`) ; aucun commit/push.
 - [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (pins S-110) — **publiée S-112** ; **S-121 : 🟡 PARTIEL** — refresh locks 31/31 ✅, garde 15/15 builds exposés ✅, re-pin 0.0.279 ✅ ; reste consommateurs `< 0.0.61` + activation durable + release fallback 0.0.279 (source alignée S-125).
 

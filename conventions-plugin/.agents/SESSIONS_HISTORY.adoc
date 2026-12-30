@@ -5,6 +5,13 @@
 
 '''
 
+== Session 128 — 2026-12-31
+Type:: rollout / gouvernance (aucune release, aucun bump, aucun tag, aucune publication distante, aucun test local, aucune preuve CI)
+Code:: PINS-BOM-5 (reste du rollout settings conventions)
+Titre:: `container-provision-gradle` + `flow-gradle` racine `0.0.57 → 0.0.61` ; 37/37 `settings.gradle.kts` workspace à `0.0.61`
+Statut:: ✅ TERMINÉ (volet pins settings) — 2 racines migrées, sous-builds déjà `0.0.61`, `catalogVersion`/locks inchangés ; PINS-BOM-5 🟡 PARTIEL sur activation durable + release fallback 0.279 (gel CNV-HYG-1b)
+Preuves:: locale `--offline` : `help` VERT sur les 4 builds ; `compileKotlin`/`compileTestKotlin` VERTS sur `container-provision-plugin`, `flow-plugin` (`-p flow-plugin`), racine `flow-gradle` ; `compileKotlin` non enregistrée à la racine `container-provision` (`Task not found`, configuration prouvée par `help`) ; `git status` : seul `settings.gradle.kts` modifié par dépôt, locks inchangés ; inventaire 37/37 à `0.0.61`, 0 `< 0.0.61`
+Rapport:: `.agents/sessions/128-pins-bom-5-remaining-2-repos.adoc`
 
 == Session 127 — 2026-12-31
 Type:: validation locale / gouvernance (cible locale uniquement, aucun aller-retour Sonatype, aucun bump/tag/publication distante/test local)

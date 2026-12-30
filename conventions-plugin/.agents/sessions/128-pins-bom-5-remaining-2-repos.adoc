@@ -1,0 +1,86 @@
+= Session 128 — PINS-BOM-5 : reste du rollout settings (`container-provision-gradle` + `flow-gradle` racine)
+:session: 128
+:date: 2026-12-31
+:borough: ABIDJAN — conventions-gradle (N0)
+:epic: PINS-BOM-5 (rollout `verifyWorkspaceBomPin` / conventions settings)
+:type: rollout / gouvernance (aucune release, aucun bump, aucun tag, aucune publication distante, aucun test local)
+:statut: ✅ TERMINÉ — 2 racines restantes migrées `0.0.57 → 0.0.61` ; 37/37 `settings.gradle.kts` workspace à `0.0.61` ; preuves locales `--offline` ; aucune preuve CI
+
+== Mission
+
+Consommer le reste du rollout PINS-BOM-5 : les deux seuls dépôts racine encore
+épinglés `education.cccp.build.workspace` en `0.0.57` (`container-provision-gradle`
+et `flow-gradle`) passent à la version publiée `0.0.61` (déjà servie, aucune
+release). Vérifier les sous-builds (`container-provision-plugin`, `flow-plugin`),
+les `settings.gradle.kts`, les `settings-gradle.lockfile` / `gradle.lockfile`, sans
+toucher aux versions de catalogue/BOM ni casser les locks.
+
+== Modifications (arbres de travail uniquement, aucun commit/push)
+
+* `foundry/public/container-provision-gradle/settings.gradle.kts` :
+  `id("education.cccp.build.workspace") version "0.0.57"` →
+  `version "0.0.61"` ; `catalogVersion = "0.0.268"` inchangé ; pas de lockfile
+  racine. Sous-build `container-provision-plugin/settings.gradle.kts` déjà
+  `0.0.61` (`catalogVersion = "0.0.279"`) ; `settings-gradle.lockfile` et
+  `gradle.lockfile` du sous-build inchangés (`workspace-catalog:0.0.279`,
+  `workspace-bom:0.0.279`).
+* `foundry/public/flow-gradle/settings.gradle.kts` :
+  `id("education.cccp.build.workspace") version "0.0.57"` →
+  `version "0.0.61"` ; `catalogVersion = "0.0.268"` inchangé ;
+  `settings-gradle.lockfile` racine inchangé
+  (`education.cccp:workspace-catalog:0.0.268=incomingCatalogForWs0`).
+  Sous-build `flow-plugin/settings.gradle.kts` déjà `0.0.61`
+  (`catalogVersion = "0.0.279"`) ; `settings-gradle.lockfile` et
+  `gradle.lockfile` du sous-build inchangés (`workspace-catalog:0.0.279`,
+  `workspace-bom:0.0.279`).
+* Inventaire après migration (hors `.gradle/`, `build/`, caches) :
+  **37/37** `settings.gradle.kts` portant `education.cccp.build.workspace` en
+  **`0.0.61`** (27 plugins + 10 contrats `workspace-bom`) ; **0** occurrence
+  `< 0.0.61`.
+
+== Preuves locales (Local = Build, aucun test, aucune publication)
+
+[cols="2,4,1", options="header"]
+|===
+| Build | Commande | Résultat
+
+| `container-provision-gradle` (racine)
+| `./gradlew help --offline -q`
+| ✅ configuration OK (`help` affiché)
+| `container-provision-gradle/container-provision-plugin`
+| `./gradlew help --offline -q` puis `./gradlew compileKotlin compileTestKotlin --offline -q`
+| ✅ config + compiles OK
+| `flow-gradle` (racine)
+| `./gradlew help --offline -q` puis `./gradlew compileKotlin compileTestKotlin --offline -q`
+| ✅ config + compiles OK
+| `flow-gradle/flow-plugin` (via wrapper parent)
+| `./gradlew -p flow-plugin help --offline -q` puis `./gradlew -p flow-plugin compileKotlin compileTestKotlin --offline -q`
+| ✅ config + compiles OK
+|===
+
+* Note : à la racine `container-provision-gradle`, `compileKotlin` n'est pas
+  enregistrée (`Task 'compileKotlin' not found in root project`) — le build racine
+  n'applique pas le plugin Kotlin (il applique les conventions `cucumber` et
+  `container-provision`) ; la configuration est prouvée par `help --offline -q`
+  (**BUILD SUCCESSFUL**).
+* `git status --short` après opérations : uniquement `settings.gradle.kts`
+  modifié dans chaque dépôt ; aucun lock modifié, aucun fichier `build/` suivi.
+* Aucune CI déclenchée, aucune preuve CI fabriquée. Aucun bump
+  (`conventions-plugin` reste `0.0.61`), aucune release/tag/publication/train,
+  aucun test local, zéro secret, zéro Python.
+
+== Statut PINS-BOM-5 / CNV-25
+
+* **PINS-BOM-5 (volet pins settings)** : rollout terminé — les 2 dernières racines
+  `0.0.57 → 0.0.61`, 37/37 `settings.gradle.kts` à `0.0.61`. La garde
+  `verifyWorkspaceBomPin` reste prouvée 15/15 builds exposés en S-121
+  (`WORKSPACE BOM PIN OK: expected '0.0.279'`) ; l'activation durable (propriété/
+  workflow) et la release publiant le fallback BOM `0.0.279` restent sur décision
+  pilote (gel CNV-HYG-1b). PINS-BOM-5 reste donc **🟡 PARTIEL** sur ces deux
+  points hors session.
+* **CNV-25 (volet pins settings)** : plus aucun consommateur sur un pin settings
+  `< 0.0.61` ; le rollout complet nmcp/activation `verifyCentralPortalCentralized`
+  reste régi par la décision pilote (CNV-25-5 non rouvert ici).
+* Surface consommateur du plugin conventions **non** modifiée (aucun code/test/build
+  du plugin touché). Changements laissés dans les arbres de travail des dépôts
+  consommateurs et de la gouvernance `conventions-gradle`.

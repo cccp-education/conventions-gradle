@@ -1,9 +1,30 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 127
+:session: 128
 :date: 2026-12-31
-:etat: ✅ S-127 — GBL-021-2 TERMINÉ (preuve locale multi-build réelle de `workspaceTrain`, cible locale uniquement, aucun aller-retour Sonatype) — aucun code/test/build/bump/release/tag/publication/commit
+:etat: ✅ S-128 — PINS-BOM-5 (reste) TERMINÉ : 2 racines consommatrices migrées `0.0.57 → 0.0.61`, 37/37 `settings.gradle.kts` workspace à `0.0.61` — aucun code/test/build du plugin, aucun bump/release/tag/publication/commit, aucune preuve CI
 :candidat_release: non — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : pas de release pour l'instant ; `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: GBL-021-2 ✅ TERMINÉ S-127 (train local multi-build prouvé) ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — rollout settings restant ; PINS-BOM-5 release fallback `0.0.279` suspendue (gel CNV-HYG-1b)
+:epic_actif: PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128 : 37/37 à `0.0.61` ; reste activation durable garde + release fallback `0.279` gelée) ; GBL-021-2 ✅ TERMINÉ S-127 ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — volet pins settings ✅ S-128, rollout nmcp/activation restant
+
+== Fait en S-128 (PINS-BOM-5 reste — 2 racines `0.0.57 → 0.0.61`)
+
+* `container-provision-gradle/settings.gradle.kts` et
+  `flow-gradle/settings.gradle.kts` : `education.cccp.build.workspace`
+  `0.0.57 → 0.0.61` ; `catalogVersion` (`0.0.268`) et locks inchangés.
+* Sous-builds `container-provision-plugin` et `flow-plugin` déjà `0.0.61`
+  (`catalogVersion = "0.0.279"`, locks `0.0.279` inchangés).
+* Inventaire : **37/37** `settings.gradle.kts` workspace à `0.0.61`, **0**
+  `< 0.0.61` (27 plugins + 10 contrats).
+* Preuves locales `--offline` : `help` VERT sur les 4 builds ;
+  `compileKotlin compileTestKotlin` VERT sur les 2 sous-builds et la racine
+  flow ; `compileKotlin` non enregistrée à la racine `container-provision-gradle`
+  (configuration prouvée par `help`). `git status` : seul `settings.gradle.kts`
+  modifié par dépôt, aucun lock modifié, aucun `build/` suivi.
+* Aucun bump (`conventions-plugin` reste `0.0.61`), aucune release/tag/publication/
+  train, aucun test local, zéro secret, zéro Python, aucune preuve CI ;
+  modifications laissées dans les arbres de travail. Gouvernance synchronisée
+  (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive
+  `2026-12`) ; rapport
+  `.agents/sessions/128-pins-bom-5-remaining-2-repos.adoc`.
 
 == Fait en S-127 (GBL-021-2 ✅ TERMINÉ — preuve locale multi-build réelle)
 
@@ -156,7 +177,7 @@
   (16 UT + 13 FT TestKit, gates locales VERTES, aucun bump/publication).
   Rapport `.agents/sessions/119-cnv-hyg-4-changelog-convention.adoc`.
 
-== Mission session suivante (S-127+)
+== Mission session suivante (S-128+)
 
 1. **⛔ Aucune release (`CNV-HYG-1b` gelé, décision pilote S-126)** : ne pas
    exécuter de bump, de tag, de train, ni de publication Sonatype/Portal ;
@@ -171,8 +192,11 @@
    rouge).
 4. **CNV-HYG-6 ✅ TERMINÉ S-122** (fix tests `99ae028`, CI `52853388127`
    verte) — aucune action restante hors fixtures/contenus par borough.
-5. **CNV-HYG-2** (pilote `codebase-gradle` pins SHA + Renovate) et CNV-25
-   (rollout settings restant) : uniquement sur décision pilote.
+5. **PINS-BOM-5** (volet pins settings ✅ S-128 : 37/37 `settings.gradle.kts`
+   workspace à `0.0.61`) — reste activation durable de `verifyWorkspaceBomPin`
+   et release fallback `0.0.279` (gel CNV-HYG-1b) ; **CNV-HYG-2** (pilote
+   `codebase-gradle` pins SHA + Renovate) et **CNV-25** (rollout nmcp/activation
+   restant) : uniquement sur décision pilote.
 6. Toujours : Local = Build (compile/lint max), Tests = CI ; exception
    `office/` tout en local ; zéro secret, zéro Python.
 
