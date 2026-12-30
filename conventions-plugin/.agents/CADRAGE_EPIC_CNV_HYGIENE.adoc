@@ -1,0 +1,274 @@
+= Cadrage — EPIC transverse CNV-HYGIENE : hygiène d'ingénierie transverse (pins SHA, CHANGELOG, evals)
+:session: 117
+:date: 2026-12-30
+:statut: 🟡 CADRÉ — 6 US à faire (CNV-HYG-0 cadrage ✅ S-117)
+:owner: conventions-gradle (ABIDJAN 🟤, N0)
+:depends: GBL-017 (boucle de dev), GBL-022 (bump explicite / train), CNV-22/CNV-23 (profils workspace)
+:provenance: `jbaruch/koog-plugin` — méthode uniquement, aucune licence, aucune copie
+
+== Origine et provenance
+
+.Décision pilote du 2026-12-30
+****
+Après comparaison de `jbaruch/koog-plugin` (paquet de skills/règles Tessl pour
+Koog 1.3), retenir **trois idées d'hygiène d'ingénierie au niveau conventions** :
+
+. **Actions GitHub épinglées par SHA** (actions tierces **et** nos actions
+  composites `cccp-education/conventions-gradle/.github/actions/...@main`,
+  aujourd'hui mutables) avec garde et politique de renouvellement.
+. **Convention `CHANGELOG`** (Keep a Changelog 1.1.0 + SemVer, section
+  `### Validation`), liée au bump/train.
+. **Motif `evals` en CI** (fichiers de rubrique + scénarios notés + critères
+  « refuser la sur-ingénierie »), **sans** le runner Tessl.
+****
+
+=== Provenance et licence
+
+* Source d'inspiration : `https://github.com/jbaruch/koog-plugin` — **absence de
+  fichier de licence** dans le dépôt amont.
+* Conséquence : **méthode et idées uniquement**. Aucun texte, extrait, exemple
+  de skill, rubrique ni configuration n'est copié. Les formulations de ce
+  cadrage et des US sont originales.
+* Décision actée : **aucune dépendance Tessl** (runner indisponible, sans
+  licence). Le motif `evals` est reconstruit avec les moyens de l'écosystème
+  JVM/Gradle + GitHub Actions du workspace.
+
+== Audit — état actuel (relevé statique 2026-12-30, lecture seule)
+
+Mesures faites sur `foundry/public/**` et `foundry/private/**` (hors caches
+`.gradle/workspace-cache`, `node_modules`, `build`) :
+
+[cols="2,5,2"]
+|===
+| Sujet | Constat mesuré | Verdict
+
+| Actions tierces
+| `uses:` par **tags mobiles** : `actions/checkout@v7` (109), `gradle/actions/setup-gradle@v6` (81),
+  `actions/setup-java@v6` (63), `actions/upload-artifact@v7` (58),
+  `actions/cache@v6` (29), `actions/setup-node@v6` (11), `docker/build-push-action@v7` (5),
+  `docker/login-action@v4` (3), `crazy-max/ghaction-import-gpg@v6` (3),
+  `actions/download-artifact@v8` (3), `gradle/wrapper-validation-action@v1` (2),
+  `github/codeql-action/*@v3` (2), `ruby/setup-ruby@v1`, `actions/checkout@v4`,
+  `actions/setup-java@v4`, `actions/setup-node@v4`… — **62 fichiers de workflow**
+  sur `public` + `private`.
+| 🔴 tags mutables, pas de SHA
+
+| Action composite maison
+| `cccp-education/conventions-gradle/.github/actions/verify-gradle-wrapper@main`
+  — **58 occurrences** dans **51 fichiers de workflow** répartis sur **28 dépôts**
+  (22 `public` + 6 `private`). La forme `@main` est mutable : toute poussée sur
+  `main` de `conventions-gradle` change le comportement de **tous** les jobs au
+  prochain run. Précédent isolé : `document-gradle` épingle déjà
+  `@d54b69cc7e88ddf72a5622edd0b4ee2083cec140 # v0.0.55` (**13 occurrences** dans
+  4 workflows) — preuve que le format fonctionne.
+| 🔴 `@main` = risque principal
+
+| Garde de pin
+| Aucune garde `verifyActionsPinned` dans `conventions-plugin` ; aucune
+  configuration Renovate/Dependabot sur le workspace ; renouvellement manuel
+  (ou subi).
+| 🔴 absent
+
+| `CHANGELOG`
+| **3 dépôts seulement** : `slider-gradle/CHANGELOG.md`,
+  `document-gradle/CHANGELOG.md`, `plantuml-gradle/plantuml-plugin/CHANGELOG.adoc`.
+  Aucune convention ni template partagé ; pas de section `### Validation` ;
+  pas de lien bump ↔ entrée.
+| 🔴 absent (hors 3 cas isolés)
+
+| `evals` en CI
+| Aucun motif générique (fichiers de rubrique, scénarios notés, workflow
+  réutilisable). Le seul résultat de recherche est un faux positif
+  (`node_modules/csp_evaluator`). Aucune évaluation qualitative reproductible
+  des sorties LLM/agents (codebase, document, plantuml…).
+| 🔴 absent
+
+| `conventions-gradle` lui-même
+| `test.yml` : `actions/checkout@v7`, `gradle/actions/setup-gradle@v6`,
+  `./.github/actions/verify-gradle-wrapper` ; `ci-image.yml` :
+  `actions/checkout@v7`, `docker/*@v4|v7`. Image runtime pinnée par digest
+  (`cccp-ci-base@sha256:…`), action composite locale référencée en relatif.
+| 🟡 tags mobiles, image déjà épinglée
+|===
+
+== Décisions
+
+[cols="1,4,3"]
+|===
+| # | Décision | Portée / limites
+
+| D1
+| **Pin SHA de toute action `uses:`** : actions tierces **et** actions
+  composites du workspace (`cccp-education/conventions-gradle/.github/actions/...`).
+  Format obligatoire : `@<40 hex>` **accompagné d'un commentaire de version**
+  (`# vX.Y.Z`). Les références locales (`./…`) et `docker://` restent hors
+  format SHA (les images Docker sont épinglées par digest le cas échéant).
+| Garde `verifyActionsPinned` dans `conventions-plugin` + outil de pin
+  (réécriture/rapport). CI `conventions` seulement dans un premier temps.
+
+| D2
+| **Deux régimes de renouvellement** : (a) actions **tierces** = SHA +
+  **Renovate** (ou Dependabot) qui ouvre les PR de bump de digest avec
+  commentaire de version ; (b) actions **composites maison** = SHA du commit
+  d'une **release `conventions-plugin`**, bumpée via le **train** (GBL-022),
+  jamais de re-pin manuel perpétuel. La garde refuse `@main`/`@v*` et
+  l'absence de SHA.
+| Configuration Renovate versionnée (modèle) dans `conventions-plugin` ;
+  rollout dans les dépôts (US CNV-HYG-2/3).
+
+| D3
+| **Convention `CHANGELOG`** : Keep a Changelog 1.1.0 + SemVer, en **anglais**
+  dans les artefacts de code (règle workspace « English only »), documents de
+  gouvernance restant en français. Section obligatoire `### Validation`
+  (preuve : id de run CI, comptes de tests, commit). Entrées `Unreleased` puis
+  version de release. **Le bump exige une entrée** (`Unreleased` → version) :
+  lié au train/GBL-022.
+| Convention + template + garde `verifyChangelogEntry` (ou équivalent) dans
+  `publishingConventions` ; le contenu des entrées reste dans **chaque dépôt
+  borough**.
+
+| D4
+| **Motif `evals` en CI** : `conventions` fournit le **motif réutilisable**
+  (fichiers de rubrique, scénarios notés, critères « refuser la
+  sur-ingénierie ») + squelette de workflow. Deux étages : (a) **fixtures
+  déterministes hors-ligne** exécutées en CI (rubriques/scénarios fixes, sans
+  réseau) ; (b) workflow **opt-in `workflow_dispatch`** avec **juge LLM**,
+  **budget** explicite, **jamais bloquant** pour la CI par défaut. Chaque
+  borough possède ses fixtures/contenus (`codebase` = agent/outils,
+  `document` = traduction, etc.).
+| Implémentation par borough **hors US** ; aucun runner Tessl ; aucun contenu
+  copié ; pas de juge LLM bloquant.
+
+| D5
+| **Périmètre** : `foundry/public/**` + dépôts privés **testables** (workflows
+  réels). **Hors périmètre** : `office/**` et dépôts de sites (CI bloquée par
+  la facturation GitHub Actions ; exception `office` local-only S-115),
+  `conventions` reste propriétaire des composites.
+| Rollout par release/train ; vagues de 4 dépôts max (pattern CNV-21).
+
+| D6
+| **Zéro copie sous licence absente** : aucune reprise de texte/exemple de
+  `jbaruch/koog-plugin` ; référence documentaire uniquement.
+| Non-goal explicite.
+|===
+
+== US proposées (≈ 6 US, 23 pts indicatifs)
+
+[cols="1,5,1,2", options="header"]
+|===
+| US | Contenu | Pts | Statut
+
+| CNV-HYG-0
+| **Cadrage** : ce document (origine, provenance/licence, audit, décisions
+  D1→D6, US, risques, non-goals). Gouvernance pure, aucun code. | 1
+| ✅ S-117
+
+| CNV-HYG-1
+| **Garde `verifyActionsPinned` + outil de pin** (`conventions-plugin`) :
+  domaine pur de scan des `.github/workflows/*.yml|yaml` et
+  `.github/actions/*/action.yml` — chaque `uses:` externe doit matcher
+  `@[0-9a-f]{40}` avec commentaire de version ; `@main`/`@v*` = finding ;
+  références locales et `docker://` exclues ; commentaires masqués ;
+  anti-vacuité (zéro fichier = échec). Outil/tâche de pin (rapport ou
+  réécriture opt-in) + tests unitaires/TestKit + câblage CI `conventions`.
+  | 4
+| 🟡 À FAIRE
+
+| CNV-HYG-2
+| **Pilote `codebase-gradle`** : premier consommateur — pins SHA des actions
+  tierces + composites (SHA de release `conventions`), garde `verifyActionsPinned`
+  câblée, configuration **Renovate** versionnée, CI manuelle verte.
+  | 3
+| 🟡 À FAIRE
+
+| CNV-HYG-3
+| **Rollout SHA-pinning** sur `foundry/public/**` + privés testables (vagues
+  de 4) via release `conventions` / train : remplacement des 58 `@main` et des
+  tags tiers, activation de la garde, configuration Renovate par dépôt
+  (exclut `office/` et dépôts de sites).
+  | 5
+| 🟡 À FAIRE
+
+| CNV-HYG-4
+| **Convention `CHANGELOG`** : template Keep a Changelog 1.1.0 + SemVer,
+  règles d'écriture (anglais dans les artefacts de code, section
+  `### Validation`), garde `verifyChangelogEntry` liée au **bump/GBL-022**
+  (entrée de la version publiée ou déplacement d'`Unreleased`), dans
+  `publishingConventions` ; documentation.
+  | 4
+| 🟡 À FAIRE
+
+| CNV-HYG-5
+| **Rollout `CHANGELOG` sur les dépôts pilotes** : au moins `codebase-gradle`
+  et `conventions-gradle` (template + historique initial), garde active,
+  entrée de la prochaine release ; puis extension sur GO pilote.
+  | 3
+| 🟡 À FAIRE
+
+| CNV-HYG-6
+| **Motif `evals` (workflow réutilisable + doc)** : squelette de workflow
+  réutilisable — étape déterministe hors-ligne (fixtures de rubriques +
+  scénarios notés, critère « refuse over-engineering »), workflow opt-in
+  `workflow_dispatch` **juge LLM** avec budget, non bloquant. Documentation
+  du motif et de la propriété des fixtures par borough. **Implémentation des
+  fixtures/contenus par borough : hors US.**
+  | 4
+| 🟡 À FAIRE
+|===
+
+*Total CNV-HYGIENE* : 7 lignes (cadrage + 6 US), ~23 pts indicatifs, ~4-6
+sessions. _Owner_ : `conventions-gradle` (N0). _Depends_ : GBL-017, GBL-022,
+CNV-22/CNV-23.
+
+== Risques
+
+[cols="2,4,3", options="header"]
+|===
+| Risque | Description | Mitigation
+
+| Boucle de rollout des composites SHA
+| La composite maison pointe le SHA d'une release `conventions` ; chaque
+  release conventions rend les pins « anciens » (pas cassants, mais en retard).
+| Ne pas re-pin manuellement : bump via le **train** `workspace-bump` sur GO
+  pilote (GBL-022) ; vague groupée ; la garde vérifie format SHA + commentaire
+  de version, pas la fraîcheur.
+
+| Maintenance des pins tiers
+| SHA sans automatisation = dette (CVE, actions dépréciées, Node LTS).
+| Renovate (ou Dependabot) avec `pinDigests`, PR groupées, labels ; revue
+  humaine ; pas de bump auto-mergé sans CI verte.
+
+| Coût / flake du juge LLM
+| Un juge LLM en CI par défaut = coût, latence, non-déterminisme, quotas.
+| **Jamais bloquant** ; `workflow_dispatch` opt-in ; budget plafonné ;
+  fixtures déterministes hors-ligne pour la CI par défaut ; rapport non gating.
+
+| Périmètre `office/` / sites
+| CI `office` bloquée (facturation GitHub Actions, exception S-115 local-only).
+| Exclus du rollout ; traitement documentaire/local si besoin, jamais de gate
+  distante sur ces dépôts.
+
+| Garde trop stricte
+| Faux positifs sur `./…`, `docker://`, actions locales ou commentaires.
+| Regex ciblée + exclusions explicites + anti-vacuité ; RED/GREEN prouvés par
+  tests ; pas de nouveau gate bloquant sans pilote.
+|===
+
+== Non-goals
+
+* **Aucune dépendance Tessl**, aucun runner Tessl, aucun skill copié.
+* **Aucune copie de contenu** de `jbaruch/koog-plugin` (licence absente) —
+  méthode uniquement.
+* **Ne pas remplacer la CI manuelle** par un juge LLM payant ; le juge LLM
+  reste opt-in et non bloquant.
+* Pas de re-écriture des 3 `CHANGELOG` existants dans cette EPIC (seulement
+  convergence via template/garde) ; pas de changement de comportement métier.
+* Pas de rollout `office/` ni des dépôts de sites.
+
+== Handoff
+
+* Cadrage livré S-117 (gouvernance seule, zéro code, zéro bump/publication).
+* Prochaine session : **CNV-HYG-1** (garde + outil de pin dans
+  `conventions-plugin`) puis **CNV-HYG-2** (pilote `codebase-gradle`), sur
+  décision pilote. Release `conventions` sur GO pilote pour publier la garde
+  et servir de SHA de référence aux composites.

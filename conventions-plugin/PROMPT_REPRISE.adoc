@@ -1,9 +1,41 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
 :session: 117
 :date: 2026-12-30
-:etat: ✅ S-116 — GBL-021-3 rollout surfaces (31 alias / 20 dépôts) + `printSurface` build logic — aucun bump/publication/tag
+:etat: ✅ S-117 — cadrage EPIC transverse `CNV-HYGIENE` (pins SHA actions, convention CHANGELOG, motif evals) — aucun code/bump/publication/tag/test local
 :candidat_release: oui — S-113/S-114 (workspaceTrain/workspaceSurfaces) + S-116 (printSurface build logic, surface inchangée) ; bump/release sur GO pilote
-:epic_actif: GBL-021-2 (train multi-build local) ; CNV-25 — rollout settings restant
+:epic_actif: CNV-HYGIENE 🟡 CADRÉ (CNV-HYG-1→6 à faire) ; GBL-021-2 (train multi-build local) ; CNV-25 — rollout settings restant
+
+== Fait en S-117 (cadrage EPIC CNV-HYGIENE)
+
+* Décision pilote 2026-12-30 : après comparaison de `jbaruch/koog-plugin`
+  (**pas de licence → méthode uniquement, aucune copie**, aucune dépendance
+  Tessl), retenir 3 idées au niveau conventions : pins SHA des actions GitHub,
+  convention `CHANGELOG`, motif `evals` en CI.
+* Audit statique : **58 `uses:` `@main`** sur la composite maison
+  `conventions-gradle/.github/actions/verify-gradle-wrapper` dans **51 fichiers
+  / 28 dépôts** (22 public + 6 privés) ; précédent SHA épinglé dans
+  `document-gradle` (`# v0.0.55`, 13 occurrences) ; actions tierces par tags
+  mobiles (`checkout@v7` ×109, `setup-gradle@v6` ×81, `setup-java@v6` ×63…) sur
+  **62 workflows** ; **3 `CHANGELOG`** seulement (slider, document, plantuml) ;
+  **aucun motif evals CI**.
+* Décisions D1→D6 : pin SHA tiers + composites (commentaire de version) ;
+  Renovate/Dependabot pour les tiers ; SHA d'une **release conventions** bumpée
+  via le **train** (GBL-022) pour les composites ; garde `verifyActionsPinned`
+  (conventions-plugin) ; convention CHANGELOG Keep a Changelog 1.1.0 + SemVer
+  (anglais dans les artefacts de code) + section `### Validation` + garde
+  `verifyChangelogEntry` liée au bump ; motif evals = fixtures déterministes
+  hors-ligne en CI + juge LLM opt-in `workflow_dispatch` avec budget, jamais
+  bloquant ; contenu/fixtures possédés par chaque borough ; `office/` et sites
+  hors périmètre.
+* US : **CNV-HYG-1** garde + outil de pin (4 pts), **CNV-HYG-2** pilote
+  `codebase-gradle` + Renovate (3), **CNV-HYG-3** rollout SHA `foundry/public`
+  + privés testables (5), **CNV-HYG-4** convention CHANGELOG + garde (4),
+  **CNV-HYG-5** rollout CHANGELOG pilotes `codebase` + `conventions` (3),
+  **CNV-HYG-6** motif evals workflow réutilisable + doc (4) — toutes
+  `🟡 À FAIRE`, cadrage `CNV-HYG-0` ✅ S-117.
+* Zéro code, zéro bump/tag/publication, aucun test local, surface consommateur
+  **non**. Cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`, rapport
+  `.agents/sessions/117-cnv-hygiene-cadrage.adoc`.
 
 == Fait en S-116 (GBL-021-3 rollout surfaces)
 
@@ -65,17 +97,25 @@
   30 artefacts `5137868`, `dashboard-flow-plugin 0.0.1` inclus).
 * Rapport `.agents/sessions/112-release-0.0.61-train-0.0.279.adoc`.
 
-== Mission S-117
+== Mission S-118
 
-1. **CNV-25** : poursuivre le rollout des `settings.gradle.kts` restants
+1. **CNV-HYG-1** (sur décision pilote) : garde `verifyActionsPinned` + outil de
+   pin dans `conventions-plugin` — scan `.github/workflows/*.yml|yaml` et
+   `.github/actions/*/action.yml`, chaque `uses:` externe exige
+   `@[0-9a-f]{40}` + commentaire de version, refus `@main`/`@v*`, exclusions
+   `./…`/`docker://`, anti-vacuité ; tests + câblage CI conventions.
+2. **CNV-HYG-2** (pilote, même GO) : `codebase-gradle` premier consommateur —
+   pins SHA des actions tierces + composites (SHA de release conventions),
+   garde active + configuration **Renovate** versionnée, CI manuelle verte.
+3. **CNV-25** : poursuivre le rollout des `settings.gradle.kts` restants
    (vague C, 4 dépôts max) — retirer le bloc local `nmcp`, passer à
    conventions `0.0.61` + lock, activer `verifyCentralPortalCentralized` ;
    puis adoption `verifyWorkspaceBomPin` / `workspaceRefreshLocks` sur GO.
-2. **GBL-021-2** : train local multi-build réel restant éventuel (dry-run puis
+4. **GBL-021-2** : train local multi-build réel restant éventuel (dry-run puis
    local sur `workspace-bom`, reprise/idempotence) ; aucune publication distante.
-3. **Release conventions sur GO pilote** : S-113/S-114/S-116 (2 tâches + build
+5. **Release conventions sur GO pilote** : S-113/S-114/S-116 (2 tâches + build
    logic `printSurface`, surface plugin inchangée) → Central/Portal + train MEMPHIS.
-4. Toujours : Local = Build (compile/lint max), Tests = CI ; exception `office/`
+6. Toujours : Local = Build (compile/lint max), Tests = CI ; exception `office/`
    tout en local ; aucun test local hors `office/`, zéro secret, zéro Python.
 
 == Règles actives

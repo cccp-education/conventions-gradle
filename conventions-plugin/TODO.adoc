@@ -1,5 +1,16 @@
 = TODO — Conventions
 
+== S-117 — Cadrage EPIC CNV-HYGIENE (✅ cadrage TERMINÉ)
+
+- [x] **CNV-HYG-0** cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc` : provenance/licence (méthode uniquement, zéro Tessl), audit (58 `@main` / 51 fichiers / 28 dépôts ; tags tiers mobiles ; 3 CHANGELOG ; aucun evals CI), décisions D1→D6, 6 US ~23 pts, risques, non-goals.
+- [ ] **CNV-HYG-1** garde `verifyActionsPinned` + outil de pin (`conventions-plugin`), tests + CI conventions.
+- [ ] **CNV-HYG-2** pilote `codebase-gradle` (pins SHA + garde + config Renovate).
+- [ ] **CNV-HYG-3** rollout SHA-pinning `foundry/public/**` + privés testables via release/train.
+- [ ] **CNV-HYG-4** convention `CHANGELOG` + template + garde `verifyChangelogEntry` liée au bump.
+- [ ] **CNV-HYG-5** rollout CHANGELOG pilotes (`codebase-gradle` + `conventions-gradle`).
+- [ ] **CNV-HYG-6** motif `evals` (workflow réutilisable + doc ; implémentation par borough hors US).
+- [x] Gouvernance S-117 synchronisée (`INDEX`, `PROMPT_REPRISE`, `BACKLOG`, `SESSIONS_HISTORY`, archive, rapport) ; aucun code/test local/bump/publication/tag ; surface consommateur **non**.
+
 == S-116 — GBL-021-3 rollout surfaces par borough (✅ TERMINÉ)
 
 - [x] **GBL-021-3 rollout** : baselines `surface.txt` générées/committées sur 31 alias / 20 dépôts (autorité + 10 contrats, 18 N0/N1/N2, `conventions-plugin`, `video-kernel` ×2) ; aucun bump/tag/publication.
