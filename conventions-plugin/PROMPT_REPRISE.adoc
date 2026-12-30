@@ -1,9 +1,28 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
 :session: 121
 :date: 2026-12-30
-:etat: ✅ S-120 — CNV-HYG-5 TERMINÉ (pilote CHANGELOG `conventions-gradle`) — documentation seule, aucun code/build, aucun bump/release/tag/publication
+:etat: 🟡 S-121 — PINS-BOM-5 PARTIEL (refresh locks 31/31 ✅, garde `verifyWorkspaceBomPin` 15/15 builds exposés ✅, re-pin 0.0.279 ✅ ; reste consommateurs conventions < 0.0.61 + activation durable) — aucune release/bump/tag/publication distante, aucun test local
 :candidat_release: oui — S-118 (`hygiene` + `verifyActionsPinned`) + S-119 (extension `changelog` + `verifyChangelogEntry`) + S-113/S-114/S-116 ; bump/release sur GO pilote (CNV-HYG-1b)
 :epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-2/3/6 à faire, CNV-HYG-1b release à faire) ; CNV-25 — rollout settings restant
+
+== Fait en S-121 (PINS-BOM-5 — rollout garde + locks + re-pin)
+
+* `workspaceRefreshLocks -Pbuild.conventions=source` réel depuis `workspace-bom` :
+  `WORKSPACE REFRESH LOCKS OK: 31 build(s) refreshed` (7m18s) ; échec isolé
+  `document-plugin` (verification metadata manquante catalogue `0.0.279`) corrigé
+  (+10 lignes) ; `review-plugin` + `flow-plugin` rafraîchis manuellement.
+* 15 consommateurs re-pinnés `catalogVersion → 0.0.279` + locks (`gradle.lockfile`,
+  `settings-gradle.lockfile`) + littéraux/plateformes BOM remplacés par
+  `WorkspaceCatalogCoordinates.workspaceBomNotation(channel, ws.versions.workspace.bom.get())` ;
+  exclusion `workspace-bom` du transitif `asciidoc-kernel` (`slider`, `document`,
+  `hyperframes`) ; **garde `verifyWorkspaceBomPin` 15/15 builds exposés OK**
+  (`WORKSPACE BOM PIN OK: expected '0.0.279'`) ; `compileKotlin`/`compileTestKotlin`
+  15/15 VERTS (Local = Build).
+* **PINS-BOM-5 🟡 PARTIEL** : reste consommateurs conventions settings `< 0.0.61`
+  (dont 10 contrats `workspace-bom`), activation durable/workflow (décision pilote),
+  release conventions bumpant le fallback BOM `0.0.278 → 0.0.279`.
+* Rapport `.agents/sessions/121-pins-bom-5-rollout-garde-locks.adoc` (+ détail
+  autorité `workspace-bom/.agents/sessions/481-pins-bom-5-rollout-garde-locks.adoc`).
 
 == Fait en S-120 (CNV-HYG-5)
 

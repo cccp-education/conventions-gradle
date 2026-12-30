@@ -1458,9 +1458,9 @@ _Owner_ : `conventions-gradle` (N0). _Périmètre S-110_ : fondations **source**
 | ✅ CODE LIVRÉ S-110
 
 | PINS-BOM-5
-| **Rollout + release** (sur GO pilote) : release `conventions-plugin 0.0.61`, activation `verifyWorkspaceBomPin` chez les consommateurs, exécution réelle de `workspaceRefreshLocks`, re-pin catalogue/BOM.
+| **Rollout + release** (sur GO pilote) : release `conventions-plugin 0.0.61` ✅ S-112 ; **S-121 : 🟡 PARTIEL** — `workspaceRefreshLocks` réel 31/31 ✅, garde `verifyWorkspaceBomPin` 15/15 builds exposés ✅ (`WORKSPACE BOM PIN OK` 0.0.279), re-pin catalogue/BOM 0.0.279 15 consommateurs + locks ✅ ; reste consommateurs conventions `< 0.0.61` (dont 10 contrats), activation durable et release fallback 0.279 (décision pilote).
 | 2
-| GO pilote requis (non fait S-110)
+| 🟡 PARTIEL (S-121, preuves)
 |===
 
 *Total phase pins* : 11 pts (+2 pts rollout), ~1 session. *Décisions S-110* : opt-in par propriété sans nouveau DSL (`-PverifyWorkspaceBomPin.enabled=true`, miroir `verifyNoJdbc`) ; source de vérité `ws.versions.workspace.bom` puis `gradle/libs.versions.toml` local (jamais un voisin, D5-RACE) ; JitPack `workspaceBomNotation` sans préfixe `v` par défaut (override possible) ; `workspaceRefreshLocks` inclut l'autorité `workspace-bom` en premier (cohérent `WorkspaceComposite` D5). *Note gates* : `ktlintCheck`/`checkKotlinAbi` non enregistrées dans le build autonome (préexistant S-088) ; gates exécutées = compiles ×3 + `validatePlugins` + `tasks` VERTS. *Aucun bump/release/tag/publication/commit en S-110* ; rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc`.
@@ -1604,7 +1604,7 @@ _Owner_ : `conventions-gradle` (ABIDJAN 🟤, N0). _Depends_ : GBL-017, GBL-022 
 | CNV-22 | Profils workspace source `local` / `ci` + matérialisation | 16 | ✅ TERMINÉ S-109 (CI `52692612334`, release `0.0.60`, train `0.0.278`, source-ci `52700555438`)
 | CNV-23 | CI source build-only + étanchéité + adoption | 12 | ✅ TERMINÉ S-109 (CNV-23.5 pilote `source-ci.yml` vert)
 | CNV-24 | Acceptation des innovations dans la littérature agentique | 9 | ✅ TERMINÉ S-107
-| PINS-BOM | EPIC transverse pins BOM + adhérences Sonatype (phase pins) | 11 | ✅ CODE LIVRÉ S-110 (rollout + release 0.0.61 sur GO)
+| PINS-BOM | EPIC transverse pins BOM + adhérences Sonatype (phase pins) | 11 | 🟡 CODE LIVRÉ S-110 + rollout garde/locks/re-pin S-121 PARTIEL (reste consommateurs < 0.0.61 + activation durable)
 | CNV-25 | EPIC transverse pins BOM + adhérences Sonatype (Central Portal `nmcp`) | 10 | ✅ CODE LIVRÉ S-111 (rollout + release 0.0.61/0.0.62 sur GO)
 | CNV-HYGIENE | Hygiène d'ingénierie transverse — pins SHA actions, convention CHANGELOG, motif evals | 23 | 🟡 EN COURS S-120 (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-2/3/6 À FAIRE)
 | *Total* | | *230* |

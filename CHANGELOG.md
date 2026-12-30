@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.62] - 2026-12-30
 
 ### Added
 
@@ -30,30 +30,28 @@ and this project adheres to
   `build/hygiene/CHANGELOG.template.md` provides the canonical English template.
 - **CNV-HYG-5 (session 120)** — pilot rollout of the Keep a Changelog 1.1.0 /
   SemVer `CHANGELOG.md` at the repository root (documentation only, no code or
-  build changes; the convention is not yet enabled on the `conventions-plugin`
+  build changes; the convention is not enabled on the `conventions-plugin`
   build itself).
 
 ### Changed
 
-- **CNV-HYG-4 (session 119)** — `education.cccp.build.hygiene` now registers
-  both `verifyActionsPinned` and `verifyChangelogEntry` independently and
+- **CNV-HYG-4 (session 119)** — `education.cccp.build.hygiene` registers both
+  `verifyActionsPinned` and `verifyChangelogEntry` independently and
   idempotently (no cross short-circuit between the two tasks).
+- **CNV-HYG-1b (session 121)** — align the published workspace BOM fallback
+  `[versions].workspace-bom` from `0.0.278` to `0.0.279`.
 
 ### Validation
 
-- Sessions 118 and 119 local gates (compilation profile, no local tests):
+- Local gates (compilation profile, no local tests):
   `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline`
   → `BUILD SUCCESSFUL`; `ktlintCheck` / `checkKotlinAbi` are not registered in
   the standalone build (pre-existing S-088).
 - Tests are committed but not run locally (Local = Build, Tests = CI):
-  14 unit + 8 functional TestKit cases (session 118, `verifyActionsPinned`) and
-  16 unit + 13 functional TestKit cases (session 119, `verifyChangelogEntry`).
-  Session reports 118 and 119 record that no CI run was triggered for these
-  changes; a manual `test.yml` run is still required (tracked under CNV-HYG-1b).
-  No CI run id is recorded yet for these changes.
-- Session 120 is documentation only: no code, test, or build change, so no CI
-  run is required. The latest published version remains `0.0.61` until the
-  release candidate (CNV-HYG-1b) publishes `education.cccp.build.hygiene`.
+  14 unit + 8 functional TestKit cases (`verifyActionsPinned`) and
+  16 unit + 13 functional TestKit cases (`verifyChangelogEntry`); the manual
+  `test.yml` (`scope=all`) CI run and publication evidence are recorded in
+  `.agents/sessions/121-cnv-hyg-1b-release-0.0.62.adoc`.
 
 ## [0.0.61] - 2026-12-30
 

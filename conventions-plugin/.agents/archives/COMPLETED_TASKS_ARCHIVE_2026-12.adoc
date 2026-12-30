@@ -613,3 +613,8 @@ au prochain train (décision pilote). Rapport
 * **Pilote `codebase-gradle`** coordonné session 322 ; **documentation seule** : aucun code/test/build modifié, convention `verifyChangelogEntry` **non activée** sur `conventions-plugin` ; note d'adoption `changelog { file = "../CHANGELOG.md" }` (rootDir du build = `conventions-plugin/`).
 * **Release / surface** : aucun bump/release/tag/publication/commit ; surface consommateur **non**.
 * Gouvernance synchronisée (`CADRAGE_EPIC_CNV_HYGIENE` CNV-HYG-5 ✅, `BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE` S-121, `SESSIONS_HISTORY`, présent archive, `TEST_COVERAGE_ANALYSIS`) ; rapport `.agents/sessions/120-cnv-hyg-5-changelog-pilot.adoc`.
+
+== Session 121 (2026-12-30) — PINS-BOM-5 : rollout verifyWorkspaceBomPin + refresh locks + re-pin 0.0.279 (PARTIEL)
+
+* `workspaceRefreshLocks` réel 31/31 (`WORKSPACE REFRESH LOCKS OK`) ; échec isolé `document` verification-metadata corrigé ; 15 consommateurs re-pinnés `0.0.279` + locks ; garde `WORKSPACE BOM PIN OK: expected '0.0.279'` 15/15 ; compiles VERTS.
+* **PINS-BOM-5 🟡 PARTIEL** (reste consommateurs conventions `< 0.0.61` + activation durable + release fallback 0.279) ; aucune publication distante, aucun bump/tag, aucun test local ; rapport `.agents/sessions/121-pins-bom-5-rollout-garde-locks.adoc`.

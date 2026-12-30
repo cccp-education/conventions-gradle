@@ -6,6 +6,14 @@
 '''
 
 
+== Session 121 — 2026-12-30
+Type:: rollout / gouvernance (aucune release, aucun bump/tag, aucune publication distante, aucun test local)
+Code:: PINS-BOM-5 (EPIC transverse pins BOM)
+Titre:: rollout `verifyWorkspaceBomPin` + `workspaceRefreshLocks` réel + re-pin catalogue/BOM 0.0.279 (15 consommateurs)
+Statut:: 🟡 PARTIEL — refresh locks 31/31 ✅, garde 15/15 builds exposés ✅, re-pin 0.0.279 ✅ ; reste consommateurs conventions `< 0.0.61` + activation durable (décision pilote)
+Preuves:: `WORKSPACE REFRESH LOCKS OK: 31 build(s) refreshed` ; `WORKSPACE BOM PIN OK: expected '0.0.279'` 15/15 ; `compileKotlin`/`compileTestKotlin` 15/15 VERTS
+Rapport:: `.agents/sessions/121-pins-bom-5-rollout-garde-locks.adoc`
+
 == Session 113 — 2026-12-30
 Type:: implémentation source local-first (aucun bump/tag/publication distante, aucun test local)
 Code:: GBL-021-2 / GBL-021-3 (`MEM-RELEASE-BUDGET`)

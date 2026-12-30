@@ -1,0 +1,55 @@
+= Session 121 — PINS-BOM-5 : rollout `verifyWorkspaceBomPin` + refresh locks + re-pin consommateurs
+:session: 121
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: rollout / gouvernance (aucune release, aucun bump, aucun tag, aucune publication distante, aucun test local)
+:statut: 🟡 PARTIEL — preuve garde 15/15 builds exposés + refresh 31/31 + re-pin 0.0.279 ; reste consommateurs conventions < 0.0.61 + activation durable (décision pilote)
+
+== Mission
+
+PINS-BOM-5 (suite PINS-BOM-1→4 S-110, release `conventions-plugin 0.0.61` S-112) :
+exécution réelle de `workspaceRefreshLocks`, adoption/rollout de
+`verifyWorkspaceBomPin` sur les consommateurs, re-pin catalogue/BOM.
+
+== Fait
+
+* **`workspaceRefreshLocks` réel** depuis `foundry/public/workspace-bom`
+  (`-Pbuild.conventions=source`) : `WORKSPACE REFRESH LOCKS OK: 31 build(s)
+  refreshed (31 target(s))` (7m18s). Premier run : échec isolé
+  `document-plugin` (verification metadata manquante pour catalogue `0.0.279`) →
+  metadata régénérée (+10 lignes), relance verte. Deux builds hors `sources.yml`
+  rafraîchis manuellement (`review-plugin`, `flow-plugin` via wrapper parent).
+* **Deltas locks** : 2 `settings-gradle.lockfile` créés
+  (`workspace-bom/settings-gradle.lockfile`,
+  `conventions-plugin/settings-gradle.lockfile`), 15 consommateurs re-pinnés
+  `catalogVersion → 0.0.279` + locks mis à jour (`gradle.lockfile`,
+  `settings-gradle.lockfile`), aucun bump de version plugin.
+* **Garde `verifyWorkspaceBomPin`** (`-PverifyWorkspaceBomPin.enabled=true`) :
+  findings réels sur 13/14 builds exposés (littéraux BOM, plateformes en dur,
+  locks désalignés) ; correction par
+  `WorkspaceCatalogCoordinates.workspaceBomNotation(channel, ws.versions.workspace.bom.get())`
+  (ou `ws` catalogue), ajout `compileOnly`/`testImplementation` platform,
+  exclusion `workspace-bom` du transitif `asciidoc-kernel`, re-pin `0.0.279` →
+  **`WORKSPACE BOM PIN OK: expected '0.0.279'` 15/15 builds** (14 exposés +
+  `flow-plugin`).
+* **Compiles** (Local = Build) : `compileKotlin compileTestKotlin` **15/15 VERTS**.
+* **Builds non exposés** (reste rollout) : settings workspace plugin `< 0.0.61`
+  (`bakery 0.0.59`, `codebase`/`academy`/`video-kernel`/`bureau`/`planner` racine/
+  `container` racine/`flow` racine + 10 contrats `workspace-bom` `0.0.57`) ou
+  conventions sans garde (`api-key-pool`, `asciidoc-kernel` : publishing/lint/quality).
+* **Activation durable** non imposée (opt-in conservé) — proposée au pilote
+  (propriété/workflow + release conventions bumpant le fallback BOM `0.0.278 → 0.0.279`).
+
+== Décisions
+
+* Re-pin cible = catalogue/BOM courant `0.0.279` (train S-475), pas `0.0.278`.
+* Aucun bump/release/tag/publication, aucun `-Pchannel`, aucun test local.
+* Gouvernance consommateurs : rapport de session concis + `PROMPT_REPRISE` /
+  `INDEX` / `SESSIONS_HISTORY` / `BACKLOG` / archive par dépôt modifié.
+
+== Statut
+
+**PINS-BOM-5 🟡 PARTIEL** — refresh locks + garde sur le périmètre exposé +
+re-pin effectivement prouvés ; rollout complet (consommateurs `< 0.0.61`,
+contrats) et activation durable restent à décider/planifier. Rapport
+détaillé côté autorité : `workspace-bom/.agents/sessions/481-pins-bom-5-rollout-garde-locks.adoc`.
