@@ -28,7 +28,7 @@ class WorkspaceMaterializationTest {
     private fun entry(
         alias: String,
         name: String = alias,
-        repo: String = "https://github.com/cccp-education/$alias-gradle",
+        repo: String = "https://github.com/cccp-education/${alias.removeSuffix("-plugin")}-gradle",
         subdir: String = alias,
         layer: String = "N2",
         mode: String = "auto",

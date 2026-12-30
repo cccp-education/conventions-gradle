@@ -223,7 +223,7 @@ class WorkspaceMaterializationFunctionalTest {
                 group: education.cccp
                 name: codex-plugin
                 layer: N2
-                repo: https://example.invalid/codex-gradle
+                repo: https://example.invalid/artifact-gradle
                 subdir: codex-plugin
                 mode: artifact
               dep-plugin:
@@ -243,7 +243,7 @@ class WorkspaceMaterializationFunctionalTest {
         assertTrue(lock.contains("dep-plugin:"), lock)
         assertTrue(lock.contains("ref: $sha1"), lock)
         assertTrue(!lock.contains("codex-plugin:"), lock)
-        assertTrue(!File(cache, "checkouts/codex-gradle").exists())
+        assertTrue(!File(cache, "checkouts/artifact-gradle").exists())
     }
 
     @Test

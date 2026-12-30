@@ -124,8 +124,8 @@ object WorkspaceComposite {
                             warnings +=
                                 "auto source '${entry.alias}' is not checked out at ${slash(directory)} — skipped " +
                                     "(integration mode forbids a remote fallback, D6)"
-                            return@forEach
                         }
+                        return@forEach
                     }
                 }
                 else -> errors += "'${entry.alias}': unsupported mode '${entry.mode}'"

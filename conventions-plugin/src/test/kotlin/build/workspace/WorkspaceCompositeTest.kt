@@ -29,7 +29,7 @@ class WorkspaceCompositeTest {
     private fun entry(
         alias: String,
         name: String = alias,
-        repo: String = "https://github.com/cccp-education/$alias-gradle",
+        repo: String = "https://github.com/cccp-education/${alias.removeSuffix("-plugin")}-gradle",
         subdir: String = alias,
         layer: String = "N2",
         mode: String = "auto",
@@ -338,7 +338,11 @@ class WorkspaceCompositeTest {
         assertTrue(buildScript.contains("workspaceIntegration"), buildScript)
         assertTrue(buildScript.contains("\"codebase-plugin\","), buildScript)
         assertTrue(buildScript.contains("\"codex-plugin\","), buildScript)
-        assertFalse(buildScript.contains("\"agent-contracts\","), "contracts have no borough check: $buildScript")
+        val integrationBlock = buildScript.substringAfter("val workspaceIntegration").substringBefore("val workspaceAssemble")
+        assertFalse(
+            integrationBlock.contains("\"agent-contracts\","),
+            "contracts have no borough check: $integrationBlock",
+        )
         assertTrue(
             buildScript.indexOf("\"codebase-plugin\",") < buildScript.indexOf("\"codex-plugin\","),
             buildScript,
