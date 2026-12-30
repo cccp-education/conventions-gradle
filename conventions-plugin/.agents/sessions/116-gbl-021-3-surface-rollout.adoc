@@ -80,6 +80,8 @@ complète de contrôle : `workspaceSurfaces -Pbuild.conventions=source` →
   → **31/31** surfaces, `index.txt` SHA-256 généré (2m11s).
 * Aucun `test`/`check`/`functionalTest`/`cucumberTest`/`build`/`publish*` local ;
   aucun bump, aucun tag, aucune publication distante.
+* CI manuelle `test.yml` `scope=all` run **`52766647530`** **success** (commit
+  `d8a4b13`, `Build & Test` VERT).
 
 == Bilan
 

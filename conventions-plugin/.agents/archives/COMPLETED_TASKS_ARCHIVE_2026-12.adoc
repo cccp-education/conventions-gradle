@@ -576,4 +576,5 @@ au prochain train (décision pilote). Rapport
 * `conventions-plugin` : `printSurface` ajouté au build logic (registration idempotente, contrat `SurfaceManifest`, CC-safe, hors surface) → `workspaceSurfaces` collecte **31/31** (`WORKSPACE SURFACES OK: 31 surface(s)`, 2m11s).
 * Delta baseline `workspace-bom` **+2** (`workspaceMaterializeSources`, `workspaceRefreshLocks`, conventions `0.0.61` publiée) ; `workspaceSurfaces`/`workspaceTrain` (source-only) exclus → candidat release conventions.
 * Preuves : `compileKotlin compileTestKotlin` VERT ; `printSurface` OK sur 30 builds + conventions (relevés `-Dmaven.repo.local=/tmp/empty-m2` pour les builds `0.0.61`) ; aucun test local ; surface consommateur **non**.
+* CI manuelle `test.yml` `scope=all` run `52766647530` **success** (commit `d8a4b13`).
 * Rapport `.agents/sessions/116-gbl-021-3-surface-rollout.adoc`.
