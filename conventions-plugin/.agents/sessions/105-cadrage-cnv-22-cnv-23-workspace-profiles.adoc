@@ -1,0 +1,50 @@
+= Session 105 — Cadrage CNV-22 / CNV-23 — Profils workspace source (`local` / `ci`)
+:session: 105
+:date: 2026-12-29
+:type: gouvernance pure (documentation, zéro code)
+:statut: ✅ TERMINÉE
+
+== Mission
+
+Cadrer les profils `local` et `ci` de résolution source du workspace, puis
+découper en EPICs/US pour nourrir le backlog de `conventions-gradle`.
+
+== Livré
+
+* Cadrage `.agents/CADRAGE_EPIC_CNV_22_CNV_23_PROFILS_WORKSPACE.adoc` :
+  * constats (parapluie GBL-017 existant, matérialisation absente,
+    `workspaceIntegration` lance `:check`, `build.conventions=source` interdit
+    en CI, `pluginManagement` généré non filtré) ;
+  * décisions D1→D7 : profil = propriété `-Pworkspace.profile=local|ci|release`
+    (pas de profile Gradle natif ; `<profiles>` Maven ignorés), matérialisation
+    au dernier commit avec SHA gelés dans `build/workspace/sources.ci.lock.yml`,
+    fail loud en `ci`, exclusions `education.cccp.*` sur DRM + `pluginManagement`,
+    `workspaceAssemble` **sans tests**, publication interdite, zéro bump source,
+    release/train inchangé ;
+  * options écartées, architecture cible, risques, DoD, références.
+* Découpage en 2 EPICs / 10 US / 28 pts injecté dans `BACKLOG.adoc` :
+  * **CNV-22** (16 pts) : `WorkspaceProfile` (CNV-22.1), `workspaceMaterializeSources`
+    (CNV-22.2), `workspaceComposite` profile-aware (CNV-22.3), tests/goldens
+    (CNV-22.4) ; CNV-22.0 cadrage ✅ S-105 ;
+  * **CNV-23** (12 pts) : `workspaceAssemble` (CNV-23.1), garde d'étanchéité
+    (CNV-23.2), workflow CI source manuel (CNV-23.3), doc/runbook (CNV-23.4),
+    adoption pilote & mesure (CNV-23.5).
+* `TODO.adoc`, `PROMPT_REPRISE.adoc`, `.agents/INDEX.adoc`,
+  `.agents/SESSIONS_HISTORY.adoc` synchronisés.
+
+== Décisions clés actées
+
+* Le profil `ci` **ne rejoue aucun test** : build-only (`assemble`), car les
+  suites sont déjà portées par chaque dépôt ; on assume un commit non vert,
+  sans publication ni bump.
+* Rollback en source = changer le SHA ; rollback release = nouvelle version
+  (artefact publié immuable, runbook GBL-032).
+* Le train release reste la seule voie de publication ; il peut promouvoir le
+  même lock de SHA qu'un run CI source vert.
+
+== Preuve / garde-fous
+
+* Documentation seule — aucun code, aucun test, aucune publication, aucun bump.
+* Aucun secret. Aucun fichier gitignoré lu.
+* Vérification backlog : les seuls marqueurs `🟡` concernent des US/EPICs
+  réellement non terminés (CADRÉ / À FAIRE), légitimes.

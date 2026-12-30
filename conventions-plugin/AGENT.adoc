@@ -235,15 +235,44 @@ Le plugin expose 13 convention plugins sous le group `education.cccp.build` :
 | `education.cccp.build.kover` | Kover coverage (seuil, source sets, rapports HTML/XML)
 | `education.cccp.build.lint` | ktlint + detekt conditionnel (detekt inactif sous JVM 25)
 | `education.cccp.build.logback-exclusion` | Exclusion logback-classic (contournement JRuby/asciidoctor)
-| `education.cccp.build.sources` | Autorité workspace : provenance, catalogue par canal, parapluie, lock/train
+| `education.cccp.build.sources` | Autorité workspace : provenance, catalogue par canal, matérialisation (`workspaceMaterializeSources`), parapluie (`workspaceComposite` profil-aware), assemblage CI (`workspaceAssemble`), lock/train
 | `education.cccp.build.smoke` | Smoke de livrable (`@Tag("smoke")`, **hors `check`**)
 | `education.cccp.build.jdbc` | Garde `verifyNoJdbc` : PostgreSQL = R2DBC-only (GBL-034), **opt-in** (SKIPPED sans `jdbcConventions { enabled = true }`)
-| `education.cccp.build.workspace` | **Settings plugin** (CNV-20.6) : canal `central|jitpack`, repos DRM, catalogue `ws`, dépôt JitPack + shim `useModule` ; données via `workspaceConventions`
+| `education.cccp.build.workspace` | **Settings plugin** (CNV-20.6) : canal `central` / `jitpack`, repos DRM, catalogue `ws`, dépôt JitPack + shim `useModule` ; données via `workspaceConventions`
 | `education.cccp.build.quality` | **Convention `quality` figée** (CNV-21-4) : `allWarningsAsErrors`, explicit API strict (`compileKotlin`), `abiValidation()`, dependency locking
 |===
 
 La configuration JVM commune à `gradle-plugin` et `library` vit dans
 `JvmProjectConventions` (factorisation à 2 consommateurs, S-195).
+
+=== Profils workspace (`local` / `ci` / `release`) — CNV-22 / CNV-23
+
+Le profil est une **propriété de build**, jamais une branche :
+`-Pworkspace.profile=local|ci|release` (ou `WORKSPACE_PROFILE`), défaut `local`,
+`-Pworkspace.mode=release` legacy → `release`. Valeur inconnue refusée.
+
+* `local` — arbres de travail locaux (`includeBuild`), pas de matérialisation,
+  `workspaceIntegration` (`:check` avec tests), publication interdite.
+* `ci` — `workspaceMaterializeSources` clone/fetch les dépôts de `sources.yml`
+  dans `.gradle/workspace-cache` et gèle les SHA dans
+  `build/workspace/sources.ci.lock.yml` ; `workspaceComposite` est **strict**
+  (checkout manquant = échec) et pointe `includeBuild` sur les checkouts ;
+  `workspaceAssemble` fait le build-only (`:assemble` par build inclus, sans
+  `test`/`check`/`kover`/`publish`). `build.conventions=source` autorisé en
+  `local` hors CI et en `ci` (y compris sous `CI=true`) ; interdit en `release`
+  et en CI hors profil `ci`. Aucun bump, aucune publication.
+* `release` — inchangé : artefacts publiés (Central/Portal), `build.conventions=source`
+  interdit, publication par le train uniquement (`workspaceBump`, GBL-022).
+
+Gardes du parapluie généré (`workspaceGuards`) : `verifyLayerMonotonicity`,
+`verifyDagAcyclic`, `verifyNoRemoteInternalResolution` (aucun artefact interne
+`education.cccp*` depuis un dépôt distant), `verifyWorkspaceCheckouts`,
+`verifyInternalPluginExclusion` (exclusion `education.cccp.*` dans
+`pluginManagement.repositories` : aucun marker/plugin interne résolu à distance).
+`workspace-init.gradle.kts` refuse toute tâche `publish*` hors `release`.
+Workflow CI source manuel : `workspace-bom/.github/workflows/source-ci.yml`
+(`workflow_dispatch` uniquement). Runbook :
+`.agents/WORKSPACE_PROFILES_RUNBOOK.adoc`.
 
 === Gardes de publication et de shards (CNV-20 / GBL-018)
 

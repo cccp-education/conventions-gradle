@@ -1,0 +1,172 @@
+= Session 107 — CNV-24 : acceptation des innovations CNV-22/CNV-23 dans la littérature agentique
+:session: 107
+:date: 2026-12-30
+:type: acceptation documentaire (revue + propagation, aucun code)
+:statut: ✅ TERMINÉE — CNV-24.1→24.4 livrées
+
+== Mission
+
+Exécuter **CNV-24 — Acceptation des innovations dans la littérature agentique**
+(US CNV-24.1→24.4) du cadrage
+`.agents/CADRAGE_EPIC_CNV_24_INNOVATIONS_LITTERATURE_AGENTIQUE.adoc` : revue
+d'acceptation des diffs CNV-22/CNV-23, synchronisation de la littérature
+`conventions`, propagation cross-borough (`workspace-bom` + racine jardin
+secret via snapshot), gates documentaires. Aucun bump, aucune publication,
+aucun tag, aucun commit/push, aucun test local.
+
+== CNV-24.1 — Revue d'acceptation technique : ACCEPTÉE
+
+Diffs CNV-22/CNV-23 relus (`git status --short`, `git diff`, fichiers untracked) :
+
+* **Domaine** : `WorkspaceProfile` (pur, parse strict `local|ci|release`,
+  `workspaceMode`/`isSource`/`allowsPublication`/`requiresMaterializedSources`),
+  `WorkspaceProfileGuard` (source conventions, mode release, publication),
+  `WorkspaceProfileResolver` (adapter Gradle). Conformes D1/D5 ; valeur inconnue
+  refusée.
+* **Matérialisation** : `WorkspaceMaterialization` (pur : clé dépôt, groupement
+  des alias, refs pinnées SHA 40 hex ou tag `vX.Y.Z`, `ls-remote` parse,
+  `CacheLayout`, `decide`, `renderLock`), `GitRepositoryMaterializer` (adapter
+  git isolé, `GIT_TERMINAL_PROMPT=0`, `redirectErrorStream`, erreurs
+  actionnables), `MaterializeWorkspaceSourcesTask` (cache
+  `.gradle/workspace-cache` : `repos/<repo>.git`, `checkouts/<repo>`,
+  `refs/<repo>.sha`, `.gradle/` gitignoré `.gitignore:1` ; lock
+  `build/workspace/sources.ci.lock.yml`). **`mode: artifact`** ignoré et refusé
+  dans lock/override ; mode inconnue refusée ; **cache réaffecté** au SHA
+  distant (`git ls-remote HEAD`) et `HEAD` réel du checkout vérifié avant
+  réutilisation (`decide`), sinon `Refresh` (fetch + checkout forcé + pointeur).
+* **Composite profile-aware** : `GenerateWorkspaceCompositeTask` +
+  `WorkspaceComposite` — racine `local` (arbres de travail) vs `ci`
+  (`<sourcesCacheRoot>/checkouts`, strict : `auto`/`source` manquant = finding),
+  `release` refusé ; exclusions `education.cccp.*` sur DRM **et**
+  `pluginManagement.repositories` (`excludeGroupByRegex`) ; `workspaceAssemble`
+  généré (`:assemble` de tous les builds inclus, sans
+  `test`/`check`/`kover`/publication) ; gardes `verifyWorkspaceCheckouts`,
+  `verifyInternalPluginExclusion`, `verifyNoRemoteInternalResolution`.
+  `workspace-init.gradle.kts` refuse toute tâche `publish*` hors `release`.
+* **Tests/goldens** : unités `WorkspaceProfileTest`, `WorkspaceProfileGuardTest`,
+  `WorkspaceMaterializationTest`, `WorkspaceCompositeTest` étendu ; FT
+  `WorkspaceProfileFunctionalTest`, `WorkspaceMaterializationFunctionalTest`
+  (git local, clone/reuse/réaffectation, checkout désynchronisé, refus de
+  branche) ; goldens `build.gradle.kts` / `settings.gradle.kts` /
+  `workspace-init.gradle.kts` alignés sur le générateur.
+* **Extension/plugin** : `SourcesConventionsExtension` (`sourcesCacheRoot`,
+  `sourcesCiLockOutput`, `sourcesRefsFile`, `sourceRefOverrides`),
+  `SourcesConventionsPlugin` (`WorkspaceProfileResolver.requireValid`, tâche
+  `workspaceMaterializeSources`, wiring `ci`), `WorkspaceSettingsPlugin`
+  (validation du profil).
+* **Workflow** : `workspace-bom/.github/workflows/source-ci.yml` —
+  `workflow_dispatch` uniquement, `WORKSPACE_PROFILE=ci`, cache
+  `.gradle/workspace-cache`, matérialisation → composite → assemble, artefact
+  lock/affected, aucun bump/publication/tag.
+* **Runbook** : `.agents/WORKSPACE_PROFILES_RUNBOOK.adoc` — profils, cache,
+  gardes, workflow, rollback SHA vs nouvelle version, limites.
+* **Sécurité** : `git diff` + nouveaux fichiers grepés
+  `TOKEN|SECRET|PASSWORD|API_KEY|gho_|ghp_` → **0 occurrence**.
+* **Verdict** : **ACCEPTÉE**. Aucun écart bloquant. Aucun revert.
+
+=== Écarts mineurs corrigés en littérature
+
+* `AGENT.adoc` : formulation `build.conventions=source` corrigée (« autorisé en
+  `local` hors CI et en `ci` (y compris sous `CI=true`) ; interdit en `release`
+  et en CI hors profil `ci` »).
+* `.agents/WORKSPACE_PROFILES_RUNBOOK.adoc` : cellule du profil `ci` corrigée
+  (`✅ (y compris sous CI=true)`).
+* Mise en forme AsciiDoc : pipe non échappé dans la table des plugins de
+  `AGENT.adoc` (`central|jitpack` → `central` / `jitpack`), pipe non échappé
+  dans la table CNV-22 de `BACKLOG.adoc` (`local|ci|release`).
+
+=== Observation non bloquante
+
+* La garde côté plugin (`WorkspaceProfileGuard.validate`) ne refuse pas une
+  valeur **inconnue** de `build.conventions` (elle ne traite que `source`) ;
+  seul le script `workspace-init.gradle.kts` généré exige `release` ou `source`.
+  Aucun impact sur les profils documentés ; à traiter dans une US ultérieure si
+  souhaité.
+
+== CNV-24.2 — Synchronisation littérature `conventions`
+
+* `AGENT.adoc` : correction de littérature ci-dessus ; renvoi runbook vérifié
+  (section « Profils workspace »).
+* `BACKLOG.adoc` : ligne S-107, sections CNV-22/CNV-23 maintenues
+  `🟡 CODE LIVRÉ, CI à prouver` (+ note de revue), section CNV-24 `✅ TERMINÉ`
+  avec note de revue CNV-24.1 et statuts CNV-24.1→24.4 `✅ S-107`, synthèse
+  mise à jour.
+* `TODO.adoc` : CNV-24.1→24.4 cochées ; CNV-23.5 laissée non cochée.
+* `PROMPT_REPRISE.adoc` : session 108, état S-107, prochaine mission CNV-23.5
+  (release/train + workflow pilote) + clôture globale.
+* `.agents/INDEX.adoc` : entrée session 107 en tête.
+* `.agents/SESSIONS_HISTORY.adoc` : entrée session 107.
+* `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc` : ajout session 107
+  (CNV-24 terminé) sans casser l'existant.
+* Rapport : ce fichier `.agents/sessions/107-cnv-24-acceptation-litterature.adoc`.
+
+== CNV-24.3 — Propagation cross-borough
+
+* **`workspace-bom`** (autorité, gouvernance locale lue : `.agents/AGENT.adoc`,
+  `.agents/SESSION_CHECKLIST.adoc`, `README.md`, `sources.yml`/`sources.lock.yml`
+  non modifiés) : ajout d'une section « Profils workspace source (CNV-22 /
+  CNV-23) — renvoi runbook » dans `.agents/AGENT.adoc` (profils `local`/`ci`/
+  `release`, cache `.gradle/workspace-cache`, `workspaceAssemble` build-only,
+  workflow manuel `source-ci.yml`, renvoi au runbook conventions).
+  `.agents/INDEX.adoc` / `PROMPT_REPRISE.adoc` (session active S-469) laissés
+  intacts pour éviter une collision d'écriture ; le pointeur vit dans
+  `AGENT.adoc`.
+* **Racine workspace** : mise à jour de `AGENTS.adoc` (paragraphe profils
+  source sous GBL-020 + ligne `2bis` dans la boucle GBL-017) et des cadrages
+  `CADRAGE_EPIC_GBL_017_BOUCLE_DEV_SOURCE.adoc` et
+  `CADRAGE_EPIC_GBL_020_021_BOUCLE_LOCALE_ET_BUDGET_RELEASE.adoc` (addendum).
+  Snapshot horodaté créé :
+  `configuration/vision-archive/2026-12-30_0531-session-cnv-24-workspace-profiles/`
+  (copie des 49 documents racine) + symlink `latest` re-pointé.
+  **Aucun `git init` racine, aucun commit/push racine ni `configuration`**
+  (consigne « aucun commit/push ») — le snapshot reste à committer au moment de
+  la clôture globale.
+* **`SESSION_CHECKLIST.adoc` conventions** : **absent** du dépôt
+  `conventions-plugin` (ni racine ni `.agents/`) — signalé, non créé.
+* Corrections de mise en forme AsciiDoc pré-existantes dans les cadrages
+  GBL-020 (tables D21/D22) et `AGENTS.adoc` (en-têtes/liste/pipes de table)
+  appliquées au passage pour un rendu propre ; l'erreur pré-existante de la
+  table historique `Historique des Mises à Jour` (entrées 2026-08 sans date)
+  reste hors périmètre et est consignée ci-dessous.
+
+== CNV-24.4 — Gates documentaires & clôture
+
+* **Asciidoctor** (`ruby -r asciidoctor -e 'Asciidoctor.load_file(ARGV[0],
+  safe: :safe)'`, Asciidoctor 2.0.26) : **0 ERROR / 0 WARNING** sur
+  `AGENT.adoc`, `BACKLOG.adoc`, `TODO.adoc`, `PROMPT_REPRISE.adoc`,
+  `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`,
+  `.agents/WORKSPACE_PROFILES_RUNBOOK.adoc`,
+  `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`, ce rapport,
+  `workspace-bom/.agents/AGENT.adoc`,
+  `CADRAGE_EPIC_GBL_017_BOUCLE_DEV_SOURCE.adoc`,
+  `CADRAGE_EPIC_GBL_020_021_BOUCLE_LOCALE_ET_BUDGET_RELEASE.adoc`.
+  Limite : `workspace/AGENTS.adoc` conserve **1 ERROR pré-existant** (table
+  historique `Historique des Mises à Jour`, entrées 2026-08 sans cellule date)
+  + warning d'aide « dropping cells » associé ; notre ajout (ligne `2bis`) et
+  les corrections de forme ne sont pas en cause.
+* **Grep secrets** : `git diff` + nouveaux fichiers + docs modifiés →
+  0 secret (`TOKEN|SECRET|PASSWORD|API_KEY|gho_|ghp_`) ; occurrences
+  pré-existantes de `workspace/AGENTS.adoc` (règle de grep, historique) hors
+  delta.
+* **Grep marqueurs périmés** (`BACKLOG.adoc`) : seuls marqueurs légitimes
+  restants — CNV-20 en cours, GBL-034 34-7, CNV-21 en cours/partiel, CNV-22/23
+  `🟡 CODE LIVRÉ, CI à prouver`, CNV-23.5 `🟡 À FAIRE`. Aucun marqueur périmé
+  sur CNV-24 (✅ TERMINÉ).
+* **`git status --short`** : delta conventions = fichier de gouvernance + code
+  CNV-22/23 non commité (conservé, non reverté) ; delta workspace-bom =
+  `source-ci.yml` + `.agents/AGENT.adoc` ; snapshot `configuration` non commité.
+* **Aucun bump, aucune publication, aucun tag, aucun commit/push, aucun test
+  local.** Gates de compilation autorisées : exécutées (voir rapport de
+  session — compiles/validatePlugins/assemble inchangés).
+* **Limites** : snapshot jardin secret non commité ; `SESSION_CHECKLIST.adoc`
+  conventions absent ; erreur Asciidoctor pré-existante `workspace/AGENTS.adoc`
+  (table historique).
+
+== Reste
+
+* **CNV-23.5** (hors CNV-24) : release publiée `conventions-plugin` portant
+  CNV-22/CNV-23 (bump/train MEMPHIS) + run manuel
+  `workspace-bom/.github/workflows/source-ci.yml` (`WORKSPACE_PROFILE=ci`) +
+  mesure `workspaceAssemble` vs `workspaceIntegration` + retours rollout.
+* Clôture globale : commit/push du snapshot `configuration` + delta
+  `conventions` (`CNV-22/23` code + littérature) + delta `workspace-bom`.

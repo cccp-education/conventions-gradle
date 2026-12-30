@@ -1,0 +1,64 @@
+= Session 106 — CNV-22/CNV-23 code livré + EPIC CNV-24 (littérature agentique)
+:session: 106
+:date: 2026-12-29
+:type: implémentation source (`@xp`) + gouvernance
+:statut: 🟡 CODE LIVRÉ (compilation verte, CI à prouver) + CNV-24 injecté au backlog
+
+== Mission
+
+Enchaîner l'implémentation CNV-22/CNV-23 (profils workspace source, cache de
+sources réaffecté au commit/push distant, build-only CI), puis cadrer et
+ajouter au backlog l'EPIC CNV-24 d'acceptation dans la littérature agentique.
+
+== Livré par `@xp` (non commité)
+
+* **CNV-22.1** `WorkspaceProfile` (`-Pworkspace.profile=local|ci|release`) +
+  gardes pures et adapter Gradle.
+* **CNV-22.2** `workspaceMaterializeSources` + cache dans le dépôt
+  `.gradle/workspace-cache` : miroir nu `repos/<repo>.git`, checkout
+  `checkouts/<repo>`, pointeur `refs/<repo>.sha` ; `git ls-remote HEAD` détecte
+  commit/push, slot réaffecté au nouveau SHA ; réutilisation si SHA inchangé et
+  HEAD réel du checkout == cible ; lock `build/workspace/sources.ci.lock.yml`
+  (alias → SHA, jamais de branche) ; `mode: artifact` ignoré, mode inconnue
+  refusée.
+* **CNV-22.3** `workspaceComposite` profile-aware : `local` = arbres de travail,
+  `ci` = `<cache>/checkouts` strict (auto/source manquant → erreur), `release`
+  refusé ; `workspaceComposite`/`workspaceAffected` dépendent de
+  `workspaceMaterializeSources` en `ci` ; exclusion `education.cccp.*` sur DRM
+  **et** `pluginManagement`.
+* **CNV-23.1** `workspaceAssemble` généré : `:assemble` de tous les builds
+  inclus, `workspaceGuards`, aucun `test`/`check`/`kover`/publication ;
+  `workspaceIntegration` conservé pour le local.
+* **CNV-23.2** gardes `verifyInternalPluginExclusion`,
+  `verifyWorkspaceCheckouts`, `verifyNoRemoteInternalResolution` ; preuve FT que
+  `publish*` est refusé hors `release`.
+* **CNV-23.3** workflow `workspace-bom/.github/workflows/source-ci.yml` :
+  `workflow_dispatch` manuel, JDK 25, cache `.gradle/workspace-cache`,
+  `WORKSPACE_PROFILE=ci`, matérialisation → composite → assemble, aucun
+  bump/publication/tag ; YAML validé.
+* **CNV-23.4** `.agents/WORKSPACE_PROFILES_RUNBOOK.adoc` + section
+  « Profils workspace » dans `AGENT.adoc`.
+* **Compiles** : `compileKotlin compileTestKotlin compileFunctionalTestKotlin`
+  et `validatePlugins assemble` VERTS. **Aucun test local**, conformément à
+  Local = Build, Tests = CI.
+
+== Gouvernance ajoutée
+
+* Cadrage CNV-24 :
+  `.agents/CADRAGE_EPIC_CNV_24_INNOVATIONS_LITTERATURE_AGENTIQUE.adoc`
+  (9 pts, 5 US : revue d'acceptation, littérature `conventions`, propagation
+  cross-borough `workspace-bom` + racine via snapshot, gates documentaires).
+* EPIC **CNV-24** injecté dans `BACKLOG.adoc` (section dédiée + synthèse),
+  `TODO.adoc`, `PROMPT_REPRISE.adoc`, `.agents/INDEX.adoc`,
+  `.agents/SESSIONS_HISTORY.adoc`.
+
+== Reste
+
+* **CNV-24.1→24.4** : pilotés par la session `conventions` en cours via `@xp`.
+* **CNV-23.5** : adoption pilote & mesure, après release publiée de
+  `conventions-plugin` (bump/train MEMPHIS) et run manuel du workflow source.
+
+== Garde-fous
+
+* Aucun secret. Aucun bump/publication/tag/commit. Aucun test local.
+* Aucun fichier gitignoré lu. Documentation `.adoc` en français, code English only.

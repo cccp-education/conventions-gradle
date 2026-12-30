@@ -8,8 +8,19 @@
 
 pluginManagement {
     repositories {
-        gradlePluginPortal()
-        mavenCentral()
+        // CNV-22.3 D3 — the internal group (and its build markers under
+        // education.cccp.build.*) is excluded from plugin resolution too:
+        // only the included sources may provide it.
+        gradlePluginPortal {
+            content {
+                excludeGroupByRegex("education\\.cccp.*")
+            }
+        }
+        mavenCentral {
+            content {
+                excludeGroupByRegex("education\\.cccp.*")
+            }
+        }
     }
 }
 

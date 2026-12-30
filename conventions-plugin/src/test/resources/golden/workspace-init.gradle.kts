@@ -11,21 +11,48 @@ require(workspaceMode in setOf("integration", "release", "artifact")) {
         "(-Pworkspace.mode, GBL-017 D7)."
 }
 
-if (workspaceMode == "integration") {
+val workspaceProfile = providers.gradleProperty("workspace.profile")
+    .orElse(providers.environmentVariable("WORKSPACE_PROFILE"))
+    .getOrElse(if (workspaceMode == "release") "release" else "local")
+require(workspaceProfile in setOf("local", "ci", "release")) {
+    "Unknown workspace profile '$workspaceProfile'. Expected local, ci or release " +
+        "(-Pworkspace.profile=local|ci|release, CNV-22 D1)."
+}
+
+val buildConventions = providers.gradleProperty("build.conventions").getOrElse("release")
+require(buildConventions == "release" || buildConventions == "source") {
+    "Unknown build.conventions '$buildConventions'. Expected 'release' or 'source'."
+}
+if (buildConventions == "source") {
+    require(workspaceProfile in setOf("local", "ci")) {
+        "build.conventions=source is forbidden in workspace.profile=$workspaceProfile " +
+            "(CNV-22 D5): release consumes published artefacts only."
+    }
+    val isCi = providers.environmentVariable("CI").getOrElse("false") == "true"
+    require(!isCi || workspaceProfile == "ci") {
+        "build.conventions=source is forbidden in CI unless workspace.profile=ci " +
+            "(CNV-22 D5): the source CI workflow must select the ci profile explicitly."
+    }
+}
+
+if (workspaceMode == "integration" || workspaceProfile != "release") {
     val requested = gradle.startParameter.taskNames
     val requestedPublishing = requested.filter { it.substringAfterLast(':').startsWith("publish") }
     require(requestedPublishing.isEmpty()) {
-        "GBL-017 D8 — publication is forbidden in integration mode: $requestedPublishing. " +
-            "Pass -Pworkspace.mode=release to publish from a train."
+        "GBL-017 D8 / CNV-22 D5 — publication is forbidden in workspace.profile=$workspaceProfile " +
+            "workspace.mode=$workspaceMode: $requestedPublishing. " +
+            "Pass -Pworkspace.profile=release -Pworkspace.mode=release to publish from a train."
     }
     gradle.taskGraph.whenReady {
         val forbidden = allTasks.filter { it.name.startsWith("publish") }
         if (forbidden.isNotEmpty()) {
             throw org.gradle.api.GradleException(
-                "GBL-017 D8 — publication is forbidden in integration mode: " +
+                "GBL-017 D8 / CNV-22 D5 — publication is forbidden in " +
+                    "workspace.profile=$workspaceProfile workspace.mode=$workspaceMode: " +
                     forbidden.joinToString { it.path } +
                     ". A session never publishes; only a train does (D12). " +
-                    "Drop -I workspace-init.gradle.kts (or pass -Pworkspace.mode=release) to publish.",
+                    "Drop -I workspace-init.gradle.kts (or pass -Pworkspace.profile=release " +
+                    "-Pworkspace.mode=release) to publish.",
             )
         }
     }

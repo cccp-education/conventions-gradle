@@ -51,6 +51,9 @@ open class WorkspaceSettingsPlugin : Plugin<Settings> {
         extension: WorkspaceSettingsExtension,
     ) {
         val providers = settings.providers
+        // CNV-22.1 — validate the workspace profile property and its guards on
+        // every consumer applying the settings plugin.
+        WorkspaceProfileResolver.requireValid(providers)
         val channel = WorkspaceCatalogCoordinates.normalizeChannel(providers.gradleProperty("channel").orNull)
         val useMavenLocal =
             extension.useMavenLocal ?: (providers.gradleProperty("useMavenLocal").orNull == "true")

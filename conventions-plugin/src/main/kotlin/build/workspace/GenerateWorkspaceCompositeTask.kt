@@ -7,6 +7,8 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
@@ -26,6 +28,17 @@ import org.gradle.work.DisableCachingByDefault
  *
  * Always regenerated (`upToDateWhen { false }` is set at registration): the
  * umbrella is a product, never a source (§15.1), so staleness cannot exist.
+ *
+ * CNV-22.3 — profile-aware (D1/D3):
+ *  * `local` — source root is [workspaceRoot] (local working trees); missing
+ *    `mode: auto` sources are warned and skipped (existing behaviour);
+ *  * `ci` — source root is `<sourcesCacheRoot>/checkouts` (materialized by
+ *    `workspaceMaterializeSources`, which the plugin wires as a dependency);
+ *    resolution is **strict**: a missing checkout for `mode: auto` or
+ *    `mode: source` is an error;
+ *  * `release` — this task is a source-resolution producer only; it fails with
+ *    an actionable message (release consumes published artefacts and its train
+ *    does not build a source umbrella).
  *
  * Configuration-cache safe: only this task's own properties are read.
  */
@@ -50,16 +63,37 @@ abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val affected: RegularFileProperty
 
-    /** Parent of the authority build — include paths are derived from it, never stored. */
+    /** Parent of the authority build (local profile) — include paths are derived from it, never stored. */
     @get:Internal
     abstract val workspaceRoot: DirectoryProperty
+
+    /** CNV-22.3 — resolved workspace profile id (`local|ci|release`). */
+    @get:Input
+    abstract val workspaceProfile: Property<String>
+
+    /** CNV-22.2/22.3 — cache root; `ci` reads `<sourcesCacheRoot>/checkouts`. */
+    @get:Internal
+    abstract val sourcesCacheRoot: DirectoryProperty
 
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
 
     @TaskAction
     fun generate() {
-        val root = workspaceRoot.get().asFile
+        val profile = WorkspaceProfile.parse(workspaceProfile.getOrElse(WorkspaceProfile.DEFAULT.id))
+        if (!profile.isSource) {
+            throw GradleException(
+                "workspaceComposite is a source-resolution producer and is not available in " +
+                    "workspace.profile=${profile.id} (CNV-22 D1): release consumes published artefacts " +
+                    "and its train never builds a source umbrella. Use -Pworkspace.profile=local|ci.",
+            )
+        }
+        val root =
+            if (profile.requiresMaterializedSources) {
+                File(sourcesCacheRoot.get().asFile, "checkouts")
+            } else {
+                workspaceRoot.get().asFile
+            }
         val manifestFile = manifest.get().asFile
         val catalogueFile = catalogue.get().asFile
 
@@ -87,6 +121,7 @@ abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
                 CatalogueProjection.versions(catalogueFile.readText()),
                 affectedAliases,
                 edges,
+                strict = profile == WorkspaceProfile.CI,
             )
         if (plan.errors.isNotEmpty()) {
             throw GradleException(
@@ -105,8 +140,8 @@ abstract class GenerateWorkspaceCompositeTask : DefaultTask() {
         write(File(output, "gradle.properties"), WorkspaceComposite.renderGradleProperties())
 
         logger.lifecycle(
-            "WORKSPACE COMPOSITE OK: ${plan.includes.size} included build(s) " +
-                "(${plan.plugins.size} plugin(s)) -> ${output.path}",
+            "WORKSPACE COMPOSITE OK: profile=${profile.id}, source root=${root.path}, " +
+                "${plan.includes.size} included build(s) (${plan.plugins.size} plugin(s)) -> ${output.path}",
         )
     }
 

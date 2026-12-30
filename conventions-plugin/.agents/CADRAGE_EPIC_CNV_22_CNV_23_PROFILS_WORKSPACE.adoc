@@ -1,0 +1,268 @@
+= Cadrage EPIC CNV-22 / CNV-23 — Profils workspace source (`local` / `ci`) et assemblage CI sans tests
+:session: 105
+:date: 2026-12-29
+:statut: 🟡 CADRÉ (documentation seule — aucun code modifié)
+:depends: GBL-017 (boucle de dev source), GBL-020 (mode source conventions), CNV-20.6/CNV-21-4 (settings plugin)
+:owner: conventions-gradle (N0) — données `sources.yml` / `sources.lock.yml` / catalogue chez `workspace-bom`
+
+== Mission
+
+Formaliser deux profils de résolution source du workspace, distincts du mode
+release/train, pour éviter l'aller-retour Sonatype et le bump de version à
+chaque itération transverse.
+
+* **`local`** : développement contre l'arbre de travail local. `includeBuild`
+  sur les répertoires locaux (`sources.yml`, `mode: auto` = présent inclus,
+  absent ignoré avec warning). Les modifications non commitées sont visibles.
+  Aucune publication, aucun bump.
+* **`ci`** : reconstruction de l'écosystème depuis les sources au **dernier
+  commit** de chaque dépôt. Les dépôts listés par `sources.yml` sont
+  matérialisés (clone/fetch/checkout) dans un répertoire de build, leurs SHA
+  sont gelés au début du run, puis `workspaceComposite` pointe `includeBuild`
+  sur ces checkouts. **Aucun test n'est rejoué** dans ce profil : le build
+  source est un gate de compatibilité (résolution + compilation + assemblage),
+  pas une ré-exécution des suites déjà portées par chaque dépôt. Aucune
+  publication, aucun bump.
+* **`release`** : inchangé — résolution sur artefacts publiés (Central/Portal),
+  version bumpée, publication par le train uniquement.
+
+Règle explicite actée : dans le profil `ci`, un commit non vert peut être pris
+(« on assume la responsabilité ») car rien n'est publié et le retour arrière
+est un changement de SHA. Au moment du **train**, le SHA figé est promu ; un
+artefact publié étant immuable, un rollback release se fait par une nouvelle
+version (runbook GBL-032), jamais par republication.
+
+== Constats (S-105)
+
+* `workspaceComposite` (GBL-017, `build.workspace`) génère déjà un parapluie
+  `includeBuild` version-agnostique, avec `excludeGroup("education.cccp")`,
+  catalogue `ws` re-pointé, `verifyNoRemoteInternalResolution` et
+  `workspaceIntegration`, mais :
+  * il suppose les dépôts **déjà présents localement** (`mode: auto` → warning
+    et skip) ;
+  * il n'existe aucune tâche de matérialisation des sources pour la CI ;
+  * `workspaceIntegration` appelle `:check` (donc les tests) sur les builds
+    inclus ;
+  * le `pluginManagement` généré ne filtre pas le groupe interne ;
+  * `build.conventions=source` est interdit dès que `CI=true`.
+* `sources.yml` porte `repo` / `subdir` / `layer` / `mode` (zéro version) ;
+  `sources.lock.yml` porte des refs SHA/tag (jamais de branche), base de diff
+  de `workspaceAffected`.
+* `workspace.mode` (`integration|release|artifact`) et `-Pbuild.conventions`
+  sont deux leviers séparés, sans profil unifié.
+* Gradle n'a **pas** de notion native de profile : les profils Maven
+  (`<profiles>` de `settings.xml`) sont ignorés par Gradle ; la doc officielle
+  recommande des propriétés + logique conditionnelle. Le « profil » est donc
+  une propriété de build `-Pworkspace.profile=local|ci|release`.
+
+== Décisions
+
+* **D1 — Profil = propriété de build**, jamais une branche :
+  `-Pworkspace.profile=local|ci|release`, défaut `local` en développement
+  local et `ci` dans le workflow CI source (`WORKSPACE_PROFILE`). Mapping :
+  * `local` → substitution source sur arbres locaux, `workspace.mode=integration` ;
+  * `ci` → substitution source sur checkouts matérialisés, `workspace.mode=integration` ;
+  * `release` → artefacts publiés, `workspace.mode=release` (publication/train
+    seuls).
+* **D2 — Matérialisation CI** : nouvelle tâche `workspaceMaterializeSources`
+  (groupe `workspace`) lit `sources.yml`, clone/fetch chaque dépôt (une seule
+  fois par dépôt, les contrats partagent `workspace-bom`), résout la réf de
+  chaque dépôt (SHA de `sources.lock.yml` si fourni, sinon `HEAD` de la branche
+  par défaut → **SHA complet**), checkout dans
+  `build/workspace-sources/<repo>`, et écrit un lock de run
+  `build/workspace/sources.ci.lock.yml`. Une branche n'est jamais écrite dans
+  un lock (D3 GBL-017). Le lock de run est la preuve de ce qui a été construit
+  et le manifeste promouvable au train.
+* **D3 — Étanchéité CI** : en profil `ci`, `mode: auto` et `mode: source`
+  exigent tous deux un checkout présent — absence = **erreur**, jamais de
+  warning/skip. `workspaceComposite` filtre aussi `pluginManagement.repositories`
+  (`excludeGroupByRegex("education\\.cccp.*")` pour couvrir les markers) en plus
+  de `dependencyResolutionManagement`. `verifyNoRemoteInternalResolution`
+  reste la preuve structurelle.
+* **D4 — Build-only en CI** : nouvelle tâche `workspaceAssemble` (groupe
+  `workspace`) exécute `:assemble` (et/ou `compileKotlin` si un build n'a pas
+  `assemble`) sur les builds inclus, **sans** `test`/`check`/`kover`, avec les
+  guards (`workspaceGuards`, `verifyLayerMonotonicity`, `verifyDagAcyclic`,
+  `verifyNoRemoteInternalResolution`). `workspaceIntegration` (avec `:check`)
+  reste disponible en local et pour les runs de validation ciblés.
+* **D5 — Publication interdite** en `local` et `ci` : le garde de graphe
+  (`workspace-init.gradle.kts`, D8 GBL-017) est conservé ; seul `release`
+  autorise `publish*`. Le garde `build.conventions=source` interdit en CI est
+  assoupli **uniquement** pour `workspace.profile=ci` (et reste interdit en
+  `release`/train).
+* **D6 — Zéro bump en source** : les versions du catalogue `ws` sont inertes
+  dans les profils source (la substitution composite matche `group:name`).
+  Le bump explicite reste réservé au train (`workspaceBump`, GBL-022).
+* **D7 — Version publiée vs source** : le profil `ci` ne prouve pas la
+  fraîcheur des artefacts publiés ; le train release reste la voie de
+  publication, avec le même lock de SHA que le run vert promu.
+
+== Options écartées
+
+* **Profils Maven / `settings.xml`** : non supportés par Gradle (les profils,
+  proxies et `pluginGroups` sont ignorés).
+* **Réutiliser `workspace.mode` seul** : mélange le mode de publication et la
+  source de résolution ; `artifact` ne porte pas les gardes de matérialisation.
+* **Branche `ci-source` permanente** : interdit par la doctrine GBL-014 (le
+  profil est une propriété, jamais une branche).
+* **Rejouer `:check` sur tous les builds inclus en CI source** : coût
+  disproportionné (suites déjà portées par les CI de chaque dépôt) et redondant
+  avec la preuve d'intégration build-only.
+* **Fallback Silencieux vers Central/Portal** : interdit structurellement
+  (`excludeGroup` + `verifyNoRemoteInternalResolution`).
+
+== Architecture cible
+
+[source,text]
+----
+sources.yml ──► workspaceMaterializeSources (profil ci)
+                      │  clone/fetch + checkout SHA gelé
+                      ▼
+              build/workspace-sources/<repo>/<subdir>
+                      │
+sources.lock.yml ─────┤ (option : refs déjà figées)
+                      ▼
+              workspaceComposite ──► build/workspace-composite/
+                      │                  settings.gradle.kts (includeBuild)
+                      │                  build.gradle.kts (guards + workspaceAssemble)
+                      │                  workspace-init.gradle.kts (no publish)
+                      ▼
+       ./gradlew -p build/workspace-composite workspaceAssemble   (CI, sans tests)
+       ./gradlew -p build/workspace-composite workspaceIntegration (local, avec :check)
+----
+
+Profil `local` : `workspaceComposite` pointe directement sur les arbres de
+travail (`<root>/<repo>/<subdir>`), sans matérialisation.
+
+Profil `release` : inchangé (`-Pworkspace.mode=release`, artefacts Central/Portal,
+publication par le train uniquement, `workspaceBump` + `release.lock.yml`).
+
+== Découpage en EPICs
+
+=== CNV-22 — Profils workspace source & matérialisation CI (16 pts)
+
+|===
+| US | Contenu | Pts | Statut
+
+| CNV-22.0
+| **Cadrage** : ce document (constats, décisions D1→D7, options, découpage,
+  risques). Gouvernance pure, zéro code.
+| 1
+| ✅ S-105
+
+| CNV-22.1
+| **Domaine pur `WorkspaceProfile`** + propriété `-Pworkspace.profile=local|ci|release`
+  (parse strict, valeurs inconnues refusées, mapping `workspace.mode` /
+  `build.conventions`, gardes : `source` autorisé en `ci`, interdit en
+  `release` ; publication interdite en `local`/`ci`). Unités + FT TestKit.
+| 3
+| 🟡 À FAIRE
+
+| CNV-22.2
+| **Tâche `workspaceMaterializeSources`** : lecture `sources.yml`, cache par
+  dépôt, clone/fetch, résolution réf (lock fourni ou `HEAD` → SHA complet),
+  checkout dans `build/workspace-sources/<repo>`, écriture
+  `build/workspace/sources.ci.lock.yml`, échec explicite si un dépôt manque ou
+  si la réf est une branche dans le lock. Unités + FT.
+| 5
+| 🟡 À FAIRE
+
+| CNV-22.3
+| **`workspaceComposite` profile-aware** : source root `local` vs `ci` ;
+  `mode: auto`/`source` fail loud en `ci` ; exclusion
+  `education.cccp.*` dans `pluginManagement.repositories` ; catalogue `ws`
+  depuis l'arbre de travail ; `workspaceAssemble` (D4) remplace `:check` en
+  CI. Goldens mis à jour.
+| 4
+| 🟡 À FAIRE
+
+| CNV-22.4
+| **Tests & goldens** : unités (profils, matérialisation, générateur),
+  functional TestKit (profil `ci` sans checkout → échec ; avec checkout →
+  parapluie ; profil `local` inchangé), scénarios BDD. Aucun test local.
+| 3
+| 🟡 À FAIRE
+|===
+
+*Total CNV-22* : 5 US, 16 pts (~3 sessions).
+
+=== CNV-23 — CI source build-only, étanchéité & adoption (12 pts)
+
+|===
+| US | Contenu | Pts | Statut
+
+| CNV-23.1
+| **Tâche `workspaceAssemble`** : `assemble`/`compileKotlin` des builds inclus
+  sans `test`/`check`/`kover`, guards conservés, publication interdite,
+  rapport déterministe du graphe construit.
+| 3
+| 🟡 À FAIRE
+
+| CNV-23.2
+| **Garde d'étanchéité** : extension de `verifyNoRemoteInternalResolution`
+  aux markers/plugins internes (`education.cccp.build.*`), échec si un
+  checkout manque en `ci`, preuve qu'aucun artefact interne n'est résolu à
+  distance, refus de toute tâche `publish*`.
+| 2
+| 🟡 À FAIRE
+
+| CNV-23.3
+| **Workflow CI source** : `workflow_dispatch` manuel, `WORKSPACE_PROFILE=ci`,
+  `workspaceMaterializeSources` → `workspaceComposite` → `workspaceAssemble`,
+  gel des SHA au début du job, cache Gradle, aucun bump/publication. Ne
+  déclenche rien sur push (doctrine CI manuelle).
+| 3
+| 🟡 À FAIRE
+
+| CNV-23.4
+| **Documentation & runbook** : `AGENT.adoc` (profils, gardes), README/runbook
+  `local` / `ci` / `release`, règle rollback (SHA en source, nouvelle version
+  en release), limites (pas de tests en CI source ; release reste la preuve
+  de publication).
+| 2
+| 🟡 À FAIRE
+
+| CNV-23.5
+| **Adoption pilote & mesure** : un borough pilote (ou `workspace-bom`),
+  temps de `workspaceAssemble` vs `workspaceIntegration`, preuve CI verte,
+  retours pour rollout.
+| 2
+| 🟡 À FAIRE
+|===
+
+*Total CNV-23* : 5 US, 12 pts (~2 sessions).
+
+== Risques et garde-fous
+
+* **Non-déterminisme du « dernier commit »** → SHA résolu une seule fois,
+  écrit dans `sources.ci.lock.yml`, relu par le générateur ; aucun `HEAD`
+  relu pendant le build.
+* **Code amont non testé accepté** → assumé (décision pilote), sans
+  publication ni bump ; rollback = autre SHA. Le train release reste
+  l'unique porte de publication.
+* **Fuite vers Central/Portal** → exclusions structurelles sur DRM et
+  `pluginManagement`, `verifyNoRemoteInternalResolution` en échec dur.
+* **Coût de build** → `workspaceAssemble` sans tests ; option de restreindre
+  au sous-graphe affecté (`workspaceAffected` + plancher N0) pour les runs
+  courants, full source en run manuel.
+* **Confusion local/CI/release** → profils disjoints, tests de garde
+  (`WorkspaceProfileTest`), messages d'erreur actionnables, `workspace.mode`
+  inchangé pour le train.
+
+== Definition of Done
+
+* [ ] `-Pworkspace.profile=local|ci|release` documenté et gardé.
+* [ ] `workspaceMaterializeSources` livrée et prouvée (lock SHA, checkout).
+* [ ] `workspaceComposite` profile-aware (source root, fail loud CI, exclusions).
+* [ ] `workspaceAssemble` livrée sans tests ni publication.
+* [ ] Workflow CI source manuel vert (preuve CI).
+* [ ] Aucun bump/publication dans les profils source.
+* [ ] Release/train inchangé et toujours prouvé.
+* [ ] Documentation + runbook + adoption pilote.
+
+== Références
+
+* `AGENTS.adoc` racine — GBL-017 / GBL-020, Local = Build, Tests = CI, CI manuelle.
+* `foundry/public/workspace-bom/.agents/CADRAGE_EPIC_GBL_017_BOUCLE_DEV_SOURCE.adoc` (jardin secret).
+* `foundry/public/conventions-gradle/conventions-plugin/.agents/CADRAGE_EPIC_CNV_21_4_SETTINGS_QUALITY.adoc`.
+* Gradle docs — Plugin Management, Filtering Repository Content, Centralizing Repository Declarations (profils Maven non supportés).

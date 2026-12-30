@@ -59,9 +59,15 @@ object WorkspaceComposite {
      * Derives the include set from the provenance manifest.
      *
      *  * `mode: artifact` — excluded (bisect escape hatch, D7; never the default).
-     *  * `mode: source` — must exist locally, else a **finding** (fail loud).
+     *  * `mode: source` — must exist under [root], else a **finding** (fail loud).
      *  * `mode: auto` — included when checked out, skipped with a warning otherwise
-     *    (a remote fallback is impossible in integration mode, D6).
+     *    in `local`; in strict mode (`workspace.profile=ci`, D3) a missing
+     *    checkout is a **finding** too (fail loud, no warning/skip).
+     *
+     * [root] is the source root: the workspace root in the `local` profile, the
+     * materialized cache checkouts (`<sourcesCacheRoot>/checkouts`) in `ci`.
+     * [strict] implements the CI seal (D3): `auto` and `source` both require a
+     * present checkout.
      *
      * When [affected] is not null (US-2b), the composite is narrowed to the
      * affected sources **plus every N0 entry** (contracts and conventions are the
@@ -75,6 +81,7 @@ object WorkspaceComposite {
         versions: Map<String, String>,
         affected: Set<String>? = null,
         edges: List<WorkspaceGraph.Edge> = emptyList(),
+        strict: Boolean = false,
     ): Plan {
         val errors = manifest.errors.toMutableList()
         val warnings = mutableListOf<String>()
@@ -98,16 +105,27 @@ object WorkspaceComposite {
                 "source" -> {
                     if (!hasBuild) {
                         errors +=
-                            "source '${entry.alias}' has no build at ${slash(directory)} " +
-                                "(clone the borough, or point it with a sources.local.yml override)"
+                            if (strict) {
+                                "source '${entry.alias}' has no checkout at ${slash(directory)} " +
+                                    "(workspace.profile=ci is strict: run workspaceMaterializeSources first)"
+                            } else {
+                                "source '${entry.alias}' has no build at ${slash(directory)} " +
+                                    "(clone the borough, or point it with a sources.local.yml override)"
+                            }
                     }
                 }
                 "auto" -> {
                     if (!hasBuild) {
-                        warnings +=
-                            "auto source '${entry.alias}' is not checked out at ${slash(directory)} — skipped " +
-                                "(integration mode forbids a remote fallback, D6)"
-                        return@forEach
+                        if (strict) {
+                            errors +=
+                                "auto source '${entry.alias}' has no checkout at ${slash(directory)} " +
+                                    "(workspace.profile=ci is strict: run workspaceMaterializeSources first)"
+                        } else {
+                            warnings +=
+                                "auto source '${entry.alias}' is not checked out at ${slash(directory)} — skipped " +
+                                    "(integration mode forbids a remote fallback, D6)"
+                            return@forEach
+                        }
                     }
                 }
                 else -> errors += "'${entry.alias}': unsupported mode '${entry.mode}'"
@@ -181,8 +199,19 @@ object WorkspaceComposite {
             appendLine()
             appendLine("pluginManagement {")
             appendLine("    repositories {")
-            appendLine("        gradlePluginPortal()")
-            appendLine("        mavenCentral()")
+            appendLine("        // CNV-22.3 D3 — the internal group (and its build markers under")
+            appendLine("        // education.cccp.build.*) is excluded from plugin resolution too:")
+            appendLine("        // only the included sources may provide it.")
+            appendLine("        gradlePluginPortal {")
+            appendLine("            content {")
+            appendLine("                excludeGroupByRegex(\"education\\\\.cccp.*\")")
+            appendLine("            }")
+            appendLine("        }")
+            appendLine("        mavenCentral {")
+            appendLine("            content {")
+            appendLine("                excludeGroupByRegex(\"education\\\\.cccp.*\")")
+            appendLine("            }")
+            appendLine("        }")
             appendLine("    }")
             appendLine("}")
             appendLine()
@@ -346,7 +375,101 @@ object WorkspaceComposite {
             appendLine("    }")
             appendLine("}")
             appendLine()
-            appendLine("workspaceGuards.configure { dependsOn(verifyNoRemoteInternalResolution) }")
+            appendLine("// ── CNV-23.2 D3 — every included source checkout must exist ──────────────")
+            appendLine("// The ci profile materializes sources first and fails loud before generation; this")
+            appendLine("// task is the structural guard on the generated umbrella itself (a deleted or")
+            appendLine("// desynchronized checkout cannot be resolved silently).")
+            appendLine("val workspaceCheckouts = listOf<Pair<String, String>>(")
+            plan.includes.forEach {
+                appendLine("    \"${escape(slash(it.directory))}\" to \"${it.alias}\",")
+            }
+            appendLine(")")
+            appendLine()
+            appendLine("val verifyWorkspaceCheckouts = tasks.register(\"verifyWorkspaceCheckouts\") {")
+            appendLine("    group = \"verification\"")
+            appendLine(
+                "    description = \"CNV-23.2 D3 — every included source checkout exists (workspace.profile=ci seal).\"",
+            )
+            appendLine("    doLast {")
+            appendLine(
+                "        val missing = workspaceCheckouts.filter { (directory, _) -> !java.io.File(directory, \"settings.gradle.kts\").isFile }",
+            )
+            appendLine("        check(missing.isEmpty()) {")
+            appendLine(
+                "            \"CNV-23.2 D3 — included source checkout(s) missing: \" +",
+            )
+            appendLine(
+                "                missing.joinToString { \"\${it.second} (\${it.first})\" } +",
+            )
+            appendLine(
+                "                \". Run workspaceMaterializeSources first (workspace.profile=ci is strict).\"",
+            )
+            appendLine("        }")
+            appendLine("    }")
+            appendLine("}")
+            appendLine()
+            appendLine("// ── CNV-23.2 D3 — internal plugin/marker exclusion proof ──────────────────")
+            appendLine("// Static proof on the generated settings.gradle.kts (same file the build uses):")
+            appendLine("// plugin resolution (markers `education.cccp.build.*` and")
+            appendLine("// `education.cccp.<id>.gradle.plugin`) must be excluded from every remote")
+            appendLine("// pluginManagement repository. Deriving marker ids to probe each of them at")
+            appendLine("// resolution time was rejected: it needs a network round-trip and would be")
+            appendLine("// blind to marker naming; asserting the exclusion of the whole internal group")
+            appendLine("// is the structural proof. `verifyNoRemoteInternalResolution` covers the")
+            appendLine("// dependency side (no `education.cccp*` artefact from a remote repository).")
+            appendLine("val verifyInternalPluginExclusion = tasks.register(\"verifyInternalPluginExclusion\") {")
+            appendLine("    group = \"verification\"")
+            appendLine(
+                "    description = \"CNV-23.2 D3 — pluginManagement excludes education.cccp.* (no internal plugin/marker resolved remotely).\"",
+            )
+            appendLine("    val settingsFile = rootProject.layout.projectDirectory.file(\"settings.gradle.kts\")")
+            appendLine("    doLast {")
+            appendLine("        val text = settingsFile.asFile.readText()")
+            appendLine("        val start = text.indexOf(\"pluginManagement {\")")
+            appendLine("        check(start >= 0) {")
+            appendLine(
+                "            \"CNV-23.2 D3 — the generated settings.gradle.kts has no pluginManagement block.\"",
+            )
+            appendLine("        }")
+            appendLine("        val tail = text.substring(start)")
+            appendLine("        val stop = tail.indexOf(\"dependencyResolutionManagement\")")
+            appendLine("        val block = if (stop < 0) tail else tail.substring(0, stop)")
+            appendLine("        val lines = block.lines().map { it.trim() }")
+            appendLine("        val repositories = lines.count { line ->")
+            appendLine("            line.startsWith(\"gradlePluginPortal\") ||")
+            appendLine("                line.startsWith(\"mavenCentral\") ||")
+            appendLine("                line.startsWith(\"maven(\") ||")
+            appendLine("                line.startsWith(\"mavenLocal\")")
+            appendLine("        }")
+            appendLine("        val exclusions = lines.filter { it.startsWith(\"excludeGroupByRegex(\") }")
+            appendLine("        check(exclusions.isNotEmpty()) {")
+            appendLine(
+                "            \"CNV-23.2 D3 — pluginManagement.repositories has no excludeGroupByRegex: \" +",
+            )
+            appendLine(
+                "                \"an internal plugin marker (education.cccp.build.* / education.cccp.*.gradle.plugin) \" +",
+            )
+            appendLine("                \"could resolve from a remote repository.\"")
+            appendLine("        }")
+            appendLine("        check(exclusions.size >= repositories) {")
+            appendLine(
+                "            \"CNV-23.2 D3 — pluginManagement declares \$repositories repository(ies) but \" +",
+            )
+            appendLine(
+                "                \"only \${exclusions.size} internal-group exclusion(s); every repository must exclude education.cccp.*.\"",
+            )
+            appendLine("        }")
+            appendLine("        check(exclusions.any { it.contains(\"education\") && it.contains(\"cccp\") }) {")
+            appendLine(
+                "            \"CNV-23.2 D3 — pluginManagement exclusions do not cover the internal group education.cccp.*.\"",
+            )
+            appendLine("        }")
+            appendLine("    }")
+            appendLine("}")
+            appendLine()
+            appendLine(
+                "workspaceGuards.configure { dependsOn(verifyNoRemoteInternalResolution, verifyWorkspaceCheckouts, verifyInternalPluginExclusion) }",
+            )
             appendLine()
             appendLine("// ── GBL-017 §15.2 — integration: guards, then `:check` in each borough build ──")
             appendLine("val workspaceIntegration = tasks.register(\"workspaceIntegration\") {")
@@ -360,6 +483,28 @@ object WorkspaceComposite {
             appendLine(").forEach { included ->")
             appendLine(
                 "    workspaceIntegration.configure { dependsOn(gradle.includedBuild(included).task(\":check\")) }",
+            )
+            appendLine("}")
+            appendLine()
+            appendLine("// ── CNV-23.1 D4 — CI build-only assembly: `:assemble` in each included build ──")
+            appendLine("// No test/check/kover dependency and no publication: a source compatibility")
+            appendLine("// gate, not a re-run of each borough's own suites.")
+            appendLine("// Every included workspace build is a JVM build (base/java/java-library/")
+            appendLine("// java-platform/gradle-plugin) and exposes `:assemble`; a missing task fails")
+            appendLine("// loudly rather than silently falling back to `:compileKotlin`/`:classes`.")
+            appendLine("val workspaceAssemble = tasks.register(\"workspaceAssemble\") {")
+            appendLine("    group = \"workspace\"")
+            appendLine(
+                "    description = \"CNV-23.1 — build-only source assembly (`:assemble` per included build); never runs tests, checks, kover or publishes.\"",
+            )
+            appendLine("    dependsOn(workspaceGuards)")
+            appendLine("}")
+            appendLine()
+            appendLine("listOf(")
+            plan.includes.forEach { appendLine("    \"${it.buildName}\",") }
+            appendLine(").forEach { included ->")
+            appendLine(
+                "    workspaceAssemble.configure { dependsOn(gradle.includedBuild(included).task(\":assemble\")) }",
             )
             appendLine("}")
         }
@@ -378,7 +523,7 @@ object WorkspaceComposite {
             appendLine("org.gradle.parallel=true")
         }
 
-    /** `workspace-init.gradle.kts` — the task-graph guard (D8), applied with `-I`. */
+    /** `workspace-init.gradle.kts` — the task-graph guard (D8 + CNV-22 D1/D5), applied with `-I`. */
     fun renderInit(): String =
         buildString {
             header(
@@ -394,25 +539,66 @@ object WorkspaceComposite {
             appendLine("        \"(-Pworkspace.mode, GBL-017 D7).\"")
             appendLine("}")
             appendLine()
-            appendLine("if (workspaceMode == \"integration\") {")
+            appendLine("val workspaceProfile = providers.gradleProperty(\"workspace.profile\")")
+            appendLine("    .orElse(providers.environmentVariable(\"WORKSPACE_PROFILE\"))")
+            appendLine("    .getOrElse(if (workspaceMode == \"release\") \"release\" else \"local\")")
+            appendLine("require(workspaceProfile in setOf(\"local\", \"ci\", \"release\")) {")
+            appendLine(
+                "    \"Unknown workspace profile '\$workspaceProfile'. Expected local, ci or release \" +",
+            )
+            appendLine("        \"(-Pworkspace.profile=local|ci|release, CNV-22 D1).\"")
+            appendLine("}")
+            appendLine()
+            appendLine("val buildConventions = providers.gradleProperty(\"build.conventions\").getOrElse(\"release\")")
+            appendLine("require(buildConventions == \"release\" || buildConventions == \"source\") {")
+            appendLine(
+                "    \"Unknown build.conventions '\$buildConventions'. Expected 'release' or 'source'.\"",
+            )
+            appendLine("}")
+            appendLine("if (buildConventions == \"source\") {")
+            appendLine("    require(workspaceProfile in setOf(\"local\", \"ci\")) {")
+            appendLine(
+                "        \"build.conventions=source is forbidden in workspace.profile=\$workspaceProfile \" +",
+            )
+            appendLine("            \"(CNV-22 D5): release consumes published artefacts only.\"")
+            appendLine("    }")
+            appendLine("    val isCi = providers.environmentVariable(\"CI\").getOrElse(\"false\") == \"true\"")
+            appendLine("    require(!isCi || workspaceProfile == \"ci\") {")
+            appendLine(
+                "        \"build.conventions=source is forbidden in CI unless workspace.profile=ci \" +",
+            )
+            appendLine("            \"(CNV-22 D5): the source CI workflow must select the ci profile explicitly.\"")
+            appendLine("    }")
+            appendLine("}")
+            appendLine()
+            appendLine("if (workspaceMode == \"integration\" || workspaceProfile != \"release\") {")
             // Included-build tasks are not all in the root graph: the command line is the
             // second, deterministic door (a task name cannot hide from startParameter).
             appendLine("    val requested = gradle.startParameter.taskNames")
             appendLine("    val requestedPublishing = requested.filter { it.substringAfterLast(':').startsWith(\"publish\") }")
             appendLine("    require(requestedPublishing.isEmpty()) {")
-            appendLine("        \"GBL-017 D8 — publication is forbidden in integration mode: \$requestedPublishing. \" +")
-            appendLine("            \"Pass -Pworkspace.mode=release to publish from a train.\"")
+            appendLine(
+                "        \"GBL-017 D8 / CNV-22 D5 — publication is forbidden in workspace.profile=\$workspaceProfile \" +",
+            )
+            appendLine("            \"workspace.mode=\$workspaceMode: \$requestedPublishing. \" +")
+            appendLine(
+                "            \"Pass -Pworkspace.profile=release -Pworkspace.mode=release to publish from a train.\"",
+            )
             appendLine("    }")
             appendLine("    gradle.taskGraph.whenReady {")
             appendLine("        val forbidden = allTasks.filter { it.name.startsWith(\"publish\") }")
             appendLine("        if (forbidden.isNotEmpty()) {")
             appendLine("            throw org.gradle.api.GradleException(")
-            appendLine("                \"GBL-017 D8 — publication is forbidden in integration mode: \" +")
+            appendLine(
+                "                \"GBL-017 D8 / CNV-22 D5 — publication is forbidden in \" +",
+            )
+            appendLine("                    \"workspace.profile=\$workspaceProfile workspace.mode=\$workspaceMode: \" +")
             appendLine("                    forbidden.joinToString { it.path } +")
             appendLine("                    \". A session never publishes; only a train does (D12). \" +")
             appendLine(
-                "                    \"Drop -I workspace-init.gradle.kts (or pass -Pworkspace.mode=release) to publish.\",",
+                "                    \"Drop -I workspace-init.gradle.kts (or pass -Pworkspace.profile=release \" +",
             )
+            appendLine("                    \"-Pworkspace.mode=release) to publish.\",")
             appendLine("            )")
             appendLine("        }")
             appendLine("    }")

@@ -1,5 +1,31 @@
 = TODO — Conventions
 
+== S-108 — CNV-23.5 proposition de release (lecture seule, décision pilote requise)
+
+- [x] **CNV-23.5 proposition** — inventaire delta non commité (`conventions`/`workspace-bom`/`configuration`), versions proposées (`conventions-plugin 0.0.60`, BOM/catalogue `0.0.277` confirmées par `workspaceNextVersion` lecture seule ; batch 3 GBL-030 clos `c6f94ee` catalogue `0.276`), plan de train + `source-ci.yml` + mesure + critères, prérequis/blocages — `.agents/PROPOSITION_RELEASE_CNV_23_5.adoc` (S-108).
+- [ ] **CNV-23.5 exécution** — **non faite** : exige décision pilote explicite (GO) ; commit/push delta, bump `conventions-plugin 0.0.60`, release Central+Portal, train MEMPHIS `0.0.277`, run manuel `source-ci.yml`, mesure. Prérequis : vérifier `workspace-bom` propre au moment du GO.
+- [x] Littérature S-108 synchronisée (`BACKLOG`, `TODO`, `PROMPT_REPRISE`, `INDEX`, `SESSIONS_HISTORY`, rapport 108). Aucun bump/publication/tag/commit/test local.
+
+== S-105 — Cadrage CNV-22 / CNV-23 (profils workspace source) — documentation seule
+
+- [x] Cadrage `.agents/CADRAGE_EPIC_CNV_22_CNV_23_PROFILS_WORKSPACE.adoc` (décisions D1→D7, options, risques, DoD).
+- [x] Découpage en 2 EPICs injecté dans `BACKLOG.adoc` : **CNV-22** (16 pts, 5 US) + **CNV-23** (12 pts, 5 US).
+- [x] Synchronisation `PROMPT_REPRISE.adoc`, `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`.
+- [x] **CNV-22.1** `WorkspaceProfile` (`-Pworkspace.profile=local|ci|release`) + gardes — code livré S-106 (compile VERT, CI à prouver).
+- [x] **CNV-22.2** `workspaceMaterializeSources` + cache `.gradle/workspace-cache` réaffecté au commit/push distant, SHA gelés, `sources.ci.lock.yml` — code livré S-106 (CI à prouver).
+- [x] **CNV-22.3** `workspaceComposite` profile-aware (source root local vs `<cache>/checkouts`, strict CI, exclusions `pluginManagement`) — code livré S-106 (CI à prouver).
+- [x] **CNV-22.4** tests & goldens (unit + FT TestKit) — écrits S-106 (non exécutés localement, preuve CI).
+- [x] **CNV-23.1** `workspaceAssemble` (build-only, sans tests) — code livré S-106 (CI à prouver).
+- [x] **CNV-23.2** garde d'étanchéité (`verifyInternalPluginExclusion`, `verifyWorkspaceCheckouts`, refus `publish*`) — code livré S-106 (CI à prouver).
+- [x] **CNV-23.3** workflow CI source manuel `workspace-bom/.github/workflows/source-ci.yml` — créé S-106 (YAML validé, run non exécuté).
+- [x] **CNV-23.4** documentation & runbook `.agents/WORKSPACE_PROFILES_RUNBOOK.adoc` + `AGENT.adoc` — livré S-106.
+- [ ] **CNV-23.5** adoption pilote & mesure — exige release publiée de `conventions-plugin` + train MEMPHIS + workflow manuel. **Proposition ✅ S-108** (`.agents/PROPOSITION_RELEASE_CNV_23_5.adoc`), **exécution non faite** (décision pilote requise, voir section S-108).
+- [x] **CNV-24.0** proposition cadrée `.agents/CADRAGE_EPIC_CNV_24_INNOVATIONS_LITTERATURE_AGENTIQUE.adoc` et injectée au backlog S-106.
+- [x] **CNV-24.1** revue d'acceptation technique par la session `conventions` en cours — **ACCEPTÉE S-107** (conformité CNV-22/23, aucun secret, écarts mineurs de littérature corrigés).
+- [x] **CNV-24.2** synchronisation littérature `conventions` (AGENT/BACKLOG/TODO/PROMPT_REPRISE/INDEX/HISTORY/rapport/archive) — S-107.
+- [x] **CNV-24.3** propagation cross-borough `workspace-bom` + racine via snapshot — S-107 (snapshot créé, commit/push non exécuté ; `SESSION_CHECKLIST.adoc` absent signalé).
+- [x] **CNV-24.4** gates documentaires & clôture — S-107 (Asciidoctor 0 ERROR/WARNING, grep secrets/marqueurs, `git status`).
+
 == Completed
 
 - CNV-0→CNV-12 + PUB : tous TERMINÉS (sessions 000→016)

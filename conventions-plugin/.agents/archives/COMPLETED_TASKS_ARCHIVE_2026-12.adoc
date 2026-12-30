@@ -415,3 +415,30 @@ au prochain train (décision pilote). Rapport
 * Train MEMPHIS `0.0.271` : `workspaceBump` `7b377d7`, tag `v0.0.271`, Central BOM+catalogue `0.0.271` (`a732be3d`), lock `c5711ed`, gardes vertes, CI guards `52541677038`.
 * Pilote bakery `c2d49449` (`extraRepository` Ivy v2.1).
 * Rapport `.agents/sessions/104-release-0.0.59-train-0.0.271.adoc`.
+
+== Session 107 (2026-12-30) — CNV-24 TERMINÉ : acceptation des innovations dans la littérature agentique
+
+=== Fait
+* **CNV-24.1** revue d'acceptation technique CNV-22/CNV-23 : **ACCEPTÉE**
+  (conformité au cadrage, aucun secret, `mode: artifact` ignoré/refusé, cache
+  `.gradle/workspace-cache` réaffecté au SHA distant avec `HEAD` réel vérifié,
+  publication refusée en `local`/`ci`, workflow CI source manuel).
+  2 corrections de littérature (`build.conventions=source` dans `AGENT.adoc`,
+  cellule `ci` du runbook) ; 1 observation non bloquante.
+* **CNV-24.2** littérature `conventions` synchronisée (`AGENT.adoc`, `BACKLOG`,
+  `TODO`, `PROMPT_REPRISE`, `INDEX`, `SESSIONS_HISTORY`, rapport S-107,
+  archive) ; `CNV-22`/`CNV-23` maintenus `🟡 CODE LIVRÉ, CI à prouver`.
+* **CNV-24.3** propagation : `workspace-bom/.agents/AGENT.adoc` (profils
+  workspace + renvoi runbook, workflow `source-ci.yml`) ; racine jardin secret
+  `AGENTS.adoc` (GBL-017/GBL-020) + cadrages mis à jour via snapshot
+  `configuration/vision-archive/2026-12-30_*-cnv-24-workspace-profiles/`
+  (`latest` re-pointé) ; commit/push `configuration` non exécuté.
+* **CNV-24.4** gates documentaires : Asciidoctor 0 ERROR/WARNING, grep secrets
+  vide, marqueurs de backlog cohérents, `git status` consigné.
+* Aucun bump, aucune publication, aucun tag, aucun commit, aucun test local.
+
+=== Prochaine session
+* **CNV-23.5** : release publiée de `conventions-plugin` (bump/train MEMPHIS) +
+  run manuel `source-ci.yml` + mesure `workspaceAssemble` vs
+  `workspaceIntegration` (décision pilote).
+* Rapport `.agents/sessions/107-cnv-24-acceptation-litterature.adoc`.

@@ -117,7 +117,75 @@ val verifyNoRemoteInternalResolution = tasks.register("verifyNoRemoteInternalRes
     }
 }
 
-workspaceGuards.configure { dependsOn(verifyNoRemoteInternalResolution) }
+// ── CNV-23.2 D3 — every included source checkout must exist ──────────────
+// The ci profile materializes sources first and fails loud before generation; this
+// task is the structural guard on the generated umbrella itself (a deleted or
+// desynchronized checkout cannot be resolved silently).
+val workspaceCheckouts = listOf<Pair<String, String>>(
+    "<ROOT>/workspace-bom" to "workspace-bom",
+    "<ROOT>/consumer-gradle/consumer-plugin" to "consumer-plugin",
+    "<ROOT>/dep-gradle/dep-plugin" to "dep-plugin",
+)
+
+val verifyWorkspaceCheckouts = tasks.register("verifyWorkspaceCheckouts") {
+    group = "verification"
+    description = "CNV-23.2 D3 — every included source checkout exists (workspace.profile=ci seal)."
+    doLast {
+        val missing = workspaceCheckouts.filter { (directory, _) -> !java.io.File(directory, "settings.gradle.kts").isFile }
+        check(missing.isEmpty()) {
+            "CNV-23.2 D3 — included source checkout(s) missing: " +
+                missing.joinToString { "${it.second} (${it.first})" } +
+                ". Run workspaceMaterializeSources first (workspace.profile=ci is strict)."
+        }
+    }
+}
+
+// ── CNV-23.2 D3 — internal plugin/marker exclusion proof ──────────────────
+// Static proof on the generated settings.gradle.kts (same file the build uses):
+// plugin resolution (markers `education.cccp.build.*` and
+// `education.cccp.<id>.gradle.plugin`) must be excluded from every remote
+// pluginManagement repository. Deriving marker ids to probe each of them at
+// resolution time was rejected: it needs a network round-trip and would be
+// blind to marker naming; asserting the exclusion of the whole internal group
+// is the structural proof. `verifyNoRemoteInternalResolution` covers the
+// dependency side (no `education.cccp*` artefact from a remote repository).
+val verifyInternalPluginExclusion = tasks.register("verifyInternalPluginExclusion") {
+    group = "verification"
+    description = "CNV-23.2 D3 — pluginManagement excludes education.cccp.* (no internal plugin/marker resolved remotely)."
+    val settingsFile = rootProject.layout.projectDirectory.file("settings.gradle.kts")
+    doLast {
+        val text = settingsFile.asFile.readText()
+        val start = text.indexOf("pluginManagement {")
+        check(start >= 0) {
+            "CNV-23.2 D3 — the generated settings.gradle.kts has no pluginManagement block."
+        }
+        val tail = text.substring(start)
+        val stop = tail.indexOf("dependencyResolutionManagement")
+        val block = if (stop < 0) tail else tail.substring(0, stop)
+        val lines = block.lines().map { it.trim() }
+        val repositories = lines.count { line ->
+            line.startsWith("gradlePluginPortal") ||
+                line.startsWith("mavenCentral") ||
+                line.startsWith("maven(") ||
+                line.startsWith("mavenLocal")
+        }
+        val exclusions = lines.filter { it.startsWith("excludeGroupByRegex(") }
+        check(exclusions.isNotEmpty()) {
+            "CNV-23.2 D3 — pluginManagement.repositories has no excludeGroupByRegex: " +
+                "an internal plugin marker (education.cccp.build.* / education.cccp.*.gradle.plugin) " +
+                "could resolve from a remote repository."
+        }
+        check(exclusions.size >= repositories) {
+            "CNV-23.2 D3 — pluginManagement declares $repositories repository(ies) but " +
+                "only ${exclusions.size} internal-group exclusion(s); every repository must exclude education.cccp.*."
+        }
+        check(exclusions.any { it.contains("education") && it.contains("cccp") }) {
+            "CNV-23.2 D3 — pluginManagement exclusions do not cover the internal group education.cccp.*."
+        }
+    }
+}
+
+workspaceGuards.configure { dependsOn(verifyNoRemoteInternalResolution, verifyWorkspaceCheckouts, verifyInternalPluginExclusion) }
 
 // ── GBL-017 §15.2 — integration: guards, then `:check` in each borough build ──
 val workspaceIntegration = tasks.register("workspaceIntegration") {
@@ -131,4 +199,24 @@ listOf(
     "dep-plugin",
 ).forEach { included ->
     workspaceIntegration.configure { dependsOn(gradle.includedBuild(included).task(":check")) }
+}
+
+// ── CNV-23.1 D4 — CI build-only assembly: `:assemble` in each included build ──
+// No test/check/kover dependency and no publication: a source compatibility
+// gate, not a re-run of each borough's own suites.
+// Every included workspace build is a JVM build (base/java/java-library/
+// java-platform/gradle-plugin) and exposes `:assemble`; a missing task fails
+// loudly rather than silently falling back to `:compileKotlin`/`:classes`.
+val workspaceAssemble = tasks.register("workspaceAssemble") {
+    group = "workspace"
+    description = "CNV-23.1 — build-only source assembly (`:assemble` per included build); never runs tests, checks, kover or publishes."
+    dependsOn(workspaceGuards)
+}
+
+listOf(
+    "workspace-bom",
+    "consumer-plugin",
+    "dep-plugin",
+).forEach { included ->
+    workspaceAssemble.configure { dependsOn(gradle.includedBuild(included).task(":assemble")) }
 }

@@ -37,6 +37,18 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** The affected-sources report consumed by the umbrella (US-2b). */
     var affectedOutput: String = "build/workspace/affected.json"
 
+    /** CNV-22.2 — repository-local cache of materialized sources (mirrors, checkouts, SHA pointers). */
+    var sourcesCacheRoot: String = ".gradle/workspace-cache"
+
+    /** CNV-22.2 — run lock written by `workspaceMaterializeSources` (alias → resolved SHA). */
+    var sourcesCiLockOutput: String = "build/workspace/sources.ci.lock.yml"
+
+    /** CNV-22.2 — optional refs source (lock-shaped file) used instead of remote HEAD. */
+    var sourcesRefsFile: String? = null
+
+    /** CNV-22.2 — optional per-alias ref overrides (pinned SHA or tag; CLI `workspace.sources.ref.<alias>` wins). */
+    var sourceRefOverrides: Map<String, String> = emptyMap()
+
     /** The lock produced by `workspaceLock` (US-3). */
     var lockOutput: String = "build/workspace/sources.lock.yml"
 

@@ -5,6 +5,10 @@
 :icons: font
 :sectnums:
 
+_Derniere mise a jour_ : 2026-12-30 — **S-108 — `CNV-23.5` PROPOSÉ (lecture seule, décision pilote requise)** : proposition `.agents/PROPOSITION_RELEASE_CNV_23_5.adoc` (inventaire delta non commité `conventions`/`workspace-bom`/`configuration`, versions proposées `conventions-plugin 0.0.59→0.0.60` et BOM/catalogue `0.0.276→0.0.277`, plan de train commit/push + CI manuelle + release Central/Portal + train MEMPHIS + `source-ci.yml` manuel + mesure + critères, prérequis/blocages). Batch 3 GBL-030 clos pendant la session (`c6f94ee`, catalogue `0.276`) ; `workspaceNextVersion` exécuté en lecture seule (`conventions-plugin: 0.0.59 -> 0.0.60`, `workspace-bom: 0.0.276 -> 0.0.277`), `workspaceProposeTrain` non exécuté, aucun `workspaceBump`. **Aucun bump/publication/tag/commit/push, aucun test local.** CNV-22/CNV-23 restent `🟡 CODE LIVRÉ, CI à prouver`.
+_Derniere mise a jour (anterieure)_ : 2026-12-30 — **S-107 — `CNV-24` TERMINÉ (acceptation des innovations dans la littérature agentique)** : revue technique CNV-24.1 **ACCEPTÉE** (conformité au cadrage CNV-22/23, aucun secret, `mode: artifact` ignoré, cache réaffecté au commit/push avec HEAD réel vérifié, publication refusée en `local`/`ci`, aucun écart bloquant ; 2 corrections de littérature sur `build.conventions=source` + runbook). Littérature synchronisée (`AGENT.adoc`, `WORKSPACE_PROFILES_RUNBOOK.adoc`, `BACKLOG`, `TODO`, `PROMPT_REPRISE`, `INDEX`, `SESSIONS_HISTORY`, rapport S-107, archive). Propagation cross-borough : section profils workspace dans `workspace-bom/.agents/AGENT.adoc` ; racine jardin secret mise à jour via snapshot `configuration/vision-archive/` (documenté au rapport, commit/push non exécuté). Gates documentaires : Asciidoctor 0 ERROR/WARNING, grep secrets/marqueurs OK. **CNV-22/CNV-23 restent `🟡 CODE LIVRÉ, CI à prouver`** (aucun run CI vert : ne pas marquer TERMINÉ). Reste **`CNV-23.5`** (adoption pilote & mesure, après release publiée + train MEMPHIS + workflow `source-ci.yml`). Aucun bump/publication/tag/commit, aucun test local.
+_Derniere mise a jour_ : 2026-12-29 — **S-106 — `CNV-22`/`CNV-23` code livré (compilation verte, CI à prouver) + EPIC `CNV-24` AJOUTÉ au backlog** : `CNV-24 — Acceptation des innovations dans la littérature agentique` (9 pts, 5 US : revue par la session `conventions`, synchronisation `AGENT`/`BACKLOG`/`TODO`/`PROMPT_REPRISE`/`INDEX`/`SESSIONS_HISTORY`, propagation cross-borough `workspace-bom` + racine via snapshot, gates documentaires). Cadrage `.agents/CADRAGE_EPIC_CNV_24_INNOVATIONS_LITTERATURE_AGENTIQUE.adoc`. `CNV-22.1→22.4` et `CNV-23.1→23.4` livrés côté code (`WorkspaceProfile`, `workspaceMaterializeSources` + cache `.gradle/workspace-cache`, `workspaceComposite` profile-aware, `workspaceAssemble` sans tests, gardes d'étanchéité, workflow `source-ci.yml`, runbook) ; aucun test local, aucun bump/publication. Reste `CNV-23.5` (adoption pilote & mesure, après release publiée) et `CNV-24.1→24.4` (acceptation littérature, pilotée par la session `conventions` en cours).
+_Derniere mise a jour_ : 2026-12-29 — **EPICs `CNV-22` + `CNV-23` CADRÉS (S-105) — profils workspace source `local` / `ci`** : modèle `-Pworkspace.profile=local|ci|release`, `workspaceMaterializeSources` (clone/fetch au dernier commit → SHA gelés dans `build/workspace/sources.ci.lock.yml`), `workspaceComposite` profile-aware, `workspaceAssemble` CI **sans tests** (assume le code non validé, aucune publication, aucun bump), garde d'étanchéité `education.cccp.*` sur `pluginManagement` + DRM, workflow CI manuel. Release/train inchangé (seule voie de publication ; rollback release = nouvelle version). 28 pts (~5 sessions). Cadrage `.agents/CADRAGE_EPIC_CNV_22_CNV_23_PROFILS_WORKSPACE.adoc`.
 _Derniere mise a jour_ : 2026-12-16 — **EPIC `CNV-20` CADRÉ (GBL-018, factorisation des gardes de gouvernance)** : les gardes de release sont recopiées par borough (`*PluginPublicationTest` ≥ 8, caractérisation de POM ≥ 2, bloc `settings.gradle.kts` 57, `CucumberShard*CoverageTest` 5, dérivation de version). Principe **logique en N0, donnée au borough** (jamais de lecture d'un dépôt voisin, `D5-RACE` S-029). V1 *maintenant* (`verifyPublishedPin`, `verifyPublishedPom`, `printNextVersion`, 9 pts) ; V2 *après GBL-017-2/3* (surface, `CucumberShardPartition`, `workspaceVersion`, settings plugin `build.workspace`, 11 pts) ; V3 verrou (2 pts). 8 US ≈ 22 pts. Distinct de `CNV-19` (lignes de build ; `US-19.6` CADUQUE au ROI). Cadrage `.agents/CADRAGE_EPIC_CNV_20_GUARD_FACTORISATION.adoc`. Amendement `GBL-017` D13.
 _Derniere mise a jour_ : 2026-12-11 — S-070 ✅ **release `0.0.27`** (garde compatibilité `publishPlugins`) + rollout 36 fichiers / 23 dépôts + catalogue MEMPHIS `0.0.175`. Antérieur : S-066 ✅ CNV-19 CLOS ; S-058 ✅ CNV-18 TERMINÉ.
 
@@ -1267,6 +1271,126 @@ et brancher `verifyPublishedPin`/`verifyPublishedPom`/`verifyShardCoverage`.
 
 *Total* : 6 US ~18 pts — US-1 à US-5 livrées, rollout/arbitrages en cours (CNV-21-6).
 
+== 🟡 CODE LIVRÉ — CNV-22 : profils workspace source & matérialisation CI (16 pts) — CI à prouver
+
+_Dernière mise à jour_ : 2026-12-30 — S-107 ✅ **revue CNV-24.1 : ACCEPTÉE** (conformité au cadrage D1→D7, aucun secret) ; statut maintenu **`🟡 CODE LIVRÉ S-106 — CI à prouver`** (aucun run CI vert, ne pas marquer TERMINÉ). Antérieur S-105 ✅ **CNV-22.0 cadrage** (gouvernance pure) : profils `local` / `ci` / `release` comme propriété de build (pas de profile Gradle natif ; les `<profiles>` Maven sont ignorés), matérialisation des sources au dernier commit avec SHA gelés, `workspaceComposite` profile-aware. Rapport `.agents/sessions/105-cadrage-cnv-22-cnv-23-workspace-profiles.adoc`.
+
+_Cadrage_ : `.agents/CADRAGE_EPIC_CNV_22_CNV_23_PROFILS_WORKSPACE.adoc`.
+_Owner_ : `conventions-gradle` (N0) — données `sources.yml` / `sources.lock.yml` / catalogue chez `workspace-bom`.
+_Décisions_ : D1 profil = `-Pworkspace.profile=local|ci|release` (jamais une branche) ; D2 `workspaceMaterializeSources` clone/fetch, résout le dernier commit en SHA, l'écrit dans `build/workspace/sources.ci.lock.yml` ; D3 en `ci`, `mode: auto`/`source` exigent un checkout (absence = erreur), exclusion `education.cccp.*` sur DRM **et** `pluginManagement` ; D4 build-only (`workspaceAssemble`, sans tests) ; D5 publication interdite en `local`/`ci`, `build.conventions=source` autorisé seulement en `ci` ; D6 zéro bump en source ; D7 `release`/train inchangé.
+
+[cols="1,5,1,2", options="header"]
+|===
+| US | Contenu | Pts | Statut
+
+| CNV-22.0
+| **Cadrage** : constats, décisions D1→D7, options écartées, architecture cible, risques, DoD.
+| 1
+| ✅ S-105
+
+| CNV-22.1
+| **Domaine pur `WorkspaceProfile`** : parse strict `local` / `ci` / `release`, mapping `workspace.mode` / `build.conventions`, gardes (source autorisé en `ci`, interdit en `release` ; publication interdite en `local`/`ci`). Unités + FT TestKit.
+| 3
+| 🟡 CODE LIVRÉ S-106 (CI à prouver)
+
+| CNV-22.2
+| **`workspaceMaterializeSources`** : lecture `sources.yml`, cache dans `.gradle/workspace-cache` (`repos/<repo>.git`, `checkouts/<repo>`, `refs/<repo>.sha`) réaffecté au nouveau SHA quand `git ls-remote HEAD` détecte un commit/push ; résolution lock/override ou HEAD → SHA complet, `mode: artifact` ignoré, mode inconnue refusée, HEAD réel du checkout vérifié ; écriture `build/workspace/sources.ci.lock.yml`. Unités + FT.
+| 5
+| 🟡 CODE LIVRÉ S-106 (CI à prouver)
+
+| CNV-22.3
+| **`workspaceComposite` profile-aware** : source root `local` (arbres de travail) vs `ci` (`<cache>/checkouts`, strict) ; `release` refusé ; dépendance `workspaceMaterializeSources` en `ci` ; exclusion `education.cccp.*` dans `pluginManagement.repositories` + DRM ; catalogue `ws` depuis l'arbre de travail. Goldens mis à jour.
+| 4
+| 🟡 CODE LIVRÉ S-106 (CI à prouver)
+
+| CNV-22.4
+| **Tests & goldens** : unités (profil, matérialisation, cache, modes, générateur), functional TestKit (CI sans checkout → échec ; avec checkout → parapluie ; local inchangé ; réaffectation du cache sur nouveau commit), scénarios BDD. Local = Build, Tests = CI.
+| 3
+| 🟡 CODE LIVRÉ S-106 (CI à prouver)
+|===
+
+*Total CNV-22* : 5 US, 16 pts (~3 sessions).
+
+== 🟡 CODE LIVRÉ — CNV-23 : CI source build-only, étanchéité & adoption (12 pts) — CI à prouver (23.5 à faire)
+
+_Dernière mise à jour_ : 2026-12-30 — S-108 : **`CNV-23.5` 🟡 PROPOSÉ — décision pilote requise** (proposition `.agents/PROPOSITION_RELEASE_CNV_23_5.adoc` : versions `conventions-plugin 0.0.60` et BOM/catalogue `0.0.277` confirmées par `workspaceNextVersion` lecture seule, batch 3 GBL-030 clos `c6f94ee` catalogue `0.276` ; plan de train + `source-ci.yml` + mesure ; aucun bump/publication/tag/commit/test local). S-107 ✅ revue CNV-24.1 ACCEPTÉE ; `CNV-23.1→23.4` restent **`🟡 CODE LIVRÉ S-106 — CI à prouver`**.
+
+_Décisions_ : le profil `ci` ne rejoue **aucun test** (les suites sont déjà portées par les CI de chaque dépôt) ; il assume un commit non vert, sans publication ni bump, rollback = autre SHA. `workspaceAssemble` est le gate de compatibilité de build ; `release`/train reste la seule porte de publication.
+
+[cols="1,5,1,2", options="header"]
+|===
+| US | Contenu | Pts | Statut
+
+| CNV-23.1
+| **Tâche `workspaceAssemble`** : `assemble` de tous les builds inclus sans `test`/`check`/`kover`, guards conservés, publication interdite.
+| 3
+| 🟡 CODE LIVRÉ S-106 (CI à prouver)
+
+| CNV-23.2
+| **Garde d'étanchéité** : `verifyInternalPluginExclusion` (exclusion `education.cccp.*` dans chaque dépôt `pluginManagement`), `verifyWorkspaceCheckouts`, `verifyNoRemoteInternalResolution` conservée, preuve que `publish*` est refusé hors `release`.
+| 2
+| 🟡 CODE LIVRÉ S-106 (CI à prouver)
+
+| CNV-23.3
+| **Workflow CI source** : `workspace-bom/.github/workflows/source-ci.yml` — `workflow_dispatch` manuel, `WORKSPACE_PROFILE=ci`, cache `.gradle/workspace-cache`, `workspaceMaterializeSources` → `workspaceComposite` → `workspaceAssemble`, SHA gelés, aucun bump/publication/tag.
+| 3
+| 🟡 CODE LIVRÉ S-106 (CI à prouver)
+
+| CNV-23.4
+| **Documentation & runbook** : `.agents/WORKSPACE_PROFILES_RUNBOOK.adoc` (profils `local`/`ci`/`release`, cache, rollback SHA vs nouvelle version, limites), `AGENT.adoc` mis à jour (section Profils workspace, renvoi runbook).
+| 2
+| 🟡 CODE LIVRÉ S-106 (CI à prouver)
+
+| CNV-23.5
+| **Adoption pilote & mesure** : un borough pilote (ou `workspace-bom`), mesure `workspaceAssemble` vs `workspaceIntegration`, preuve CI verte, retours rollout — exige une release publiée de `conventions-plugin` portant CNV-22/23. **Proposition S-108 (lecture seule)** : `.agents/PROPOSITION_RELEASE_CNV_23_5.adoc` — `conventions-plugin 0.0.59→0.0.60`, BOM/catalogue `0.0.276→0.0.277` (confirmés par `workspaceNextVersion` lecture seule ; batch 3 GBL-030 clos `c6f94ee`), séquence commit/push → CI manuelle → release Central+Portal → train MEMPHIS → `source-ci.yml` manuel → mesure. Aucun bump/publication/tag/commit/test local exécuté.
+| 2
+| 🟡 PROPOSÉ — décision pilote requise (S-108)
+|===
+
+*Total CNV-23* : 5 US, 12 pts (~2 sessions).
+
+== ✅ TERMINÉ — CNV-24 : acceptation des innovations dans la littérature agentique (9 pts)
+
+_Dernière mise à jour_ : 2026-12-30 — S-107 : **EPIC TERMINÉ 5/5 US** : revue CNV-24.1 acceptée (conformité CNV-22/23, aucun secret, aucun écart bloquant), littérature `conventions` synchronisée, propagation `workspace-bom` (`AGENTS`/`AGENT.adoc`) + racine jardin secret via snapshot, gates documentaires vertes. Reste hors EPIC : `CNV-23.5` (adoption pilote & mesure). Aucun code, aucun bump, aucune publication.
+_Note de revue CNV-24.1_ : diffs CNV-22/CNV-23 relus (`WorkspaceProfile`, `WorkspaceProfileGuard`, `WorkspaceProfileResolver`, `WorkspaceMaterialization`, `GitRepositoryMaterializer`, `MaterializeWorkspaceSourcesTask`, `WorkspaceComposite` profile-aware + `workspaceAssemble` + gardes, goldens, tests unit/FT, `SourcesConventionsExtension`/`Plugin`, `source-ci.yml`, runbook) — conformes au cadrage ; `mode: artifact` ignoré et refusé dans lock/override ; cache `.gradle/workspace-cache` (gitignoré) réaffecté au SHA distant avec vérification du `HEAD` réel ; aucun `publish*` en `local`/`ci` ; aucun secret. **Écarts mineurs (corrigés en littérature)** : formulation de `build.conventions=source` (AGENT.adoc) et cellule du profil `ci` (runbook) ; observation non bloquante : la garde côté plugin ne refuse pas une valeur `build.conventions` inconnue (seul le script `workspace-init.gradle.kts` généré le fait).
+
+_Dernière mise à jour (antérieure)_ : 2026-12-29 — S-106 : **EPIC ajouté au backlog** (cadrage isolé préalable `.agents/CADRAGE_EPIC_CNV_24_INNOVATIONS_LITTERATURE_AGENTIQUE.adoc`, pour éviter les collisions avec la session `conventions` en cours). Aucun code, aucun bump, aucune publication.
+
+_Mission_ : faire accepter et intégrer dans la **littérature agentique** les innovations CNV-22/CNV-23 (profils workspace `local`/`ci`/`release`, cache `.gradle/workspace-cache` réaffecté au commit/push distant, `workspaceComposite` profile-aware, `workspaceAssemble` build-only sans tests, gardes d'étanchéité, workflow `source-ci.yml`, runbook). EPIC **documentaire** distinct du code ; piloté par la session `conventions` en cours via `@xp`.
+_Owner_ : `conventions-gradle` (N0). _Depends_ : CNV-22, CNV-23, GBL-017, GBL-020.
+
+[cols="1,5,1,2", options="header"]
+|===
+| US | Contenu | Pts | Statut
+
+| CNV-24.0
+| **Proposition cadrée** : cadrage `.agents/CADRAGE_EPIC_CNV_24_INNOVATIONS_LITTERATURE_AGENTIQUE.adoc` (mission, contexte, décisions D1→D5, handoff).
+| 1
+| ✅ S-105/S-106 (proposée)
+
+| CNV-24.1
+| **Revue d'acceptation technique par la session `conventions` en cours** : relire les diffs CNV-22/CNV-23 (domaine, tâches, goldens, tests), confirmer conformité au cadrage et absence de conflit ; consigner accord/refus et écarts. **Verdict : ACCEPTÉE** (voir note de revue ci-dessus ; 2 corrections de littérature, 1 observation non bloquante).
+| 2
+| ✅ S-107
+
+| CNV-24.2
+| **Synchronisation littérature `conventions`** : `AGENT.adoc`, `BACKLOG.adoc` (statuts CNV-22/23 + CNV-24), `TODO.adoc`, `PROMPT_REPRISE.adoc`, `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`, rapport de session, archive mensuelle ; renvoi runbook vérifié.
+| 3
+| ✅ S-107
+
+| CNV-24.3
+| **Propagation cross-borough** : littérature `workspace-bom` (autorité `sources.yml`/`sources.lock.yml`, README, workflow `source-ci.yml`), racine `GBL-017`/`GBL-020`/`AGENTS.adoc` via snapshot `configuration/vision-archive/` (jamais de commit racine), checklist d'ouverture si nécessaire. `SESSION_CHECKLIST.adoc` conventions absent (signalé au rapport).
+| 2
+| ✅ S-107
+
+| CNV-24.4
+| **Gates documentaires & clôture** : `Asciidoctor.load_file` 0 ERROR/WARNING, grep marqueurs périmés, grep secrets, `git status` ; aucune publication, aucun bump, aucun test.
+| 1
+| ✅ S-107
+|===
+
+*Total CNV-24* : 5 US, 9 pts (~1 session documentaire). *Handoff* : la session `conventions` en cours intègre CNV-24 et ne réverte pas CNV-22/CNV-23 ; CNV-23.5 (adoption pilote + mesure) reste une décision pilote ultérieure (release + train MEMPHIS + workflow manuel).
+
 == Synthese — Charge restante
 
 [cols="1,3,2,2"]
@@ -1314,6 +1438,9 @@ et brancher `verifyPublishedPin`/`verifyPublishedPom`/`verifyShardCoverage`.
 | CNV-18.1 | Déclaration par défaut dans la convention `gradle-plugin` + opt-in | 1 | ✅ S-057
 | CNV-18.2 | Garde `verifyPluginCompatibility` | 1 | ✅ S-057
 | CNV-18.3 | Release `0.0.23` + rollout + MEMPHIS catalogue | 1 | ✅ S-058
+| CNV-22 | Profils workspace source `local` / `ci` + matérialisation | 16 | 🟡 CODE LIVRÉ, CI à prouver (S-106, revu S-107)
+| CNV-23 | CI source build-only + étanchéité + adoption | 12 | 🟡 CODE LIVRÉ, CI à prouver (23.5 PROPOSÉ — décision pilote requise S-108)
+| CNV-24 | Acceptation des innovations dans la littérature agentique | 9 | ✅ TERMINÉ S-107
 | *Total* | | *207* |
 |===
 

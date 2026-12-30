@@ -1,0 +1,183 @@
+= Runbook — Profils workspace source (`local` / `ci`) et assemblage CI
+:date: 2026-12-30
+:statut: ✅ CNV-22 / CNV-23 code livré (CNV-23.4) — revu et accepté CNV-24.1 (S-107)
+
+Ce runbook décrit les trois profils de résolution du workspace portés par la
+propriété de build `-Pworkspace.profile=local|ci|release` (ou la variable
+d'environnement `WORKSPACE_PROFILE`). Gradle n'a pas de notion native de profil
+(les `<profiles>` Maven sont ignorés) : le profil est une **propriété**, jamais
+une branche (CNV-22 D1).
+
+[options="header"]
+|===
+| Profil | Source de résolution | `workspace.mode` | Publication | `build.conventions=source`
+
+| `local` (défaut)
+| Arbres de travail locaux (`includeBuild` sur `<workspaceRoot>/<repo>/<subdir>`)
+| `integration`
+| ❌ interdite
+| ✅ hors CI
+
+| `ci`
+| Checkouts matérialisés dans `.gradle/workspace-cache/checkouts` (SHA gelés)
+| `integration`
+| ❌ interdite
+| ✅ (y compris sous `CI=true`)
+
+| `release`
+| Artefacts publiés (Maven Central / Gradle Plugin Portal)
+| `release`
+| ✅ train uniquement
+| ❌ interdit
+|===
+
+Résolution : `-Pworkspace.profile` > `WORKSPACE_PROFILE` > `-Pworkspace.mode=release`
+→ `release` (compatibilité trains existants) > défaut `local`. Toute valeur
+inconnue est refusée (`WorkspaceProfile.parse`).
+
+== 1. Profil `local` — développement contre les arbres de travail
+
+[source,bash]
+----
+# Depuis workspace-bom (autorité)
+./gradlew workspaceComposite
+./gradlew -p build/workspace-composite \
+  -I build/workspace-composite/workspace-init.gradle.kts \
+  workspaceIntegration
+----
+
+* Source root = `workspaceRoot` (défaut `..`). `mode: auto` absent → warning et
+  source ignorée ; `mode: source` absent → **échec**.
+* **Aucune matérialisation** (`workspaceMaterializeSources` n'est pas déclenchée).
+* Les modifications non commitées des arbres de travail sont visibles.
+* `workspaceIntegration` exécute les **guards** puis `:check` (donc les tests)
+  sur chaque build de plugin inclus. C'est le mode de validation locale/ciblée.
+* Le parapluie `build/workspace-composite/` est toujours régénéré (jamais
+  versionné).
+* `-I workspace-init.gradle.kts` interdit toute tâche `publish*` (garde graphe).
+* Aucune publication, aucun bump.
+
+== 2. Profil `ci` — reconstruction source build-only
+
+[source,bash]
+----
+# Depuis workspace-bom (autorité), CI ou poste
+WORKSPACE_PROFILE=ci ./gradlew \
+  workspaceMaterializeSources workspaceComposite \
+  --no-daemon --console=plain
+
+WORKSPACE_PROFILE=ci ./gradlew \
+  -p build/workspace-composite \
+  -I build/workspace-composite/workspace-init.gradle.kts \
+  workspaceAssemble --no-daemon --console=plain
+----
+
+=== Matérialisation (`workspaceMaterializeSources`, CNV-22.2)
+
+* Lit `sources.yml` (provenance seule, jamais de version) ; regroupe les alias
+  par dépôt (les contrats partagent `workspace-bom`).
+* Clone/fetch chaque dépôt dans le cache local `.gradle/workspace-cache` :
+  * `repos/<repo>.git` — miroir nu ;
+  * `checkouts/<repo>` — arbre de travail détaché au SHA résolu ;
+  * `refs/<repo>.sha` — pointeur du dernier SHA matérialisé.
+* Réf résolue : surcharge explicite (`-Pworkspace.sources.ref.<alias>=<sha|tag>`
+  ou `workspace.sources.refs`) > lock fourni (`-Pworkspace.sources.refs=<fichier>`,
+  forme `sources.lock.yml`) > `HEAD` du dépôt distant (`git ls-remote`).
+* Le résultat est **gelé** dans `build/workspace/sources.ci.lock.yml`
+  (alias → SHA complet de 40 hex). Une branche n'est jamais écrite dans un lock.
+* Réutilisation : même SHA distant + checkout présent avec le bon `HEAD` →
+  réutilisé sans fetch/checkout. Sinon fetch + réassignation du slot.
+* Échec explicite : dépôt absent/injoignable, réf qui n'est ni SHA ni `vX.Y.Z`,
+  lock partiel, alias `mode: artifact` dans un lock/surcharge.
+* En profil `ci`, `workspaceComposite` est **strict** : un checkout manquant
+  pour `mode: auto` ou `mode: source` est une **erreur** (jamais warning/skip).
+
+=== Parapluie et gardes
+
+`workspaceComposite` génère `build/workspace-composite/` :
+* `settings.gradle.kts` — `includeBuild` sur les checkouts matérialisés,
+  `excludeGroup("education.cccp")` sur `dependencyResolutionManagement` et
+  `excludeGroupByRegex("education\\.cccp.*")` sur **chaque** dépôt de
+  `pluginManagement` (aucun artefact ni marker/plugin interne ne peut être
+  résolu à distance), catalogue `ws` re-pointé sur l'arbre de travail ;
+* `build.gradle.kts` — `workspaceGuards` (`verifyLayerMonotonicity`,
+  `verifyDagAcyclic`, `verifyNoRemoteInternalResolution`,
+  `verifyWorkspaceCheckouts`, `verifyInternalPluginExclusion`),
+  `workspaceIntegration` (`:check`) et `workspaceAssemble` (`:assemble` seul) ;
+* `workspace-init.gradle.kts` — garde de publication (refus `publish*` hors
+  `release`, au démarrage et au graphe de tâches) ;
+* `gradle.properties` — dimensionnement JVM du sous-graphe.
+
+`workspaceAssemble` (CNV-23.1) exécute `:assemble` sur chaque build inclus
+**sans** `test`, `check`, `kover` ni `publish` : c'est un **gate de
+compatibilité source** (résolution + compilation + assemblage), pas une
+ré-exécution des suites de chaque dépôt.
+
+=== Workflow CI source (`workspace-bom/.github/workflows/source-ci.yml`, CNV-23.3)
+
+* Déclenchement **`workflow_dispatch` uniquement** (jamais `push`/`pull_request`,
+  doctrine CI manuelle) ; input `note` et `refs` optionnel (lock de refs).
+* `permissions: contents: read`, `concurrency` cancel-in-progress.
+* Checkout `workspace-bom`, JDK 25 (temurin), `setup-gradle` `cache-disabled`,
+  cache commun du dépôt + cache `.gradle/workspace-cache` via `actions/cache@v6`
+  (clé par run, `restore-keys` glissants, sauvegarde post-job).
+* Exécute `workspaceMaterializeSources workspaceComposite` puis
+  `workspaceAssemble` via le parapluie et `-I workspace-init.gradle.kts`.
+* Téléverse `sources.ci.lock.yml` et `affected.json` en artefact (traçabilité).
+* **Aucun bump, aucune publication, aucun tag.**
+
+== 3. Profil `release` / train — inchangé
+
+* `-Pworkspace.mode=release` (ou `-Pworkspace.profile=release`) résout les
+  **artefacts publiés** (Central/Portal), jamais les sources.
+* `build.conventions=source` est interdit ; `workspaceComposite` refuse de
+  générer un parapluie source.
+* Seul le train publie : bump explicite `workspaceBump` (GBL-022), plan
+  `workspaceTrainPlan`/`release.lock.yml`, publication et propagation
+  (`awaitPropagation`, GBL-021). Un artefact publié est **immuable**.
+
+== 4. Rollback
+
+=== Profils source (`local` / `ci`)
+
+* Rien n'est publié ni bumpé : le rollback est un **changement de SHA** puis une
+  relance.
+  * `ci` : modifier la réf dans `sources.lock.yml` ou le fichier passé à
+    `-Pworkspace.sources.refs`, ou surcharger par alias
+    (`-Pworkspace.sources.ref.<alias>=<sha>`), puis relancer
+    `workspaceMaterializeSources` → `workspaceComposite` → `workspaceAssemble`.
+  * `local` : changer de commit/branche dans l'arbre de travail puis
+    régénérer `workspaceComposite`.
+* Le parapluie est toujours régénéré : aucune staleness possible.
+
+=== Release / train
+
+* Un artefact publié est **immuable** : on ne republie jamais une version. Le
+  rollback release se fait par une **nouvelle version** publiée par le train
+  (bump + publication), jamais par réécriture/tag réutilisé. Voir aussi
+  `.agents/RELEASE_YANK_RUNBOOK.adoc` (workspace-bom).
+
+== 5. Limites et risques assumés
+
+* **Pas de tests en CI source** : `workspaceAssemble` est build-only ; la preuve
+  de tests reste les CI de chaque dépôt et le profil `local`
+  (`workspaceIntegration`, `:check`) pour les validations ciblées.
+* **Commit amont non testé accepté** : un commit non vert peut être matérialisé
+  (décision pilote, D3). Aucune publication/bump n'en résulte ; le train release
+  reste l'unique porte de publication.
+* **Checkout non validé au-delà de la présence** : la garde vérifie l'existence
+  du checkout et du `settings.gradle.kts`, pas la verdeur du commit amont.
+* **Concurrence de cache** : `checkouts/<repo>` est un slot unique par dépôt,
+  sans verrou inter-processus. Deux runs parallèles partageant le même
+  `sourcesCacheRoot` peuvent se disputer mirror/checkout ; utiliser des racines
+  de cache distinctes ou sérialiser. Dans GitHub Actions, `concurrency`
+  (cancel-in-progress) limite ce risque sur une même réf ; deux réfs parallèles
+  peuvent néanmoins se concurrencer sur la sauvegarde du cache.
+* **Non-déterminisme du « dernier commit »** : résolu une seule fois par run et
+  gelé dans `sources.ci.lock.yml` ; sans lock fourni, deux runs à des instants
+  différents peuvent matérialiser deux SHA différents. Pour un run reproductible,
+  fournir un `refs`/lock.
+* **Prérequis d'adoption (CNV-23.5)** : le workflow `source-ci.yml` exige une
+  version publiée de `conventions-plugin` portant CNV-22/CNV-23
+  (`workspaceMaterializeSources`, `workspaceComposite` profile-aware,
+  `workspaceAssemble`).

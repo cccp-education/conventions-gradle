@@ -7,6 +7,7 @@ import build.workspace.GenerateWorkspaceAffectedTask
 import build.workspace.GenerateWorkspaceCompositeTask
 import build.workspace.GenerateWorkspaceLockTask
 import build.workspace.GenerateWorkspaceTrainPlanTask
+import build.workspace.MaterializeWorkspaceSourcesTask
 import build.workspace.AwaitPropagationTask
 import build.workspace.BumpVersionsTask
 import build.workspace.NextVersionTask
@@ -17,8 +18,11 @@ import build.workspace.WriteWorkspaceLoopReportTask
 import build.workspace.VerifyBumpMatchesSurfaceTask
 import build.workspace.VerifyTagCommitIdentityTask
 import build.workspace.VerifyTrainLockTask
+import build.workspace.WorkspaceProfile
+import build.workspace.WorkspaceProfileResolver
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.tasks.TaskProvider
 
 /**
  * GBL-017 — the **workspace-authority** convention (applied by `workspace-bom`).
@@ -32,7 +36,9 @@ import org.gradle.api.Project
  *  * `verifyCatalogueChannels` — catalogue drift + coordinate mixing (both channels);
  *  * `verifyBomChannel` — the generated BOM POM carries only its channel;
  *  * `workspaceComposite` — **generates** the composite umbrella (US-2) from
- *    `sources.yml` + the working-tree catalogue; a producer, never in `check`.
+ *    `sources.yml` + the working-tree catalogue; a producer, never in `check`;
+ *  * `workspaceMaterializeSources` — **materializes** the `sources.yml` repositories
+ *    into the repository-local cache and writes the run lock (CNV-22.2).
  *
  * The channel is the GBL-014 build property (`-Pchannel`, default `central`).
  */
@@ -50,6 +56,11 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         require(channel == "central" || channel == "jitpack") {
             "Unknown publication channel '$channel'. Expected 'central' or 'jitpack' (-Pchannel)."
         }
+
+        // CNV-22.1 — the workspace profile is a build property; unknown values,
+        // source conventions in release and release mode in source profiles fail
+        // before any task graph is built.
+        val profile = WorkspaceProfileResolver.requireValid(project.providers)
 
         project.afterEvaluate {
             val manifest = project.layout.projectDirectory.file(extension.manifest)
@@ -79,7 +90,8 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             }
 
             configureCatalogue(project, extension, channel)
-            configureComposite(project, extension)
+            val materializeSources = configureMaterialization(project, extension)
+            configureComposite(project, extension, profile, materializeSources)
             configureProducts(project, extension)
             configureVerify(project, extension)
             configureAwaitPropagation(project, extension)
@@ -132,8 +144,22 @@ open class SourcesConventionsPlugin : Plugin<Project> {
     }
 
     /** GBL-017 US-2/US-2b — affected sources, then the umbrella: products, never sources. */
-    private fun configureComposite(project: Project, extension: SourcesConventionsExtension) {
+    private fun configureComposite(
+        project: Project,
+        extension: SourcesConventionsExtension,
+        profile: WorkspaceProfile,
+        materializeSources: TaskProvider<MaterializeWorkspaceSourcesTask>,
+    ) {
         val catalogue = project.layout.projectDirectory.file(extension.centralCatalogue)
+        // CNV-22.3 — in `ci` the source root is the materialized cache checkouts;
+        // `local` keeps reading the working tree. `release` never builds a source
+        // umbrella (the task fails with an actionable message).
+        val effectiveRoot =
+            if (profile.requiresMaterializedSources) {
+                project.layout.projectDirectory.dir("${extension.sourcesCacheRoot}/checkouts")
+            } else {
+                project.layout.projectDirectory.dir(extension.workspaceRoot)
+            }
 
         val affectedTask =
             project.tasks.register(AFFECTED_TASK, GenerateWorkspaceAffectedTask::class.java) { task ->
@@ -142,7 +168,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
                     "GBL-017 US-2b — computes the affected sources (sources.lock.yml vs .git HEAD)"
                 task.manifest.set(project.layout.projectDirectory.file(extension.manifest))
                 task.lock.set(project.layout.projectDirectory.file(extension.lock))
-                task.workspaceRoot.set(project.layout.projectDirectory.dir(extension.workspaceRoot))
+                task.workspaceRoot.set(effectiveRoot)
                 task.explicitAffected.set(
                     project.providers.gradleProperty("workspace.affected").orElse("").map { value ->
                         value.split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -151,6 +177,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
                 task.affectedFile.set(project.layout.projectDirectory.file(extension.affectedOutput))
                 // The .git HEADs are not declared inputs: a moved source must always re-run.
                 task.outputs.upToDateWhen { false }
+                if (profile.requiresMaterializedSources) task.dependsOn(materializeSources)
             }
 
         project.tasks.register(COMPOSITE_TASK, GenerateWorkspaceCompositeTask::class.java) { task ->
@@ -161,9 +188,48 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.catalogue.set(catalogue)
             task.affected.set(affectedTask.flatMap { it.affectedFile })
             task.workspaceRoot.set(project.layout.projectDirectory.dir(extension.workspaceRoot))
+            task.workspaceProfile.set(profile.id)
+            task.sourcesCacheRoot.set(project.layout.projectDirectory.dir(extension.sourcesCacheRoot))
             task.outputDirectory.set(project.layout.projectDirectory.dir(extension.compositeOutput))
             // §15.1 — always regenerated, never versioned: no staleness possible.
             task.outputs.upToDateWhen { false }
+            // CNV-22.3 — `ci` chains materialization before generation; `local`
+            // never triggers materialization. No cycle: materialization does not
+            // depend on the composite or on the run lock.
+            if (profile.requiresMaterializedSources) task.dependsOn(materializeSources)
+        }
+    }
+
+    /** CNV-22.2 — materializes sources into the repository-local cache and writes the run lock. */
+    private fun configureMaterialization(
+        project: Project,
+        extension: SourcesConventionsExtension,
+    ): TaskProvider<MaterializeWorkspaceSourcesTask> {
+        val refsPath =
+            project.providers.gradleProperty("workspace.sources.refs").orNull
+                ?: extension.sourcesRefsFile
+        val cliOverrides =
+            project.providers.gradlePropertiesPrefixedBy("workspace.sources.ref.").orNull
+                ?.mapKeys { (key, _) -> key.removePrefix("workspace.sources.ref.") }
+                ?: emptyMap()
+        val overrides = extension.sourceRefOverrides + cliOverrides
+
+        return project.tasks.register(
+            MATERIALIZE_SOURCES_TASK,
+            MaterializeWorkspaceSourcesTask::class.java,
+        ) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description =
+                "CNV-22.2 — materializes sources.yml repositories (remote HEAD or pinned refs) into " +
+                    ".gradle/workspace-cache and writes build/workspace/sources.ci.lock.yml"
+            task.manifest.set(project.layout.projectDirectory.file(extension.manifest))
+            if (!refsPath.isNullOrBlank()) {
+                task.refsFile.set(project.layout.projectDirectory.file(refsPath))
+            }
+            task.refOverrides.set(overrides)
+            task.cacheRoot.set(project.layout.projectDirectory.dir(extension.sourcesCacheRoot))
+            task.gitExecutable.set("git")
+            task.lockFile.set(project.layout.projectDirectory.file(extension.sourcesCiLockOutput))
         }
     }
 
@@ -531,6 +597,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val VERIFY_CHANNELS_TASK = "verifyCatalogueChannels"
         const val VERIFY_BOM_TASK = "verifyBomChannel"
         const val COMPOSITE_TASK = "workspaceComposite"
+        const val MATERIALIZE_SOURCES_TASK = "workspaceMaterializeSources"
         const val AFFECTED_TASK = "workspaceAffected"
         const val LOCK_TASK = "workspaceLock"
         const val TRAIN_TASK = "workspaceTrainPlan"

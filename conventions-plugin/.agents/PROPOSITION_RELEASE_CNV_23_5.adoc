@@ -1,0 +1,243 @@
+= PROPOSITION DE RELEASE — CNV-23.5 (adoption pilote & mesure)
+:session: 108
+:date: 2026-12-30
+:statut: 🟡 PROPOSÉ — décision pilote requise (aucun bump/publication/tag/commit exécuté)
+:owner: ABIDJAN — conventions-gradle (N0)
+:depends: CNV-22, CNV-23, CNV-24, GBL-022 D22.7
+
+[CAUTION]
+====
+**Lecture seule.** Cette proposition n'exécute aucun `workspaceBump`, aucun
+`workspaceTrainPlan`, aucune publication, aucun tag, aucun commit/push, aucun
+test local. Le pilote décide (GBL-022 D22.7) : « l'agent propose, le pilote
+décide ».
+====
+
+== Objet
+
+Préparer l'exécution de **CNV-23.5** (adoption pilote & mesure) : libérer une
+version **publiée** de `conventions-plugin` portant CNV-22/CNV-23
+(`WorkspaceProfile`, `workspaceMaterializeSources`, `workspaceComposite`
+profile-aware, `workspaceAssemble`, gardes d'étanchéité), l'inscrire au
+catalogue/BOM via le train MEMPHIS, puis exécuter **manuellement** le workflow
+`workspace-bom/.github/workflows/source-ci.yml` (`WORKSPACE_PROFILE=ci`) et
+mesurer `workspaceAssemble` vs `workspaceIntegration`.
+
+== 1. Inventaire du delta non commité/poussé
+
+.`conventions-gradle` (branche `main`, HEAD `50383d9`, aucun commit/push fait)
+[cols="1,4"]
+|===
+| État | Fichiers
+
+| Modifiés (code + gouvernance) | `src/main/kotlin/build/workspace/WorkspaceProfile.kt`, `WorkspaceProfileGuard.kt`, `WorkspaceProfileResolver.kt`, `WorkspaceMaterialization.kt`, `GitRepositoryMaterializer.kt`, `MaterializeWorkspaceSourcesTask.kt`, `WorkspaceComposite.kt`, `GenerateWorkspaceCompositeTask.kt`, `WorkspaceSettingsPlugin.kt`, `build/sources/SourcesConventionsExtension.kt`, `SourcesConventionsPlugin.kt` ; `src/test/kotlin/build/workspace/WorkspaceProfileTest.kt`, `WorkspaceProfileGuardTest.kt`, `WorkspaceMaterializationTest.kt`, `WorkspaceCompositeTest.kt` ; `src/functionalTest/kotlin/build/workspace/WorkspaceCompositeFunctionalTest.kt`, `WorkspaceProfileFunctionalTest.kt`, `WorkspaceMaterializationFunctionalTest.kt` ; goldens `src/test/resources/golden/{build,settings,workspace-init}.gradle.kts`
+
+| Modifiés (littérature) | `AGENT.adoc`, `BACKLOG.adoc`, `TODO.adoc`, `PROMPT_REPRISE.adoc`, `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`, `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`
+
+| Nouveaux | `.agents/CADRAGE_EPIC_CNV_22_CNV_23_PROFILS_WORKSPACE.adoc`, `.agents/CADRAGE_EPIC_CNV_24_INNOVATIONS_LITTERATURE_AGENTIQUE.adoc`, `.agents/WORKSPACE_PROFILES_RUNBOOK.adoc`, `.agents/PROPOSITION_RELEASE_CNV_23_5.adoc`, `.agents/sessions/105-*.adoc`, `106-*.adoc`, `107-*.adoc`, `108-*.adoc`
+
+| État | **Non commité, non poussé.** Aucun fichier gitignoré touché.
+|===
+
+.`workspace-bom` (branche `main`, HEAD `c6f94ee` — batch 3 GBL-030 commité pendant la session)
+[cols="1,4"]
+|===
+| État | Fichiers
+
+| Modifiés | `.agents/AGENT.adoc` (section « Profils workspace source (CNV-22 / CNV-23) — renvoi runbook »)
+
+| Nouveaux | `.github/workflows/source-ci.yml` (workflow manuel `workflow_dispatch`)
+
+| Concurrent | Le batch 3 GBL-030 (`bakery-plugin 0.0.86`, `plantuml-plugin 0.0.25`, `slider-plugin 0.0.30`, `workspace-bom 0.0.276`) a été **commité** pendant la session (commit `c6f94ee`). L'arbre de travail est désormais propre côté batch 3 ; seuls restent le delta CNV-24 ci-dessus (non commité). **Aucun fichier `workspace-bom` modifié par la session `conventions`.**
+
+| État | Delta CNV-24 **non commité/non poussé** ; batch 3 GBL-030 clos.
+|===
+
+.Jardin secret `configuration` (branche `main`, HEAD `2171dfe`)
+[cols="1,4"]
+|===
+| État | Fichiers
+
+| Modifié | `vision-archive/latest` (symlink re-pointé)
+
+| Nouveau | `vision-archive/2026-12-30_0531-session-cnv-24-workspace-profiles/` (snapshot des 49 documents racine)
+
+| État | **Non commité, non poussé.** Aucun `git init` racine, aucun commit/push racine.
+|===
+
+== 2. Versions proposées (lecture seule)
+
+[cols="2,2,2,4"]
+|===
+| Artefact | Version courante | Version proposée | Source / règle
+
+| `conventions-plugin`
+| `0.0.59` (publiée, tag `v0.0.59` → commit `85b4f2b`, HEAD local `50383d9`)
+| **`0.0.60`**
+| `build.gradle.kts` default `version = versionProperty.getOrElse("0.0.59")` ; catalogue MEMPHIS `conventions-plugin = 0.0.59` ; règle patch+1 (`WorkspaceVersions.nextPatch`)
+
+| `workspace-bom` / `workspace-catalog`
+| `0.0.276` (batch 3 GBL-030 commité `c6f94ee`, `workspace-bom = 0.0.276` au catalogue)
+| **`0.0.277`**
+| Confirmé par `./gradlew workspaceNextVersion -Pworkspace.bump=conventions-plugin,workspace-bom --no-daemon` (exécuté en lecture seule, S-108) : `conventions-plugin: 0.0.59 -> 0.0.60`, `workspace-bom: 0.0.276 -> 0.0.277`.
+|===
+
+* **Tâche read-only exécutée** : `workspaceNextVersion`
+  (`-Pworkspace.bump=conventions-plugin,workspace-bom --no-daemon`, S-108,
+  après clôture du batch 3 GBL-030) — sortie :
+  `conventions-plugin: 0.0.59 -> 0.0.60` et
+  `workspace-bom: 0.0.276 -> 0.0.277`. `workspaceProposeTrain` **non exécuté**
+  (il écrit un fichier de proposition dans `build/workspace/`, non nécessaire
+  ici). **Aucun `workspaceBump`, aucun `confirmBump=true`.**
+* **Re-pins attendus au train** : `workspace-bom/build.gradle.kts`
+  `id("education.cccp.build.sources") version "0.0.59"` → `0.0.60` ; catalogue
+  `conventions-plugin 0.0.59 → 0.0.60` ; `release/pending.yml` déclaré par
+  `workspaceBump` ; `release/release.lock.yml` + `sources.lock.yml` gelés par
+  `workspaceTrainPlan`/`workspaceLock`.
+* Le shim JitPack `settings.gradle.kts` (`conventions-plugin:0.0.19`) reste un
+  canal secondaire désactivé par défaut (`central`) — pas de changement requis
+  pour le canal `central`.
+
+== 3. Plan de train proposé (à exécuter seulement après GO pilote)
+
+=== 3.0 Prérequis (bloquants)
+
+. **GO pilote explicite** pour commit/push, bump, release Central + Portal,
+   tag, train MEMPHIS, workflow manuel (GBL-022 D22.7).
+. **Coordination `workspace-bom`** : le batch 3 GBL-030 est **clos**
+   (commit `c6f94ee`, catalogue `0.0.276`) ; le working tree ne porte plus que
+   le delta CNV-24 (`.agents/AGENT.adoc` + `source-ci.yml`). Ne jamais
+   committer un arbre partagé ; version BOM/catalogue cible confirmée par
+   `workspaceNextVersion` : **`0.0.277`**.
+. **Preuve CI verte du delta `conventions`** : après commit/push, déclencher
+   manuellement `gh workflow run test.yml --repo cccp-education/conventions-gradle`
+   (`scope=all`), attendre le vert (Local = Build, Tests = CI). Le code poussé
+   doit être identique au run vert avant toute publication (invariant Règle 2).
+. **Credentials / accès** : `~/.gradle/gradle.properties` porte
+   `ossrhUsername`/`ossrhPassword` et `gradle.publish.key`/`gradle.publish.secret`
+   (vérifiés présents, valeurs non affichées) ; clé GPG de signature
+   (`9D217B1D23B74C16F2A9F0FFCBE2926CD46D8E8B` documentée dans les rapports) ;
+   `gh` authentifié (`cheroliv`, scopes `repo`, `workflow`) pour
+   `workflow_dispatch` et tags.
+. **Aucun test local** (`test`/`check`/`cucumberTest`), aucun pipe d'un
+   `publish` vers `head`/`grep`.
+
+=== 3.1 Commit/push du delta (si GO)
+
+----
+# conventions-gradle (depuis la racine du dépôt)
+git add conventions-plugin
+git commit -m "feat(conventions): workspace profiles local/ci/release, source materialization, workspaceAssemble (CNV-22/CNV-23) + CNV-24 docs + CNV-23.5 proposal"
+git push origin main
+gh workflow run test.yml --repo cccp-education/conventions-gradle \
+  -f scope=all -f note="CNV-22/CNV-23 pre-release proof"
+# attendre le run vert ; relever l'URL/ID au rapport
+
+# workspace-bom (batch 3 GBL-030 clos c6f94ee ; arbre propre côté batch 3)
+git add .agents/AGENT.adoc .github/workflows/source-ci.yml
+git commit -m "docs(workspace-bom): source profiles runbook pointer + manual source-ci workflow (CNV-23.3)"
+git push origin main
+
+# configuration (snapshot jardin secret)
+git add vision-archive/2026-12-30_0531-session-cnv-24-workspace-profiles vision-archive/latest
+git commit -m "docs(jardin-secret): snapshot session CNV-24 workspace profiles"
+git push
+----
+
+=== 3.2 Release `conventions-plugin 0.0.60` (Central + Portal)
+
+----
+# Dans conventions-plugin/ : bumpe le défaut gelé de build.gradle.kts
+#   version = versionProperty.getOrElse("0.0.59") -> "0.0.60"
+./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins assemble
+# CI manuelle déjà verte sur le commit poussé (sinon re-run)
+./gradlew publishToMavenLocal
+./gradlew publishAggregationToCentralPortal --no-daemon   # bundle nmcp AUTOMATIC
+./gradlew publishPlugins                                  # Gradle Plugin Portal
+# vérifier repo1 (POM/JAR/module + markers) HTTP 200
+git tag -a v0.0.60 -m "conventions-plugin 0.0.60 (CNV-22/23 workspace profiles)"
+git push origin v0.0.60
+----
+
+=== 3.3 Train MEMPHIS (catalogue/BOM + tag)
+
+----
+# Dans workspace-bom/, arbre propre, après release conventions servie 200
+# Re-pin workspace-bom/build.gradle.kts : build.sources 0.0.59 -> 0.0.60
+./gradlew workspaceBump \
+  -Pworkspace.bump=conventions-plugin,workspace-bom \
+  -Pworkspace.confirmBump=true \
+  -Pworkspace.releaseReason="CNV-23.5 conventions-plugin 0.0.60 (workspace profiles)"
+# Cible confirmée par workspaceNextVersion : workspace-bom 0.0.276 -> 0.0.277
+./gradlew verifyCatalogueChannels verifyBomChannel verifyVersionPinned
+./gradlew publishToMavenLocal
+./gradlew publishAggregationToCentralPortal --no-daemon   # BOM + catalogue
+git tag -a v0.0.XXX -m "train 0.0.XXX conventions-plugin 0.0.60"
+git push origin main && git push origin v0.0.XXX
+
+./gradlew workspaceTrainPlan
+# commit du release/release.lock.yml + sources.lock.yml
+./gradlew verifyTrainLockMatchesTags verifyTagCommitIdentity verifySourceRefsPinned
+./gradlew awaitPropagation \
+  -Pworkspace.propagation.coordinates=education.cccp:workspace-bom:0.0.XXX \
+  -Pworkspace.propagation.coordinates=education.cccp:workspace-catalog:0.0.XXX \
+  -Pworkspace.propagation.coordinates=education.cccp.build:conventions-plugin:0.0.60
+gh workflow run test.yml --repo cccp-education/workspace-bom -f scope=guards
+----
+
+Ordre DAG respecté : `conventions-plugin` publié et servi 200 **avant** le
+catalogue/BOM qui le déclare ; un artefact publié est immuable (rollback =
+nouvelle version).
+
+=== 3.4 Run manuel du workflow source + mesure (CNV-23.5)
+
+----
+gh workflow run source-ci.yml --repo cccp-education/workspace-bom \
+  -f note="CNV-23.5 adoption pilote — source-ci profile ci"
+
+# Mesure (même arbre, cache chaud puis froid si possible) :
+#   ci  : WORKSPACE_PROFILE=ci
+#         ./gradlew workspaceMaterializeSources workspaceComposite --no-daemon --console=plain
+#         ./gradlew -p build/workspace-composite \
+#           -I build/workspace-composite/workspace-init.gradle.kts \
+#           workspaceAssemble --no-daemon --console=plain
+#   local (référence, sur un sous-graphe/borough pilote ou le workspace) :
+#         ./gradlew workspaceComposite
+#         ./gradlew -p build/workspace-composite \
+#           -I build/workspace-composite/workspace-init.gradle.kts \
+#           workspaceIntegration
+----
+
+=== 3.5 Critères de succès
+
+. CI manuelle `test.yml` `conventions` **verte** sur le commit publiable
+  (avant release) et `runAllTests` `scope=guards` verte sur le lock de train.
+. `conventions-plugin 0.0.60` servi sur Central **et** Portal (POM/JAR/module/
+  markers HTTP 200), tag `v0.0.60` poussé sur le commit exact.
+. Train MEMPHIS : BOM + catalogue servis 200, `release.lock.yml` /
+  `sources.lock.yml` commités, gardes `verifyTrainLockMatchesTags`,
+  `verifyTagCommitIdentity`, `verifyVersionPinned`, `verifyCatalogueChannels`,
+  `verifyBomChannel`, `awaitPropagation` vertes.
+. Workflow `source-ci.yml` **vert** (`workflow_dispatch`, `WORKSPACE_PROFILE=ci`),
+  artefacts `sources.ci.lock.yml` + `affected.json` téléversés ; aucun
+  `publish*`, aucun bump, aucun tag produit par le workflow.
+. Mesure consignée : durée `workspaceAssemble` vs `workspaceIntegration`
+  (build-only sans tests vs `:check`), nombre de builds inclus, taille/temps
+  du cache matérialisé, retours pour le rollout (limites assumées : pas de
+  tests en CI source, commit amont non testé accepté, rollback = SHA).
+
+== 4. Blocages / réserves à trancher par le pilote
+
+* **Concurrence `workspace-bom`** : batch 3 GBL-030 **clos** pendant la session
+  (commit `c6f94ee`, catalogue `0.0.276`) ; plus de blocage de ce côté.
+  Vérifier au moment du GO que l'arbre reste propre (seul le delta CNV-24).
+* **GO explicite** : commit/push du delta `conventions` (code CNV-22/23 non
+  commité) et de `workspace-bom` (CNV-24) + snapshot `configuration` ; toute
+  publication/tag/train reste interdit sans instruction pilote.
+* **Choix de la cible de mesure** : `workspace-bom` comme borough pilote
+  (proposé par CNV-23.5) ou un borough N2 plus léger ; impacte le temps de
+  `workspaceAssemble`/`workspaceIntegration`.
+* **Cache CI** : premier run `source-ci.yml` à froid (clone/fetch de ~29
+  artefacts répartis sur ~19 dépôts) — prévoir un timeout 45 min déjà configuré.
+* Aucun autre blocage technique identifié : compiles/goldens/runbook présents
+  et acceptés en CNV-24.1.
