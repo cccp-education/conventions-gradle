@@ -91,6 +91,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
 
             configureCatalogue(project, extension, channel)
             val materializeSources = configureMaterialization(project, extension)
+            configureLockRefresh(project, extension)
             configureComposite(project, extension, profile, materializeSources)
             configureProducts(project, extension)
             configureVerify(project, extension)
@@ -230,6 +231,28 @@ open class SourcesConventionsPlugin : Plugin<Project> {
             task.cacheRoot.set(project.layout.projectDirectory.dir(extension.sourcesCacheRoot))
             task.gitExecutable.set("git")
             task.lockFile.set(project.layout.projectDirectory.file(extension.sourcesCiLockOutput))
+        }
+    }
+
+    /**
+     * EPIC pins BOM (S-110) — `workspaceRefreshLocks`: runs
+     * `./gradlew dependencies --write-locks` in every source build declared by
+     * `sources.yml`. Workspace group, never in `check`, never a publication.
+     */
+    private fun configureLockRefresh(
+        project: Project,
+        extension: SourcesConventionsExtension,
+    ) {
+        project.tasks.register(
+            LOCK_REFRESH_TASK,
+            build.workspace.WorkspaceRefreshLocksTask::class.java,
+        ) { task ->
+            task.group = WORKSPACE_GROUP
+            task.description =
+                "Refreshes dependency locks (./gradlew dependencies --write-locks) in every source build " +
+                    "derived from sources.yml; never in check, never publishes"
+            task.manifest.set(project.layout.projectDirectory.file(extension.manifest))
+            task.workspaceRoot.set(project.layout.projectDirectory.dir(extension.workspaceRoot))
         }
     }
 
@@ -598,6 +621,7 @@ open class SourcesConventionsPlugin : Plugin<Project> {
         const val VERIFY_BOM_TASK = "verifyBomChannel"
         const val COMPOSITE_TASK = "workspaceComposite"
         const val MATERIALIZE_SOURCES_TASK = "workspaceMaterializeSources"
+        const val LOCK_REFRESH_TASK = "workspaceRefreshLocks"
         const val AFFECTED_TASK = "workspaceAffected"
         const val LOCK_TASK = "workspaceLock"
         const val TRAIN_TASK = "workspaceTrainPlan"

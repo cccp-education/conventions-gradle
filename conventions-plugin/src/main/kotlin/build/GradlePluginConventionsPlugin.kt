@@ -1,5 +1,6 @@
 package build
 
+import build.pin.WorkspaceBomPinVerification
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.plugin.compatibility.compatibility
@@ -13,6 +14,7 @@ class GradlePluginConventionsPlugin : Plugin<Project> {
         ChannelVerificationTask.register(project)
         WorkspaceBomUpgradeCheckTask.register(project)
         WorkspaceBomPropagateTask.register(project)
+        WorkspaceBomPinVerification.register(project)
 
         project.pluginManager.apply("java-gradle-plugin")
         project.pluginManager.apply("maven-publish")

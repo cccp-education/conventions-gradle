@@ -1,0 +1,125 @@
+= Session 110 — EPIC transverse pins BOM (phase pins) : helper channel-aware, garde `verifyWorkspaceBomPin`, `workspaceRefreshLocks`
+:session: 110
+:date: 2026-12-30
+:borough: ABIDJAN — conventions-gradle (N0)
+:type: implémentation source (aucune release, aucun bump, aucun tag, aucune publication, aucun commit/push, aucun test local)
+:statut: ✅ CODE LIVRÉ — candidat release `conventions-plugin 0.0.61` sur GO pilote
+
+== Mission
+
+Implémenter dans `conventions-plugin` les fondations **source** de l'EPIC
+transverse « refactor pins BOM + adhérences Sonatype », phase pins :
+
+. helper channel-aware du BOM (`WorkspaceCatalogCoordinates`) ;
+. alignement de la version source du fallback BOM (`libs.versions.toml`,
+   `WorkspaceBom.FALLBACK_VERSION`, plateformes de test) sur `0.0.278` ;
+. nouvelle garde pure `verifyWorkspaceBomPin` (zéro littéral BOM versionné,
+   cohérence des lockfiles, anti-vacuité), opt-in et configuration-cache safe ;
+. nouvelle tâche `workspaceRefreshLocks` (plan pur + exécution
+   `./gradlew dependencies --write-locks` par build de `sources.yml`) ;
+. tests unitaires Jupiter des domaines purs ;
+. clôture documentaire S-110.
+
+== Livrables techniques
+
+[cols="2,5"]
+|===
+| Fichier | Contenu
+
+| `src/main/kotlin/build/workspace/WorkspaceCatalogCoordinates.kt`
+| `BOM_ARTIFACT = "workspace-bom"` + `workspaceBomNotation(channel, version, jitpackVersion = null)` : `education.cccp:workspace-bom:<version>` en `central`, `com.github.cccp-education.workspace-bom:workspace-bom:<jitpackVersion ?: version>` en `jitpack` (pas de préfixe `v` par défaut, à la différence de `catalogNotation`). KDoc.
+
+| `src/main/kotlin/build/pin/WorkspaceBomPinAudit.kt`
+| Domaine pur (sans Gradle) : audit d'un répertoire ou d'une map chemin → contenu. Cible les coordonnées versionnées `education.cccp:workspace-bom:<v>` et `com.github.cccp-education.workspace-bom:workspace-bom:<v>` + `platform(...)` à version en dur ; une déclaration catalogue légitime `workspace-bom = "x.y.z"` sous `[versions]` n'est **pas** un finding ; commentaires masqués (Kotlin/TOML/properties) ; lockfiles `gradle.lockfile` / `settings-gradle.lockfile` comparés à la version attendue (`workspace-bom` + `workspace-catalog`, préfixe `v` toléré) ; anti-vacuité explicite (version attendue vide ou zéro fichier analysé = finding) ; `expectedVersionFromToml` scopé à `[versions]`.
+
+| `src/main/kotlin/build/pin/VerifyWorkspaceBomPinTask.kt`
+| Tâche Gradle mince `@DisableCachingByDefault`, groupe `verification`, `outputs.upToDateWhen { false }`, propriétés déclarées (`projectDirectory` interne, `expectedVersion`), configuration-cache safe (aucun `Project` capturé).
+
+| `src/main/kotlin/build/pin/WorkspaceBomPinVerification.kt`
+| `register(project)` idempotent : enregistre `verifyWorkspaceBomPin`, `onlyIf { enabled }` avec opt-in `-PverifyWorkspaceBomPin.enabled=true`, câblage `check` **seulement** si opt-in. Source de vérité : catalogue `ws` (`workspace-bom` / `workspace.bom` / `workspace_bom`) si présent, sinon `gradle/libs.versions.toml` du projet ; jamais un voisin.
+
+| `GradlePluginConventionsPlugin.kt`, `LibraryConventionsPlugin.kt`, `CucumberConventionsPlugin.kt`, `FunctionalTestConventionsPlugin.kt`
+| Appellent `WorkspaceBomPinVerification.register(project)` (idempotent).
+
+| `gradle/libs.versions.toml`
+| `[versions].workspace-bom` : `0.0.127` → `0.0.278` (seule la version du BOM change ; `conventions-plugin` reste `0.0.60`).
+
+| `src/main/kotlin/build/WorkspaceBom.kt`
+| `FALLBACK_VERSION` : `0.0.127` → `0.0.278` (converge avec la ressource générée `generateWorkspaceBomInfo`).
+
+| `build.gradle.kts`
+| Plateformes de test central/JitPack : plus de littéraux `0.0.140` / `0.0.136` ; dérivées de `libs.versions.workspace.bom` et du canal (`workspaceBomPlatform`). Version du plugin laissée à `0.0.60`.
+
+| `src/main/kotlin/build/workspace/WorkspaceLockRefresh.kt`
+| Objet pur : `plan(SourceManifest)` → builds uniques `(repo, subdir)` (autorité `workspace-bom` en premier, ordre déterministe, `mode: artifact` ignoré, alias agrégés, erreurs explicites repoKey/subdir), `wrapperCommand` + `command` (`dependencies --write-locks --no-daemon --console=plain`).
+
+| `src/main/kotlin/build/workspace/WorkspaceRefreshLocksTask.kt`
+| Tâche réelle `@DisableCachingByDefault`, groupe `workspace`, jamais dans `check`, aucune publication ; ProcessBuilder par build (pattern `GitRepositoryMaterializer`), échec explicite sur build sans wrapper ou checkout absent, configuration-cache safe.
+
+| `src/main/kotlin/build/sources/SourcesConventionsPlugin.kt`
+| Enregistre `workspaceRefreshLocks` dans `afterEvaluate` (constante `LOCK_REFRESH_TASK`).
+|===
+
+== Tests ajoutés (non exécutés — Local = Build, Tests = CI)
+
+* `WorkspaceCatalogCoordinatesTest` : +3 tests (`workspaceBomNotation` central/absent,
+  JitPack sans préfixe `v`, override `jitpackVersion`).
+* `WorkspaceBomTest` : fallback aligné `0.0.278`.
+* `WorkspaceBomPinAuditTest` (13 tests) : catalogue légitime non flaggé, littéraux
+  central/JitPack, `platform(...)` en dur, commentaires ignorés (kts/properties/toml),
+  lockfiles alignés + préfixe `v`, lockfiles divergents BOM/catalogue, anti-vacuité
+  (zéro fichier / version vide), `expectedVersionFromToml` scopé `[versions]`.
+* `WorkspaceLockRefreshTest` (4 tests) : plan (autorité première, dédoublonnage,
+  alias, plugin), skip `artifact`, erreurs `subdir`/repoKey, commandes POSIX/Windows.
+
+== Décisions
+
+* **Opt-in sans nouveau DSL** : un seul booléen `-PverifyWorkspaceBomPin.enabled=true`
+  (miroir `verifyNoJdbc`) ; `false` par défaut, tâche SKIPPED et hors `check`,
+  donc aucun consommateur cassé avant rollout.
+* **Source de vérité** : catalogue `ws` (`ws.versions.workspace.bom`) puis
+  `gradle/libs.versions.toml` local ; jamais de lecture d'un dépôt voisin
+  (`D5-RACE`).
+* **`workspaceBomNotation`** : JitPack sans `v` par défaut (contrat demandé),
+  override explicite `jitpackVersion` possible.
+* **`workspaceRefreshLocks`** : inclut l'autorité `workspace-bom` en premier
+  (cohérent `WorkspaceComposite` D5) ; tâche réelle non exécutée en session.
+* **`ktlintCheck` / `checkKotlinAbi`** : tâches **non enregistrées** dans le build
+  autonome `conventions-plugin` (préexistant, documenté S-088 : le producteur
+  n'applique pas sa propre convention `lint` ; aucune tâche ABI). Gates
+  exécutées : compiles ×3 + `validatePlugins` + `tasks` VERTS.
+
+== Gates locales exécutées
+
+[source,bash]
+----
+cd conventions-plugin
+./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain
+----
+
+Résultat : **BUILD SUCCESSFUL in 37s** — `compileKotlin`, `compileTestKotlin`,
+`compileFunctionalTestKotlin`, `validatePlugins` VERT (configuration cache stocké).
+`ktlintCheck` et `checkKotlinAbi` absents du graphe (voir Décisions).
+Aucun `test`, `check`, `functionalTest`, `cucumberTest`, `build`, `publish*`.
+
+== Surface consommateur
+
+**Surface consommateur modifiée ? oui** (nouveau helper, nouvelle tâche
+`verifyWorkspaceBomPin` + nouvelle tâche `workspaceRefreshLocks`, alignement
+fallback) → **candidat release `conventions-plugin 0.0.61` sur GO pilote**.
+Aucun bump dans `gradle/libs.versions.toml` ni `build.gradle.kts` (reste `0.0.60`).
+
+== Points à trancher par le pilote
+
+* GO release `conventions-plugin 0.0.61` + re-pin consommateurs/catalogue.
+* Rollout de `verifyWorkspaceBomPin` (`enabled = true` / `ci/run.sh`) et
+  exécution réelle de `workspaceRefreshLocks` sur les sources.
+* Périmètre exact de `workspaceRefreshLocks` : inclure l'autorité
+  `workspace-bom` (retenu ici) ou se limiter aux entrées de `sources.yml`.
+
+== Statut
+
+* Aucune release, aucun bump, aucun tag, aucune publication, **aucun commit/push**
+  (arbre laissé modifié).
+* Aucun test local exécuté.
+* Aucun autre dépôt touché, `workspace-bom` non touché.

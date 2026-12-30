@@ -1,5 +1,15 @@
 = TODO — Conventions
 
+== S-110 — EPIC transverse pins BOM (phase pins) — code livré, aucun bump/release/publication/commit
+
+- [x] **PINS-BOM-1** helper `WorkspaceCatalogCoordinates.workspaceBomNotation(channel, version, jitpackVersion = null)` + 3 tests unitaires.
+- [x] **PINS-BOM-2** fallback aligné `0.0.278` (`gradle/libs.versions.toml`, `WorkspaceBom.FALLBACK_VERSION`, `WorkspaceBomTest`) + plateformes de test `build.gradle.kts` dérivées de `libs.versions.workspace.bom` par canal (fin littéraux `0.0.140`/`0.0.136`) ; version plugin laissée `0.0.60`.
+- [x] **PINS-BOM-3** garde `verifyWorkspaceBomPin` (domaine pur `WorkspaceBomPinAudit`, tâche CC-safe `@DisableCachingByDefault`, `WorkspaceBomPinVerification.register` idempotent, opt-in `-PverifyWorkspaceBomPin.enabled=true`, source de vérité `ws` puis `gradle/libs.versions.toml`, 4 conventions) + 13 tests unitaires.
+- [x] **PINS-BOM-4** tâche `workspaceRefreshLocks` (`sources`, groupe `workspace`, hors `check`, aucune publication) : `WorkspaceLockRefresh` pur + `WorkspaceRefreshLocksTask` + 4 tests unitaires.
+- [x] Gates locales : `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS (37s, CC stocké) ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
+- [ ] **PINS-BOM-5** (GO pilote) release `conventions-plugin 0.0.61` (surface modifiée : oui), rollout `verifyWorkspaceBomPin`, exécution réelle `workspaceRefreshLocks`, re-pin catalogue/BOM.
+- [x] Littérature S-110 synchronisée (`BACKLOG`, `TODO`, `PROMPT_REPRISE` S-111, `INDEX`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc`, archive `2026-12`) ; aucun commit/push.
+
 == S-109 — Clôture CNV-22 / CNV-23 / CNV-23.5 (documentation seule, aucun bump/publication/tag/test local)
 
 - [x] **CNV-22.1→22.4** ✅ TERMINÉ (S-109) — CI `52692612334` verte (commit `a45451a`), release `conventions-plugin 0.0.60` (commit `47ba7d7`, Central `ce15a425-aec7-4d67-9ca5-98922e074b8e` + Portal, propagation 16/16, tag `v0.0.60`), train MEMPHIS `0.0.278` (commit `01625ea`, Central `3a4d9d6c-d4f0-40d5-b31b-391d58aa6e17`, locks `d153798`, gardes vertes 29/29).

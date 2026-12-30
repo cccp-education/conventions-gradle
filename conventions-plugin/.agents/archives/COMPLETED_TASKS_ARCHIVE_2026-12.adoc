@@ -470,3 +470,28 @@ au prochain train (décision pilote). Rapport
 * **Aucun EPIC ouvert côté `conventions`.** Aucun bump, aucune publication,
   aucun tag, aucun test local, aucun autre dépôt touché.
 * Rapport `.agents/sessions/109-cnv-23-5-adoption-pilote.adoc`.
+
+== Session 110 (2026-12-30) — EPIC transverse pins BOM (phase pins) CODE LIVRÉ
+
+=== Fait
+* Helper `WorkspaceCatalogCoordinates.workspaceBomNotation(channel, version, jitpackVersion = null)`.
+* Fallback BOM aligné `0.0.278` (`libs.versions.toml`, `WorkspaceBom.FALLBACK_VERSION`,
+  `WorkspaceBomTest`) ; plateformes de test `build.gradle.kts` dérivées du catalogue
+  par canal (fin des littéraux `0.0.140`/`0.0.136`).
+* Garde `verifyWorkspaceBomPin` (domaine pur `WorkspaceBomPinAudit`, tâche
+  `@DisableCachingByDefault` CC-safe, `WorkspaceBomPinVerification.register`
+  idempotent, opt-in `-PverifyWorkspaceBomPin.enabled=true`, source de vérité
+  catalogue `ws` puis `gradle/libs.versions.toml`) enregistrée par 4 conventions.
+* Tâche `workspaceRefreshLocks` (`sources`, groupe `workspace`, hors `check`,
+  aucune publication) : plan pur `WorkspaceLockRefresh` + exécution
+  `./gradlew dependencies --write-locks` par build de `sources.yml`.
+* Tests unitaires ajoutés : `WorkspaceCatalogCoordinatesTest` +3,
+  `WorkspaceBomPinAuditTest` 13, `WorkspaceLockRefreshTest` 4.
+* Compiles ×3 + `validatePlugins` VERTS (37s, CC stocké) ; `ktlintCheck`/
+  `checkKotlinAbi` non enregistrées (préexistant S-088). Aucun test local.
+
+=== Prochaine session
+* GO pilote : release `conventions-plugin 0.0.61` (candidat, surface modifiée),
+  rollout `verifyWorkspaceBomPin`, exécution réelle de `workspaceRefreshLocks`.
+* Aucun bump (`0.0.60`), aucune release/tag/publication/commit en S-110.
+* Rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc`.

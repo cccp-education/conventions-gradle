@@ -606,3 +606,25 @@ producteur (il n'applique pas sa propre convention `lint`).
   plantuml casts, slider/capsule `runCatching`, bakery posTest, codex opt-in,
   hyperframes `readText`).
 * 10 contrats `workspace-bom` : aucun test modifié.
+
+== Session 110 — EPIC transverse pins BOM (phase pins)
+
+**Unit (JVM Jupiter, non exécutés — Local = Build, Tests = CI)** :
+
+* `WorkspaceCatalogCoordinatesTest` **+3** : `workspaceBomNotation` central/absent,
+  JitPack sans préfixe `v`, override `jitpackVersion`.
+* `WorkspaceBomPinAuditTest` **13** : catalogue légitime non flaggé, littéral
+  central, littéral JitPack, `platform(...)` nommé en dur, commentaires kts
+  ignorés, commentaires properties/TOML ignorés, lockfiles alignés + préfixe `v`,
+  lockfiles divergents BOM + catalogue, anti-vacuité zéro fichier, anti-vacuité
+  version vide, `expectedVersionFromToml` scopé `[versions]`, TOML sans entrée.
+* `WorkspaceLockRefreshTest` **4** : plan (autorité première, dédoublonnage,
+  alias, plugin), skip `mode: artifact`, erreurs subdir/repoKey, commandes
+  POSIX/Windows sans test/publish.
+* `WorkspaceBomTest` : fallback aligné `0.0.278` (anti-drift ressource == fallback).
+
+**Functional/Cucumber** : aucun ajout (unitaires suffisants ; preuve = CI manuelle).
+
+**Gates locales** : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
+validatePlugins` VERTS (37s, CC stocké). `ktlintCheck`/`checkKotlinAbi` non
+enregistrées dans le build autonome (préexistant S-088). Aucun test exécuté.

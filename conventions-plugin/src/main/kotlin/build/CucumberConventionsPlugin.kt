@@ -1,6 +1,7 @@
 package build
 
 import build.cucumber.VerifyShardCoverageTask
+import build.pin.WorkspaceBomPinVerification
 import org.gradle.api.Action
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -17,6 +18,7 @@ open class CucumberConventionsPlugin : Plugin<Project> {
         ChannelVerificationTask.register(project)
         WorkspaceBomUpgradeCheckTask.register(project)
         WorkspaceBomPropagateTask.register(project)
+        WorkspaceBomPinVerification.register(project)
 
         val extension = project.extensions.create(
             "cucumberConventions",
