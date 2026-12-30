@@ -15,6 +15,7 @@
 * Gates locales (aucun test local) :
   `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain`
   → `BUILD SUCCESSFUL` ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088).
+* CI manuelle `test.yml` (`scope=all`) run **`52855734075`** **success** (commit `6d19e47`, 4m29s).
 * Aucun bump (`conventions-plugin` reste `0.0.61`), aucune release/tag/publication ;
   surface consommateur **non** (fallback = comportement interne du plugin).
 * Rapport `.agents/sessions/125-fallback-bom-0-0-279.adoc`.

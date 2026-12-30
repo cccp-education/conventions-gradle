@@ -100,8 +100,10 @@ and this project adheres to
 - Session 125 (BOM fallback alignment on `0.0.279`) local gates (compilation
   profile, no local tests):
   `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain`
-  → `BUILD SUCCESSFUL`. No local tests, no version bump (`0.0.61` unchanged),
-  no release, no tag, no remote publication (`## [Unreleased]` preserved).
+  → `BUILD SUCCESSFUL`; manual CI `test.yml` (`scope=all`) run `52855734075`
+  **success** (commit `6d19e47`, 4m29s). No local tests, no version bump
+  (`0.0.61` unchanged), no release, no tag, no remote publication
+  (`## [Unreleased]` preserved).
 
 ## [0.0.61] - 2026-12-30
 

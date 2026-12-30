@@ -5,6 +5,8 @@
 :type: alignement source / gouvernance (aucun bump, aucun tag, aucune publication distante, aucun test local)
 :statut: ✅ TERMINÉ
 
+:ci: test.yml scope=all run 52855734075 success (4m29s)
+
 == Mission
 
 Aligner le fallback BOM source de `conventions-plugin` sur la dernière version
@@ -39,6 +41,9 @@ publiée/servie `workspace-bom 0.0.279` (PINS-BOM-5), sans bump de
 * `ktlintCheck` / `checkKotlinAbi` non enregistrées (préexistant S-088).
 * Aucun bump (`conventions-plugin` reste `0.0.61`), aucun tag, aucune release,
   aucune publication.
+* CI manuelle `test.yml` (`scope=all`) — run **`52855734075`** sur commit
+  `6d19e47` : **success** (`Build & Test (UT + Functional + Cucumber)` 4m29s,
+  coverage OK).
 
 == Décisions / Constat
 

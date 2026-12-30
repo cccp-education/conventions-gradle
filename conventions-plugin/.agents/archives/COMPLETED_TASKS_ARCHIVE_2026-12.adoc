@@ -627,4 +627,4 @@ au prochain train (décision pilote). Rapport
 == Session 125 (2026-12-30) — Fallback BOM source aligné `0.0.279`
 
 * Fallback BOM source aligné : `gradle/libs.versions.toml [versions].workspace-bom = "0.0.279"`, `WorkspaceBom.FALLBACK_VERSION = "0.0.279"`, `WorkspaceBomTest` + fixtures (`WorkspaceCatalogCoordinatesTest`, `WorkspaceBomPinAuditTest`, `CentralPortalSettingsAuditTest`) alignés.
-* Gates locales (aucun test local) : `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain` → `BUILD SUCCESSFUL` ; aucun bump (`0.0.61` inchangé), aucune release/tag/publication ; surface consommateur **non**. Rapport `.agents/sessions/125-fallback-bom-0-0-279.adoc`.
+* Gates locales (aucun test local) : `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain` → `BUILD SUCCESSFUL` ; CI manuelle `test.yml` (`scope=all`) run `52855734075` **success** (commit `6d19e47`, 4m29s) ; aucun bump (`0.0.61` inchangé), aucune release/tag/publication ; surface consommateur **non**. Rapport `.agents/sessions/125-fallback-bom-0-0-279.adoc`.

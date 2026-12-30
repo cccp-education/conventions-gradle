@@ -5,6 +5,7 @@
 - [x] `gradle/libs.versions.toml [versions].workspace-bom = "0.0.279"` + `WorkspaceBom.FALLBACK_VERSION = "0.0.279"`.
 - [x] Tests/goldens alignés : `WorkspaceBomTest` (`0.0.279`), fixtures `WorkspaceCatalogCoordinatesTest`, `WorkspaceBomPinAuditTest`, `CentralPortalSettingsAuditTest`.
 - [x] Gates locales : `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain` → `BUILD SUCCESSFUL` ; aucun test/check local.
+- [x] CI manuelle `test.yml` (`scope=all`) run `52855734075` **success** (commit `6d19e47`, 4m29s).
 - [x] Aucun bump (`0.0.61` inchangé), aucune release/tag/publication ; surface consommateur **non** (fallback interne).
 - [x] Gouvernance S-125 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive `2026-12`, rapport `.agents/sessions/125-fallback-bom-0-0-279.adoc`).
 - [ ] Release conventions publiant le fallback `0.0.279` (GO pilote) — décision pilote, hors S-125.
