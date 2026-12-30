@@ -102,6 +102,12 @@ Résultat : **BUILD SUCCESSFUL in 37s** — `compileKotlin`, `compileTestKotlin`
 `ktlintCheck` et `checkKotlinAbi` absents du graphe (voir Décisions).
 Aucun `test`, `check`, `functionalTest`, `cucumberTest`, `build`, `publish*`.
 
+=== CI manuelle (preuve finale)
+
+`gh workflow run test.yml --repo cccp-education/conventions-gradle -f scope=all`
+→ run **`52704825414`** **success** (commit `65b5a94`, job
+`Build & Test (UT + Functional + Cucumber)` VERT).
+
 == Surface consommateur
 
 **Surface consommateur modifiée ? oui** (nouveau helper, nouvelle tâche

@@ -34,6 +34,8 @@
 * Gates locales : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
   validatePlugins` **VERTS** (37s, CC stocké). `ktlintCheck`/`checkKotlinAbi`
   **non enregistrées** dans le build autonome (préexistant S-088).
+* CI manuelle `test.yml` (`scope=all`) run **`52704825414`** **success**
+  (commit `65b5a94`).
 * Gouvernance synchronisée : rapport `.agents/sessions/110-refactor-pins-bom-helper-gardes.adoc`,
   `BACKLOG` (section EPIC pins BOM), `TODO`, `INDEX`, `SESSIONS_HISTORY`,
   `TEST_COVERAGE_ANALYSIS`, archive `2026-12`.
