@@ -222,7 +222,7 @@ conventions-gradle/                # RACINE GIT
 
 === Contrats de Build (Precompiled Script Plugins)
 
-Le plugin expose 13 convention plugins sous le group `education.cccp.build` :
+Le plugin expose 14 convention plugins sous le group `education.cccp.build` :
 
 [cols="2,5"]
 |===
@@ -240,6 +240,7 @@ Le plugin expose 13 convention plugins sous le group `education.cccp.build` :
 | `education.cccp.build.jdbc` | Garde `verifyNoJdbc` : PostgreSQL = R2DBC-only (GBL-034), **opt-in** (SKIPPED sans `jdbcConventions { enabled = true }`)
 | `education.cccp.build.workspace` | **Settings plugin** (CNV-20.6) : canal `central` / `jitpack`, repos DRM, catalogue `ws`, dépôt JitPack + shim `useModule` ; données via `workspaceConventions`
 | `education.cccp.build.quality` | **Convention `quality` figée** (CNV-21-4) : `allWarningsAsErrors`, explicit API strict (`compileKotlin`), `abiValidation()`, dependency locking
+| `education.cccp.build.hygiene` | **Hygiène ingénierie** (CNV-HYG-1) : `verifyActionsPinned` (groupe `verification`, câblée à `check`) — toute action GitHub externe `uses:` doit être épinglée `@[0-9a-f]{40}` ; `./…`/`docker://` autorisés ; commentaire de version = warning non bloquant ; DSL `hygieneConventions { actionsPinned { enabled; rootDir } }`
 |===
 
 La configuration JVM commune à `gradle-plugin` et `library` vit dans

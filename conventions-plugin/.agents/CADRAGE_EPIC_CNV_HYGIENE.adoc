@@ -1,7 +1,7 @@
 = Cadrage — EPIC transverse CNV-HYGIENE : hygiène d'ingénierie transverse (pins SHA, CHANGELOG, evals)
 :session: 117
 :date: 2026-12-30
-:statut: 🟡 CADRÉ — 6 US à faire (CNV-HYG-0 cadrage ✅ S-117)
+:statut: 🟡 EN COURS — CNV-HYG-0 ✅ S-117 ; CNV-HYG-1 ✅ S-118 ; CNV-HYG-2→6 à faire
 :owner: conventions-gradle (ABIDJAN 🟤, N0)
 :depends: GBL-017 (boucle de dev), GBL-022 (bump explicite / train), CNV-22/CNV-23 (profils workspace)
 :provenance: `jbaruch/koog-plugin` — méthode uniquement, aucune licence, aucune copie
@@ -164,15 +164,19 @@ Mesures faites sur `foundry/public/**` et `foundry/private/**` (hors caches
 | ✅ S-117
 
 | CNV-HYG-1
-| **Garde `verifyActionsPinned` + outil de pin** (`conventions-plugin`) :
-  domaine pur de scan des `.github/workflows/*.yml|yaml` et
-  `.github/actions/*/action.yml` — chaque `uses:` externe doit matcher
-  `@[0-9a-f]{40}` avec commentaire de version ; `@main`/`@v*` = finding ;
-  références locales et `docker://` exclues ; commentaires masqués ;
-  anti-vacuité (zéro fichier = échec). Outil/tâche de pin (rapport ou
-  réécriture opt-in) + tests unitaires/TestKit + câblage CI `conventions`.
+| **Garde `verifyActionsPinned`** (`conventions-plugin`) : **✅ livré S-118** —
+  domaine pur `build.hygiene.ActionsPinningScanner` (scan workflow/composite
+  actions, `uses:` externe = `@[0-9a-f]{40}` requis, `@main`/`@v*`/SHA abrégé =
+  violation, `./…`/`docker://` exclus, commentaires/lignes vides ignorés,
+  commentaire de version = warning non bloquant, ordre fichier/ligne) ;
+  convention `education.cccp.build.hygiene` + DSL
+  `hygieneConventions { actionsPinned { enabled; rootDir } }` ; tâche
+  `verifyActionsPinned` (groupe `verification`, câblée à `check` à l'application,
+  succès si zéro fichier) ; 14 UT + 8 FT TestKit (non exécutés localement).
+  Outil de réécriture de pin opt-in non livré (rapport structuré du scanner
+  seulement) ; câblage CI conventions via la CI manuelle `test.yml`.
   | 4
-| 🟡 À FAIRE
+| ✅ TERMINÉ (S-118)
 
 | CNV-HYG-2
 | **Pilote `codebase-gradle`** : premier consommateur — pins SHA des actions
@@ -268,7 +272,14 @@ CNV-22/CNV-23.
 == Handoff
 
 * Cadrage livré S-117 (gouvernance seule, zéro code, zéro bump/publication).
-* Prochaine session : **CNV-HYG-1** (garde + outil de pin dans
-  `conventions-plugin`) puis **CNV-HYG-2** (pilote `codebase-gradle`), sur
-  décision pilote. Release `conventions` sur GO pilote pour publier la garde
-  et servir de SHA de référence aux composites.
+* **CNV-HYG-1 livré S-118** : garde `verifyActionsPinned` + scanner pur +
+  convention `education.cccp.build.hygiene` + 14 UT + 8 FT TestKit ; gates
+  locales compiles ×3 + `validatePlugins` VERTS ; aucun test local, aucun
+  bump/release/tag/publication ; surface consommateur modifiée (nouvelle
+  convention) → candidat train ; tests à valider en CI (`test.yml` manuelle).
+  Rapport `.agents/sessions/118-cnv-hyg-1-verify-actions-pinned.adoc`.
+* Prochaine session : **CNV-HYG-2** (pilote `codebase-gradle` : pins SHA des
+  actions tierces + composites, garde active, configuration Renovate versionnée,
+  CI manuelle verte) puis rollout CNV-HYG-3 (vagues de 4). Release `conventions`
+  sur GO pilote pour publier la garde et servir de SHA de référence aux
+  composites.

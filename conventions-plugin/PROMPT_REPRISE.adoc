@@ -1,129 +1,84 @@
 = PROMPT_REPRISE — Conventions (ABIDJAN 🟤)
-:session: 117
+:session: 119
 :date: 2026-12-30
-:etat: ✅ S-117 — cadrage EPIC transverse `CNV-HYGIENE` (pins SHA actions, convention CHANGELOG, motif evals) — aucun code/bump/publication/tag/test local
-:candidat_release: oui — S-113/S-114 (workspaceTrain/workspaceSurfaces) + S-116 (printSurface build logic, surface inchangée) ; bump/release sur GO pilote
-:epic_actif: CNV-HYGIENE 🟡 CADRÉ (CNV-HYG-1→6 à faire) ; GBL-021-2 (train multi-build local) ; CNV-25 — rollout settings restant
+:etat: ✅ S-118 — CNV-HYG-1 TERMINÉ (garde `verifyActionsPinned` + convention `education.cccp.build.hygiene`) — code livré, gates locales VERTES, aucun bump/release/tag/publication, tests à valider en CI
+:candidat_release: oui — S-118 (nouvelle convention + tâche, surface modifiée) + S-113/S-114 (workspaceTrain/workspaceSurfaces) + S-116 (printSurface) ; bump/release sur GO pilote
+:epic_actif: CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-2→6 à faire) ; GBL-021-2 ; CNV-25 — rollout settings restant
 
-== Fait en S-117 (cadrage EPIC CNV-HYGIENE)
+== Fait en S-118 (CNV-HYG-1)
 
-* Décision pilote 2026-12-30 : après comparaison de `jbaruch/koog-plugin`
-  (**pas de licence → méthode uniquement, aucune copie**, aucune dépendance
-  Tessl), retenir 3 idées au niveau conventions : pins SHA des actions GitHub,
-  convention `CHANGELOG`, motif `evals` en CI.
-* Audit statique : **58 `uses:` `@main`** sur la composite maison
-  `conventions-gradle/.github/actions/verify-gradle-wrapper` dans **51 fichiers
-  / 28 dépôts** (22 public + 6 privés) ; précédent SHA épinglé dans
-  `document-gradle` (`# v0.0.55`, 13 occurrences) ; actions tierces par tags
-  mobiles (`checkout@v7` ×109, `setup-gradle@v6` ×81, `setup-java@v6` ×63…) sur
-  **62 workflows** ; **3 `CHANGELOG`** seulement (slider, document, plantuml) ;
-  **aucun motif evals CI**.
-* Décisions D1→D6 : pin SHA tiers + composites (commentaire de version) ;
-  Renovate/Dependabot pour les tiers ; SHA d'une **release conventions** bumpée
-  via le **train** (GBL-022) pour les composites ; garde `verifyActionsPinned`
-  (conventions-plugin) ; convention CHANGELOG Keep a Changelog 1.1.0 + SemVer
-  (anglais dans les artefacts de code) + section `### Validation` + garde
-  `verifyChangelogEntry` liée au bump ; motif evals = fixtures déterministes
-  hors-ligne en CI + juge LLM opt-in `workflow_dispatch` avec budget, jamais
-  bloquant ; contenu/fixtures possédés par chaque borough ; `office/` et sites
-  hors périmètre.
-* US : **CNV-HYG-1** garde + outil de pin (4 pts), **CNV-HYG-2** pilote
-  `codebase-gradle` + Renovate (3), **CNV-HYG-3** rollout SHA `foundry/public`
-  + privés testables (5), **CNV-HYG-4** convention CHANGELOG + garde (4),
-  **CNV-HYG-5** rollout CHANGELOG pilotes `codebase` + `conventions` (3),
-  **CNV-HYG-6** motif evals workflow réutilisable + doc (4) — toutes
-  `🟡 À FAIRE`, cadrage `CNV-HYG-0` ✅ S-117.
-* Zéro code, zéro bump/tag/publication, aucun test local, surface consommateur
-  **non**. Cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`, rapport
-  `.agents/sessions/117-cnv-hygiene-cadrage.adoc`.
+* Domaine pur `build.hygiene.ActionsPinningScanner` : scan
+  `rootDir/.github/workflows/*.yml|yaml` + `.github/actions/**/action.yml|yaml` ;
+  chaque `uses:` externe exige `@[0-9a-f]{40}` ; tags/branches (`@v7`, `@main`)
+  et SHA abrégé/majuscule = violation ; `./…` et `docker://…` autorisés ;
+  commentaires/lignes vides ignorés ; commentaire de version (`# vX…`) =
+  warning non bloquant ; rapport ordonné `file:line uses=<value> — <reason>` +
+  `scannedFiles`/`scannedUses`.
+* Convention `education.cccp.build.hygiene` (`build.hygiene` package) +
+  extension `hygieneConventions { actionsPinned { enabled (défaut true);
+  rootDir (défaut project.rootDir) } }` + tâche `verifyActionsPinned`
+  (groupe `verification`, `@DisableCachingByDefault`, CC-safe) câblée à `check`
+  à l'application de la convention ; succès si aucun fichier ; override CLI
+  `-PverifyActionsPinned.enabled=true|false` ; enregistrement dans
+  `gradlePlugin` (`register("hygiene")`).
+* Tests écrits, **non exécutés localement** (Local = Build, Tests = CI) :
+  14 UT `ActionsPinningScannerTest` + 8 FT TestKit
+  `HygieneConventionsFunctionalTest`. BDD non ajouté (optionnel).
+* Décisions : commentaire de version = warning (consigne session) ;
+  succès si zéro fichier (consigne session, divergence assumée avec la formule
+  « anti-vacuité » du cadrage S-117) ; outil de réécriture de pin opt-in non
+  livré (rapport structuré du scanner seulement).
+* Gates locales (`--offline`) : `compileKotlin compileTestKotlin
+  compileFunctionalTestKotlin validatePlugins` **VERTES** ; `ktlintCheck` /
+  `checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
+* Surface consommateur **modifiée** (nouvelle convention + tâche) → candidat
+  train ; aucun bump/release/tag/publication ; CI non déclenchée (à lancer sur
+  décision pilote). Rapport
+  `.agents/sessions/118-cnv-hyg-1-verify-actions-pinned.adoc`.
+
+== Fait en S-117 (cadrage CNV-HYGIENE)
+
+* Cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc` : provenance
+  `jbaruch/koog-plugin` sans licence → méthode uniquement, zéro Tessl ; audit
+  58 `@main` / 51 fichiers / 28 dépôts, tags tiers mobiles, 3 CHANGELOG, aucun
+  evals CI ; décisions D1→D6 ; 6 US ~23 pts.
 
 == Fait en S-116 (GBL-021-3 rollout surfaces)
 
-* Rollout `surface.txt` committé sur **31 alias / 20 dépôts** (autorité + 10 contrats `workspace-bom`, 18 N0/N1/N2, `conventions-plugin`, 2 sous-builds `video-kernel`) ; aucun bump/tag/publication.
-* Défaut corrigé : `conventions-plugin` n'avait pas `printSurface` (le build logic ne peut pas appliquer sa propre convention `publishing`) → registration idempotente dans `build.gradle.kts` (contrat `SurfaceManifest`, CC-safe, hors surface) ; `workspaceSurfaces` collecte **31/31** (`WORKSPACE SURFACES OK: 31 surface(s)`, 2m11s).
-* Delta baseline : `workspace-bom/surface.txt` **+2** (`workspaceMaterializeSources`, `workspaceRefreshLocks`, conventions `0.0.61` publiée) ; `workspaceSurfaces`/`workspaceTrain` (S-113 source-only) exclus de la baseline release → delta candidat release conventions.
-* Preuves : `compileKotlin compileTestKotlin` VERT ; `printSurface` OK sur 30 builds + conventions (relevés `-Dmaven.repo.local=/tmp/empty-m2` pour les builds `0.0.61`) ; aucun test local.
-* Surface consommateur modifiée ? **non** ; CI manuelle `test.yml` `scope=all` run **`52766647530`** **success** (commit `d8a4b13`) ; rapport `.agents/sessions/116-gbl-021-3-surface-rollout.adoc`.
+* Baselines `surface.txt` sur 31 alias / 20 dépôts ; `printSurface` ajouté au
+  build logic conventions ; CI `52766647530` verte (commit `d8a4b13`).
 
-== Fait en S-115 (documentation seule)
+== Mission S-119
 
-* Exception `office/` consignée dans `AGENT.adoc` et
-  `WORKSPACE_PROFILES_RUNBOOK.adoc` (commit `478bc38`, miroir workspace-bom
-  `2f1ccf9`) : pour `office/` **tout se fait en local** (compilation, tests,
-  `check`, validation) car la CI `office` est bloquée par la facturation GitHub
-  Actions ; exception limitée à `office/`.
-* Règle `local`/`ci` rappelée et vérifiée cohérente : `local` = maximum
-  `compile`/`lint` (`compileKotlin`, `compileTestKotlin`, `ktlintCheck`, `help`,
-  contrôles statiques) ; `ci` = CI uniquement (`source-ci.yml`,
-  `WORKSPACE_PROFILE=ci`), jamais simulé en local.
-* GBL-021-2/3 (S-113/S-114) confirmés **CODE LIVRÉ local-first, source-only,
-  preuves locales** ; `BACKLOG`/`TODO`/`INDEX`/`SESSIONS_HISTORY`/archive
-  synchronisés ; rapport `.agents/sessions/115-office-exception-local-ci.adoc`.
-* Aucun test local, aucune CI déclenchée (session documentaire) ; surface
-  consommateur **non** modifiée.
-
-== Fait en S-114 (correctif `workspaceTrain`, reliquat crash)
-
-* `LocalTrainPlan` : `AUTHORITY_ALIAS = "workspace-bom"` + `AUTHORITY_REPO` ;
-  step N0 synthétisé depuis le catalogue `[versions]` si l'alias autorité est
-  sélectionné hors `sources.yml`/lock.
-* `GenerateWorkspaceCompositeTask` : échappement du log `affectedAliases.size`
-  corrigé ; test `WorkspaceTrainLocalTest` ajouté ; gates locales compiles ×3 +
-  `validatePlugins` VERTS. CI `test.yml` `scope=all` run `52762085159` verte.
-* Rapport `.agents/sessions/114-workspace-train-authority-alias.adoc`.
-
-== Fait en S-113 (GBL-021-2/3 local-first, code + preuves locales)
-
-* **GBL-021-2** : `LocalTrainGuard` (refus cible/tâche distante et `-Pchannel` ;
-  seule `publishToMavenLocal` autorisée), `TrainState` (reprise
-  `build/workspace/train-state.json`), `LocalTrainProbe` (POM `mavenLocal`, zéro
-  réseau), `LocalTrainPlan` (DAG N0→N4 depuis `release.lock.yml`),
-  `LocalTrainReport`, tâche `workspaceTrain` (`dryRun`/`aliases`/`force`).
-* **GBL-021-3** : `WorkspaceSurfaces` + tâche `workspaceSurfaces` collectant
-  `printSurface` → `build/workspace/surfaces/<alias>.surface.txt` +
-  `index.txt` (SHA-256, sans version), `dryRun`.
-* Tests ajoutés (non exécutés, Local = Build) : 13 UT + 6 UT + 4 FT + 3 FT ;
-  preuves locales `publishToMavenLocal`, `workspaceTrain` skip/reprise + refus
-  `target=central`, `workspaceSurfaces` pilote autorité.
-* Aucun bump/tag/publication distante/test local ; surface consommateur
-  modifiée (2 tâches) → candidat train. Rapport
-  `.agents/sessions/113-gbl-021-2-3-train-local-surface.adoc`.
-
-== Fait en S-112 (release + train)
-
-* `conventions-plugin 0.0.61` : bump `040c6a2`, CI `52734227769` verte, Central
-  bundle `c6040d7d-5c0b-4cec-a879-56e7a58c6851` + Portal, propagation 9/9 200,
-  tag `v0.0.61` ; train MEMPHIS `0.0.279` (`52f4f8a`, Central `c66d963a`, lock
-  30 artefacts `5137868`, `dashboard-flow-plugin 0.0.1` inclus).
-* Rapport `.agents/sessions/112-release-0.0.61-train-0.0.279.adoc`.
-
-== Mission S-118
-
-1. **CNV-HYG-1** (sur décision pilote) : garde `verifyActionsPinned` + outil de
-   pin dans `conventions-plugin` — scan `.github/workflows/*.yml|yaml` et
-   `.github/actions/*/action.yml`, chaque `uses:` externe exige
-   `@[0-9a-f]{40}` + commentaire de version, refus `@main`/`@v*`, exclusions
-   `./…`/`docker://`, anti-vacuité ; tests + câblage CI conventions.
-2. **CNV-HYG-2** (pilote, même GO) : `codebase-gradle` premier consommateur —
-   pins SHA des actions tierces + composites (SHA de release conventions),
-   garde active + configuration **Renovate** versionnée, CI manuelle verte.
-3. **CNV-25** : poursuivre le rollout des `settings.gradle.kts` restants
+1. **CNV-HYG-2** (sur décision pilote) : pilote `codebase-gradle` — pins SHA
+   des actions tierces + composites maison (SHA d'une release `conventions`),
+   garde `verifyActionsPinned` activée, configuration **Renovate** versionnée
+   (`pinDigests`), CI manuelle verte.
+2. **Valider CNV-HYG-1 en CI** : lancer `test.yml` manuel (scope `all` ou
+   `build-logic`) et vérifier les 14 UT + 8 FT TestKit ; corriger si besoin
+   (aucun test local hors `office/`).
+3. **CNV-HYG-3** : rollout SHA-pinning `foundry/public/**` + privés testables
+   (vagues de 4) via release `conventions` / train ; exclut `office/` et sites ;
+   pinner avant d'activer la garde.
+4. **CNV-25** : poursuivre le rollout des `settings.gradle.kts` restants
    (vague C, 4 dépôts max) — retirer le bloc local `nmcp`, passer à
    conventions `0.0.61` + lock, activer `verifyCentralPortalCentralized` ;
    puis adoption `verifyWorkspaceBomPin` / `workspaceRefreshLocks` sur GO.
-4. **GBL-021-2** : train local multi-build réel restant éventuel (dry-run puis
-   local sur `workspace-bom`, reprise/idempotence) ; aucune publication distante.
-5. **Release conventions sur GO pilote** : S-113/S-114/S-116 (2 tâches + build
-   logic `printSurface`, surface plugin inchangée) → Central/Portal + train MEMPHIS.
+5. **Release conventions sur GO pilote** : S-118 (nouvelle convention
+   `hygiene` + tâche) + S-113/S-114/S-116 (2 tâches + build logic
+   `printSurface`) → Central/Portal + train MEMPHIS ; la release servira de SHA
+   de référence aux composites.
 6. Toujours : Local = Build (compile/lint max), Tests = CI ; exception `office/`
    tout en local ; aucun test local hors `office/`, zéro secret, zéro Python.
 
 == Règles actives
 
+* `verifyActionsPinned` : appliquer `education.cccp.build.hygiene` = opt-in ;
+  `enabled = true` par défaut ; `-PverifyActionsPinned.enabled=false` pour
+  désactiver (tâche `SKIPPED`, hors `check`).
 * `verifyWorkspaceBomPin` opt-in (`-PverifyWorkspaceBomPin.enabled=true`).
 * `verifyCentralPortalCentralized` opt-in
-  (`-PverifyCentralPortalCentralized.enabled=true`), rollout = retirer le bloc
-  local d'abord, activer la garde ensuite.
+  (`-PverifyCentralPortalCentralized.enabled=true`).
 * Source de vérité BOM : catalogue `ws` puis `gradle/libs.versions.toml` local.
 * `workspaceRefreshLocks` : groupe workspace, jamais `check`, jamais publish.
 * Un tag = un commit = deux canaux ; jamais republier ; CI manuelle.

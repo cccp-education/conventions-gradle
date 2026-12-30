@@ -266,6 +266,13 @@ gradlePlugin {
             implementationClass = "build.jdbc.JdbcConventionsPlugin"
             tags = listOf("cccp", "conventions", "jdbc", "r2dbc", "boundary")
         }
+        register("hygiene") {
+            id = "education.cccp.build.hygiene"
+            displayName = "Engineering Hygiene Conventions"
+            description = "Registers verifyActionsPinned: every external GitHub Actions uses: reference must be pinned to a full 40-hex commit SHA (CNV-HYG-1). Local ./ and docker:// references are allowed; a missing version comment is a warning"
+            implementationClass = "build.hygiene.HygieneConventionsPlugin"
+            tags = listOf("cccp", "conventions", "hygiene", "github-actions", "sha-pinning")
+        }
         register("workspace") {
             id = "education.cccp.build.workspace"
             displayName = "Workspace Settings Plugin"

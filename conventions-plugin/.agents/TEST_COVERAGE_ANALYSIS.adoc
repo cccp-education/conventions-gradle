@@ -670,3 +670,27 @@ enregistrement tâche) + 3 `build.publishing.WorkspaceSurfacesFunctionalTest`
 == Session 114 (2026-12-30) — Correctif `workspaceTrain` autorité
 
 1 test ajouté (`WorkspaceTrainLocalTest` : alias autorité `workspace-bom` sélectionnable hors lock → coordinate `education.cccp:workspace-bom:0.0.279`, layer N0). Non exécuté localement (Local = Build) ; preuve CI `test.yml` (`scope=build-logic`) à suivre.
+
+== Session 118 (2026-12-30) — CNV-HYG-1 garde `verifyActionsPinned`
+
+**Unit (JVM Jupiter, non exécutés — Local = Build, Tests = CI)** :
+`ActionsPinningScannerTest` **14** cas — SHA pinné avec commentaire de version,
+SHA pinné sans commentaire (warning non bloquant), tag mutable `@v7`, branche
+`@main`, SHA abrégé, SHA 40 hex majuscule, référence absente, `./…` local
+autorisé, `docker://…` autorisé, quotes simples/doubles, commentaires/lignes
+vides ignorés avec numéros de ligne exacts, commentaire inline, ordre
+multi-fichiers (chemin puis ligne), liste vide.
+
+**Functional TestKit (non exécutés — Local = Build, Tests = CI)** :
+`HygieneConventionsFunctionalTest` **8** cas — tâche enregistrée et câblée à
+`check` par défaut, `enabled = false` retire la tâche de `check`, succès sans
+fichier, workflow pinné passe (`ACTIONS PIN OK`), workflow non pinné échoue
+(`chemin:ligne` + `uses=…`), action composite non pinnée échoue, tâche
+`SKIPPED` si désactivée, override CLI `-PverifyActionsPinned.enabled=false`.
+
+**BDD** : non ajouté (optionnel ; domaine couvert par unitaires + TestKit).
+
+**Gates locales** : `compileKotlin compileTestKotlin compileFunctionalTestKotlin
+validatePlugins --offline` VERTS. `ktlintCheck`/`checkKotlinAbi` non enregistrées
+dans le build autonome (préexistant S-088). Aucun test exécuté localement ;
+preuve = CI manuelle `test.yml` à déclencher.

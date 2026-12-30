@@ -1,9 +1,18 @@
 = TODO — Conventions
 
+== S-118 — CNV-HYG-1 guard verifyActionsPinned (✅ TERMINÉ, tests à valider en CI)
+
+- [x] **CNV-HYG-1** garde `verifyActionsPinned` + convention `education.cccp.build.hygiene` : domaine pur `ActionsPinningScanner`, extension `hygieneConventions.actionsPinned`, tâche câblée à `check`, 14 UT + 8 FT TestKit écrits (non exécutés localement).
+- [x] Gates locales `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline` VERTES ; `ktlintCheck`/`checkKotlinAbi` non enregistrées (préexistant S-088) ; aucun test local.
+- [x] Gouvernance S-118 synchronisée (`CADRAGE_EPIC_CNV_HYGIENE`, `BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE` S-119, `SESSIONS_HISTORY`, archive, `TEST_COVERAGE_ANALYSIS`, `AGENT.adoc`) ; aucun bump/release/tag/publication ; surface consommateur modifiée (nouvelle convention + tâche) → candidat train.
+- [ ] **CI CNV-HYG-1** : lancer `test.yml` manuel (scope `all` ou `build-logic`) et vérifier les 14 UT + 8 FT TestKit.
+- [ ] **CNV-HYG-2** pilote `codebase-gradle` (pins SHA + garde + config Renovate).
+- [ ] **CNV-HYG-3** rollout SHA-pinning `foundry/public/**` + privés testables via release/train.
+
 == S-117 — Cadrage EPIC CNV-HYGIENE (✅ cadrage TERMINÉ)
 
 - [x] **CNV-HYG-0** cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc` : provenance/licence (méthode uniquement, zéro Tessl), audit (58 `@main` / 51 fichiers / 28 dépôts ; tags tiers mobiles ; 3 CHANGELOG ; aucun evals CI), décisions D1→D6, 6 US ~23 pts, risques, non-goals.
-- [ ] **CNV-HYG-1** garde `verifyActionsPinned` + outil de pin (`conventions-plugin`), tests + CI conventions.
+- [x] **CNV-HYG-1** garde `verifyActionsPinned` + convention `education.cccp.build.hygiene` — livré S-118 (14 UT + 8 FT TestKit, gates locales VERTES, aucun test local ; CI à valider).
 - [ ] **CNV-HYG-2** pilote `codebase-gradle` (pins SHA + garde + config Renovate).
 - [ ] **CNV-HYG-3** rollout SHA-pinning `foundry/public/**` + privés testables via release/train.
 - [ ] **CNV-HYG-4** convention `CHANGELOG` + template + garde `verifyChangelogEntry` liée au bump.

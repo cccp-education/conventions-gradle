@@ -1,0 +1,125 @@
+= Session 118 — CNV-HYG-1 : garde `verifyActionsPinned` (SHA-pinning des actions GitHub)
+:session: 118
+:date: 2026-12-30
+:epic: CNV-HYGIENE — US CNV-HYG-1 (✅ TERMINÉ)
+:statut: ✅ CODE LIVRÉ + GATES LOCALES VERTES — aucun bump, aucune release, aucun tag, aucune publication, tests à valider en CI
+
+== Objectif
+
+Implémenter **CNV-HYG-1** (cadrage `.agents/CADRAGE_EPIC_CNV_HYGIENE.adoc`,
+décisions D1/D2/D6) : une garde `verifyActionsPinned` dans `conventions-plugin`
+qui refuse toute action GitHub externe non épinglée à un SHA de commit complet
+(`@[0-9a-f]{40}`), avec un domaine pur testable, une convention Gradle opt-in
+par application, des tests unitaires + TestKit, et la clôture documentaire
+S-118.
+
+== Livré
+
+=== 1. Domaine pur — `build.hygiene.ActionsPinningScanner`
+
+Fichier : `src/main/kotlin/build/hygiene/ActionsPinningScanner.kt` (sans API
+Gradle, sans I/O).
+
+* Entrée : `List<ActionsPinnedFile>` (chemin + contenu) ou `(path, content)`.
+* Détecte chaque ligne `uses:` (tolère `- uses:`, espaces en tête, quotes
+  simples/doubles, commentaire inline) ; ignore lignes vides et commentaires
+  (y compris `# uses: …`) ; numéros de ligne exacts (1-based).
+* Exclusions : `./…` (action locale) et `docker://…` autorisés tels quels.
+* Toute autre référence externe doit matcher `@[0-9a-f]{40}` (minuscules).
+  Violations : tag/branche mutable (`@v7`, `@main`), SHA abrégé, SHA 40 hex
+  majuscule, référence absente (`@` manquant).
+* Commentaire de version (`# vX…`) : **warning non bloquant** dans le rapport
+  (`ActionsPinnedWarning`) ; un SHA pinné sans commentaire passe avec warning.
+* Sortie : `ActionsPinnedReport(scannedFiles, scannedUses, violations,
+  warnings)` ordonné par chemin puis ligne ; `ActionsPinnedViolation.render()`
+  = `file:line uses=<value> — <reason>`.
+
+=== 2. Convention Gradle — `education.cccp.build.hygiene`
+
+Fichiers : `HygieneConventionsExtension.kt`, `VerifyActionsPinnedTask.kt`,
+`HygieneConventionsPlugin.kt`, enregistrement dans `build.gradle.kts`
+(`register("hygiene")`, id `education.cccp.build.hygiene`,
+`build.hygiene.HygieneConventionsPlugin`).
+
+* DSL : `hygieneConventions { actionsPinned { enabled = true; rootDir = … } }`
+  (`enabled` défaut `true`, `rootDir` défaut `project.rootDir`).
+* Override CLI : `-PverifyActionsPinned.enabled=true|false`.
+* Tâche `verifyActionsPinned` (groupe `verification`,
+  `@DisableCachingByDefault`, CC-safe) : scanne
+  `rootDir/.github/workflows/*.yml|*.yaml` et
+  `rootDir/.github/actions/**/action.yml|*.yaml` ; échoue avec la liste
+  `file:line uses=<value> — <reason>` ; succès si aucun fichier ou tout est
+  pinné ; warnings de commentaire journalisés sans échec.
+* Câblage : `check.dependsOn(verifyActionsPinned)` **seulement** quand la
+  convention est appliquée et activée (opt-in par application de la convention ;
+  `enabled = false` → tâche `SKIPPED` et hors `check`).
+* Idempotent : si `verifyActionsPinned` existe déjà, aucun nouvel enregistrement.
+* Décision « pas de fichiers » : la consigne de session demande un succès
+  lorsqu'aucun fichier n'existe (`succeeds when no files exist`) ; c'est retenu
+  (divergence assumée avec la formule « anti-vacuité » du cadrage S-117 : la
+  garde est opt-in par application, un dépôt sans workflow n'a rien à épingler).
+* Outil de réécriture de pin opt-in : **non livré** dans cette session (la
+  sortie structurée du scanner constitue l'outil de rapport ; la réécriture
+  reste hors périmètre des exigences CNV-HYG-1 de la session et pourra être
+  portée par CNV-HYG-2/3).
+
+=== 3. Tests (écrits, non exécutés localement — Local = Build, Tests = CI)
+
+* `src/test/kotlin/build/hygiene/ActionsPinningScannerTest.kt` — **14** tests
+  unitaires : SHA pinné avec/sans commentaire, tag mutable, branche, SHA abrégé,
+  SHA majuscule, référence absente, `./…`, `docker://…`, quotes, lignes/commentaires
+  ignorés + numéros de ligne, commentaire inline, ordre multi-fichiers, liste vide.
+* `src/functionalTest/kotlin/build/hygiene/HygieneConventionsFunctionalTest.kt`
+  — **8** tests TestKit : tâche enregistrée et câblée à `check` par défaut,
+  `enabled = false` la retire de `check`, succès sans fichier, workflow pinné
+  passe, workflow non pinné échoue (chemin:ligne + valeur), action composite non
+  pinnée échoue, tâche `SKIPPED` si désactivée, override CLI `false`.
+* Cucumber/BDD : non ajouté (optionnel ; domaine couvert par unitaires + TestKit).
+
+=== 4. Gouvernance synchronisée
+
+Cadrage `CNV-HYG-1 ✅ TERMINÉ (S-118)`, `BACKLOG.adoc` (ligne d'en-tête,
+section CNV-HYGIENE, synthèse), `.agents/INDEX.adoc` (nouvelle première ligne
+S-118, précédente en antérieure), `PROMPT_REPRISE.adoc` (S-118 → S-119),
+`.agents/SESSIONS_HISTORY.adoc`, `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`,
+`TODO.adoc`, `.agents/TEST_COVERAGE_ANALYSIS.adoc`, `AGENT.adoc` (table des
+conventions 13 → 14).
+
+== Gates locales exécutées
+
+Depuis `conventions-plugin/` (profil local, `--offline`, aucun test/check) :
+
+[source,bash]
+----
+./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline
+# BUILD SUCCESSFUL
+
+./gradlew tasks --offline -q
+# constat : ktlintCheck et checkKotlinAbi ne sont pas enregistrées dans le build autonome (préexistant S-088)
+----
+
+* `compileKotlin` / `compileTestKotlin` / `compileFunctionalTestKotlin` : VERT.
+* `validatePlugins` : VERT.
+* `ktlintCheck` / `checkKotlinAbi` : tâches absentes du task graph (constat `tasks --offline`, préexistant S-088) — non exécutées.
+* Aucun `test` / `functionalTest` / `cucumberTest` / `check` exécuté en local ;
+  la CI (`test.yml` manuelle) est la preuve de validité des 22 nouveaux tests.
+* Zéro secret, zéro Python, aucune dépendance externe ajoutée.
+
+== Surface, release, risques
+
+* **Surface consommateur modifiée ? oui** — nouvelle convention
+  `education.cccp.build.hygiene` + tâche `verifyActionsPinned` (candidat train ;
+  baseline `surface.txt` non régénérée dans cette session).
+* Release / bump / tag / publication : **aucun** (`0.0.61` reste la version
+  publiée) ; aucune CI déclenchée à ce stade.
+* Risques pour la CI / le rollout :
+  * Tests unitaires + TestKit à valider en CI manuelle (`test.yml` scope `all`
+    ou `build-logic`) — premier run à surveiller (nouveau package `build.hygiene`).
+  * Le rollout CNV-HYG-2/3 activera la garde chez les consommateurs : les tags
+    mobiles actuels (`actions/checkout@v7`, `@main`) feront échouer la garde
+    jusqu'au pin SHA effectif — c'est le comportement voulu, mais le rollout doit
+    pinner avant d'activer la convention.
+  * Un commentaire de version manquant ne bloque pas (warning) ; ne pas durcir
+    sans décision pilote.
+  * Les actions composites maison devront pointer le SHA d'une release
+    `conventions-plugin` (boucle de renouvellement via train, CNV-HYG-2/3).
