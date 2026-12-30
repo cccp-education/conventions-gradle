@@ -22,7 +22,7 @@ une branche (CNV-22 D1).
 | Checkouts matérialisés dans `.gradle/workspace-cache/checkouts` (SHA gelés)
 | `integration`
 | ❌ interdite
-| ✅ (y compris sous `CI=true`)
+| ✅ CI uniquement (`source-ci.yml`, `CI=true` + `WORKSPACE_PROFILE=ci`)
 
 | `release`
 | Artefacts publiés (Maven Central / Gradle Plugin Portal)
@@ -35,11 +35,36 @@ Résolution : `-Pworkspace.profile` > `WORKSPACE_PROFILE` > `-Pworkspace.mode=re
 → `release` (compatibilité trains existants) > défaut `local`. Toute valeur
 inconnue est refusée (`WorkspaceProfile.parse`).
 
+== 0. Règle d'exécution (décision pilote 2026-12-30)
+
+* **Profil `local` en local = maximum `compile` / `lint`** (`compileKotlin`,
+  `compileTestKotlin`, `ktlintCheck`, `help`, contrôles statiques). **Ne pas**
+  lancer en local `assemble`, `workspaceAssemble`, `workspaceMaterializeSources`,
+  `workspaceComposite`, `workspaceTrain` réel, ni aucun `test`/`check`.
+* **Profil `ci` : uniquement dans la CI** (`workspace-bom/.github/workflows/source-ci.yml`,
+  `WORKSPACE_PROFILE=ci`). C'est la CI qui exécute matérialisation → composite →
+  `workspaceAssemble` (build-only) ; les tests/`check` restent dans les workflows
+  CI des dépôts. **Ne pas simuler le profil `ci` en local.**
+* Aucune publication distante (Sonatype/Central/Portal/JitPack) ; aucun bump/tag.
+
 == 1. Profil `local` — développement contre les arbres de travail
+
+Validation en session locale (règle § 0) :
 
 [source,bash]
 ----
-# Depuis workspace-bom (autorité)
+# Depuis workspace-bom (autorité) — garde de profil, sans génération
+./gradlew help -Pbuild.conventions=source -Pworkspace.profile=local
+# Depuis un borough — compile / lint seulement
+./gradlew compileKotlin compileTestKotlin ktlintCheck
+----
+
+Le parapluie et l'intégration (`workspaceComposite` puis `workspaceIntegration`)
+sont **CI / validation ciblée explicite**, jamais la session locale :
+
+[source,bash]
+----
+# Depuis workspace-bom (autorité) — hors session locale
 ./gradlew workspaceComposite
 ./gradlew -p build/workspace-composite \
   -I build/workspace-composite/workspace-init.gradle.kts \
@@ -51,17 +76,18 @@ inconnue est refusée (`WorkspaceProfile.parse`).
 * **Aucune matérialisation** (`workspaceMaterializeSources` n'est pas déclenchée).
 * Les modifications non commitées des arbres de travail sont visibles.
 * `workspaceIntegration` exécute les **guards** puis `:check` (donc les tests)
-  sur chaque build de plugin inclus. C'est le mode de validation locale/ciblée.
+  sur chaque build de plugin inclus. C'est un mode de validation ciblée
+  explicite, **pas** la session locale (règle § 0).
 * Le parapluie `build/workspace-composite/` est toujours régénéré (jamais
   versionné).
 * `-I workspace-init.gradle.kts` interdit toute tâche `publish*` (garde graphe).
 * Aucune publication, aucun bump.
 
-== 2. Profil `ci` — reconstruction source build-only
+== 2. Profil `ci` — reconstruction source build-only (CI uniquement)
 
 [source,bash]
 ----
-# Depuis workspace-bom (autorité), CI ou poste
+# Depuis workspace-bom (autorité), CI uniquement (source-ci.yml) — ne pas simuler en local
 WORKSPACE_PROFILE=ci ./gradlew \
   workspaceMaterializeSources workspaceComposite \
   --no-daemon --console=plain
@@ -160,8 +186,9 @@ ré-exécution des suites de chaque dépôt.
 == 5. Limites et risques assumés
 
 * **Pas de tests en CI source** : `workspaceAssemble` est build-only ; la preuve
-  de tests reste les CI de chaque dépôt et le profil `local`
-  (`workspaceIntegration`, `:check`) pour les validations ciblées.
+  de tests reste les CI de chaque dépôt. En session locale, maximum
+  `compile`/`lint` (§ 0) ; `workspaceIntegration` (`:check`) n'est pas lancé en
+  local.
 * **Commit amont non testé accepté** : un commit non vert peut être matérialisé
   (décision pilote, D3). Aucune publication/bump n'en résulte ; le train release
   reste l'unique porte de publication.

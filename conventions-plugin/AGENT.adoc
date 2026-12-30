@@ -252,15 +252,23 @@ Le profil est une **propriété de build**, jamais une branche :
 `-Pworkspace.mode=release` legacy → `release`. Valeur inconnue refusée.
 
 * `local` — arbres de travail locaux (`includeBuild`), pas de matérialisation,
-  `workspaceIntegration` (`:check` avec tests), publication interdite.
-* `ci` — `workspaceMaterializeSources` clone/fetch les dépôts de `sources.yml`
+  publication interdite. **Règle pilote (2026-12-30) : en session locale,
+  maximum `compile`/`lint`** (`compileKotlin`, `compileTestKotlin`, `ktlintCheck`,
+  `help`, contrôles statiques) ; ne pas lancer `assemble`, `workspaceAssemble`,
+  `workspaceMaterializeSources`, `workspaceComposite`, `workspaceTrain` réel ni
+  aucun `test`/`check`. `workspaceIntegration` (`:check` avec tests) reste hors
+  session locale.
+* `ci` — **exécuté uniquement en CI** (`workspace-bom/.github/workflows/source-ci.yml`,
+  `WORKSPACE_PROFILE=ci`) ; ne pas simuler ce profil en local.
+  `workspaceMaterializeSources` clone/fetch les dépôts de `sources.yml`
   dans `.gradle/workspace-cache` et gèle les SHA dans
   `build/workspace/sources.ci.lock.yml` ; `workspaceComposite` est **strict**
   (checkout manquant = échec) et pointe `includeBuild` sur les checkouts ;
   `workspaceAssemble` fait le build-only (`:assemble` par build inclus, sans
   `test`/`check`/`kover`/`publish`). `build.conventions=source` autorisé en
-  `local` hors CI et en `ci` (y compris sous `CI=true`) ; interdit en `release`
-  et en CI hors profil `ci`. Aucun bump, aucune publication.
+  `local` hors CI et en `ci` (y compris sous `CI=true`) ; interdit en `release`,
+  en train (`workspace.mode=release`) et en CI hors profil `ci`. Aucun bump,
+  aucune publication.
 * `release` — inchangé : artefacts publiés (Central/Portal), `build.conventions=source`
   interdit, publication par le train uniquement (`workspaceBump`, GBL-022).
 
