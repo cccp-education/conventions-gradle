@@ -35,3 +35,8 @@ l'alias autorité `workspace-bom` (absent de `sources.yml`/lock, car
 * Commit/push sur `main` ; CI manuelle `test.yml` (`scope=build-logic`) à
   suivre pour preuve comportementale.
 * Rapport `.agents/sessions/114-workspace-train-authority-alias.adoc`.
+
+== Preuve CI (manuelle)
+
+* `test.yml` `scope=all` run **`52762085159`** **success** (Build & Test UT+FT+Cucumber + coverage).
+* `scope=build-logic` run `52761253089` : étape `Build and Test` (`test -Ptest.scope=build.workspace`) **verte**, étape `Coverage (line rate)` (`koverXmlReport`) rouge (limite du scope build-logic sur le post-step coverage, hors code) → preuve retenue = `scope=all` verte.
