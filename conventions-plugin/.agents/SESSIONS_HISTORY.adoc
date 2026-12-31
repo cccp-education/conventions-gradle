@@ -5,6 +5,14 @@
 
 '''
 
+== Session 136 — 2026-12-31
+Type:: rollout CNV-27-4 vague 2 (façade `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-27-4 🟡 EN COURS (vague 2)
+Titre:: `document`, `slider`, `dashboard` et `academy` adoptent `education.cccp.build.borough.plugin` ; CI `conventions` `52881489575` verte
+Statut:: ✅ CODE LIVRÉ (compiles VERTES ; CI `conventions` success ; gel release CNV-HYG-1b, `0.0.61` constant)
+Preuves:: `compileKotlin compileTestKotlin` VERTS ×4 ; commits `4224ba7`, `5de89d0`, `4f900c6`, `491c44d` ; CI `52881489575`
+Rapport:: `.agents/sessions/136-cnv-27-rollout-wave2.adoc`
+
 == Session 135 — 2026-12-31
 Type:: rollout CNV-27-3/27-4 (façade `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-27-3 ✅ — CNV-27-4 🟡 EN COURS (vague 1)

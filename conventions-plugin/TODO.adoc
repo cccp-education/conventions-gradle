@@ -1,5 +1,13 @@
 = TODO — Conventions
 
+== S-136 — CNV-27-4 rollout vague 2 + CI verte (✅ CODE LIVRÉ)
+
+- [x] **document** (`4224ba7`), **slider** (`5de89d0`), **dashboard** (`4f900c6`), **academy** (`491c44d`) : `borough.plugin` + entrée `CHANGELOG`, compiles VERTS.
+- [x] **CI `conventions`** : run `52881489575` (`test.yml`, `scope=all`) **success** (inclut `BoroughRoleTest` + `BoroughFacadeFunctionalTest`).
+- [x] fix warning Kotlin `TagCommitIdentity.kt:64` (`dab58ea`).
+- [ ] **CNV-27-4 vague 3** : `image`, `asciidoc-kernel`, `video-kernel`, `youtube-auth`, `bureau`, `flow`, `container-provision`, `api-key-pool`, `jhipster` ; `bakery`/`capsule`/`hyperframes` après CNV-HYG-3 + `CHANGELOG`.
+- [ ] Déclencher les CIs des boroughs adoptants (workflow manuel).
+
 == S-135 — CNV-27-3/27-4 adoption pilote + rollout vague 1 (✅ CODE LIVRÉ)
 
 - [x] **readme** : `borough.plugin` (`e4a49f7`), compiles VERT.

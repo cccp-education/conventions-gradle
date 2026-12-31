@@ -1,0 +1,50 @@
+= Session 136 — CNV-27-4 rollout vague 2 + CI `conventions` verte
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ (compilations vertes) — release gelée CNV-HYG-1b
+
+== Mission
+
+Poursuivre le rollout de la façade `borough` (CNV-27-4) sur les boroughs N2
+disposant déjà de la substitution source conventions + `hygiene`.
+
+== Livré (vague 2)
+
+[cols="2,3,2"]
+|===
+| Borough | Diff | Gate locale
+| `document-gradle` (document-plugin)
+| `gradle-plugin` + `publishing` + `lint` + `quality` + `hygiene` → `borough.plugin` ; opt-ins `functional-test`, `cucumber`, `smoke`, `kover` et plugins `plugin-publish`/`cyclonedx`/`dokka`/`spotless` conservés
+| `compileKotlin compileTestKotlin` VERT (50 s) — commit `4224ba7`
+| `slider-gradle` (slider-plugin)
+| `borough.plugin` + opt-ins `functional-test`, `cucumber`, `logback-exclusion` ; `publish`/`codebase` conservés
+| compiles VERTS (45 s) — commit `5de89d0`
+| `dashboard-gradle` (dashboard-plugin)
+| `borough.plugin` + opt-in `cucumber` ; `publish` conservé
+| compiles VERTS (30 s) — commit `4f900c6`
+| `academy-gradle` (academy-plugin)
+| `borough.plugin` + opt-ins `functional-test`, `cucumber` ; `serialization`/`plugin-publish` conservés
+| compiles VERTS (29 s) — commit `491c44d`
+|===
+
+Chaque dépôt a une entrée `### Changed` sous `## [Unreleased]` dans son
+`CHANGELOG.md`. Aucun bump, aucune publication, zéro secret, zéro Python.
+
+== Preuve CI `conventions`
+
+Run `test.yml` (`scope=all`) **`52881489575`** (commit `c7b46a1`) : **success**
+(UT + Functional + Cucumber, incluant `BoroughRoleTest` et
+`BoroughFacadeFunctionalTest`).
+
+Correctif de warning Kotlin (hors CNV-27) : `TagCommitIdentity.kt:64`
+`getOrPut` inutilisé → variable locale + insertion explicite, commit `dab58ea`.
+
+== Reste
+
+* CNV-27-4 vague 3 : boroughs disposant de la substitution source **et** d'un
+  `CHANGELOG.md` racine : `image`, `asciidoc-kernel`, `video-kernel`,
+  `youtube-auth`, `bureau`, `flow`, `container-provision`, `api-key-pool`,
+  `jhipster`… ; `bakery`, `capsule`, `hyperframes` exigent d'abord la
+  substitution source + `hygiene` (CNV-HYG-3) et un `CHANGELOG.md`.
+* Release `conventions-plugin` toujours gelée (`0.0.61` constant) : rollout par
+  substitution source uniquement jusqu'à décision pilote.
