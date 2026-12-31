@@ -5,6 +5,14 @@
 
 '''
 
+== Session 141 — 2026-12-31
+Type:: activation CNV-20.7 + rollout CIs (aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-20.7 🟡 activation 16 builds ; CIs boroughs
+Titre:: `verifyNoGuardDuplication` activé sur 16 builds ; copies `*PluginPublicationTest` remplacées par `verifyPublishedPin` ; 17 CIs déclenchées ; ktlint corrigé sur 6 boroughs
+Statut:: ✅ CODE LIVRÉ (compiles/gardes VERTS ; 13 CIs vertes, 4 redéclenchées ; gel release CNV-HYG-1b)
+Preuves:: `GUARD DUPLICATION OK` ×16 ; `verifyPublishedPin` PASS ; runs CI (capsule, document, slider, etc.)
+Rapport:: `.agents/sessions/141-cnv-20-7-activation-ci.adoc`
+
 == Session 140 — 2026-12-31
 Type:: implémentation CNV-20.7 V3 + activation durable des gardes (aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-20.7 🟡 CODE LIVRÉ ; PINS-BOM activation durable ✅ ; CNV-25 activation garde ✅

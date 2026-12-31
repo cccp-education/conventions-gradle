@@ -1,9 +1,28 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 140 TERMINÉE → 141
-:session: 141
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 141 TERMINÉE → 142
+:session: 142
 :date: 2026-12-31
-:etat: ✅ S-140 — CNV-20.7 V3 code (anti-duplication + budget surcoût check) + activation durable des gardes `verifyWorkspaceBomPin`/`verifyCentralPortalCentralized` sur 20 builds + alignement catalogue 0.279 ; compiles/gardes VERTS ; aucun bump/release/tag/train
+:etat: ✅ S-141 — CNV-20.7 activé sur 16 builds ; copies `*PluginPublicationTest` retirées via `verifyPublishedPin` ; 17 CIs déclenchées (13 vertes, 6 boroughs reformatés ktlint + CIs redéclenchées, bakery E2E relancé) ; aucun bump/release/tag/train
 :candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-20.7 🟡 CODE LIVRÉ S-140 (activation garde duplication après suppression copies) ; PINS-BOM 🟡 activation durable ✅ S-140, reste release fallback 0.279 gelée ; CNV-25 ✅ activation garde ✅ S-140 ; CNV-27 ✅ ; CNV-HYGIENE ✅ hors CNV-HYG-1b ⛔ gelé
+:epic_actif: CNV-20.7 🟡 activation 16 builds ✅ S-141 (reste copies shard/POM locales : codebase, bakery, slider, capsule, plantuml) ; PINS-BOM 🟡 activation gardes ✅ S-140 ; CNV-25 ✅ activation garde ✅ S-140 ; CNV-27 ✅ ; CNV-HYGIENE ✅ hors CNV-HYG-1b ⛔ gelé
+
+== Fait en S-141 (CNV-20.7 activation + CIs boroughs, hors Sonatype)
+
+* `verifyNoGuardDuplication.enabled=true` sur 16 builds ; copies locales
+  `*PluginPublicationTest` supprimées et remplacées par `verifyPublishedPin`
+  (vert) sur codebase, bakery, document, codex, readme, graphify, hyperframes,
+  plantuml ; document, codex, readme, graphify, hyperframes activent aussi la
+  garde.
+* 17 workflows CI déclenchés ; 13 verts ; 4 échecs traités : ktlint
+  `Expected newline before '.'` corrigé sur 6 boroughs (codebase, academy,
+  capsule, hyperframes, bureau, flow) + newline final flow, CIs redéclenchées ;
+  bakery E2E relancé (lock `e2eTestRuntimeClasspath`).
+* Copies conservées (non équivalentes) : codebase `PublishedPomCharacterizationTest`
+  (limite issue #5) + `*CucumberShardCoverageTest` (codebase, bakery, slider,
+  capsule, plantuml) — `verifyShardCoverage` à améliorer (parser
+  `FEATURES_PROPERTY_NAME` multi-ligne, équivalence CI).
+* Prochaine session : améliorer `verifyShardCoverage` puis retirer les copies
+  shard, confirmer les CIs. Rapport
+  `.agents/sessions/141-cnv-20-7-activation-ci.adoc`.
 
 == Fait en S-140 (CNV-20.7 V3 + activation durable des gardes, hors Sonatype)
 

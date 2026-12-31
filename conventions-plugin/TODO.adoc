@@ -1,5 +1,13 @@
 = TODO — Conventions
 
+== S-141 — CNV-20.7 activation + CIs boroughs (✅ CODE LIVRÉ, aucune release)
+
+- [x] `verifyNoGuardDuplication.enabled=true` sur 16 builds (11 propres + document, codex, readme, graphify, hyperframes) ; copies `*PluginPublicationTest` supprimées (remplacées par `verifyPublishedPin` vert) sur codebase, bakery, document, codex, readme, graphify, hyperframes, plantuml.
+- [x] 17 workflows CI déclenchés ; verts : readme, plantuml, graphify, planner, document, slider, dashboard, image, container-provision, video-kernel, asciidoc-kernel, api-key-pool, capsule ; 6 boroughs reformatés ktlint (`Expected newline before '.'`) + CIs redéclenchées ; bakery E2E relancé.
+- [ ] Améliorer `verifyShardCoverage` (parser `FEATURES_PROPERTY_NAME` multi-ligne, équivalence CI) pour retirer les 5 copies shard (codebase, bakery, slider, capsule, plantuml).
+- [ ] Décision/éviter la limite issue #5 de `verifyPublishedPom` (codebase `PublishedPomCharacterizationTest` conservé).
+- [ ] Confirmer CIs redéclenchées (codebase, academy, hyperframes, capsule) + bakery E2E.
+
 == S-140 — CNV-20.7 V3 + activation durable des gardes (✅ CODE LIVRÉ, aucune release)
 
 - [x] `build.guards` : `GuardDuplicationAudit` + `verifyNoGuardDuplication` (opt-in) + `CheckOverheadBudget` + `GuardOverheadService` + `reportCheckOverhead` (budget 5000 ms, opt-in) ; 10 UT ; compiles + `validatePlugins` VERTS.

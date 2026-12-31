@@ -1,0 +1,60 @@
+= Session 141 — CNV-20.7 activation (`verifyNoGuardDuplication`) + CIs des boroughs
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ (compiles/gardes verts) — CIs en cours, aucun bump/release
+
+== Mission
+
+Finaliser l'activation de `verifyNoGuardDuplication` (CNV-20.7) en supprimant
+les copies locales des gardes remplacées par les conventions, et déclencher
+les preuves CI des 20 boroughs adoptants (tout hors Sonatype).
+
+== Activation `verifyNoGuardDuplication`
+
+* 11 builds propres activés (`@xp` parallèles) : planner, dashboard, academy,
+  image, bureau, flow, container-provision, video-kernel, youtube-auth,
+  asciidoc-kernel, api-key-pool — `verifyNoGuardDuplication.enabled=true` +
+  `GUARD DUPLICATION OK`, compiles VERTS.
+* 9 boroughs porteurs de copies locaux traités (`@xp` parallèles) :
+  * **Copies supprimées + garde activée** : document (`390826c`), codex
+    (`86edc93`), readme (`c79e70c`), graphify (`94a5cb1`), hyperframes
+    (`960834f`) — remplacées par `verifyPublishedPin` (configuré et vert).
+  * **Copies supprimées** : codebase (`964dfeb`), bakery (`f0489488`) —
+    `*PluginPublicationTest` remplacé par `verifyPublishedPin` ; garde
+    `verifyNoGuardDuplication` **non activée** (copies restantes).
+  * **Copies conservées (non équivalentes)** : codebase
+    `PublishedPomCharacterizationTest` (limite issue #5 du `verifyPublishedPom`),
+    `CodebaseCucumberShardCoverageTest`, `BakeryCucumberShardCoverageTest`,
+    `SliderCucumberShardCoverageTest`, `CapsuleCucumberShardCoverageTest`,
+    `PlantumlCucumberShardCoverageTest` (le `verifyShardCoverage` convention
+    n'est pas équivalent / échoue sur `FEATURES_PROPERTY_NAME` multi-ligne ou
+    ne couvre pas les assertions CI/spécifiques).
+* **16 builds** activent désormais `verifyNoGuardDuplication` (11 propres + 5
+  nettoyés) ; 4 boroughs restent porteurs de copies locales.
+
+== Preuves CI (17 workflows déclenchés)
+
+* **Verts** : readme, plantuml, graphify, planner, document, slider,
+  dashboard, image, container-provision, video-kernel, asciidoc-kernel,
+  api-key-pool, capsule (`Full Tests`).
+* **Échecs détectés et corrigés** : ktlint `Expected newline before '.'` sur
+  la chaîne `ws.versions.workspace.bom.get()` (6 boroughs : codebase, academy,
+  capsule, hyperframes, bureau, flow) + newline final flow → reformatés
+  (`a775139`, `7935b6f`, `c02bb2e`, `d81d967`, `e09c021`, `993e727`),
+  `ktlintKotlinScriptCheck` VERT localement, CIs redéclenchées.
+* **Bakery E2E** : lock `e2eTestRuntimeClasspath` manquant
+  `kotlin-stdlib-jdk8/jdk7:2.5.0` (résolution CI) — job relancé (`gh run rerun
+  --failed`), lock régénéré localement sans écart (à confirmer).
+* `bureau` et `flow` : pas de workflow CI (gates locales uniquement).
+* `jhipster` ignoré (consigne pilote).
+
+== Reste (hors Sonatype)
+
+* Améliorer `verifyShardCoverage` (parser `FEATURES_PROPERTY_NAME` multi-ligne,
+  équivalence CI) pour supprimer les 5 copies `*CucumberShardCoverageTest` et
+  activer `verifyNoGuardDuplication` sur codebase/bakery/plantuml/slider/capsule.
+* `verifyPublishedPom` : limite issue #5 (BOM `compileOnly`) → décision de
+  conception, ou garde remplacée.
+* Confirmer les CIs redéclenchées (codebase, academy, hyperframes, capsule) et
+  le rerun bakery E2E.
+* Releases (`CNV-HYG-1b`, fallback `0.279`) toujours gelées (décision pilote).
