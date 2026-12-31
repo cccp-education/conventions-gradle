@@ -16,8 +16,12 @@
 
 == Revalidation des boroughs (CIs déclenchées)
 
-* Verts à la clôture : readme, graphify, api-key-pool, dashboard.
-* En cours / en file : document, codex, slider, capsule, plantuml, planner,
-  academy, image, container-provision, video-kernel, asciidoc-kernel,
+* Verts : readme, graphify, document, codex, capsule, planner, image,
+  container-provision, video-kernel, asciidoc-kernel, api-key-pool, dashboard,
   hyperframes.
+* Transitoires relancés (`gh run rerun --failed`) : slider (job macOS
+  `cancelled`), plantuml (`429 Too Many Requests` Maven Central au shard
+  `Functional · A`).
+* `academy` : Build & Test vert ; seul `Publish (plugin-portal)` échoue
+  (préexistant, hors Sonatype).
 * Aucun bump, aucune publication, aucun tag, zéro secret, zéro Python.
