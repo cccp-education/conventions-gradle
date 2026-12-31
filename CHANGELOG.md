@@ -145,6 +145,18 @@ and this project adheres to
   no Sonatype/Portal/tag/train). Local development loop `ci/dev-local.sh` +
   `.agents/DEV_LOCAL_LOOP.adoc` delivered in commit `01b3074`.
 
+### Validation
+
+- Bump commit `20089f9`; CI `test.yml` (`scope=all`) run `52982515734`
+  **success**; `publishToMavenLocal` green; Maven Central bundle
+  `c63188e8-abe7-4336-8364-f929465e9134` (AUTOMATIC) and Gradle Plugin Portal
+  `publishPlugins` green; propagation 200 (POM/JAR/module + markers); annotated
+  tag `v0.0.62` (peeled `20089f9`).
+- Train MEMPHIS `0.0.280`: `workspaceBump` commit `4af45a7`, tag `v0.0.280`,
+  Central BOM + catalogue bundle `7dece7f9-02ae-4906-9156-2caeadca2190`,
+  propagation 200, 30-artefact train lock commit `b117881`, guards green
+  (TRAIN LOCK, TAG COMMIT, SOURCES LOCK, VERSION PINNED, CATALOGUE, BOM).
+
 ## [0.0.61] - 2026-12-30
 
 ### Added

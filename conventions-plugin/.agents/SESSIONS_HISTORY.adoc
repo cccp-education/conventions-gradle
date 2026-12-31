@@ -5,6 +5,14 @@
 
 '''
 
+== Session 145 — 2026-12-31
+Type:: release + train (GO pilote explicite ; zéro secret, zéro Python, aucun test local)
+Code:: release `conventions-plugin 0.0.62` + train MEMPHIS `0.0.280`
+Titre:: Central bundle `c63188e8…` + Portal, propagation 200, tag `v0.0.62` ; BOM+catalogue `7dece7f9…`, tag `v0.0.280`, lock `b117881`, gardes vertes
+Statut:: ✅ PUBLIÉS (Central + Portal)
+Preuves:: CI `52982515734` success ; propagation 200 ; `TRAIN LOCK OK 30`, `TAG COMMIT OK 20 repos`, `VERSION PINNED OK`, `CATALOGUE OK`, `BOM OK`
+Rapport:: `.agents/sessions/145-release-0.0.62-train-0.0.280.adoc`
+
 == Session 144 — 2026-12-31
 Type:: preuves CI + revalidation (aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CI conventions/codebase/bakery vertes ; revalidation de 16 boroughs

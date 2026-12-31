@@ -729,3 +729,7 @@ au prochain train (décision pilote). Rapport
 == Session 144 (2026-12-31) — Preuves CI + revalidation des boroughs
 
 * CIs vertes : `conventions` `52967958439`, `codebase` `52967963321`, `bakery` `52968489505` ; revalidation de 16 boroughs déclenchée (4 verts à la clôture). Rapport `.agents/sessions/144-ci-proofs-revalidation.adoc`.
+
+== Session 145 (2026-12-31) — Release `0.0.62` + train `0.0.280`
+
+* `conventions-plugin 0.0.62` (Central `c63188e8…` + Portal, propagation 200, tag `v0.0.62`) ; train MEMPHIS `0.0.280` (BOM+catalogue `7dece7f9…`, propagation 200, tag `v0.0.280`, lock `b117881`, 30 artefacts, gardes vertes). Rapport `.agents/sessions/145-release-0.0.62-train-0.0.280.adoc`.

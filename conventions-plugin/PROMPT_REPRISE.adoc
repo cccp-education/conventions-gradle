@@ -1,9 +1,25 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 144 TERMINÉE → 145
-:session: 145
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 145 TERMINÉE → 146
+:session: 146
 :date: 2026-12-31
-:etat: ✅ S-144 — preuves CI : conventions `52967958439` success, codebase `52967963321` success, bakery `52968489505` success ; revalidation de 16 boroughs déclenchée (4 verts à la clôture) ; aucun bump/release/tag/train
-:candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-20 ✅ TERMINÉ S-143 ; CNV-27 ✅ ; CNV-HYGIENE ✅ hors CNV-HYG-1b ⛔ gelé ; PINS-BOM 🟡 activation ✅ S-140, reste release fallback 0.279 gelée ; CNV-25 ✅ activation garde ✅ S-140, reste release sur décision pilote
+:etat: ✅ S-145 — Release `conventions-plugin 0.0.62` (Central bundle `c63188e8…` + Portal, propagation 200, tag `v0.0.62`) + train MEMPHIS `0.0.280` (bundle `7dece7f9…`, propagation 200, tag `v0.0.280`, lock `b117881`, gardes vertes) ; gel levé par GO pilote
+:candidat_release: non — dernière release 0.0.62 publiée ; surface inchangée depuis
+:epic_actif: CNV-20 ✅ TERMINÉ S-143 ; CNV-27 ✅ ; CNV-HYGIENE ✅ (CNV-HYG-1b publié dans 0.0.62) ; PINS-BOM ✅ fallback 0.280 publié (train 0.0.280) ; CNV-25 ✅
+
+== Fait en S-145 (Release `0.0.62` + train `0.280`, publiés)
+
+* `conventions-plugin 0.0.62` : bump `20089f9`, CI `test.yml` (`scope=all`)
+  `52982515734` success ; Central bundle `c63188e8-abe7-4336-8364-f929465e9134`
+  (AUTOMATIC) + Portal `publishPlugins` ; propagation 200 (POM/JAR/module +
+  markers `borough.plugin`/`hygiene`/`library`) ; tag `v0.0.62`.
+* Train MEMPHIS `0.0.280` : `workspaceBump` `4af45a7` (`conventions-plugin
+  0.0.62`, `workspace-bom 0.280`), Central BOM+catalogue bundle
+  `7dece7f9-02ae-4906-9156-2caeadca2190`, propagation 200, tag `v0.0.280`,
+  `workspaceTrainPlan`/`workspaceLock` 30 artefacts, lock `b117881`, gardes
+  vertes (`TRAIN LOCK OK 30`, `TAG COMMIT OK 20 repos`, `SOURCES LOCK OK 30`,
+  `VERSION PINNED OK`, `CATALOGUE OK`, `BOM OK`).
+* Prochaine décision : candidats `dashboard-plugin 0.0.12` /
+  `dashboard-flow-plugin 0.0.2` et re-pin consommateurs sur BOM `0.0.280`. Rapport
+  `.agents/sessions/145-release-0.0.62-train-0.0.280.adoc`.
 
 == Fait en S-144 (preuves CI + revalidation, aucune release)
 

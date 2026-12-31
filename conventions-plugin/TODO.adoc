@@ -1,5 +1,11 @@
 = TODO — Conventions
 
+== S-145 — Release `0.0.62` + train `0.0.280` (✅ PUBLIÉS)
+
+- [x] `conventions-plugin 0.0.62` : CI `52982515734` success, Central bundle `c63188e8-abe7-4336-8364-f929465e9134`, Portal, propagation 200, tag `v0.0.62`.
+- [x] Train `workspace-bom 0.0.280` : BOM+catalogue bundle `7dece7f9-02ae-4906-9156-2caeadca2190`, propagation 200, tag `v0.0.280`, lock `b117881` (30 artefacts), toutes gardes vertes.
+- [ ] Décision pilote : candidats `dashboard-plugin 0.0.12` / `dashboard-flow-plugin 0.0.2` ; re-pin consommateurs sur BOM `0.0.280`.
+
 == S-144 — Preuves CI + revalidation des boroughs (✅ CODE LIVRÉ, aucune release)
 
 - [x] CI `conventions` run `52967958439` success ; `codebase` `52967963321` success ; `bakery` `52968489505` success.
