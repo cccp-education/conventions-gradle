@@ -1,0 +1,38 @@
+= Session 146 — Rollout consommateurs BOM `0.0.281` + conventions workspace `0.0.62`
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ (compiles + gardes verts) — aucune release
+
+== Mission
+
+Re-pinner les consommateurs sur le catalogue workspace `0.0.281` et le settings
+plugin `education.cccp.build.workspace 0.0.62`, rafraîchir les locks, vérifier
+les gardes et compiler (5 sous-agents `@xp` parallèles).
+
+== Livré (36 builds / 25 dépôts)
+
+* **Groupe 1** : readme (`03da257`), codebase (`7e68ced`), plantuml (`0657bcb`),
+  graphify (`1f09dfb`), planner root+plugin (`ad71dbe`), document (`53f48da`)
+  — locks `workspace-bom 0.279 → 0.281`, verification-metadata document mise à
+  jour SHA-256 catalogue `0.0.281`.
+* **Groupe 2** : slider (`8a827d9`), dashboard (`bdb25f1`), dashboard-flow
+  (`ab537d0`), academy (`279d35b`), image (`d0b2b6d`), bureau (`5e7fb4b`).
+* **Groupe 3** : flow root+plugin (`ca998de`), container-provision
+  root+plugin (`fb1ba4f`), bakery (`41254207`), capsule (`de04777`),
+  hyperframes (`e56a957`) — bakery `workspaceCatalogVersion/workspaceBomVersion`
+  alignés `0.0.281`.
+* **Groupe 4** : video-kernel + youtube-auth (`1488042`), asciidoc-kernel
+  (`389e655`), api-key-pool (`823b6ef`), codex (`4185149`), review (`a85f2ea`).
+* **Groupe 5** : 10 contrats N0 `workspace-bom` (`eab584d`) — settings plugin
+  0.0.62, catalog 0.0.281, plateforme channel-aware ajoutée (`+12/+13` lignes
+  par contrat) pour aligner `verifyWorkspaceBomPin`.
+
+Tous : `verifyWorkspaceBomPin` (expected `0.0.281`), `verifyCentralPortalCentralized`,
+`verifyNoGuardDuplication` OK ; `compileKotlin compileTestKotlin` VERTS ;
+CHANGELOG `### Changed` ajouté (hors dépôts sans CHANGELOG) ; aucun bump de
+version plugin, aucune publication, aucun tag, zéro secret, zéro Python.
+
+== Reste
+
+* CIs de la vague de rollout à déclencher (`workflow_dispatch`).
+* `jhipster` toujours ignoré (consigne pilote).

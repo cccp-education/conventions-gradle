@@ -1,0 +1,43 @@
+= Session 145 — Release `conventions-plugin 0.0.62` + train MEMPHIS `0.0.280`
+
+:date: 2026-12-31
+:statut: ✅ RELEASE + TRAIN PUBLIÉS (Central + Portal) — GO pilote explicite
+
+== Release `conventions-plugin 0.0.62`
+
+* Bump `0.0.61 → 0.0.62` (`20089f9`) ; CI `test.yml` (`scope=all`) run
+  **`52982515734`** **success**.
+* `publishToMavenLocal` VERT ; **Maven Central** bundle nmcp
+  **`c63188e8-abe7-4336-8364-f929465e9134`** (AUTOMATIC) ; **Gradle Plugin
+  Portal** `publishPlugins` VERT.
+* Propagation repo1 **HTTP 200** : POM, JAR, `.module`, markers
+  (`borough.plugin`, `hygiene`, `library` vérifiés).
+* Tag annoté **`v0.0.62`** poussé (peeled `20089f9`).
+* Contenu depuis 0.0.61 : CNV-27 façade `borough.plugin`/`borough.library` ;
+  CNV-20.7 `verifyShardCoverage` (multi-ligne/constantes, wiring/CI),
+  `verifyNoGuardDuplication`, `reportCheckOverhead` (budget 5000 ms), issue #5
+  `publishedPomRequireBomImport = false` ; fix `TagCommitIdentity` ;
+  durcissement `CucumberShardPartition`/`CucumberShardWiring`/`FunctionalShardCoverage`.
+
+== Train MEMPHIS `0.0.280`
+
+* Re-pin `build.sources 0.0.61 → 0.0.62` ; `workspaceBump` (`conventions-plugin
+  0.0.62`, `workspace-bom 0.280`) — commit `4af45a7` ; tag annoté **`v0.0.280`**
+  poussé.
+* **Maven Central** BOM + catalogue : bundle nmcp
+  **`7dece7f9-02ae-4906-9156-2caeadca2190`** (AUTOMATIC) ; propagation 200
+  (BOM POM, catalogue `.toml` + `.module`).
+* `workspaceTrainPlan -Pworkspace.train=0.0.280` : 30 artefacts N0→N3 ;
+  `workspaceLock` : `sources.lock.yml` ; `release/release.lock.yml` +
+  `sources.lock.yml` commit **`b117881`**.
+* Gardes vertes : `ci/train-tags.sh` 30/30, `ci/train-tags-remote.sh` 20 repos,
+  `verifyTrainLockMatchesTags` (TRAIN LOCK OK 30), `verifyTagCommitIdentity`
+  (TAG COMMIT OK 20 repos), `verifySourceManifest`/`verifySourceRefsLocks`,
+  `verifyVersionPinned`, `verifyCatalogueChannels`, `verifyBomChannel`.
+* Zéro secret, zéro Python, aucun test local.
+
+== Suite
+
+* Décision pilote : publier les candidats en attente (`dashboard-plugin 0.0.12`,
+  `dashboard-flow-plugin 0.0.2`) ou re-pinner les consommateurs sur le BOM
+  `0.0.280`.

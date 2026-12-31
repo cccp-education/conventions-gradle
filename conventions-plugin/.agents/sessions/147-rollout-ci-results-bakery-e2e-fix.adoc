@@ -1,0 +1,35 @@
+= Session 147 — Résultats CIs rollout BOM `0.0.281` + fix E2E bakery
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ (fix + CIs), aucune release
+
+== CIs rollout (20 workflows déclenchés)
+
+* **Verts** : readme (`53004163585`), codebase (`53004168204`), plantuml
+  (`53004172418`), graphify (`53004176766`), planner (`53004180969`), document
+  (`53004186846`), dashboard (`53004195284`), dashboard-flow (`53004199556`),
+  image (`53004208378`), container-provision (`53004212535`), hyperframes
+  (`53004224828`), video-kernel (`53004229480`), asciidoc-kernel
+  (`53004233258`), api-key-pool (`53004238893`), codex (`53004243608`),
+  workspace-bom (`53004247928`), plus `capsule` après rerun (`53004220805`
+  attempt 2, 429 transitoire) et `bakery` après fix (`53007828741`).
+* **`academy`** (`53004204072`) : Build & Test vert ; seul `Publish
+  (plugin-portal)` échoue (préexistant, hors Sonatype).
+* **`slider`** (`53004191330`) : tous les jobs verts sauf
+  `Compat · macos-latest · JDK 25` (cancelled/queued infra macOS, rerun
+  attempt 2 en file) — aucun échec de code.
+
+== Fix bakery E2E (`88b1980c`)
+
+* Cause : `e2eTest` n'excluait pas les shims vides `kotlin-stdlib-jdk7/jdk8`
+  (transitifs des artefacts cross-borough), contrairement aux dépendances main ;
+  la résolution CI les exigeait hors lock.
+* Fix : `configurations[e2eTest.implementationConfigurationName]` exclut
+  `kotlin-stdlib-jdk7` et `kotlin-stdlib-jdk8` ; locks inchangés ; gardes
+  `verifyWorkspaceBomPin`/`verifyCentralPortalCentralized`/`verifyNoGuardDuplication`
+  OK ; `compileKotlin compileTestKotlin` VERTS ; CI `53007828741` **success**.
+
+== Reste
+
+* `slider` : confirmer le rerun du job macOS (infra).
+* Aucun autre échec ; zéro secret, zéro Python.
