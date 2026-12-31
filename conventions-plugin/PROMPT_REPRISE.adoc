@@ -1,9 +1,23 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 145 TERMINÉE → 146
-:session: 146
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 146 TERMINÉE → 147
+:session: 147
 :date: 2026-12-31
-:etat: ✅ S-145 — Release `conventions-plugin 0.0.62` (Central bundle `c63188e8…` + Portal, propagation 200, tag `v0.0.62`) + train MEMPHIS `0.0.280` (bundle `7dece7f9…`, propagation 200, tag `v0.0.280`, lock `b117881`, gardes vertes) ; gel levé par GO pilote
+:etat: ✅ S-146 — Rollout BOM `0.0.281` + settings plugin `0.0.62` sur 36 builds / 25 dépôts ; locks rafraîchis, gardes OK, compiles VERTS ; aucun bump/release/tag
 :candidat_release: non — dernière release 0.0.62 publiée ; surface inchangée depuis
-:epic_actif: CNV-20 ✅ TERMINÉ S-143 ; CNV-27 ✅ ; CNV-HYGIENE ✅ (CNV-HYG-1b publié dans 0.0.62) ; PINS-BOM ✅ fallback 0.280 publié (train 0.0.280) ; CNV-25 ✅
+:epic_actif: CNV-20 ✅ TERMINÉ ; CNV-27 ✅ ; CNV-HYGIENE ✅ ; PINS-BOM ✅ rollout 0.281 S-146 ; CNV-25 ✅
+
+== Fait en S-146 (rollout consommateurs, aucune release)
+
+* 36 builds / 25 dépôts re-pinnés `catalogVersion 0.0.281` + settings plugin
+  `education.cccp.build.workspace 0.0.62` ; locks `workspace-bom 0.279 → 0.281`
+  rafraîchis ; `verifyWorkspaceBomPin` (expected `0.0.281`),
+  `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` OK ; compiles
+  VERTS (5 groupes `@xp` parallèles).
+* 10 contrats N0 : plateforme channel-aware ajoutée pour aligner la garde
+  (`eab584d`). `jhipster` ignoré.
+* Prochaine étape : déclencher les CIs de la vague rollout. Rapport
+  `.agents/sessions/146-rollout-bom-0.0.281-conventions-0.0.62.adoc`.
+
+== Fait en S-145 (Release `0.0.62` + train `0.280`, publiés)
 
 == Fait en S-145 (Release `0.0.62` + train `0.280`, publiés)
 

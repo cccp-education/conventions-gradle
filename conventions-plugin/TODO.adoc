@@ -1,5 +1,12 @@
 = TODO — Conventions
 
+== S-146 — Rollout consommateurs BOM `0.0.281` + settings `0.0.62` (✅ CODE LIVRÉ)
+
+- [x] 36 builds / 25 dépôts re-pinnés (`catalogVersion 0.0.281`, workspace plugin `0.0.62`), locks rafraîchis (`workspace-bom 0.279 → 0.281`), gardes OK, compiles VERTS (`@xp` parallèles, 5 groupes).
+- [x] 10 contrats N0 : plateforme channel-aware ajoutée pour aligner `verifyWorkspaceBomPin` (`eab584d`).
+- [x] `jhipster` ignoré.
+- [ ] Déclencher les CIs de la vague rollout (`workflow_dispatch`).
+
 == S-145 — Release `0.0.62` + train `0.0.280` (✅ PUBLIÉS)
 
 - [x] `conventions-plugin 0.0.62` : CI `52982515734` success, Central bundle `c63188e8-abe7-4336-8364-f929465e9134`, Portal, propagation 200, tag `v0.0.62`.

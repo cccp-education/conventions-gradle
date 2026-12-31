@@ -5,6 +5,14 @@
 
 '''
 
+== Session 146 — 2026-12-31
+Type:: rollout consommateurs (aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: Rollout BOM `0.0.281` + settings plugin `0.0.62`
+Titre:: 36 builds / 25 dépôts re-pinnés, locks rafraîchis, gardes OK, compiles VERTS
+Statut:: ✅ CODE LIVRÉ (CIs rollout à déclencher)
+Preuves:: `verifyWorkspaceBomPin` expected `0.0.281` OK ×36 ; compiles VERTS ; commits par dépôt (voir rapport)
+Rapport:: `.agents/sessions/146-rollout-bom-0.0.281-conventions-0.0.62.adoc`
+
 == Session 145 — 2026-12-31
 Type:: release + train (GO pilote explicite ; zéro secret, zéro Python, aucun test local)
 Code:: release `conventions-plugin 0.0.62` + train MEMPHIS `0.0.280`

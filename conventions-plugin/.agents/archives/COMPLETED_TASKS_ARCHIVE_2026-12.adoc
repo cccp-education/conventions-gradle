@@ -733,3 +733,7 @@ au prochain train (décision pilote). Rapport
 == Session 145 (2026-12-31) — Release `0.0.62` + train `0.0.280`
 
 * `conventions-plugin 0.0.62` (Central `c63188e8…` + Portal, propagation 200, tag `v0.0.62`) ; train MEMPHIS `0.0.280` (BOM+catalogue `7dece7f9…`, propagation 200, tag `v0.0.280`, lock `b117881`, 30 artefacts, gardes vertes). Rapport `.agents/sessions/145-release-0.0.62-train-0.0.280.adoc`.
+
+== Session 146 (2026-12-31) — Rollout BOM `0.0.281` + settings plugin `0.0.62`
+
+* 36 builds / 25 dépôts re-pinnés (`catalogVersion 0.0.281`, workspace plugin `0.0.62`), locks rafraîchis, gardes OK, compiles VERTS ; 10 contrats N0 alignés. Rapport `.agents/sessions/146-rollout-bom-0.0.281-conventions-0.0.62.adoc`.
