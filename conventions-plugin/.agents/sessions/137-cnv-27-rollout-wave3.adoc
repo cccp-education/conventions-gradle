@@ -1,0 +1,46 @@
+= Session 137 — CNV-27-4 rollout vague 3
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ (compilations vertes) — release gelée CNV-HYG-1b
+
+== Mission
+
+Poursuivre le rollout `borough` sur les boroughs restants disposant de la
+substitution source + `hygiene`.
+
+== Livré (vague 3)
+
+[cols="2,3,2"]
+|===
+| Borough | Diff | Gate locale
+| `image-gradle` (image-plugin)
+| `borough.plugin` + opt-ins `functional-test`, `cucumber` ; `serialization`/`plugin-publish` conservés
+| compiles VERTS (22 s) — commit `d1f44b3`
+| `bureau-gradle` (bureau-plugin)
+| `borough.plugin` + opt-ins `functional-test`, `cucumber` ; `plugin-publish` conservé
+| compiles VERTS (21 s) — commit `e616ea2`
+| `flow-gradle` (flow-plugin)
+| `borough.plugin` + opt-ins `functional-test`, `cucumber`
+| `:flow-plugin:compileKotlin compileTestKotlin` VERTS (26 s) — commit `4f078a7`
+| `container-provision-gradle` (container-provision-plugin)
+| `borough.plugin` ; `plugin-publish` conservé
+| compiles VERTS (27 s) — commit `f66007f`
+|===
+
+Total cumulé : **13 boroughs** adoptent `borough.plugin`.
+
+== Écartés (gate rouge locale — rollback)
+
+* `asciidoc-kernel-gradle` et `api-key-pool-gradle` : l'adoption de
+  `borough.library` applique la convention `library` qui ajoute les dépendances
+  de test et la plateforme `workspace-bom` 0.0.278 → conflit avec le lock
+  existant (`workspace-bom 0.0.268`, `junit 5.12.2` hors lock). Modifications
+  **revertées** ; à reprendre avec `workspaceRefreshLocks` / décision pilote.
+* `video-kernel-gradle` : pas de `CHANGELOG.md` ni substitution source CNV-HYG-3.
+
+== Reste
+
+* CNV-27-4 : boroughs `bakery`, `capsule`, `hyperframes` (après CNV-HYG-3 +
+  `CHANGELOG.md`), `asciidoc-kernel`/`api-key-pool` (après lock refresh), ainsi
+  que `youtube-auth`, `jhipster` (conventions locales `buildSrc`).
+* Release toujours gelée (`0.0.61` constant).

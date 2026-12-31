@@ -1,5 +1,12 @@
 = TODO — Conventions
 
+== S-137 — CNV-27-4 rollout vague 3 (✅ CODE LIVRÉ)
+
+- [x] **image** (`d1f44b3`), **bureau** (`e616ea2`), **flow** (`4f078a7`), **container-provision** (`f66007f`) : `borough.plugin` + entrée `CHANGELOG`, compiles VERTS ; 13 boroughs cumulés.
+- [ ] `asciidoc-kernel` / `api-key-pool` : `borough.library` exige lock refresh (`workspaceRefreshLocks`) — reverté en attendant décision.
+- [ ] `bakery` / `capsule` / `hyperframes` : après CNV-HYG-3 + `CHANGELOG.md`.
+- [ ] `video-kernel`, `youtube-auth`, `jhipster` : restants.
+
 == S-136 — CNV-27-4 rollout vague 2 + CI verte (✅ CODE LIVRÉ)
 
 - [x] **document** (`4224ba7`), **slider** (`5de89d0`), **dashboard** (`4f900c6`), **academy** (`491c44d`) : `borough.plugin` + entrée `CHANGELOG`, compiles VERTS.

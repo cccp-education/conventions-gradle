@@ -1,9 +1,23 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 136 TERMINÉE → 137
-:session: 137
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 137 TERMINÉE → 138
+:session: 138
 :date: 2026-12-31
-:etat: ✅ S-136 — CNV-27-4 rollout vague 2 (document, slider, dashboard, academy) ; 9 boroughs adoptants cumulés ; CI `conventions` `test.yml` (scope=all) run `52881489575` **success** ; compiles VERTES ; aucun bump/release/tag/train
+:etat: ✅ S-137 — CNV-27-4 rollout vague 3 (image, bureau, flow, container-provision) ; 13 boroughs cumulés ; `asciidoc-kernel`/`api-key-pool` revertés (lock `workspace-bom 0.0.268`) ; compiles VERTES ; aucun bump/release/tag/train
 :candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-27 🟡 27-3 ✅ S-135, 27-4 🟡 EN COURS (vague 3 : image, asciidoc-kernel, video-kernel, youtube-auth, bureau, flow, container-provision, api-key-pool, jhipster ; bakery/capsule/hyperframes après CNV-HYG-3 + CHANGELOG) ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-3 rollout vague 4 ✅ S-133, 17 boroughs) ; PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128)
+:epic_actif: CNV-27 🟡 27-3 ✅ S-135, 27-4 🟡 EN COURS (reste : bakery/capsule/hyperframes après CNV-HYG-3 + CHANGELOG ; asciidoc-kernel/api-key-pool après lock refresh ; video-kernel/youtube-auth/jhipster) ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-3 rollout vague 4 ✅ S-133, 17 boroughs) ; PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128)
+
+== Fait en S-137 (CNV-27-4 vague 3, aucune release)
+
+* `image` (`d1f44b3`), `bureau` (`e616ea2`), `flow` (`4f078a7`),
+  `container-provision` (`f66007f`) adoptent `borough.plugin` ; 13 boroughs
+  cumulés ; entrée `CHANGELOG` `### Changed` dans chaque dépôt.
+* `asciidoc-kernel` et `api-key-pool` : `borough.library` applique la
+  convention `library` (dépendances de test + plateforme `workspace-bom`
+  0.0.278) en conflit avec le lock `0.0.268` → modifications **revertées** ;
+  reprise après `workspaceRefreshLocks` / décision pilote.
+* `video-kernel` hors périmètre (pas de `CHANGELOG.md` ni substitution source).
+* Prochaine session : CNV-27-4 reste (`bakery`/`capsule`/`hyperframes` après
+  CNV-HYG-3 + CHANGELOG) ou décision pilote sur le gel release. Rapport
+  `.agents/sessions/137-cnv-27-rollout-wave3.adoc`.
 
 == Fait en S-136 (CNV-27-4 vague 2 + CI verte, aucune release)
 

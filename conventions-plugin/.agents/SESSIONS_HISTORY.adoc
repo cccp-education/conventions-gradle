@@ -5,6 +5,14 @@
 
 '''
 
+== Session 137 — 2026-12-31
+Type:: rollout CNV-27-4 vague 3 (façade `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-27-4 🟡 EN COURS (vague 3)
+Titre:: `image`, `bureau`, `flow`, `container-provision` adoptent `borough.plugin` ; `asciidoc-kernel`/`api-key-pool` revertés (lock BOM)
+Statut:: ✅ CODE LIVRÉ (compiles VERTES ; 13 boroughs cumulés ; gel release CNV-HYG-1b)
+Preuves:: compiles VERTS ×4 ; commits `d1f44b3`, `e616ea2`, `4f078a7`, `f66007f`
+Rapport:: `.agents/sessions/137-cnv-27-rollout-wave3.adoc`
+
 == Session 136 — 2026-12-31
 Type:: rollout CNV-27-4 vague 2 (façade `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-27-4 🟡 EN COURS (vague 2)
