@@ -1,5 +1,13 @@
 = TODO — Conventions
 
+== S-130 — CNV-HYG-3 rollout vague 1 : substitution source (✅ TERMINÉ, aucune release)
+
+- [x] **container-provision-gradle S-021** : `includeBuild` conditionnel + `hygiene` (`actionsPinned`/`changelog`/`evals`), `CHANGELOG.md` racine, action `checkout-conventions-source`, `test.yml` actions SHA-pinned + checkout conventions ; gates locales VERTES ; **CI `52867252230` verte** (commit `e90889f`) ; HEAD `efa911e` run `52867624322`.
+- [x] **flow-gradle S-012** : `includeBuild` conditionnel racine + `flow-plugin`, `hygiene` robuste aux 2 modes, `CHANGELOG.md` racine ; gates locales VERTES ; dépôt sans CI.
+- [x] **bureau-gradle S-012** : `includeBuild` conditionnel + `hygiene`, `CHANGELOG.md` racine ; gates locales VERTES ; dépôt sans CI.
+- [ ] **CNV-HYG-3 rollout reste** : `workspace-gradle` (privé) + autres boroughs `foundry/public/**` (vagues suivantes de 4) ; `office/` et sites exclus ; ne pas adopter par artefact publié tant que `hygiene` n'est pas publié (CNV-HYG-1b gelé).
+- [x] Gouvernance S-130 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive, rapport `.agents/sessions/130-cnv-hyg-3-rollout-container-flow-bureau.adoc`) ; aucun bump/release/tag/train, zéro secret, zéro Python.
+
 == S-129 — Sync CNV-HYGIENE : pilote codebase CNV-HYG-3 par substitution source (✅ TERMINÉ, gouvernance seule)
 
 - [x] **CNV-HYG-3 pilote `codebase-gradle` ✅ TERMINÉ** (S-328, `8944e0f`, CI `52865078082` verte) : `education.cccp.build.hygiene` adoptée par substitution source (`includeBuild` conditionnel + checkout CI `.deps/conventions-gradle`), gardes `verifyActionsPinned`/`verifyChangelogEntry`/`verifyEvals` actives.

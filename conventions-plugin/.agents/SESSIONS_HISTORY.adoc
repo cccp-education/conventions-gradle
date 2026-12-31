@@ -5,6 +5,14 @@
 
 '''
 
+== Session 130 — 2026-12-31
+Type:: rollout CNV-HYG-3 (substitution source ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-HYG-3 vague 1
+Titre:: `container-provision-gradle` (S-021, CI `52867252230` verte), `flow-gradle` (S-012) et `bureau-gradle` (S-012) adoptent `education.cccp.build.hygiene` par substitution source
+Statut:: ✅ TERMINÉ (vague 1) — reste `workspace-gradle` + autres boroughs ; CNV-HYG-1b ⛔ gelé (`0.0.61` constant)
+Preuves:: container-provision CI `52867252230` success (commit `e90889f`) ; HEAD `efa911e` run `52867624322` ; gates locales `verifyActionsPinned`/`verifyChangelogEntry`/`verifyEvals` + compiles VERTES sur les 3 boroughs
+Rapport:: `.agents/sessions/130-cnv-hyg-3-rollout-container-flow-bureau.adoc`
+
 == Session 129 — 2026-12-31
 Type:: sync gouvernance (gouvernance seule, aucun code/test/build conventions, aucune release/publication/tag/train, zéro secret, zéro Python)
 Code:: CNV-HYGIENE (pilote codebase CNV-HYG-3 par substitution source)

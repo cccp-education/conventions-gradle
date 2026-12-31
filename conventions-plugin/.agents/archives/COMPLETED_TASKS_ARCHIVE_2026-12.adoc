@@ -655,3 +655,10 @@ au prochain train (décision pilote). Rapport
 * **CNV-HYG-3 pilote `codebase-gradle` ✅ TERMINÉ** (S-328 `8944e0f`, CI `52865078082` verte) par substitution source (`includeBuild` conditionnel + checkout CI `.deps/conventions-gradle`), gardes `verifyActionsPinned`/`verifyChangelogEntry`/`verifyEvals` actives ; reste rollout autres boroughs.
 * **CNV-HYG-2 ✅ TERMINÉ** (S-317/S-328 : pins SHA + Dependabot + garde locale + garde convention active via substitution source) ; **CNV-HYG-1b ⛔ GELÉ** (pas de release, `0.0.61` constant) ; **CNV-HYG-6 ✅** (S-122, CI `52853388127`).
 * Gouvernance seule, aucun code/test/build conventions, aucune publication/tag/train ; rapport `.agents/sessions/129-cnv-hyg-3-codebase-pilot-sync.adoc`.
+
+== Session 130 (2026-12-31) — CNV-HYG-3 rollout vague 1 (substitution source)
+
+* `container-provision-gradle` S-021 : `includeBuild` conditionnel + `hygiene` (`actionsPinned`/`changelog`/`evals`), `CHANGELOG.md` racine, action `checkout-conventions-source`, `test.yml` actions SHA-pinned + checkout conventions ; gates locales VERTES ; **CI `52867252230` success** (commit `e90889f`) ; HEAD `efa911e` run `52867624322`.
+* `flow-gradle` S-012 : `includeBuild` conditionnel racine + `flow-plugin`, `hygiene` robuste aux 2 modes, `CHANGELOG.md` racine ; gates locales VERTES ; dépôt sans CI.
+* `bureau-gradle` S-012 : `includeBuild` conditionnel + `hygiene`, `CHANGELOG.md` racine ; gates locales VERTES ; dépôt sans CI.
+* Aucun bump (`conventions-plugin` reste `0.0.61`), aucune release/tag/publication/train, zéro secret, zéro Python ; surface consommateur **non**. Rapport `.agents/sessions/130-cnv-hyg-3-rollout-container-flow-bureau.adoc`.

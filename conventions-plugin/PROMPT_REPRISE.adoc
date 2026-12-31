@@ -1,9 +1,25 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 129 TERMINÉE → 130
-:session: 130
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 130 TERMINÉE → 131
+:session: 131
 :date: 2026-12-31
-:etat: ✅ S-129 — sync CNV-HYGIENE : CNV-HYG-3 pilote `codebase-gradle` ✅ par substitution source (S-328, CI `52865078082` verte) ; CNV-HYG-2 ✅ ; CNV-HYG-1b ⛔ GELÉ (pas de release, `0.0.61` constant) ; reste rollout CNV-HYG-3 autres boroughs
+:etat: ✅ S-130 — CNV-HYG-3 rollout vague 1 : substitution source + `education.cccp.build.hygiene` sur `container-provision` (S-021, CI `52867252230` verte), `flow` (S-012) et `bureau` (S-012) ; gardes locales VERTES ; aucun bump/release/tag/train ; reste workspace + autres boroughs
 :candidat_release: non — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : pas de release pour l'instant ; `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
 :epic_actif: PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128 : 37/37 à `0.0.61` ; reste activation durable garde + release fallback `0.279` gelée) ; GBL-021-2 ✅ TERMINÉ S-127 ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — volet pins settings ✅ S-128, rollout nmcp/activation restant
+
+== Fait en S-130 (CNV-HYG-3 rollout vague 1 — substitution source, aucune release)
+
+* **container-provision-gradle S-021** : `includeBuild` conditionnel + `hygiene`
+  (`actionsPinned`/`changelog`/`evals`), `CHANGELOG.md` racine, action
+  `checkout-conventions-source`, `test.yml` actions SHA-pinned + checkout
+  conventions ; gates locales VERTES ; **CI réelle `52867252230` success**
+  (commit `e90889f`) ; vérification HEAD `efa911e` run `52867624322`.
+* **flow-gradle S-012** : `includeBuild` conditionnel racine + `flow-plugin`,
+  `hygiene` robuste aux 2 modes de build, `CHANGELOG.md` racine ; gates locales
+  VERTES ; dépôt sans CI.
+* **bureau-gradle S-012** : `includeBuild` conditionnel + `hygiene`,
+  `CHANGELOG.md` racine ; gates locales VERTES ; dépôt sans CI.
+* Gouvernance seule côté conventions, aucun bump/publication/tag/train, zéro
+  secret, zéro Python ; surface consommateur **non**. Rapport
+  `.agents/sessions/130-cnv-hyg-3-rollout-container-flow-bureau.adoc`.
 
 == Fait en S-128 (PINS-BOM-5 reste — 2 racines `0.0.57 → 0.0.61`)
 

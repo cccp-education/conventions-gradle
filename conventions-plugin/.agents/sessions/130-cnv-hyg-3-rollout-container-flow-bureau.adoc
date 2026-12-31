@@ -1,0 +1,68 @@
+= Session 130 — CNV-HYG-3 rollout (vague 1) : substitution source généralisée (container-provision, flow, bureau)
+:date: 2026-12-31
+:session: 130
+:us: CNV-HYG-3 (rollout, vague 1)
+:borough: ABIDJAN (conventions-gradle) — pilotage rollout
+
+== Mission
+
+Généraliser le pilote `codebase-gradle` (S-328) **sans release** (CNV-HYG-1b
+gelé S-126, `conventions-plugin` reste `0.0.61`) : appliquer la substitution
+source (`includeBuild` conditionnel du source conventions + checkout CI
+`.deps/conventions-gradle`) et `education.cccp.build.hygiene` aux boroughs
+suivants, hors `office/` et sites.
+
+== Livré (par borough)
+
+=== container-provision-gradle — S-021 (2ᵉ pilote avec CI réelle)
+
+* `settings.gradle.kts` (sous-build) : `includeBuild` conditionnel du source
+  conventions ; `build.gradle.kts` : `hygiene` (`actionsPinned.rootDir` racine
+  dépôt, `changelog.file = "../CHANGELOG.md"`, `evals`).
+* `CHANGELOG.md` racine ; action composite `checkout-conventions-source` ;
+  `test.yml` actions SHA-pinned (`checkout`, `cache`, `setup-gradle`,
+  `verify-gradle-wrapper@040c6a2… # v0.0.61`) + checkout conventions avant
+  Gradle ; `.gitignore` `.deps/`.
+* Fix ktlint préexistant `ws.versions.workspace.bom.get()`.
+* Gates locales VERTES (compiles, ktlint, validatePlugins ; gardes
+  `ACTIONS PIN OK: 2 file(s), 7 uses scanned, 0 warning(s)` ; `CHANGELOG OK` ;
+  `EVALS OK`).
+* **CI réelle verte** : run `52867252230` success (commit `e90889f`) ;
+  vérification HEAD commit `efa911e` run `52867624322` déclenchée.
+
+=== flow-gradle — S-012 (dépôt sans CI, preuve locale)
+
+* `settings.gradle.kts` racine + `flow-plugin/settings.gradle.kts` :
+  `includeBuild` conditionnel du source conventions (les deux modes de build,
+  autonome `-p flow-plugin` et racine `include(":flow-plugin")`).
+* `flow-plugin/build.gradle.kts` : `hygiene` avec `actionsPinned.rootDir`
+  robuste aux deux modes, `changelog` racine, `evals`.
+* `CHANGELOG.md` racine ; `.gitignore` `.deps/`.
+* Gates locales VERTES (`compileKotlin`, `compileTestKotlin`,
+  `validatePlugins` ; gardes `ACTIONS PIN OK: 0 file(s)` ; `CHANGELOG OK` ;
+  `EVALS OK`) racine et `-p flow-plugin`.
+* `ktlintCheck` non enregistrée (convention `lint` non appliquée — préexistant).
+
+=== bureau-gradle — S-012 (dépôt sans CI, preuve locale)
+
+* `bureau-plugin/settings.gradle.kts` : `includeBuild` conditionnel ;
+  `bureau-plugin/build.gradle.kts` : `hygiene` (`actionsPinned.rootDir` racine
+  dépôt, `changelog.file = "../CHANGELOG.md"`, `evals`).
+* `CHANGELOG.md` racine ; `.gitignore` `.deps/`.
+* Gates locales VERTES (`compileKotlin`, `compileTestKotlin`, `ktlintCheck`,
+  `validatePlugins` ; gardes `ACTIONS PIN OK: 0 file(s)` ; `CHANGELOG OK` ;
+  `EVALS OK`).
+
+== Reste
+
+* CNV-HYG-3 rollout : `workspace-gradle` (privé) et autres boroughs
+  `foundry/public/**` (vagues suivantes de 4) ; `office/` et sites exclus.
+* CNV-HYG-1b ⛔ GELÉ (aucune release/bump/tag/train) ; CNV-HYG-2 ✅ ;
+  CNV-HYG-6 fixtures evals optionnelles.
+
+== Bilan
+
+* Aucun code conventions modifié (gouvernance seule côté conventions), aucun
+  bump, aucune publication, aucun tag, aucun train, zéro secret, zéro Python.
+* Surface consommateur modifiée ? **non** (outillage de build interne des 3
+  boroughs ; aucune API/POM).
