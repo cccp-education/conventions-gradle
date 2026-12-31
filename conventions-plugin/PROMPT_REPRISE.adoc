@@ -1,9 +1,18 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 131 TERMINÉE → 132
-:session: 132
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 132 TERMINÉE → 133
+:session: 133
 :date: 2026-12-31
-:etat: ✅ S-131 — CNV-HYG-3 rollout vague 2 : substitution source + `education.cccp.build.hygiene` sur `codex` (S-258, CI `52869915354` verte), `document` (S-351, CI `52871258600` verte 14/14), `plantuml` (S-279, CI `52871249465` verte), `slider` (S-181, CI `52870464181` verte) ; 3 tests gardes PINS-BOM-5 préexistants corrigés ; aucun bump/release/tag/train ; reste autres boroughs
+:etat: ✅ S-132 — CNV-HYG-3 rollout vague 3 : substitution source + `education.cccp.build.hygiene` sur `planner` (S-103, CI `52877674738`), `graphify` (S-049, CI `52877706837`), `api-key-pool` (S-019, CI `52877774097`), `readme` (S-028, CI `52877774721`) ; toutes CIs vertes ; aucun bump/release/tag/train ; reste autres boroughs
 :candidat_release: non — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : pas de release pour l'instant ; `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
 :epic_actif: PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128 : 37/37 à `0.0.61` ; reste activation durable garde + release fallback `0.279` gelée) ; GBL-021-2 ✅ TERMINÉ S-127 ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — volet pins settings ✅ S-128, rollout nmcp/activation restant
+
+== Fait en S-132 (CNV-HYG-3 rollout vague 3 — substitution source, aucune release)
+
+* **planner-gradle S-103** (CI `52877674738`), **graphify-gradle S-049**
+  (CI `52877706837`), **api-key-pool-gradle S-019** (CI `52877774097`),
+  **readme-gradle S-028** (CI `52877774721`) : `includeBuild` conditionnel +
+  `hygiene` + `CHANGELOG.md` + actions SHA-pinned + action
+  `checkout-conventions-source`. Rapport
+  `.agents/sessions/132-cnv-hyg-3-rollout-wave3-planner-graphify-apikey-readme.adoc`.
 
 == Fait en S-131 (CNV-HYG-3 rollout vague 2 — substitution source, aucune release)
 

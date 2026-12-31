@@ -5,6 +5,14 @@
 
 '''
 
+== Session 132 — 2026-12-31
+Type:: rollout CNV-HYG-3 (substitution source ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-HYG-3 vague 3
+Titre:: `planner-gradle` (S-103), `graphify-gradle` (S-049), `api-key-pool-gradle` (S-019) et `readme-gradle` (S-028) adoptent `education.cccp.build.hygiene` par substitution source
+Statut:: ✅ TERMINÉ (vague 3) — rollout cumulé 13 boroughs ; reste autres boroughs ; CNV-HYG-1b ⛔ gelé (`0.0.61` constant)
+Preuves:: CI planner `52877674738` success ; graphify `52877706837` success ; api-key-pool `52877774097` success ; readme `52877774721` success
+Rapport:: `.agents/sessions/132-cnv-hyg-3-rollout-wave3-planner-graphify-apikey-readme.adoc`
+
 == Session 131 — 2026-12-31
 Type:: rollout CNV-HYG-3 (substitution source ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-HYG-3 vague 2

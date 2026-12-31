@@ -1,0 +1,33 @@
+= Session 132 — CNV-HYG-3 rollout (vague 3) : substitution source généralisée (planner, graphify, api-key-pool, readme)
+:date: 2026-12-31
+:session: 132
+:us: CNV-HYG-3 (rollout, vague 3)
+:borough: ABIDJAN (conventions-gradle) — pilotage rollout
+
+== Mission
+
+Poursuivre le rollout CNV-HYG-3 **sans release** (CNV-HYG-1b gelé S-126,
+`conventions-plugin` reste `0.0.61`) : substitution source + `education.cccp.build.hygiene`
++ actions SHA-pinned + `CHANGELOG.md` conforme sur une 3ᵉ vague.
+
+== Livré (par borough)
+
+* **planner-gradle** S-103 : `includeBuild` racine + `planner-plugin`, `hygiene`
+  robuste aux 2 modes, `CHANGELOG.md` racine, workflows `test`/`decompose`
+  SHA-pinned + checkout conventions. **CI `52877674738` success** (`0979ffb`).
+* **graphify-gradle** S-049 : `includeBuild` + `hygiene` + `CHANGELOG.md` +
+  `test.yml` SHA-pinned + fix ktlint. **CI `52877706837` success** (`390e991`).
+* **api-key-pool-gradle** S-019 : `includeBuild` + `hygiene` + `CHANGELOG.md` +
+  `lint.yml` SHA-pinned. **CI `52877774097` success** (`f778003`).
+* **readme-gradle** S-028 : `includeBuild` + `hygiene` + `CHANGELOG.md` +
+  workflows `ci`/`integration_test`/`readme_action` SHA-pinned + fix ktlint.
+  **CI `52877774721` success** (`5a0ba6b`).
+
+== Bilan
+
+* Aucun code conventions modifié, aucun bump, aucune publication, aucun tag,
+  aucun train, zéro secret, zéro Python. Surface consommateur **non**.
+* Rollout CNV-HYG-3 cumulé : 13 boroughs (codebase, container-provision, flow,
+  bureau, workspace, codex, document, plantuml, slider, planner, graphify,
+  api-key-pool, readme).
+* Reste : autres boroughs `foundry/public/**` ; CNV-HYG-1b toujours gelé.
