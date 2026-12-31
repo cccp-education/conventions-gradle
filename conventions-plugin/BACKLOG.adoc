@@ -5,7 +5,8 @@
 :icons: font
 :sectnums:
 
-_Derniere mise a jour_ : 2026-12-31 — **S-142 — CNV-20.7 parité `verifyShardCoverage` + retrait des copies shard** : `CucumberShardPartition` parse les `FEATURES_PROPERTY_NAME` multi-lignes/constantes, les sélecteurs `features` et les chevauchements tag-partitionnés ; nouveaux audits purs `CucumberShardWiring` (runner/tâches/CI/commande unitaire) et `FunctionalShardCoverage` (partition fonctionnelle, tâches, baseline ktlint vide) ; `cucumberConventions` étendu (`configureSourceSets`/`configureTestDependencies` + options shard/functional) ; **5 copies `*CucumberShardCoverageTest` supprimées** (codebase, bakery, slider, capsule, plantuml), `verifyShardCoverage` VERT sur les 5 ; `verifyNoGuardDuplication.enabled=true` durable sur bakery/slider/capsule/plantuml (`GUARD DUPLICATION OK`), codebase non activé (copie `PublishedPomCharacterizationTest` conservée, limite issue #5) ; `includeBuild` déplacé dans `pluginManagement` (substitution source effective) ; compiles VERTES ×6 ; aucun bump/release/tag/publication, zéro secret, zéro Python. Rapport `.agents/sessions/142-cnv-20-7-shard-coverage-parity.adoc`.
+_Derniere mise a jour_ : 2026-12-31 — **S-143 — CNV-20.7 ✅ TERMINÉ : issue #5 résolue + `verifyNoGuardDuplication` sur 21 builds** : `publishingConventions { publishedPomRequireBomImport = false }` (opt-out BOM import issue #5, coordonnées/marker toujours vérifiés) + 2 UT ; `codebase` remplace `PublishedPomCharacterizationTest` par `verifyPublishedPom`, active `verifyNoGuardDuplication.enabled=true` ; plus aucune copie locale de garde ; compiles/guards VERTS ; aucun bump/release/tag/train, zéro secret, zéro Python. Rapport `.agents/sessions/143-cnv-20-7-close-issue5.adoc`.
+_Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-142 — CNV-20.7 parité `verifyShardCoverage` + retrait des copies shard** : `CucumberShardPartition` parse les `FEATURES_PROPERTY_NAME` multi-lignes/constantes, les sélecteurs `features` et les chevauchements tag-partitionnés ; nouveaux audits purs `CucumberShardWiring` (runner/tâches/CI/commande unitaire) et `FunctionalShardCoverage` (partition fonctionnelle, tâches, baseline ktlint vide) ; `cucumberConventions` étendu (`configureSourceSets`/`configureTestDependencies` + options shard/functional) ; **5 copies `*CucumberShardCoverageTest` supprimées** (codebase, bakery, slider, capsule, plantuml), `verifyShardCoverage` VERT sur les 5 ; `verifyNoGuardDuplication.enabled=true` durable sur bakery/slider/capsule/plantuml (`GUARD DUPLICATION OK`), codebase non activé (copie `PublishedPomCharacterizationTest` conservée, limite issue #5) ; `includeBuild` déplacé dans `pluginManagement` (substitution source effective) ; compiles VERTES ×6 ; aucun bump/release/tag/publication, zéro secret, zéro Python. Rapport `.agents/sessions/142-cnv-20-7-shard-coverage-parity.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-140 — CNV-20.7 V3 (code) + activation durable des gardes (hors Sonatype)** : `GuardDuplicationAudit` + `verifyNoGuardDuplication` (opt-in) + `CheckOverheadBudget`/`GuardOverheadService`/`reportCheckOverhead` (budget 5000 ms, opt-in) avec `GuardDuplicationAuditTest` (5) + `CheckOverheadBudgetTest` (5) ; `verifyWorkspaceBomPin.enabled=true` + `verifyCentralPortalCentralized.enabled=true` activés durablement dans les `gradle.properties` des **20 builds adoptants** (`@xp` parallèles) ; alignement catalogue `0.279` + helper `WorkspaceCatalogCoordinates.workspaceBomNotation` + refresh locks sur academy, bureau, flow, codebase, bakery, video-kernel, youtube-auth, asciidoc-kernel, api-key-pool ; gardes OK et compiles VERTS partout ; `jhipster` ignoré ; aucun bump/release/tag/train, zéro secret, zéro Python. Rapport `.agents/sessions/140-cnv-20-7-activation-gardes.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-139 — synchronisation BACKLOG** : marqueurs périmés corrigés — `CNV-27` ✅ TERMINÉ (20 builds, vagues 1→4), `CNV-HYGIENE` ✅ TERMINÉ hors `CNV-HYG-1b` gelé (`CNV-HYG-3` ✅ S-138, vagues 1→5), `CNV-21` ✅ TERMINÉ (limites actées S-102), `CNV-20` 🟡 reste `CNV-20.7` (V3), suivi hors EPIC mis à jour (items ouverts / décisions pilote) ; aucun code, aucun bump/release. Rapport `.agents/sessions/139-sync-backlog.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-138 — CNV-27-4 ROLLOUT VAGUE 4 (`@xp` parallèles) + CNV-HYG-3 complété** : 7 builds supplémentaires adoptent la façade `borough` — `bakery` (`781bd7e5`), `capsule` (`c8ae6d7`), `hyperframes` (`2dd0f1b`), `video-kernel` + `youtube-auth` (`1ba26da`), `asciidoc-kernel` (`b1acce2`), `api-key-pool` (`93af093`) ; CNV-HYG-3 (source substitution + `hygiene` + `CHANGELOG` + actions SHA-pinned) livré sur bakery/capsule/hyperframes/video-kernel/youtube-auth ; locks rafraîchis (`workspace-bom 0.0.278`) sur video-kernel/asciidoc-kernel/api-key-pool ; **20 builds adoptants** ; compiles VERTS partout ; aucun bump/release/tag/train, zéro secret, zéro Python. Rapport `.agents/sessions/138-cnv-27-rollout-wave4.adoc`.
@@ -1001,7 +1002,7 @@ seuils Kover spécifiques.
 
 '''
 
-== 🟡 EN COURS — CNV-20 : factorisation des gardes de gouvernance (GBL-018) — V1/V2 publiées, reste CNV-20.7 (V3) et adoption pilote des copies
+== ✅ TERMINÉ — CNV-20 : factorisation des gardes de gouvernance (GBL-018) — V1/V2 publiées, CNV-20.7 V3 livré S-143
 
 _Déclencheur (2026-12-16)_ : découvert au cadrage de `GBL-017` (boucle de dev
 découplée de la publication). La même logique de garde est **recopiée** dans
@@ -1074,7 +1075,7 @@ substitution par source rend l'extraction gratuite) ; **V3 verrou**.
 | CNV-20.7
 | Verrou anti-régression + mesure du surcoût `check` (cible ≤ +5 s)
 | 2
-| 🟡 CODE LIVRÉ S-140 + activation S-141 sur 16 builds + **S-142 : parité `verifyShardCoverage`, 5 copies shard supprimées, `verifyNoGuardDuplication` activé sur bakery/slider/capsule/plantuml (20 builds)** — `verifyNoGuardDuplication` (opt-in) + `reportCheckOverhead` (budget 5000 ms, opt-in), 10 UT + unités shard/wiring/fonctionnel ; **reste uniquement la copie `PublishedPomCharacterizationTest` de codebase** (limite issue #5 de `verifyPublishedPom`, décision de conception)
+| ✅ TERMINÉ S-143 — `verifyNoGuardDuplication` activé sur **21 builds**, plus aucune copie locale ; `reportCheckOverhead` (budget 5000 ms) ; parité `verifyShardCoverage` (S-142) ; issue #5 résolue (`publishedPomRequireBomImport = false`), `PublishedPomCharacterizationTest` supprimé (S-143) ; 10 UT + unités shard/wiring/fonctionnel + 2 UT POM
 |===
 
 *Total* : 8 US, **≈ 22 pts** (V1 = 9, V2 = 11, V3 = 2).
@@ -1670,14 +1671,12 @@ complété sur les boroughs publics testables.
 
 === Suivi hors EPIC (S-035 mis à jour S-139) — items ouverts
 
-* **Ouverts / décisions pilote** : `CNV-20.7` (V3 code livré S-140 ; parité
-  shard S-142 et activation sur bakery/slider/capsule/plantuml ; reste décision
-  `verifyPublishedPom`/codebase `PublishedPomCharacterizationTest`) ;
-  `PINS-BOM` (activation durable ✅ S-140 ; reste release fallback `0.279`,
-  gelée) ; `CNV-25` (activation garde ✅ S-140 ; reste release sur décision
-  pilote) ; `CNV-HYG-1b` (release gardes `hygiene`, ⛔ gelé) ; CIs des 20
-  boroughs adoptants (`workflow_dispatch`) ; fixtures `evals` optionnelles.
-  `CNV-21` et `CNV-27` sont clos ; `jhipster` ignoré (consigne pilote).
+* **Ouverts / décisions pilote** : `PINS-BOM` (activation durable ✅ S-140 ;
+  reste release fallback `0.279`, gelée) ; `CNV-25` (activation garde ✅ S-140 ;
+  reste release sur décision pilote) ; `CNV-HYG-1b` (release gardes
+  `hygiene`, ⛔ gelé) ; CIs des boroughs (`workflow_dispatch`) ; fixtures
+  `evals` optionnelles. `CNV-20`, `CNV-21`, `CNV-27` et `CNV-HYGIENE` (hors
+  CNV-HYG-1b) sont clos ; `jhipster` ignoré (consigne pilote).
 * **CI dépôts privés** (`training`, `payment`, `quizz`) : jobs non démarrés
   (0 step) — **limite de facturation GitHub Actions**. Re-run tenté S-034
   (attempt 2) : toujours bloqué. Re-déclencher après rétablissement. Derniers

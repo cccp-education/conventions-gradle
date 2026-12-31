@@ -1,9 +1,24 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 142 TERMINÉE → 143
-:session: 143
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 143 TERMINÉE → 144
+:session: 144
 :date: 2026-12-31
-:etat: ✅ S-142 — CNV-20.7 parité `verifyShardCoverage` ; 5 copies `*CucumberShardCoverageTest` supprimées (codebase, bakery, slider, capsule, plantuml) ; `verifyNoGuardDuplication.enabled=true` durable sur bakery/slider/capsule/plantuml ; codebase conserve `PublishedPomCharacterizationTest` (limite issue #5) ; compiles VERTES ×6 ; aucun bump/release/tag/publication
+:etat: ✅ S-143 — CNV-20.7 ✅ TERMINÉ : issue #5 résolue (`publishedPomRequireBomImport = false`), `PublishedPomCharacterizationTest` supprimé, `verifyNoGuardDuplication` actif sur 21 builds ; compiles/guards VERTS ; aucun bump/release/tag/train
 :candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-20.7 🟡 parité shard + activation 20 builds ✅ S-142 (reste décision `verifyPublishedPom`/codebase `PublishedPomCharacterizationTest`) ; PINS-BOM 🟡 activation gardes ✅ S-140 ; CNV-25 ✅ activation garde ✅ S-140 ; CNV-27 ✅ ; CNV-HYGIENE ✅ hors CNV-HYG-1b ⛔ gelé
+:epic_actif: CNV-20 ✅ TERMINÉ S-143 ; CNV-27 ✅ ; CNV-HYGIENE ✅ hors CNV-HYG-1b ⛔ gelé ; PINS-BOM 🟡 activation ✅ S-140, reste release fallback 0.279 gelée ; CNV-25 ✅ activation garde ✅ S-140, reste release sur décision pilote
+
+== Fait en S-143 (CNV-20.7 clos : issue #5 + `verifyNoGuardDuplication` sur 21 builds)
+
+* `conventions-plugin` (`ca5e5fe`) : `publishingConventions {
+  publishedPomRequireBomImport = false }` (opt-out BOM import issue #5,
+  coordonnées + marker toujours vérifiés) ; `PublishedPomAudit.audit(...,
+  requireBomImport)` + 2 UT ; compiles + `validatePlugins` VERTS.
+* `codebase` (`625bef6`) : `verifyPublishedPom` configuré, copie
+  `PublishedPomCharacterizationTest` supprimée, `verifyNoGuardDuplication.enabled=true`,
+  guards + compiles VERTS.
+* **CNV-20.7 ✅ TERMINÉ** : `verifyNoGuardDuplication` actif sur 21 builds ;
+  aucune copie locale restante ; zéro secret, zéro Python.
+* Prochaine session : relancer CI `conventions` + CIs des boroughs touchés
+  (codebase, bakery, slider, capsule, plantuml, academy) ; puis décision pilote
+  sur les releases gelées. Rapport `.agents/sessions/143-cnv-20-7-close-issue5.adoc`.
 
 == Fait en S-142 (CNV-20.7 parité `verifyShardCoverage` + retrait des copies shard, hors Sonatype)
 

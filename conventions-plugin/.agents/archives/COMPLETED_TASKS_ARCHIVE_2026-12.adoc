@@ -721,3 +721,7 @@ au prochain train (décision pilote). Rapport
 * `conventions-plugin` : parser multi-ligne/constantes, sélecteurs `features`, chevauchement tag-partitionné, split scénarios ; `CucumberShardWiring` + `FunctionalShardCoverage` ; `verifyShardCoverage` VERT sur les 5 dépôts ; `includeBuild` dans `pluginManagement` ; compiles VERTES.
 * 5 copies `*CucumberShardCoverageTest` supprimées ; `verifyNoGuardDuplication` activé sur bakery/slider/capsule/plantuml ; codebase conserve `PublishedPomCharacterizationTest` (issue #5).
 * Aucun bump/release/tag/publication, zéro secret, zéro Python. Rapport `.agents/sessions/142-cnv-20-7-shard-coverage-parity.adoc`.
+
+== Session 143 (2026-12-31) — CNV-20.7 clos : issue #5 + `verifyNoGuardDuplication` sur 21 builds
+
+* `publishingConventions { publishedPomRequireBomImport = false }` (opt-out BOM import issue #5) + 2 UT ; `codebase` remplace `PublishedPomCharacterizationTest` par `verifyPublishedPom`, active `verifyNoGuardDuplication.enabled=true` ; aucune copie locale restante ; compiles/guards VERTS. Rapport `.agents/sessions/143-cnv-20-7-close-issue5.adoc`.

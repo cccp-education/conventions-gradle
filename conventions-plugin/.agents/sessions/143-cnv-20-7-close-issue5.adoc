@@ -1,0 +1,31 @@
+= Session 143 — CNV-20.7 clos : issue #5 résolue, `verifyNoGuardDuplication` sur 21 builds
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ (compiles/guards verts) — CI `conventions` à relancer
+
+== Mission
+
+Débloquer le dernier point ouvert de CNV-20.7 : la limite issue #5 de
+`verifyPublishedPom` sur `codebase` (`PublishedPomCharacterizationTest` restant).
+
+== Livré
+
+* `conventions-plugin` (`ca5e5fe`) : extension `publishingConventions {
+  publishedPomRequireBomImport = false }` — opt-out explicite de la règle
+  d'import BOM pour les plugins Gradle qui gardent le BOM build-time only
+  (`compileOnly`, issue #5). Les coordonnées et le marker restent vérifiés.
+  `PublishedPomAudit.audit(..., requireBomImport = true)` + 2 tests unitaires
+  ajoutés ; compiles + `validatePlugins` VERTS.
+* `codebase-gradle` (`625bef6`) : `verifyPublishedPom` configuré
+  (`publishedPomRequireBomImport = false`), `PublishedPomCharacterizationTest`
+  supprimé, `verifyPublishedPom`/`verifyShardCoverage`/`verifyNoGuardDuplication`
+  VERTS, `verifyNoGuardDuplication.enabled=true` ajouté, compiles VERTS.
+* **CNV-20.7 clos** : `verifyNoGuardDuplication` est activé sur **21 builds**
+  (20 adoptants façade + codex) ; aucune copie locale de garde restante.
+* Aucun bump, aucune publication, aucun tag, zéro secret, zéro Python.
+
+== Reste hors Sonatype
+
+* Relancer la CI `conventions` (`test.yml`, `scope=all`) et les CIs des boroughs
+  touchés (codebase, bakery, slider, capsule, plantuml, academy) pour preuve.
+* Décision pilote sur les releases gelées (`CNV-HYG-1b`, fallback `0.279`).

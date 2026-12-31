@@ -5,6 +5,20 @@
 
 '''
 
+== Session 143 — 2026-12-31
+Type:: clôture CNV-20.7 (aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-20 ✅ TERMINÉ (CNV-20.7 V3 clos)
+Titre:: issue #5 résolue (`publishedPomRequireBomImport = false`) ; `PublishedPomCharacterizationTest` supprimé ; `verifyNoGuardDuplication` actif sur 21 builds
+Statut:: ✅ CODE LIVRÉ (compiles/guards VERTS ; CI à relancer ; gel release CNV-HYG-1b)
+Preuves:: `PUBLISHED POM OK`, `SHARD COVERAGE OK`, `GUARD DUPLICATION OK` ; commits `ca5e5fe` (conventions), `625bef6` (codebase)
+Rapport:: `.agents/sessions/143-cnv-20-7-close-issue5.adoc`
+
+== Session 142 — 2026-12-31
+Type:: CNV-20.7 parité `verifyShardCoverage` + retrait copies shard
+Titre:: parser multi-ligne/constantes, sélecteurs `features`, wiring CI, `FunctionalShardCoverage` ; 5 copies supprimées ; `verifyNoGuardDuplication` sur bakery/slider/capsule/plantuml
+Statut:: ✅ CODE LIVRÉ
+Rapport:: `.agents/sessions/142-cnv-20-7-shard-coverage-parity.adoc`
+
 == Session 141 — 2026-12-31
 Type:: activation CNV-20.7 + rollout CIs (aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-20.7 🟡 activation 16 builds ; CIs boroughs

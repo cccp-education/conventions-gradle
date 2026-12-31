@@ -1,5 +1,12 @@
 = TODO — Conventions
 
+== S-143 — CNV-20.7 clos : issue #5 + `verifyNoGuardDuplication` sur 21 builds (✅ CODE LIVRÉ, aucune release)
+
+- [x] `publishingConventions { publishedPomRequireBomImport = false }` (opt-out issue #5) + `PublishedPomAudit.audit(..., requireBomImport)` + 2 UT ; compiles + `validatePlugins` VERTS.
+- [x] `codebase` : `verifyPublishedPom` configuré, `PublishedPomCharacterizationTest` supprimé, `verifyNoGuardDuplication.enabled=true`, guards + compiles VERTS.
+- [x] **CNV-20.7 ✅ TERMINÉ** : `verifyNoGuardDuplication` actif sur 21 builds ; aucune copie locale restante.
+- [ ] Relancer CI `conventions` (`test.yml`, `scope=all`) + CIs des boroughs touchés (codebase, bakery, slider, capsule, plantuml, academy).
+
 == S-142 — CNV-20.7 parité `verifyShardCoverage` + retrait des copies shard (✅ CODE LIVRÉ, aucune release)
 
 - [x] `CucumberShardPartition` : `FEATURES_PROPERTY_NAME` multi-ligne/constantes, sélecteurs `features`, chevauchement tag-partitionné, split par tags de scénarios ; `CucumberShardWiring` + `FunctionalShardCoverage` (wiring build/CI/unit, partition fonctionnelle, baseline ktlint) ; tests unitaires ajoutés (compile seule).
