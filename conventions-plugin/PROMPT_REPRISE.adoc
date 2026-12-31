@@ -1,9 +1,18 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 132 TERMINÉE → 133
-:session: 133
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 133 TERMINÉE → 134
+:session: 134
 :date: 2026-12-31
-:etat: ✅ S-132 — CNV-HYG-3 rollout vague 3 : substitution source + `education.cccp.build.hygiene` sur `planner` (S-103, CI `52877674738`), `graphify` (S-049, CI `52877706837`), `api-key-pool` (S-019, CI `52877774097`), `readme` (S-028, CI `52877774721`) ; toutes CIs vertes ; aucun bump/release/tag/train ; reste autres boroughs
+:etat: ✅ S-133 — CNV-HYG-3 rollout vague 4 : substitution source + `education.cccp.build.hygiene` sur `dashboard` (S-244, CI `52878415453`), `academy` (S-047, CI `52878850540` Build & Test), `image` (S-021, CI `52878830849`), `asciidoc-kernel` (S-022, CI `52878830839`) ; rollout cumulé 17 boroughs ; aucun bump/release/tag/train ; reste autres boroughs
 :candidat_release: non — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : pas de release pour l'instant ; `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
 :epic_actif: PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128 : 37/37 à `0.0.61` ; reste activation durable garde + release fallback `0.279` gelée) ; GBL-021-2 ✅ TERMINÉ S-127 ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — volet pins settings ✅ S-128, rollout nmcp/activation restant
+
+== Fait en S-133 (CNV-HYG-3 rollout vague 4 — substitution source, aucune release)
+
+* **dashboard-gradle S-244** (CI `52878415453`), **academy-gradle S-047**
+  (CI `52878850540` Build & Test success, Publish Portal échec préexistant),
+  **image-gradle S-021** (CI `52878830849`), **asciidoc-kernel-gradle S-022**
+  (CI `52878830839`) : `includeBuild` conditionnel + `hygiene` + `CHANGELOG.md`
+  + actions SHA-pinned + action `checkout-conventions-source`. Rapport
+  `.agents/sessions/133-cnv-hyg-3-rollout-wave4-dashboard-academy-image-asciidoc.adoc`.
 
 == Fait en S-132 (CNV-HYG-3 rollout vague 3 — substitution source, aucune release)
 

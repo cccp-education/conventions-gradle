@@ -1,5 +1,14 @@
 = TODO — Conventions
 
+== S-133 — CNV-HYG-3 rollout vague 4 : substitution source (✅ TERMINÉ, aucune release)
+
+- [x] **dashboard-gradle S-244** : `includeBuild` + `hygiene` + `CHANGELOG.md` + `lint.yml`/`publish-pages.yml` SHA-pinned ; CI `52878415453` verte.
+- [x] **academy-gradle S-047** : `includeBuild` + `hygiene` + `CHANGELOG.md` + `test.yml`/`offline-dogfood.yml` SHA-pinned ; CI `52878850540` Build & Test verte (`Publish (plugin-portal)` échec préexistant).
+- [x] **image-gradle S-021** : `includeBuild` + `hygiene` + `CHANGELOG.md` + `test.yml` SHA-pinned + fix ktlint ; CI `52878830849` verte.
+- [x] **asciidoc-kernel-gradle S-022** : `includeBuild` + `hygiene` + `CHANGELOG.md` + `test.yml` SHA-pinned ; CI `52878830839` verte.
+- [ ] **CNV-HYG-3 rollout reste** : autres boroughs `foundry/public/**` (bakery, capsule, hyperframes, dashboard-flow, runner, jhipster, video-kernel, youtube-auth, stubs…) ; `office/` et sites exclus ; ne pas adopter par artefact publié tant que `hygiene` n'est pas publié (CNV-HYG-1b gelé).
+- [x] Gouvernance S-133 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive, rapport `.agents/sessions/133-cnv-hyg-3-rollout-wave4-dashboard-academy-image-asciidoc.adoc`) ; aucun bump/release/tag/train, zéro secret, zéro Python.
+
 == S-132 — CNV-HYG-3 rollout vague 3 : substitution source (✅ TERMINÉ, aucune release)
 
 - [x] **planner-gradle S-103** : `includeBuild` racine + `planner-plugin` + `hygiene` + `CHANGELOG.md` + workflows `test`/`decompose` SHA-pinned ; CI `52877674738` verte.

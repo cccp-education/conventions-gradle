@@ -5,6 +5,14 @@
 
 '''
 
+== Session 133 — 2026-12-31
+Type:: rollout CNV-HYG-3 (substitution source ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-HYG-3 vague 4
+Titre:: `dashboard-gradle` (S-244), `academy-gradle` (S-047), `image-gradle` (S-021) et `asciidoc-kernel-gradle` (S-022) adoptent `education.cccp.build.hygiene` par substitution source
+Statut:: ✅ TERMINÉ (vague 4) — rollout cumulé 17 boroughs ; reste autres boroughs ; CNV-HYG-1b ⛔ gelé (`0.0.61` constant)
+Preuves:: CI dashboard `52878415453` success ; academy `52878850540` Build & Test success ; image `52878830849` success ; asciidoc-kernel `52878830839` success
+Rapport:: `.agents/sessions/133-cnv-hyg-3-rollout-wave4-dashboard-academy-image-asciidoc.adoc`
+
 == Session 132 — 2026-12-31
 Type:: rollout CNV-HYG-3 (substitution source ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-HYG-3 vague 3

@@ -315,6 +315,20 @@ gradlePlugin {
             implementationClass = "build.KoverConventionsPlugin"
             tags = listOf("cccp", "conventions", "kover", "coverage")
         }
+        register("boroughPlugin") {
+            id = "education.cccp.build.borough.plugin"
+            displayName = "Borough Plugin Facade"
+            description = "Ergonomic facade for plugin boroughs: applies gradle-plugin, publishing, quality, lint, kover and hygiene; opt-ins (jdbc, smoke, cucumber, functional-test, sources, logback-exclusion) stay explicit"
+            implementationClass = "build.borough.BoroughPluginConventionsPlugin"
+            tags = listOf("cccp", "conventions", "borough", "facade")
+        }
+        register("boroughLibrary") {
+            id = "education.cccp.build.borough.library"
+            displayName = "Borough Library Facade"
+            description = "Ergonomic facade for contract library boroughs: applies library, quality, lint and kover"
+            implementationClass = "build.borough.BoroughLibraryConventionsPlugin"
+            tags = listOf("cccp", "conventions", "borough", "facade", "library")
+        }
         all {
             // Gradle Plugin Portal compatibility metadata (ACADEMY-16 / S-027).
             // Activated workspace-wide: every convention plugin is expected to

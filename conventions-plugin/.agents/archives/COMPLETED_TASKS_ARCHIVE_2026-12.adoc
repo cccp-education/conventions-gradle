@@ -673,3 +673,8 @@ au prochain train (décision pilote). Rapport
 
 * `planner-gradle` S-103 (CI `52877674738` verte), `graphify-gradle` S-049 (CI `52877706837` verte), `api-key-pool-gradle` S-019 (CI `52877774097` verte), `readme-gradle` S-028 (CI `52877774721` verte) : `includeBuild` conditionnel + `hygiene` + `CHANGELOG.md` conforme + actions SHA-pinned + action `checkout-conventions-source`.
 * Rollout cumulé : 13 boroughs. Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **non**. Rapport `.agents/sessions/132-cnv-hyg-3-rollout-wave3-planner-graphify-apikey-readme.adoc`.
+
+== Session 133 (2026-12-31) — CNV-HYG-3 rollout vague 4 (substitution source)
+
+* `dashboard-gradle` S-244 (CI `52878415453` verte), `academy-gradle` S-047 (CI `52878850540` Build & Test verte), `image-gradle` S-021 (CI `52878830849` verte), `asciidoc-kernel-gradle` S-022 (CI `52878830839` verte) : `includeBuild` conditionnel + `hygiene` + `CHANGELOG.md` conforme + actions SHA-pinned + action `checkout-conventions-source`.
+* Rollout cumulé : 17 boroughs. Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **non**. Rapport `.agents/sessions/133-cnv-hyg-3-rollout-wave4-dashboard-academy-image-asciidoc.adoc`.

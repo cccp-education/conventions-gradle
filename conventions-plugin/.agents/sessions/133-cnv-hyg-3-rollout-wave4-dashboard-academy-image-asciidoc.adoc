@@ -1,0 +1,33 @@
+= Session 133 — CNV-HYG-3 rollout (vague 4) : substitution source généralisée (dashboard, academy, image, asciidoc-kernel)
+:date: 2026-12-31
+:session: 133
+:us: CNV-HYG-3 (rollout, vague 4)
+:borough: ABIDJAN (conventions-gradle) — pilotage rollout
+
+== Mission
+
+Poursuivre le rollout CNV-HYG-3 **sans release** (CNV-HYG-1b gelé S-126,
+`conventions-plugin` reste `0.0.61`) sur une 4ᵉ vague.
+
+== Livré
+
+* **dashboard-gradle** S-244 : `includeBuild` + `hygiene` + `CHANGELOG.md` ;
+  `lint.yml`/`publish-pages.yml` SHA-pinned + checkout conventions.
+  **CI `52878415453` success** (`0f69100`).
+* **academy-gradle** S-047 : `includeBuild` + `hygiene` + `CHANGELOG.md` ;
+  `test.yml`/`offline-dogfood.yml` SHA-pinned + checkout conventions.
+  **CI `52878850540` : `Build & Test` success** (`967a57a`) ;
+  `Publish (plugin-portal)` échec préexistant (groupe non possédé, inchangé).
+* **image-gradle** S-021 : `includeBuild` + `hygiene` + `CHANGELOG.md` +
+  `test.yml` SHA-pinned + fix ktlint. **CI `52878830849` success** (`2f50eea`).
+* **asciidoc-kernel-gradle** S-022 : `includeBuild` + `hygiene` +
+  `CHANGELOG.md` + `test.yml` SHA-pinned. **CI `52878830839` success** (`5c74510`).
+
+== Bilan
+
+* Aucun code conventions modifié, aucun bump, aucune publication, aucun tag,
+  aucun train, zéro secret, zéro Python. Surface consommateur **non**.
+* Rollout CNV-HYG-3 cumulé : 17 boroughs (vagues 1 → 4).
+* Reste : autres boroughs `foundry/public/**` (bakery, capsule, hyperframes,
+  dashboard-flow, runner, jhipster, video-kernel, youtube-auth, stubs…) ;
+  CNV-HYG-1b toujours gelé.
