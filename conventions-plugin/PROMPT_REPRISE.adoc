@@ -1,9 +1,24 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 137 TERMINÉE → 138
-:session: 138
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 138 TERMINÉE → 139
+:session: 139
 :date: 2026-12-31
-:etat: ✅ S-137 — CNV-27-4 rollout vague 3 (image, bureau, flow, container-provision) ; 13 boroughs cumulés ; `asciidoc-kernel`/`api-key-pool` revertés (lock `workspace-bom 0.0.268`) ; compiles VERTES ; aucun bump/release/tag/train
+:etat: ✅ S-138 — CNV-27-4 vague 4 (`@xp` parallèles : bakery, capsule, hyperframes, video-kernel, youtube-auth, asciidoc-kernel, api-key-pool) ; 20 builds adoptants ; CNV-HYG-3 complété ; compiles VERTES ; aucun bump/release/tag/train
 :candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-27 🟡 27-3 ✅ S-135, 27-4 🟡 EN COURS (reste : bakery/capsule/hyperframes après CNV-HYG-3 + CHANGELOG ; asciidoc-kernel/api-key-pool après lock refresh ; video-kernel/youtube-auth/jhipster) ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-3 rollout vague 4 ✅ S-133, 17 boroughs) ; PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128)
+:epic_actif: CNV-27 ✅ 27-0→27-4 livrées (20 builds ; reste CIs boroughs à prouver, `jhipster` exempté) ; CNV-HYGIENE 🟡 CNV-HYG-3 boroughs publics testables couverts (reste CIs + `jhipster`) ; PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128)
+
+== Fait en S-138 (CNV-27-4 vague 4 parallélisée `@xp` + CNV-HYG-3 complété)
+
+* 6 sous-agents `@xp` parallèles : bakery (`781bd7e5`), capsule (`c8ae6d7`),
+  hyperframes (`2dd0f1b`), video-kernel + youtube-auth (`1ba26da`),
+  asciidoc-kernel (`b1acce2`), api-key-pool (`93af093`).
+* CNV-HYG-3 livré sur bakery/capsule/hyperframes/video-kernel/youtube-auth
+  (source substitution, `hygiene`, `CHANGELOG.md` racine, action
+  `checkout-conventions-source`, actions SHA-pinned) ; locks rafraîchis
+  (`workspace-bom 0.0.278`) sur video-kernel/asciidoc-kernel/api-key-pool.
+* **20 builds adoptants** ; compiles VERTS partout ; zéro secret, zéro Python ;
+  aucun bump/release/tag/train.
+* Prochaine session : déclencher les CIs (`workflow_dispatch`) des boroughs
+  adoptants, puis décision pilote sur le gel release. Rapport
+  `.agents/sessions/138-cnv-27-rollout-wave4.adoc`.
 
 == Fait en S-137 (CNV-27-4 vague 3, aucune release)
 

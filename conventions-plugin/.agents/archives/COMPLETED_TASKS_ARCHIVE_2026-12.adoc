@@ -698,3 +698,8 @@ au prochain train (décision pilote). Rapport
 
 * `image` (`d1f44b3`), `bureau` (`e616ea2`), `flow` (`4f078a7`), `container-provision` (`f66007f`) adoptent `borough.plugin` ; 13 boroughs cumulés ; `asciidoc-kernel`/`api-key-pool` revertés (lock `workspace-bom 0.0.268`).
 * Aucun bump/publication/tag/train, zéro secret, zéro Python ; rapport `.agents/sessions/137-cnv-27-rollout-wave3.adoc`.
+
+== Session 138 (2026-12-31) — CNV-27-4 vague 4 (`@xp` parallèles) + CNV-HYG-3
+
+* bakery (`781bd7e5`), capsule (`c8ae6d7`), hyperframes (`2dd0f1b`), video-kernel + youtube-auth (`1ba26da`), asciidoc-kernel (`b1acce2`), api-key-pool (`93af093`) : CNV-HYG-3 + façade ; 20 builds adoptants ; locks rafraîchis (`workspace-bom 0.0.278`).
+* Aucun bump/publication/tag/train, zéro secret, zéro Python ; rapport `.agents/sessions/138-cnv-27-rollout-wave4.adoc`.

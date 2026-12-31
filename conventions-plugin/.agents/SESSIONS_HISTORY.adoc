@@ -5,6 +5,14 @@
 
 '''
 
+== Session 138 — 2026-12-31
+Type:: rollout CNV-27-4 vague 4 + CNV-HYG-3 (sous-agents `@xp` parallèles ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-27-4 ✅ (20 builds) — CNV-HYG-3 boroughs publics testables couverts
+Titre:: `bakery`, `capsule`, `hyperframes`, `video-kernel`, `youtube-auth`, `asciidoc-kernel` et `api-key-pool` adoptent la façade (et CNV-HYG-3)
+Statut:: ✅ CODE LIVRÉ (compiles VERTES ; CIs boroughs à déclencher ; gel release CNV-HYG-1b)
+Preuves:: compiles + `validatePlugins` VERTS ; commits `781bd7e5`, `c8ae6d7`, `2dd0f1b`, `1ba26da`, `b1acce2`, `93af093`
+Rapport:: `.agents/sessions/138-cnv-27-rollout-wave4.adoc`
+
 == Session 137 — 2026-12-31
 Type:: rollout CNV-27-4 vague 3 (façade `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-27-4 🟡 EN COURS (vague 3)

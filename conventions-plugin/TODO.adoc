@@ -1,5 +1,13 @@
 = TODO — Conventions
 
+== S-138 — CNV-27-4 vague 4 (`@xp` parallèles) + CNV-HYG-3 (✅ CODE LIVRÉ)
+
+- [x] **bakery** (`781bd7e5`), **capsule** (`c8ae6d7`), **hyperframes** (`2dd0f1b`) : CNV-HYG-3 + `borough.plugin`, compiles + `validatePlugins` VERTS (actions SHA-pinned, CHANGELOG racine, action checkout).
+- [x] **video-kernel** + **youtube-auth** (`1ba26da`) : CNV-HYG-3 + `borough.library` / `borough.plugin`, lock `video-kernel` rafraîchi (`workspace-bom 0.0.278`), compiles VERTS.
+- [x] **asciidoc-kernel** (`b1acce2`) et **api-key-pool** (`93af093`) : `borough.library` + refresh locks, compiles VERTS.
+- [x] 20 builds adoptants au total ; compiles VERTS partout ; aucun bump/release/tag/train.
+- [ ] Déclencher les CIs (`workflow_dispatch`) des boroughs adoptants pour preuve CI.
+
 == S-137 — CNV-27-4 rollout vague 3 (✅ CODE LIVRÉ)
 
 - [x] **image** (`d1f44b3`), **bureau** (`e616ea2`), **flow** (`4f078a7`), **container-provision** (`f66007f`) : `borough.plugin` + entrée `CHANGELOG`, compiles VERTS ; 13 boroughs cumulés.
