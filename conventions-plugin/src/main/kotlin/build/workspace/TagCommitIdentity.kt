@@ -61,9 +61,10 @@ object TagCommitIdentity {
             val line = raw.trim()
             if (line.startsWith("# repo:")) {
                 repo = line.removePrefix("# repo:").trim()
-                byRepo.getOrPut(repo) { StringBuilder() }
+                if (repo !in byRepo) byRepo[repo] = StringBuilder()
             } else {
-                byRepo.getOrPut(repo) { StringBuilder() }.appendLine(line)
+                val builder = byRepo.getOrPut(repo) { StringBuilder() }
+                builder.appendLine(line)
             }
         }
         return byRepo.mapValues { (_, block) -> parseRemoteTags(block.toString()) }
