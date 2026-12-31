@@ -1,0 +1,22 @@
+= Session 139 — synchronisation BACKLOG (clôture des marqueurs périmés)
+
+:date: 2026-12-31
+:statut: ✅ DOCUMENTATION — aucun code, aucun bump/release
+
+== Fait
+
+* `CNV-27` ✅ TERMINÉ (20 builds adoptants, vagues 1→4) ; ligne ajoutée à la
+  table de synthèse.
+* `CNV-HYGIENE` : `CNV-HYG-3` ✅ TERMINÉ S-138 (pilote codebase + vagues 1→5,
+  20 builds couverts, CIs boroughs à déclencher) ; `CNV-HYG-1b` reste ⛔ GELÉ
+  (décision pilote) ; en-tête de section et handoff mis à jour.
+* `CNV-21` ✅ TERMINÉ (US-1→US-6 livrées S-102, `CNV-21-3` limites actées,
+  v2 candidates hors EPIC) ; `CNV-20` reste 🟡 avec seul `CNV-20.7` (V3) ouvert.
+* « Suivi hors EPIC » mis à jour : items ouverts = `CNV-20.7`, `PINS-BOM`
+  (activation durable + release fallback 0.279), `CNV-25` (rollout nmcp),
+  `CNV-HYG-1b` (gel), CIs des boroughs adoptants, fixtures `evals` optionnelles.
+
+== Gates
+
+Gouvernance seule : `Asciidoctor.load_file` 0 ERROR/WARNING sur `BACKLOG.adoc`,
+`git status` propre après commit. Aucun test, aucun bump, aucune publication.

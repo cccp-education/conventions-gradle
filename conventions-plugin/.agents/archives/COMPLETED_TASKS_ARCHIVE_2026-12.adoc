@@ -703,3 +703,7 @@ au prochain train (décision pilote). Rapport
 
 * bakery (`781bd7e5`), capsule (`c8ae6d7`), hyperframes (`2dd0f1b`), video-kernel + youtube-auth (`1ba26da`), asciidoc-kernel (`b1acce2`), api-key-pool (`93af093`) : CNV-HYG-3 + façade ; 20 builds adoptants ; locks rafraîchis (`workspace-bom 0.0.278`).
 * Aucun bump/publication/tag/train, zéro secret, zéro Python ; rapport `.agents/sessions/138-cnv-27-rollout-wave4.adoc`.
+
+== Session 139 (2026-12-31) — synchronisation BACKLOG
+
+* Marqueurs périmés corrigés : CNV-27 ✅, CNV-HYGIENE ✅ hors CNV-HYG-1b gelé, CNV-21 ✅, CNV-20 🟡 (reste CNV-20.7 V3), suivi hors EPIC mis à jour ; documentation seule. Rapport `.agents/sessions/139-sync-backlog.adoc`.

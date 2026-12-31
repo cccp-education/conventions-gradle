@@ -1,9 +1,19 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 138 TERMINÉE → 139
-:session: 139
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 139 TERMINÉE → 140
+:session: 140
 :date: 2026-12-31
-:etat: ✅ S-138 — CNV-27-4 vague 4 (`@xp` parallèles : bakery, capsule, hyperframes, video-kernel, youtube-auth, asciidoc-kernel, api-key-pool) ; 20 builds adoptants ; CNV-HYG-3 complété ; compiles VERTES ; aucun bump/release/tag/train
+:etat: ✅ S-139 — synchronisation BACKLOG : CNV-27 ✅, CNV-HYGIENE ✅ hors CNV-HYG-1b gelé, CNV-21 ✅, CNV-20 🟡 reste CNV-20.7 (V3), suivi hors EPIC mis à jour ; aucune release
 :candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-27 ✅ 27-0→27-4 livrées (20 builds ; reste CIs boroughs à prouver, `jhipster` exempté) ; CNV-HYGIENE 🟡 CNV-HYG-3 boroughs publics testables couverts (reste CIs + `jhipster`) ; PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128)
+:epic_actif: CNV-27 ✅ TERMINÉ S-138 (20 builds ; CIs boroughs à déclencher; `jhipster` exempté) ; CNV-HYGIENE ✅ TERMINÉ hors CNV-HYG-1b ⛔ gelé (CNV-HYG-3 ✅ S-138) ; CNV-20 🟡 reste CNV-20.7 (V3) ; PINS-BOM 🟡 (activation durable + release fallback 0.279 gelée) ; CNV-25 ✅ code livré (rollout nmcp sur décision pilote)
+
+== Fait en S-139 (synchronisation BACKLOG, documentation seule)
+
+* Marqueurs périmés corrigés : `CNV-27` ✅ TERMINÉ (20 builds adoptants,
+  vagues 1→4), `CNV-HYGIENE` ✅ TERMINÉ hors `CNV-HYG-1b` ⛔ gelé (`CNV-HYG-3`
+  ✅ S-138), `CNV-21` ✅ TERMINÉ (limites actées S-102), `CNV-20` 🟡 (reste
+  `CNV-20.7` V3), « Suivi hors EPIC » mis à jour.
+* Prochaine session : décision pilote sur le dégel release (`CNV-HYG-1b` /
+  `PINS-BOM` fallback 0.279) ou déclenchement des CIs des boroughs adoptants.
+  Rapport `.agents/sessions/139-sync-backlog.adoc`.
 
 == Fait en S-138 (CNV-27-4 vague 4 parallélisée `@xp` + CNV-HYG-3 complété)
 

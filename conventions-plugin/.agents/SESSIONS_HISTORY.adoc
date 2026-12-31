@@ -5,6 +5,14 @@
 
 '''
 
+== Session 139 — 2026-12-31
+Type:: synchronisation documentaire (BACKLOG ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: clôture des marqueurs périmés
+Titre:: `CNV-27` ✅, `CNV-HYGIENE` ✅ hors `CNV-HYG-1b` gelé, `CNV-21` ✅, `CNV-20` 🟡 (reste `CNV-20.7` V3), suivi hors EPIC mis à jour
+Statut:: ✅ DOCUMENTATION
+Preuves:: `Asciidoctor.load_file` 0 ERROR/WARNING ; `git status` propre
+Rapport:: `.agents/sessions/139-sync-backlog.adoc`
+
 == Session 138 — 2026-12-31
 Type:: rollout CNV-27-4 vague 4 + CNV-HYG-3 (sous-agents `@xp` parallèles ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-27-4 ✅ (20 builds) — CNV-HYG-3 boroughs publics testables couverts
