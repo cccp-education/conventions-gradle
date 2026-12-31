@@ -28,7 +28,7 @@ suivants, hors `office/` et sites.
   `ACTIONS PIN OK: 2 file(s), 7 uses scanned, 0 warning(s)` ; `CHANGELOG OK` ;
   `EVALS OK`).
 * **CI réelle verte** : run `52867252230` success (commit `e90889f`) ;
-  vérification HEAD commit `efa911e` run `52867624322` déclenchée.
+  vérification HEAD commit `efa911e` run **`52867624322`** **success**.
 
 === flow-gradle — S-012 (dépôt sans CI, preuve locale)
 
