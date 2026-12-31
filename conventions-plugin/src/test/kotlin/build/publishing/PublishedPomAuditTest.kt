@@ -194,4 +194,24 @@ class PublishedPomAuditTest {
 
         assertEquals(emptyList<PublishedPomAudit.Finding>(), PublishedPomAudit.audit(poms, expected, bom))
     }
+
+    @Test
+    fun `accepts a POM without BOM import when requireBomImport is false`() {
+        val poms = mapOf("pluginMaven" to pom(""))
+
+        val findings =
+            PublishedPomAudit.audit(poms, expected, bom, pluginId = null, requireBomImport = false)
+
+        assertEquals(emptyList<PublishedPomAudit.Finding>(), findings)
+    }
+
+    @Test
+    fun `still checks coordinates when requireBomImport is false`() {
+        val poms = mapOf("pluginMaven" to pom("", version = "9.9.9"))
+
+        val findings =
+            PublishedPomAudit.audit(poms, expected, bom, pluginId = null, requireBomImport = false)
+
+        assertTrue(findings.any { it.rule == PublishedPomAudit.RULE_COORDINATES }, findings.toString())
+    }
 }

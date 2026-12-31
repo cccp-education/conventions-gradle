@@ -51,6 +51,9 @@ abstract class VerifyPublishedPomTask : DefaultTask() {
     @get:Optional
     abstract val pluginId: Property<String>
 
+    @get:Input
+    abstract val requireBomImport: Property<Boolean>
+
     @TaskAction
     fun verify() {
         val files = poms.files.filter { it.isFile }
@@ -78,6 +81,7 @@ abstract class VerifyPublishedPomTask : DefaultTask() {
                         version = bomVersion.get(),
                     ),
                 pluginId = pluginId.orNull,
+                requireBomImport = requireBomImport.get(),
             )
         val coordinate = "${groupId.get()}:${artifactId.get()}:${version.get()}"
         if (findings.isNotEmpty()) {

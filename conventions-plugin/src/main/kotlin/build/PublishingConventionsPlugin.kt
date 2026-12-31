@@ -114,6 +114,14 @@ open class PublishingConventionsExtension @Inject constructor() {
      * the marker rule (N0 contract libraries).
      */
     var publishedPomPluginId: String? = null
+
+    /**
+     * Issue #5 — a Gradle plugin that deliberately keeps the workspace BOM out of
+     * its published POM (build-time only, to avoid forcing a Kotlin line on the
+     * consumer buildscript classpath) sets this to `false`. Coordinates and
+     * marker are still verified; only the BOM-import rule is skipped.
+     */
+    var publishedPomRequireBomImport: Boolean = true
 }
 
 class PublishingConventionsPlugin : Plugin<Project> {
@@ -182,6 +190,7 @@ class PublishingConventionsPlugin : Plugin<Project> {
                 task.bomGroupId.set(extension.publishedPomBomGroupId)
                 task.bomArtifactId.set(extension.publishedPomBomArtifactId)
                 task.bomVersion.set(bomVersion)
+                task.requireBomImport.set(extension.publishedPomRequireBomImport)
                 val generatedPoms = project.tasks.withType(org.gradle.api.publish.maven.tasks.GenerateMavenPom::class.java)
                 task.dependsOn(generatedPoms)
                 task.poms.from(generatedPoms)

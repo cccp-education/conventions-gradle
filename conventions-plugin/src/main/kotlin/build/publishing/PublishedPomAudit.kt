@@ -52,6 +52,7 @@ object PublishedPomAudit {
         expected: Coordinates,
         bom: Bom,
         pluginId: String? = null,
+        requireBomImport: Boolean = true,
     ): List<Finding> {
         val findings = mutableListOf<Finding>()
         val parsed = mutableMapOf<String, Element>()
@@ -76,7 +77,7 @@ object PublishedPomAudit {
                     "no generated POM declares ${expected.groupId}:${expected.artifactId}",
                 )
         }
-        main.forEach { (name, root) -> verifyMain(findings, name, root, expected, bom) }
+        main.forEach { (name, root) -> verifyMain(findings, name, root, expected, bom, requireBomImport) }
 
         if (pluginId != null) {
             verifyMarker(findings, parsed, expected, pluginId)
@@ -90,6 +91,7 @@ object PublishedPomAudit {
         root: Element,
         expected: Coordinates,
         bom: Bom,
+        requireBomImport: Boolean,
     ) {
         val actual = Coordinates(root.text("groupId"), root.text("artifactId"), root.text("version"))
         if (actual != expected) {
@@ -100,6 +102,11 @@ object PublishedPomAudit {
                         "but ${expected.groupId}:${expected.artifactId}:${expected.version} is expected",
                 )
         }
+
+        // Issue #5 — a Gradle plugin may deliberately keep the workspace BOM out
+        // of its published POM (build-time only): coordinates and marker are still
+        // verified, the BOM import rule is opted out explicitly by the consumer.
+        if (!requireBomImport) return
 
         val management =
             root.child("dependencyManagement")

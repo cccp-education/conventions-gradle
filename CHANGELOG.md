@@ -10,6 +10,11 @@ and this project adheres to
 
 ### Added
 
+- **CNV-20.7 / issue #5 (session 143)** — `publishingConventions {
+  publishedPomRequireBomImport = false }` opt-out of the BOM-import rule for
+  Gradle plugins that keep the workspace BOM build-time only (coordinates and
+  marker still verified). Unblocks `verifyPublishedPom` on `codebase` and
+  removal of its last local guard copy.
 - **CNV-20.7 (session 142)** — `verifyShardCoverage` parity: `CucumberShardPartition`
   parses multi-line/concatenated `FEATURES_PROPERTY_NAME` values, resolves
   string constants/templates, expands `@SelectClasspathResource("features")`
