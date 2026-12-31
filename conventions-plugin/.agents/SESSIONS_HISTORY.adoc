@@ -5,6 +5,14 @@
 
 '''
 
+== Session 147 — 2026-12-31
+Type:: résultats CIs rollout + fix bakery E2E (aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: 18 CIs vertes + academy Build vert ; slider macOS infra en file
+Titre:: fix bakery `88b1980c` (exclusion shims kotlin-stdlib-jdk7/jdk8 de e2eTest) ; CI `53007828741` success
+Statut:: ✅ CODE LIVRÉ
+Preuves:: runs verts listés au rapport ; `verifyWorkspaceBomPin`/`CENTRAL PORTAL`/`NO GUARD DUP` OK ; compiles VERTS
+Rapport:: `.agents/sessions/147-rollout-ci-results-bakery-e2e-fix.adoc`
+
 == Session 146 — 2026-12-31
 Type:: rollout consommateurs (aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: Rollout BOM `0.0.281` + settings plugin `0.0.62`

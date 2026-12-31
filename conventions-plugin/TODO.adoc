@@ -1,5 +1,11 @@
 = TODO — Conventions
 
+== S-147 — CIs rollout `0.0.281` + fix E2E bakery (✅ CODE LIVRÉ)
+
+- [x] 18 workflows verts (dont capsule rerun, bakery fix + rerun, workspace-bom) ; academy Build & Test vert (Publish Portal préexistant) ; slider tous jobs verts sauf macOS `cancelled/queued` infra (rerun en file).
+- [x] Fix bakery `88b1980c` : exclusion `kotlin-stdlib-jdk7/jdk8` de `e2eTest` ; gardes + compiles VERTS ; CI `53007828741` success.
+- [ ] Confirmer le rerun macOS `slider` (`53004191330` attempt 2).
+
 == S-146 — Rollout consommateurs BOM `0.0.281` + settings `0.0.62` (✅ CODE LIVRÉ)
 
 - [x] 36 builds / 25 dépôts re-pinnés (`catalogVersion 0.0.281`, workspace plugin `0.0.62`), locks rafraîchis (`workspace-bom 0.279 → 0.281`), gardes OK, compiles VERTS (`@xp` parallèles, 5 groupes).

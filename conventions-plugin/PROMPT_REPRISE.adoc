@@ -1,7 +1,17 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 146 TERMINÉE → 147
-:session: 147
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 147 TERMINÉE → 148
+:session: 148
 :date: 2026-12-31
-:etat: ✅ S-146 — Rollout BOM `0.0.281` + settings plugin `0.0.62` sur 36 builds / 25 dépôts ; locks rafraîchis, gardes OK, compiles VERTS ; aucun bump/release/tag
+:etat: ✅ S-147 — CIs rollout : 18 workflows verts + fix E2E bakery `88b1980c` ; academy Build & Test vert (Publish Portal préexistant) ; slider macOS infra en file ; aucun bump/release/tag
+
+== Fait en S-147 (CIs rollout + fix bakery E2E, aucune release)
+
+* 18 workflows verts (dont capsule rerun 429 et bakery fix + rerun) ; academy Build
+  & Test vert ; `slider` tous jobs verts sauf `Compat · macos-latest` (infra
+  cancelled/queued, rerun attempt 2 en file).
+* Fix bakery `88b1980c` : exclusion des shims `kotlin-stdlib-jdk7/jdk8` de la
+  configuration `e2eTest` ; gardes + compiles VERTS ; CI `53007828741` success.
+* Prochaine étape : confirmer le job macOS slider. Rapport
+  `.agents/sessions/147-rollout-ci-results-bakery-e2e-fix.adoc`.
 :candidat_release: non — dernière release 0.0.62 publiée ; surface inchangée depuis
 :epic_actif: CNV-20 ✅ TERMINÉ ; CNV-27 ✅ ; CNV-HYGIENE ✅ ; PINS-BOM ✅ rollout 0.281 S-146 ; CNV-25 ✅
 

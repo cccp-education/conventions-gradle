@@ -737,3 +737,7 @@ au prochain train (décision pilote). Rapport
 == Session 146 (2026-12-31) — Rollout BOM `0.0.281` + settings plugin `0.0.62`
 
 * 36 builds / 25 dépôts re-pinnés (`catalogVersion 0.0.281`, workspace plugin `0.0.62`), locks rafraîchis, gardes OK, compiles VERTS ; 10 contrats N0 alignés. Rapport `.agents/sessions/146-rollout-bom-0.0.281-conventions-0.0.62.adoc`.
+
+== Session 147 (2026-12-31) — CIs rollout `0.0.281` + fix E2E bakery
+
+* 18 workflows verts (capsule rerun, bakery fix `88b1980c` + rerun, workspace-bom) ; academy Build & Test vert ; slider macOS infra en file. Rapport `.agents/sessions/147-rollout-ci-results-bakery-e2e-fix.adoc`.
