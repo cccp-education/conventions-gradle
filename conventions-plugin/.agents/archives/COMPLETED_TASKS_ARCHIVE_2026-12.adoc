@@ -715,3 +715,9 @@ au prochain train (décision pilote). Rapport
 == Session 141 (2026-12-31) — CNV-20.7 activation + CIs boroughs
 
 * `verifyNoGuardDuplication` activé sur 16 builds ; copies `*PluginPublicationTest` remplacées par `verifyPublishedPin` ; 17 CIs déclenchées (13 vertes), ktlint corrigé sur 6 boroughs + CIs redéclenchées ; copies shard/POM restantes. Rapport `.agents/sessions/141-cnv-20-7-activation-ci.adoc`.
+
+== Session 142 (2026-12-31) — CNV-20.7 parité `verifyShardCoverage` + retrait des copies shard
+
+* `conventions-plugin` : parser multi-ligne/constantes, sélecteurs `features`, chevauchement tag-partitionné, split scénarios ; `CucumberShardWiring` + `FunctionalShardCoverage` ; `verifyShardCoverage` VERT sur les 5 dépôts ; `includeBuild` dans `pluginManagement` ; compiles VERTES.
+* 5 copies `*CucumberShardCoverageTest` supprimées ; `verifyNoGuardDuplication` activé sur bakery/slider/capsule/plantuml ; codebase conserve `PublishedPomCharacterizationTest` (issue #5).
+* Aucun bump/release/tag/publication, zéro secret, zéro Python. Rapport `.agents/sessions/142-cnv-20-7-shard-coverage-parity.adoc`.

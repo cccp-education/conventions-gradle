@@ -41,11 +41,15 @@ open class CucumberConventionsPlugin : Plugin<Project> {
 
         // CNV-7.1 — Centralise les deps cucumber + platform BOM (tue le bug 6.0.3 plantuml)
         val testImplConfig = testSourceSet.implementationConfigurationName
-        TestDependencies.addPlatformBom(project, testImplConfig)
-        TestDependencies.addCucumberDeps(project, testImplConfig)
+        if (extension.configureTestDependencies) {
+            TestDependencies.addPlatformBom(project, testImplConfig)
+            TestDependencies.addCucumberDeps(project, testImplConfig)
+        }
 
-        testSourceSet.resources.srcDir(extension.featuresDir)
-        testSourceSet.java.srcDir(extension.scenariosDir)
+        if (extension.configureSourceSets) {
+            testSourceSet.resources.srcDir(extension.featuresDir)
+            testSourceSet.java.srcDir(extension.scenariosDir)
+        }
 
         // CNV-19.1 — a consumer made only of focused runners (codex: 11) can
         // skip the aggregate task instead of hand-rolling every one.
@@ -128,6 +132,33 @@ open class CucumberConventionsPlugin : Plugin<Project> {
                         },
                     )
                     task.requiredExclusions.set(extension.shardRequiredExclusions)
+                    task.allowTagPartitionedOverlap.set(extension.shardTagPartitionedOverlap)
+                    task.minShardCount.set(extension.shardMinCount)
+                    task.supportSources.from(extension.shardSupportSources.map { project.file(it) })
+                    extension.shardBuildScript?.let { task.buildScriptFiles.from(project.file(it)) }
+                    extension.shardCiWorkflow?.let { task.ciWorkflowFiles.from(project.file(it)) }
+                    extension.shardCiContract?.let { task.ciContractFiles.from(project.file(it)) }
+                    task.taskPrefix.set("cucumberTestShard")
+                    task.unitWorkflowCommand.set(extension.shardUnitWorkflowCommand ?: "")
+                    task.unitContractCommand.set(extension.shardCiContractCommand ?: "")
+                    task.scenarioTagSplitSpec.set(
+                        extension.shardScenarioTagSplit.map { (file, tags) ->
+                            "$file=${tags.joinToString(",")}"
+                        },
+                    )
+                    extension.shardKtlintBaseline?.let { task.ktlintBaselineFiles.from(project.file(it)) }
+                    task.functionalShardCoverageEnabled.set(extension.functionalShardCoverageEnabled)
+                    task.functionalClassSuffix.set(extension.functionalClassSuffix)
+                    task.functionalShardSelector.set(extension.functionalShardSelector)
+                    task.functionalShardPackagePrefix.set(extension.functionalShardPackagePrefix)
+                    task.functionalExcludeSmokeTag.set(extension.functionalExcludeSmokeTag)
+                    task.functionalShardTaskPattern.set(extension.functionalShardTaskPattern)
+                    task.functionalShardMinCount.set(extension.functionalShardMinCount)
+                    extension.functionalTestDir?.let { dir ->
+                        task.functionalTestSources.from(
+                            project.fileTree(dir) { tree -> tree.include("**/*.kt") },
+                        )
+                    }
                 }
             project.tasks.matching { it.name == "check" }.configureEach { checkTask ->
                 checkTask.dependsOn(verifyShards)

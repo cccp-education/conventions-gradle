@@ -1,0 +1,83 @@
+= Session 142 — CNV-20.7 : parité `verifyShardCoverage` et retrait des copies shard
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ (gardes + compiles verts) — aucun bump/release/tag/publication
+
+== Mission
+
+Améliorer la garde `verifyShardCoverage` (`conventions-plugin`) pour couvrir les
+invariants réels des copies locales `*CucumberShardCoverageTest`, puis retirer
+ces copies sur codebase, bakery, slider, capsule et plantuml. Source-only, release
+gelée `0.0.61`, aucune publication, aucun test local.
+
+== `conventions-plugin` (source)
+
+* `CucumberShardPartition` : parse les `FEATURES_PROPERTY_NAME` multi-lignes et
+  concaténés (`"a" + "b"`), résout les constantes (`const val`/`val`, support
+  `CucumberShardFeatures`), les interpolations `${CONST}`, les sélecteurs
+  `@SelectClasspathResource("features")` (expansion au répertoire) et le
+  chevauchement tag-partitionné (`shardTagPartitionedOverlap` : un feature peut
+  appartenir à plusieurs shards si chaque shard porteur a un filtre de tags non
+  vide). Ajout de la vérification de split par tags de scénarios
+  (`shardScenarioTagSplit`).
+* Nouveaux domaines purs : `CucumberShardWiring` (runner enregistré dans le
+  build script, taches `cucumberTestShard*` déclarées == invoquées par le
+  workflow CI, commande unitaire du job CI + contrat `ci/run.sh`) et
+  `FunctionalShardCoverage` (partition exhaustive/disjointe des classes
+  fonctionnelles par `--tests` ou `includeTestsMatching`, wiring des taches
+  `functionalTestShard*`, baseline ktlint vide).
+* `CucumberConventionsExtension` : `configureSourceSets` /
+  `configureTestDependencies` (permettent d'appliquer la convention pour la
+  seule garde sans modifier sourceSets/deps d'un build à tâches Cucumber
+  custom), options `shardTagPartitionedOverlap`, `shardMinCount`,
+  `shardBuildScript`, `shardCiWorkflow`, `shardCiContract`,
+  `shardUnitWorkflowCommand`, `shardCiContractCommand`, `shardSupportSources`,
+  `shardScenarioTagSplit`, `shardKtlintBaseline`, et options
+  `functionalShard*`. Défauts inchangés (backward compatible).
+* `VerifyShardCoverageTask` : nouveaux inputs et agrégation des findings
+  (`CucumberShardPartition` + `CucumberShardWiring` + `FunctionalShardCoverage`
+  + ktlint baseline).
+* Unitaires ajoutés (non exécutés localement, compile seule) : cas multi-ligne,
+  sélecteur répertoire, chevauchement tag-partitionné, résolution de constantes,
+  split par tags de scénarios (`CucumberShardPartitionTest`), wiring
+  (`CucumberShardWiringTest`), partition fonctionnelle + baseline ktlint
+  (`FunctionalShardCoverageTest`).
+* `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins`
+  VERT.
+
+== Consommateurs (source-only, `includeBuild` dans `pluginManagement`)
+
+La substitution source existait dans le corps `settings.gradle.kts` (après la
+résolution des plugins de settings) : le plugin de settings `workspace` et les
+conventions étaient chargés depuis le jar publié `0.0.61` (mavenLocal), masquant
+la garde en cours de développement. Pour les 5 dépôts, `includeBuild` est
+déplacé dans `pluginManagement { }` (même candidats, aucun changement de canal
+ni de version).
+
+.Configuration + gardes
+[cols="2,4,3,3"]
+|===
+| Dépôt | Configuration `cucumberConventions` | `verifyShardCoverage` | `verifyNoGuardDuplication`
+| codebase | featuresDir `src/test/features`, runners `codebase/scenarios`, exclusions `@integration`, min 5, wiring build + `test.yml` + `./gradlew test`, `configureSourceSets=false`, `configureTestDependencies=false`, `registerBaseTask=false` | PASS (7 shards / 90 features) | FAIL attendu : 1 finding `PublishedPomCharacterizationTest` (limite issue #5, copie conservée) → non activé
+| bakery | features `src/test/features`, runners `bakery/ci/shards`, exclusions `@personal`, min 8, wiring build + `test.yml` + `ci/run.sh` (unit + contrat), partition fonctionnelle `build-include-tests` (smoke exclu, min 6) + baseline ktlint vide | PASS (8 shards / 75 features) | PASS → `verifyNoGuardDuplication.enabled=true`
+| slider | features `src/test/features`, runners `src/test/scenarios/slider/steps`, exclusions `@wip`/`@integration`, overlap tag-partitionné, min 5, wiring build + `full-tests.yml` + `ci/run.sh`, partition fonctionnelle `workflow-tests` `slider.` | PASS (7 shards / 24 features) | PASS → activé
+| capsule | features `src/test/features`, runners `capsule/scenarios`, sélecteur répertoire, overlap tag-partitionné, sans exclusion obligatoire, min 5, wiring build + `full-tests.yml`, partition fonctionnelle `workflow-tests` `capsule.` | PASS (21 shards / 50 features) | PASS → activé
+| plantuml | features `src/test/features`, runners `plantuml/ci/shards`, constantes `CucumberShardFeatures`, exclusions `@integration`, overlap tag-partitionné (A1/A2), split scénarios `10_file_edge_cases.feature` (`@bdd-content`/`@bdd-empty`), min 7, wiring build + `test.yml` | PASS (7 shards / 39 features) | PASS → activé
+|===
+
+* Copies locales supprimées (`git rm`) et remplacées par la garde convention :
+  `CodebaseCucumberShardCoverageTest`, `BakeryCucumberShardCoverageTest`,
+  `SliderCucumberShardCoverageTest`, `CapsuleCucumberShardCoverageTest`,
+  `PlantumlCucumberShardCoverageTest`.
+* Copie conservée (hors périmètre shard) : codebase
+  `PublishedPomCharacterizationTest` (limite connue issue #5 de
+  `verifyPublishedPom`, BOM `compileOnly` → POM publié sans
+  `dependencyManagement`).
+* Compiles des 5 dépôts : `compileKotlin compileTestKotlin` VERT.
+
+== Garde-fous
+
+Aucun bump (`conventions-plugin` reste `0.0.61`), aucun tag, aucune publication
+(Sonatype/Portal/JitPack/mavenLocal), aucun test local exécuté, seul le statique
+(`verifyShardCoverage`, `verifyNoGuardDuplication`, compiles) et `validatePlugins`
+côté conventions. Zéro secret, zéro Python.

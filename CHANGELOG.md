@@ -10,6 +10,17 @@ and this project adheres to
 
 ### Added
 
+- **CNV-20.7 (session 142)** — `verifyShardCoverage` parity: `CucumberShardPartition`
+  parses multi-line/concatenated `FEATURES_PROPERTY_NAME` values, resolves
+  string constants/templates, expands `@SelectClasspathResource("features")`
+  directory selectors, supports tag-partitioned overlaps and scenario tag-split
+  coverage; new pure `CucumberShardWiring` (runner/task/CI wiring, unit job
+  command) and `FunctionalShardCoverage` (functional shard partition, task
+  wiring, empty ktlint baseline) audits; `cucumberConventions` gains
+  `configureSourceSets`/`configureTestDependencies` and the corresponding
+  opt-in properties (backward compatible defaults). Replaces the five local
+  `*CucumberShardCoverageTest` copies (codebase, bakery, slider, capsule,
+  plantuml); no version bump, tag or publication.
 - **CNV-20.7 (session 140)** — V3 anti-regression guard
   `verifyNoGuardDuplication` (pure `build.guards.GuardDuplicationAudit`:
   detects a reintroduced local copy of the publication-pin / published-POM /

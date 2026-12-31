@@ -146,4 +146,134 @@ class CucumberShardPartitionTest {
 
         assertTrue(findings.any { it.rule == CucumberShardPartition.RULE_EMPTY_SHARD }, findings.toString())
     }
+
+    @Test
+    fun `parses a multi-line concatenated features property`() {
+        val multiLine =
+            """
+            package demo.scenarios
+            import org.junit.platform.suite.api.SelectClasspathResource
+            @Suite
+            @SelectClasspathResource("features/a.feature")
+            @SelectClasspathResource("features/b.feature")
+            @ConfigurationParameter(
+                key = FEATURES_PROPERTY_NAME,
+                value =
+                    "src/test/features/a.feature," +
+                        "src/test/features/b.feature",
+            )
+            @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "not @integration")
+            class CucumberShardARunner
+            """.trimIndent()
+
+        val shard = CucumberShardPartition.parse("CucumberShardARunner.kt", multiLine)
+
+        assertEquals(listOf("a.feature", "b.feature"), shard.featuresProperty)
+        assertEquals(
+            emptyList<CucumberShardPartition.Finding>(),
+            CucumberShardPartition.audit(setOf("a.feature", "b.feature"), listOf(shard)),
+        )
+    }
+
+    @Test
+    fun `expands a features directory selector to every feature`() {
+        val directoryRunner =
+            """
+            package demo.scenarios
+            import org.junit.platform.suite.api.SelectClasspathResource
+            @Suite
+            @SelectClasspathResource("features")
+            @ConfigurationParameter(key = FEATURES_PROPERTY_NAME, value = "src/test/features")
+            @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "not @integration and not @wip")
+            class CucumberShardARunner
+            """.trimIndent()
+
+        val shard = CucumberShardPartition.parse("CucumberShardARunner.kt", directoryRunner)
+
+        assertEquals(true, shard.selectsFeatureDirectory)
+        assertEquals(null, shard.featuresProperty)
+        assertEquals(
+            emptyList<CucumberShardPartition.Finding>(),
+            CucumberShardPartition.audit(setOf("a.feature", "b.feature"), listOf(shard)),
+        )
+    }
+
+    @Test
+    fun `allows a tag-partitioned overlap only when every owner has a tag filter`() {
+        val features = setOf("a.feature")
+        val tagged =
+            listOf(
+                CucumberShardPartition.parse("CucumberShardARunner.kt", runner("a.feature", tags = "not @integration and @one")),
+                CucumberShardPartition.parse("CucumberShardBRunner.kt", runner("a.feature", tags = "not @integration and @two")),
+            )
+        val untagged =
+            listOf(
+                CucumberShardPartition.parse("CucumberShardARunner.kt", runner("a.feature", tags = null)),
+                CucumberShardPartition.parse("CucumberShardBRunner.kt", runner("a.feature", tags = "not @integration and @two")),
+            )
+
+        assertEquals(
+            emptyList<CucumberShardPartition.Finding>(),
+            CucumberShardPartition
+                .audit(features, tagged, allowTagPartitionedOverlap = true)
+                .filterNot { it.rule == CucumberShardPartition.RULE_MISSING_EXCLUSION },
+        )
+        assertTrue(
+            CucumberShardPartition
+                .audit(features, untagged, allowTagPartitionedOverlap = true)
+                .any { it.rule == CucumberShardPartition.RULE_DUPLICATE },
+        )
+    }
+
+    @Test
+    fun `resolves constants in tags and features properties`() {
+        val constantsSource =
+            """
+            package demo.scenarios
+            object ShardConstants {
+                const val DEFAULT_TAGS = "not @integration and not @wip"
+                const val SHARD_FEATURES =
+                    "src/test/features/a.feature," +
+                        "src/test/features/b.feature"
+            }
+            """.trimIndent()
+        val shardRunner =
+            """
+            package demo.scenarios
+            import org.junit.platform.suite.api.SelectClasspathResource
+            @Suite
+            @SelectClasspathResource("features/a.feature")
+            @SelectClasspathResource("features/b.feature")
+            @ConfigurationParameter(key = FEATURES_PROPERTY_NAME, value = ShardConstants.SHARD_FEATURES)
+            @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "${'$'}{ShardConstants.DEFAULT_TAGS} and @extra")
+            class CucumberShardARunner
+            """.trimIndent()
+
+        val constants = CucumberShardPartition.collectConstants(listOf(constantsSource))
+        val shard = CucumberShardPartition.parse("CucumberShardARunner.kt", shardRunner, constants)
+
+        assertEquals("not @integration and not @wip and @extra", shard.tags)
+        assertEquals(listOf("a.feature", "b.feature"), shard.featuresProperty)
+        assertEquals(
+            emptyList<CucumberShardPartition.Finding>(),
+            CucumberShardPartition.audit(setOf("a.feature", "b.feature"), listOf(shard)),
+        )
+    }
+
+    @Test
+    fun `reports a scenario tag split that misses a scenario`() {
+        val shard = CucumberShardPartition.parse("CucumberShardARunner.kt", runner("a.feature"))
+        val findings =
+            CucumberShardPartition.audit(
+                features = setOf("a.feature"),
+                shards = listOf(shard),
+                featureContents = mapOf("a.feature" to "@one\nScenario: a\n@two\nScenario: b\nScenario: c\n"),
+                scenarioTagSplits = mapOf("a.feature" to listOf("@one", "@two")),
+            )
+
+        assertTrue(
+            findings.any { it.rule == CucumberShardPartition.RULE_SCENARIO_TAG_COVERAGE },
+            findings.toString(),
+        )
+    }
 }

@@ -1,10 +1,20 @@
 = TODO — Conventions
 
+== S-142 — CNV-20.7 parité `verifyShardCoverage` + retrait des copies shard (✅ CODE LIVRÉ, aucune release)
+
+- [x] `CucumberShardPartition` : `FEATURES_PROPERTY_NAME` multi-ligne/constantes, sélecteurs `features`, chevauchement tag-partitionné, split par tags de scénarios ; `CucumberShardWiring` + `FunctionalShardCoverage` (wiring build/CI/unit, partition fonctionnelle, baseline ktlint) ; tests unitaires ajoutés (compile seule).
+- [x] `verifyShardCoverage` VERT sur codebase, bakery, slider, capsule, plantuml ; 5 copies `*CucumberShardCoverageTest` supprimées (`git rm`).
+- [x] `verifyNoGuardDuplication.enabled=true` durable sur bakery, slider, capsule, plantuml (`GUARD DUPLICATION OK`) ; codebase non activé (copie `PublishedPomCharacterizationTest` conservée, limite issue #5).
+- [x] `includeBuild` des conventions déplacé dans `pluginManagement` sur les 5 dépôts (substitution source effective du settings plugin et des conventions).
+- [x] Compiles `compileKotlin compileTestKotlin` VERTES sur les 5 dépôts ; conventions-plugin `compile* + validatePlugins` VERT.
+- [ ] Décision de conception `verifyPublishedPom` / limite issue #5 (codebase `PublishedPomCharacterizationTest`).
+- [ ] Confirmer les CIs des dépôts touchés (workflow manuel) et la CI `conventions`.
+
 == S-141 — CNV-20.7 activation + CIs boroughs (✅ CODE LIVRÉ, aucune release)
 
 - [x] `verifyNoGuardDuplication.enabled=true` sur 16 builds (11 propres + document, codex, readme, graphify, hyperframes) ; copies `*PluginPublicationTest` supprimées (remplacées par `verifyPublishedPin` vert) sur codebase, bakery, document, codex, readme, graphify, hyperframes, plantuml.
 - [x] 17 workflows CI déclenchés ; verts : readme, plantuml, graphify, planner, document, slider, dashboard, image, container-provision, video-kernel, asciidoc-kernel, api-key-pool, capsule ; 6 boroughs reformatés ktlint (`Expected newline before '.'`) + CIs redéclenchées ; bakery E2E relancé.
-- [ ] Améliorer `verifyShardCoverage` (parser `FEATURES_PROPERTY_NAME` multi-ligne, équivalence CI) pour retirer les 5 copies shard (codebase, bakery, slider, capsule, plantuml).
+- [x] Améliorer `verifyShardCoverage` (parser `FEATURES_PROPERTY_NAME` multi-ligne, équivalence CI) pour retirer les 5 copies shard (codebase, bakery, slider, capsule, plantuml) — livré S-142.
 - [ ] Décision/éviter la limite issue #5 de `verifyPublishedPom` (codebase `PublishedPomCharacterizationTest` conservé).
 - [ ] Confirmer CIs redéclenchées (codebase, academy, hyperframes, capsule) + bakery E2E.
 

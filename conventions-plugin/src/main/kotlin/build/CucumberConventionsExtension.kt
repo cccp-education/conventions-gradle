@@ -28,6 +28,13 @@ data class CucumberTaskSpec(
 open class CucumberConventionsExtension @Inject constructor() {
     var featuresDir: String = "src/test/resources/features"
     var scenariosDir: String = "src/test/scenarios"
+
+    /** Whether the convention adds [featuresDir]/[scenariosDir] to the test source set. */
+    var configureSourceSets: Boolean = true
+
+    /** Whether the convention adds the cucumber test dependencies and platform BOM. */
+    var configureTestDependencies: Boolean = true
+
     var cucumberTestTaskName: String = "cucumberTest"
     var parallel: Boolean = false
     var timeoutMinutes: Int? = null
@@ -66,4 +73,58 @@ open class CucumberConventionsExtension @Inject constructor() {
 
     /** Tags every shard must exclude; `[ "@integration" ]` by default. */
     var shardRequiredExclusions: List<String> = listOf("@integration")
+
+    /** Allow a feature in several shards when every overlapping shard has a non-blank tag filter. */
+    var shardTagPartitionedOverlap: Boolean = false
+
+    /** Minimum number of shard runners expected (`0` = no minimum). */
+    var shardMinCount: Int = 0
+
+    /** Optional build script (relative to the project dir) for runner/task wiring checks. */
+    var shardBuildScript: String? = null
+
+    /** Optional CI workflow (relative to the project dir) for shard task wiring checks. */
+    var shardCiWorkflow: String? = null
+
+    /** Optional CI contract script (relative to the project dir). */
+    var shardCiContract: String? = null
+
+    /** Command needle expected in [shardCiWorkflow] for the plain unit test job. */
+    var shardUnitWorkflowCommand: String? = null
+
+    /** Command needle expected in [shardCiContract] for the plain unit test job. */
+    var shardCiContractCommand: String? = null
+
+    /** Support sources (relative to the project dir) providing constants used by runner annotations. */
+    var shardSupportSources: List<String> = emptyList()
+
+    /** Scenario tag-split coverage: feature filename -> tags (each scenario carries exactly one). */
+    var shardScenarioTagSplit: Map<String, List<String>> = emptyMap()
+
+    /** Optional ktlint baseline (relative to the project dir) that must exist and exempt no file. */
+    var shardKtlintBaseline: String? = null
+
+    /** Whether the functional-test shard partition is audited by the convention guard. */
+    var functionalShardCoverageEnabled: Boolean = false
+
+    /** Functional test sources directory (relative to the project dir). */
+    var functionalTestDir: String? = null
+
+    /** File name suffix used to discover functional test classes in `workflow-tests` mode. */
+    var functionalClassSuffix: String = "FunctionalTest.kt"
+
+    /** Functional shard selector: `workflow-tests` (`--tests`) or `build-include-tests`. */
+    var functionalShardSelector: String = "workflow-tests"
+
+    /** Package prefix matched by `--tests` in `workflow-tests` mode (e.g. `slider.`). */
+    var functionalShardPackagePrefix: String = ""
+
+    /** Whether `@Tag("smoke")` classes are excluded from the functional partition. */
+    var functionalExcludeSmokeTag: Boolean = false
+
+    /** Regex of functional shard task names to wire in the CI workflow (`""` = skip). */
+    var functionalShardTaskPattern: String = "functionalTestShard[A-Z]"
+
+    /** Minimum number of functional shard tasks expected (`0` = no minimum). */
+    var functionalShardMinCount: Int = 0
 }

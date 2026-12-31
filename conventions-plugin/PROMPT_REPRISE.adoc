@@ -1,9 +1,36 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 141 TERMINÉE → 142
-:session: 142
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 142 TERMINÉE → 143
+:session: 143
 :date: 2026-12-31
-:etat: ✅ S-141 — CNV-20.7 activé sur 16 builds ; copies `*PluginPublicationTest` retirées via `verifyPublishedPin` ; 17 CIs déclenchées (13 vertes, 6 boroughs reformatés ktlint + CIs redéclenchées, bakery E2E relancé) ; aucun bump/release/tag/train
+:etat: ✅ S-142 — CNV-20.7 parité `verifyShardCoverage` ; 5 copies `*CucumberShardCoverageTest` supprimées (codebase, bakery, slider, capsule, plantuml) ; `verifyNoGuardDuplication.enabled=true` durable sur bakery/slider/capsule/plantuml ; codebase conserve `PublishedPomCharacterizationTest` (limite issue #5) ; compiles VERTES ×6 ; aucun bump/release/tag/publication
 :candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-20.7 🟡 activation 16 builds ✅ S-141 (reste copies shard/POM locales : codebase, bakery, slider, capsule, plantuml) ; PINS-BOM 🟡 activation gardes ✅ S-140 ; CNV-25 ✅ activation garde ✅ S-140 ; CNV-27 ✅ ; CNV-HYGIENE ✅ hors CNV-HYG-1b ⛔ gelé
+:epic_actif: CNV-20.7 🟡 parité shard + activation 20 builds ✅ S-142 (reste décision `verifyPublishedPom`/codebase `PublishedPomCharacterizationTest`) ; PINS-BOM 🟡 activation gardes ✅ S-140 ; CNV-25 ✅ activation garde ✅ S-140 ; CNV-27 ✅ ; CNV-HYGIENE ✅ hors CNV-HYG-1b ⛔ gelé
+
+== Fait en S-142 (CNV-20.7 parité `verifyShardCoverage` + retrait des copies shard, hors Sonatype)
+
+* `conventions-plugin` (source, sans bump) : `CucumberShardPartition` parse
+  `FEATURES_PROPERTY_NAME` multi-ligne/constantes, sélecteurs `features`,
+  chevauchement tag-partitionné, split par tags de scénarios ; nouveaux domaines
+  purs `CucumberShardWiring` (runner/tâches/CI/commande unitaire) et
+  `FunctionalShardCoverage` (partition fonctionnelle, tâches, baseline ktlint
+  vide) ; `cucumberConventions` étendu (`configureSourceSets`,
+  `configureTestDependencies`, options shard/fonctionnel, défauts backward
+  compatible) ; unitaires ajoutés (compile seule) ; compiles ×3 +
+  `validatePlugins` VERTS.
+* `includeBuild` des conventions déplacé dans `pluginManagement` sur les 5
+  dépôts (la substitution source du settings plugin et des conventions est
+  effective ; sans bump ni publication).
+* `verifyShardCoverage` VERT sur codebase (7/90), bakery (8/75), slider (7/24),
+  capsule (21/50), plantuml (7/39) ; les 5 copies locales
+  `*CucumberShardCoverageTest` sont supprimées (`git rm`).
+* `verifyNoGuardDuplication -PverifyNoGuardDuplication.enabled=true` :
+  `GUARD DUPLICATION OK` sur bakery, slider, capsule, plantuml → propriété
+  ajoutée durablement aux `gradle.properties` ; codebase : 1 finding
+  `PublishedPomCharacterizationTest` (issue #5) → copie conservée, garde non
+  activée.
+* Compiles `compileKotlin compileTestKotlin` VERTES sur les 5 dépôts.
+* Prochaine session : décider `verifyPublishedPom`/issue #5 (codebase), confirmer
+  les CIs des dépôts touchés (`workflow_dispatch`). Rapport
+  `.agents/sessions/142-cnv-20-7-shard-coverage-parity.adoc`.
 
 == Fait en S-141 (CNV-20.7 activation + CIs boroughs, hors Sonatype)
 
