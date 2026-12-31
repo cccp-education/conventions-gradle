@@ -5,6 +5,14 @@
 
 '''
 
+== Session 144 — 2026-12-31
+Type:: preuves CI + revalidation (aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CI conventions/codebase/bakery vertes ; revalidation de 16 boroughs
+Titre:: `conventions` `52967958439` success, `codebase` `52967963321` success, `bakery` `52968489505` success ; 16 CIs boroughs redéclenchées
+Statut:: ✅ CODE LIVRÉ (CIs confirmées ; revalidation en cours ; gel release CNV-HYG-1b)
+Preuves:: runs `52967958439`, `52967963321`, `52968489505` ; 4 boroughs verts à la clôture
+Rapport:: `.agents/sessions/144-ci-proofs-revalidation.adoc`
+
 == Session 143 — 2026-12-31
 Type:: clôture CNV-20.7 (aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-20 ✅ TERMINÉ (CNV-20.7 V3 clos)

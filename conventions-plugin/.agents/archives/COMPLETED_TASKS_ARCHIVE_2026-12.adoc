@@ -725,3 +725,7 @@ au prochain train (décision pilote). Rapport
 == Session 143 (2026-12-31) — CNV-20.7 clos : issue #5 + `verifyNoGuardDuplication` sur 21 builds
 
 * `publishingConventions { publishedPomRequireBomImport = false }` (opt-out BOM import issue #5) + 2 UT ; `codebase` remplace `PublishedPomCharacterizationTest` par `verifyPublishedPom`, active `verifyNoGuardDuplication.enabled=true` ; aucune copie locale restante ; compiles/guards VERTS. Rapport `.agents/sessions/143-cnv-20-7-close-issue5.adoc`.
+
+== Session 144 (2026-12-31) — Preuves CI + revalidation des boroughs
+
+* CIs vertes : `conventions` `52967958439`, `codebase` `52967963321`, `bakery` `52968489505` ; revalidation de 16 boroughs déclenchée (4 verts à la clôture). Rapport `.agents/sessions/144-ci-proofs-revalidation.adoc`.

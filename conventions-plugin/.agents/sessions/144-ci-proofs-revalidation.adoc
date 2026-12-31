@@ -1,0 +1,23 @@
+= Session 144 — Preuves CI (codebase, bakery, conventions) + revalidation des boroughs
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ — CIs confirmées et revalidation en cours, aucune release
+
+== Preuves CI confirmées
+
+* `conventions` `test.yml` (`scope=all`) run **`52967958439`** : **success**
+  (nouveaux tests `verifyShardCoverage`/`PublishedPomAudit`/issue #5 inclus).
+* `codebase` CI run **`52967963321`** : **success** (remplacement
+  `PublishedPomCharacterizationTest` + `verifyNoGuardDuplication`).
+* `bakery` Test run **`52968489505`** : **success** (lock
+  `e2eTestRuntimeClasspath` complété `kotlin-stdlib-jdk7/jdk8:2.5.0`).
+* `academy` : Build & Test vert, seul `Publish (plugin-portal)` échoue
+  (préexistant, hors Sonatype).
+
+== Revalidation des boroughs (CIs déclenchées)
+
+* Verts à la clôture : readme, graphify, api-key-pool, dashboard.
+* En cours / en file : document, codex, slider, capsule, plantuml, planner,
+  academy, image, container-provision, video-kernel, asciidoc-kernel,
+  hyperframes.
+* Aucun bump, aucune publication, aucun tag, zéro secret, zéro Python.

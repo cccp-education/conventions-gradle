@@ -1,9 +1,23 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 143 TERMINÉE → 144
-:session: 144
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 144 TERMINÉE → 145
+:session: 145
 :date: 2026-12-31
-:etat: ✅ S-143 — CNV-20.7 ✅ TERMINÉ : issue #5 résolue (`publishedPomRequireBomImport = false`), `PublishedPomCharacterizationTest` supprimé, `verifyNoGuardDuplication` actif sur 21 builds ; compiles/guards VERTS ; aucun bump/release/tag/train
+:etat: ✅ S-144 — preuves CI : conventions `52967958439` success, codebase `52967963321` success, bakery `52968489505` success ; revalidation de 16 boroughs déclenchée (4 verts à la clôture) ; aucun bump/release/tag/train
 :candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
 :epic_actif: CNV-20 ✅ TERMINÉ S-143 ; CNV-27 ✅ ; CNV-HYGIENE ✅ hors CNV-HYG-1b ⛔ gelé ; PINS-BOM 🟡 activation ✅ S-140, reste release fallback 0.279 gelée ; CNV-25 ✅ activation garde ✅ S-140, reste release sur décision pilote
+
+== Fait en S-144 (preuves CI + revalidation, aucune release)
+
+* CI confirmées : `conventions` `test.yml` (`scope=all`) `52967958439` success ;
+  `codebase` `52967963321` success ; `bakery` `52968489505` success (lock
+  `e2eTestRuntimeClasspath` complété `kotlin-stdlib-jdk7/jdk8:2.5.0`) ;
+  `academy` Build & Test vert (Publish Portal préexistant).
+* Revalidation CIs déclenchée sur 16 boroughs : readme, graphify, api-key-pool,
+  dashboard déjà verts ; reste en cours (document, codex, slider, capsule,
+  plantuml, planner, academy, image, container-provision, video-kernel,
+  asciidoc-kernel, hyperframes).
+* Prochaine session : confirmer les CIs restantes, puis décision pilote sur les
+  releases gelées (`CNV-HYG-1b`, fallback `0.279`). Rapport
+  `.agents/sessions/144-ci-proofs-revalidation.adoc`.
 
 == Fait en S-143 (CNV-20.7 clos : issue #5 + `verifyNoGuardDuplication` sur 21 builds)
 

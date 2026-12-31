@@ -1,5 +1,12 @@
 = TODO — Conventions
 
+== S-144 — Preuves CI + revalidation des boroughs (✅ CODE LIVRÉ, aucune release)
+
+- [x] CI `conventions` run `52967958439` success ; `codebase` `52967963321` success ; `bakery` `52968489505` success.
+- [x] Revalidation déclenchée sur 16 boroughs (readme, graphify, api-key-pool, dashboard verts ; reste en cours).
+- [ ] Confirmer les CIs restantes (document, codex, slider, capsule, plantuml, planner, academy, image, container-provision, video-kernel, asciidoc-kernel, hyperframes).
+- [ ] Décision pilote sur les releases gelées (`CNV-HYG-1b`, fallback `0.279`).
+
 == S-143 — CNV-20.7 clos : issue #5 + `verifyNoGuardDuplication` sur 21 builds (✅ CODE LIVRÉ, aucune release)
 
 - [x] `publishingConventions { publishedPomRequireBomImport = false }` (opt-out issue #5) + `PublishedPomAudit.audit(..., requireBomImport)` + 2 UT ; compiles + `validatePlugins` VERTS.
