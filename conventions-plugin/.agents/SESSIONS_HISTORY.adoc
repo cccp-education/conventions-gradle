@@ -5,6 +5,14 @@
 
 '''
 
+== Session 135 — 2026-12-31
+Type:: rollout CNV-27-3/27-4 (façade `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-27-3 ✅ — CNV-27-4 🟡 EN COURS (vague 1)
+Titre:: `readme`, `codebase`, `plantuml`, `graphify` et `planner` adoptent `education.cccp.build.borough.plugin` par substitution source
+Statut:: ✅ CODE LIVRÉ (compiles VERTES ; CI `conventions` `52881489575` ; CIs consommateurs à déclencher ; gel release CNV-HYG-1b, `0.0.61` constant)
+Preuves:: `compileKotlin compileTestKotlin` VERTS ×5 ; commits `e4a49f7`, `af96b23`, `6b02d24`, `ee2310d`, `3a9ec91`
+Rapport:: `.agents/sessions/135-cnv-27-rollout-wave1.adoc`
+
 == Session 134 — 2026-12-31
 Type:: implémentation CNV-27 (façade d'ergonomie `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-27-0/27-1/27-2 ✅ — CNV-27-3/27-4 🟡 À FAIRE

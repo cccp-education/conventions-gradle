@@ -1,5 +1,15 @@
 = TODO — Conventions
 
+== S-135 — CNV-27-3/27-4 adoption pilote + rollout vague 1 (✅ CODE LIVRÉ)
+
+- [x] **readme** : `borough.plugin` (`e4a49f7`), compiles VERT.
+- [x] **codebase** : `borough.plugin` + candidat source local `../../conventions-gradle/conventions-plugin` (`af96b23`), compiles VERT.
+- [x] **plantuml** : `borough.plugin` (`6b02d24`), compiles VERT.
+- [x] **graphify** : `borough.plugin` + opt-ins `functional-test`, `cucumber` (`ee2310d`), compiles VERT.
+- [x] **planner** : `borough.plugin` + opt-ins `cucumber`, `smoke` (`3a9ec91`), compiles VERT.
+- [ ] **Preuve CI** : run `conventions` `52881489575` (`test.yml`, `scope=all`) ; déclencher les CIs des 5 boroughs adoptants.
+- [ ] **CNV-27-4 vague 2** : `document`, `bakery`, `slider`, `capsule`, `hyperframes`, `dashboard`, `academy` restants.
+
 == S-134 — CNV-27 façade d'ergonomie `borough` (✅ CODE LIVRÉ, aucune release)
 
 - [x] **CNV-27-0** cadrage `.agents/CADRAGE_EPIC_CNV_27_FACADE_BOROUGH.adoc` (rôle porté par l'id plugin, pas par extension).

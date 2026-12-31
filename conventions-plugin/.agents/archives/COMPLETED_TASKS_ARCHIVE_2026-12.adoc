@@ -683,3 +683,8 @@ au prochain train (décision pilote). Rapport
 
 * Ids `education.cccp.build.borough.plugin` et `education.cccp.build.borough.library` : `BoroughRole` + `BoroughFacade` + 2 classes plugin ; rôle porté par l'id (correction de cadrage) ; conflit entre rôles explicite ; 6 unit + 4 TestKit ; `surface.txt` régénéré.
 * Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **oui** (candidat train, release gelée CNV-HYG-1b). Rapport `.agents/sessions/134-cnv-27-facade-borough.adoc`.
+
+== Session 135 (2026-12-31) — CNV-27-3/27-4 adoption pilote + rollout vague 1
+
+* `readme`, `codebase`, `plantuml`, `graphify`, `planner` adoptent `education.cccp.build.borough.plugin` par substitution source ; opt-ins conservés explicites ; compiles VERTES ; CI `conventions` `52881489575`.
+* Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **non** (côté boroughs). Rapport `.agents/sessions/135-cnv-27-rollout-wave1.adoc`.

@@ -1,0 +1,50 @@
+= Session 135 — CNV-27-3/27-4 : adoption pilote + rollout vague 1 de la façade `borough`
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ (compilations vertes) — preuve CI `conventions` en cours, aucun bump/release
+
+== Mission
+
+Suite de CNV-27 (façade `borough`) : adoption pilote sur des boroughs N2 par
+substitution source (CNV-HYG-3 déjà en place), diff limité au bloc `plugins {}`.
+
+== Livré
+
+[cols="2,3,2"]
+|===
+| Borough | Diff | Gate locale
+| `readme-gradle` (readme-plugin)
+| `gradle-plugin` + `publishing` + `lint` + `quality` + `hygiene` → `borough.plugin` ; `publish`/`codebase` conservés
+| `compileKotlin compileTestKotlin` VERT (34 s) — commit `e4a49f7`
+| `codebase-gradle` (codebase-plugin)
+| idem + `jdbc`/`smoke` restent explicites ; ajout du candidat de substitution locale `../../conventions-gradle/conventions-plugin` (l'ancien chemin `../conventions-gradle` ne résolvait pas depuis `codebase-plugin/`)
+| `compileKotlin compileTestKotlin` VERT (35 s) — commit `af96b23` (après rebase sur `042f609`)
+| `plantuml-gradle` (plantuml-plugin)
+| idem (`java-library`, `publish`, `codebase` conservés)
+| `compileKotlin compileTestKotlin` VERT (39 s) — commit `6b02d24`
+| `graphify-gradle` (graphify-plugin)
+| `borough.plugin` + opt-ins explicites `functional-test`, `cucumber`
+| `compileKotlin compileTestKotlin` VERT (26 s) — commit `ee2310d`
+| `planner-gradle` (planner-plugin)
+| `borough.plugin` + opt-ins explicites `cucumber`, `smoke`
+| `compileKotlin compileTestKotlin` VERT (28 s) — commit `3a9ec91`
+|===
+
+Chaque dépôt a une entrée `### Changed` sous `## [Unreleased]` dans son
+`CHANGELOG.md`. Aucun bump de version, aucune publication, zéro secret, zéro
+Python.
+
+== Preuve CI
+
+`gh workflow run test.yml --repo cccp-education/conventions-gradle -f scope=all`
+→ run **`52881489575`** (commit `c7b46a1`) pour exécuter `BoroughRoleTest` et
+`BoroughFacadeFunctionalTest`. Les CIs des 5 boroughs adoptants sont à
+déclencher (workflow manuel) pour confirmer la résolution source.
+
+== Reste
+
+* CNV-27-4 rollout vague 2 : `document` (opt-ins `functional-test`, `cucumber`,
+  `smoke`, `kover` explicite), `bakery`, `slider`, `capsule`, `hyperframes`,
+  `dashboard`, `academy`, `jupyter`-like restants (`foundry/public/**`).
+* Release `conventions-plugin` gelée (CNV-HYG-1b, `0.0.61` constant) : le
+  rollout par substitution source reste la voie jusqu'à décision pilote.

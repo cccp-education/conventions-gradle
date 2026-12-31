@@ -1,9 +1,25 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 134 TERMINÉE → 135
-:session: 135
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 135 TERMINÉE → 136
+:session: 136
 :date: 2026-12-31
-:etat: ✅ S-134 — CNV-27 façade d'ergonomie `borough` : CODE LIVRÉ (`borough.plugin` / `borough.library`, mapping pur, conflit explicite, 6 unit + 4 TestKit, `surface.txt` régénéré) ; compiles + `validatePlugins` VERTS ; aucun bump/release/tag/train (gel CNV-HYG-1b) ; reste preuve CI + CNV-27-3/27-4
+:etat: ✅ S-135 — CNV-27-3 adoption pilote ✅ (5 boroughs : readme, codebase, plantuml, graphify, planner) + CNV-27-4 rollout vague 1 ; compiles VERTES ; CI `conventions` `test.yml` (scope=all) run `52881489575` ; aucun bump/release/tag/train
 :candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-27 🟡 CODE LIVRÉ (27-0→27-2 ✅ S-134 ; 27-3 adoption pilote / 27-4 rollout 🟡 À FAIRE) ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-3 rollout vague 4 ✅ S-133, 17 boroughs ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128)
+:epic_actif: CNV-27 🟡 27-3 ✅ S-135, 27-4 🟡 EN COURS (vague 2 : document, bakery, slider, capsule, hyperframes, dashboard, academy) ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-3 rollout vague 4 ✅ S-133, 17 boroughs) ; PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128)
+
+== Fait en S-135 (CNV-27-3/27-4 — adoption pilote + rollout vague 1, aucune release)
+
+* 5 boroughs N2 adoptent `education.cccp.build.borough.plugin` par substitution
+  source : `readme` (`e4a49f7`), `codebase` (`af96b23`, + candidat
+  `../../conventions-gradle/conventions-plugin`), `plantuml` (`6b02d24`),
+  `graphify` (`ee2310d`), `planner` (`3a9ec91`) ; opt-ins (`jdbc`, `smoke`,
+  `cucumber`, `functional-test`) conservés explicites ; entrée `CHANGELOG`
+  `### Changed` dans chaque dépôt.
+* `compileKotlin compileTestKotlin` VERTS sur les 5 builds ; aucun bump, aucune
+  publication, zéro secret, zéro Python.
+* Preuve CI `conventions` : `test.yml` (`scope=all`), run `52881489575` (commit
+  `c7b46a1`). CIs des 5 boroughs à déclencher.
+* Prochaine session : vérifier le run CI `52881489575`, puis CNV-27-4 vague 2
+  (`document`, `bakery`, `slider`, `capsule`, `hyperframes`, `dashboard`,
+  `academy`). Rapport `.agents/sessions/135-cnv-27-rollout-wave1.adoc`.
 
 == Fait en S-134 (CNV-27 — façade d'ergonomie `borough`, aucune release)
 
