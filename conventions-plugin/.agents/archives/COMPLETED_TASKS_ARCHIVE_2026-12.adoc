@@ -662,3 +662,9 @@ au prochain train (décision pilote). Rapport
 * `flow-gradle` S-012 : `includeBuild` conditionnel racine + `flow-plugin`, `hygiene` robuste aux 2 modes, `CHANGELOG.md` racine ; gates locales VERTES ; dépôt sans CI.
 * `bureau-gradle` S-012 : `includeBuild` conditionnel + `hygiene`, `CHANGELOG.md` racine ; gates locales VERTES ; dépôt sans CI.
 * Aucun bump (`conventions-plugin` reste `0.0.61`), aucune release/tag/publication/train, zéro secret, zéro Python ; surface consommateur **non**. Rapport `.agents/sessions/130-cnv-hyg-3-rollout-container-flow-bureau.adoc`.
+
+== Session 131 (2026-12-31) — CNV-HYG-3 rollout vague 2 (substitution source)
+
+* `codex-gradle` S-258 (CI `52869915354` verte), `document-gradle` S-351 (CI `52871258600` verte 14/14), `plantuml-gradle` S-279 (CI `52871249465` verte), `slider-gradle` S-181 (CI `52870464181` verte) : `includeBuild` conditionnel + `hygiene` + `CHANGELOG.md` conforme + actions SHA-pinned + action `checkout-conventions-source`.
+* 3 gardes PINS-BOM-5 préexistantes corrigées (`CodexPluginPublicationTest`, `DocumentPluginPublicationTest`, `PlantumlPluginPublicationTest`) — dérivation BOM via `WorkspaceCatalogCoordinates.workspaceBomNotation`.
+* Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **non**. Rapport `.agents/sessions/131-cnv-hyg-3-rollout-wave2-codex-document-plantuml-slider.adoc`.

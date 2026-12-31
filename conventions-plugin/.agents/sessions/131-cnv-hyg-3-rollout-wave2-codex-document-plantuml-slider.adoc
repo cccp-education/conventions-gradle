@@ -1,0 +1,59 @@
+= Session 131 — CNV-HYG-3 rollout (vague 2) : substitution source généralisée (codex, document, plantuml, slider)
+:date: 2026-12-31
+:session: 131
+:us: CNV-HYG-3 (rollout, vague 2)
+:borough: ABIDJAN (conventions-gradle) — pilotage rollout
+
+== Mission
+
+Poursuivre le rollout CNV-HYG-3 **sans release** (CNV-HYG-1b gelé S-126,
+`conventions-plugin` reste `0.0.61`) : substitution source + convention
+`education.cccp.build.hygiene` + actions SHA-pinned + `CHANGELOG.md` conforme
+sur une 2ᵉ vague de 4 boroughs `foundry/public/**`.
+
+== Livré (par borough)
+
+=== codex-gradle — S-258
+
+* `includeBuild` conditionnel + `hygiene` (`actionsPinned`/`changelog`/`evals`) ;
+  `CHANGELOG.md` racine ; action `checkout-conventions-source` ; `test.yml`
+  actions SHA-pinned + checkout conventions (`test` et `smoke`) ; fix ktlint
+  préexistant.
+* Fix test préexistant PINS-BOM-5 `CodexPluginPublicationTest` (dérivation BOM
+  via `WorkspaceCatalogCoordinates.workspaceBomNotation`).
+* **CI `52869915354` success** (commit `83f86e8`).
+
+=== document-gradle — S-351
+
+* `includeBuild` conditionnel + `hygiene` ; `verification-metadata.xml` complété
+  (+6 entrées) ; `CHANGELOG.md` 4 headings corrigés ; action
+  `checkout-conventions-source` ; workflows `test`/`pr-gate`/`coverage`/`codeql`
+  actions SHA-pinned + checkout conventions ; fix ktlint préexistant.
+* Fix test préexistant PINS-BOM-5 `DocumentPluginPublicationTest`.
+* **CI `52871258600` success** (commit `636362f`, 14/14 jobs).
+
+=== plantuml-gradle — S-279
+
+* `includeBuild` conditionnel + `hygiene` ; `CHANGELOG.md` racine créé ; action
+  `checkout-conventions-source` ; workflows actifs `test`/`fine_tune_test`/
+  `real_llm_test` + `setup-ollama` actions SHA-pinned + checkout conventions ;
+  fix ktlint préexistant (imports + chaîne BOM).
+* Fix test préexistant PINS-BOM-5 `PlantumlPluginPublicationTest`.
+* **CI `52871249465` success** (commit `0e8ebf2`).
+
+=== slider-gradle — S-181
+
+* `includeBuild` conditionnel + `hygiene` ; `CHANGELOG.md` `[Unreleased]` +
+  headings corrigés ; action `checkout-conventions-source` ; workflows
+  `deploy-test`/`docs`/`full-tests`/`readme_plantuml`/`readme_truth`/`test`
+  actions SHA-pinned + checkout conventions ; fix ktlint préexistant.
+* **CI `52870464181` success** (commit `8fef882`).
+
+== Bilan
+
+* Aucun code conventions modifié, aucun bump, aucune publication, aucun tag,
+  aucun train, zéro secret, zéro Python. Surface consommateur **non**.
+* Les 4 boroughs ont leur CI verte (document 14/14, codex test+smoke, plantuml
+  shards+coverage, slider test).
+* Reste CNV-HYG-3 : autres boroughs `foundry/public/**` (vagues suivantes ;
+  `office/` et sites exclus) ; CNV-HYG-1b toujours gelé.

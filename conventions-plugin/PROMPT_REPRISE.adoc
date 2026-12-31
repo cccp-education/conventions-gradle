@@ -1,9 +1,26 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 130 TERMINÉE → 131
-:session: 131
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 131 TERMINÉE → 132
+:session: 132
 :date: 2026-12-31
-:etat: ✅ S-130 — CNV-HYG-3 rollout vague 1 : substitution source + `education.cccp.build.hygiene` sur `container-provision` (S-021, CI `52867252230` verte), `flow` (S-012) et `bureau` (S-012) ; gardes locales VERTES ; aucun bump/release/tag/train ; reste workspace + autres boroughs
+:etat: ✅ S-131 — CNV-HYG-3 rollout vague 2 : substitution source + `education.cccp.build.hygiene` sur `codex` (S-258, CI `52869915354` verte), `document` (S-351, CI `52871258600` verte 14/14), `plantuml` (S-279, CI `52871249465` verte), `slider` (S-181, CI `52870464181` verte) ; 3 tests gardes PINS-BOM-5 préexistants corrigés ; aucun bump/release/tag/train ; reste autres boroughs
 :candidat_release: non — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : pas de release pour l'instant ; `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
 :epic_actif: PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128 : 37/37 à `0.0.61` ; reste activation durable garde + release fallback `0.279` gelée) ; GBL-021-2 ✅ TERMINÉ S-127 ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — volet pins settings ✅ S-128, rollout nmcp/activation restant
+
+== Fait en S-131 (CNV-HYG-3 rollout vague 2 — substitution source, aucune release)
+
+* **codex-gradle S-258** : `includeBuild` + `hygiene` + `CHANGELOG.md` +
+  action checkout + `test.yml` SHA-pinned ; fix garde PINS-BOM-5 préexistante ;
+  **CI `52869915354` verte**.
+* **document-gradle S-351** : `includeBuild` + `hygiene` +
+  `verification-metadata.xml` complété + `CHANGELOG.md` corrigé + 4 workflows
+  SHA-pinned ; fix garde PINS-BOM-5 ; **CI `52871258600` verte 14/14**.
+* **plantuml-gradle S-279** : `includeBuild` + `hygiene` + `CHANGELOG.md` +
+  workflows actifs/action `setup-ollama` SHA-pinned ; fix garde PINS-BOM-5 ;
+  **CI `52871249465` verte**.
+* **slider-gradle S-181** : `includeBuild` + `hygiene` + `CHANGELOG.md`
+  `[Unreleased]` + 6 workflows SHA-pinned ; **CI `52870464181` verte**.
+* Gouvernance seule côté conventions, aucun bump/publication/tag/train, zéro
+  secret, zéro Python ; surface consommateur **non**. Rapport
+  `.agents/sessions/131-cnv-hyg-3-rollout-wave2-codex-document-plantuml-slider.adoc`.
 
 == Fait en S-130 (CNV-HYG-3 rollout vague 1 — substitution source, aucune release)
 

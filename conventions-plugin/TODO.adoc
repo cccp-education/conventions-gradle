@@ -1,5 +1,14 @@
 = TODO — Conventions
 
+== S-131 — CNV-HYG-3 rollout vague 2 : substitution source (✅ TERMINÉ, aucune release)
+
+- [x] **codex-gradle S-258** : `includeBuild` + `hygiene` + `CHANGELOG.md` + action checkout + `test.yml` SHA-pinned ; fix garde PINS-BOM-5 préexistante ; CI `52869915354` verte.
+- [x] **document-gradle S-351** : `includeBuild` + `hygiene` + `verification-metadata.xml` complété + `CHANGELOG.md` corrigé + 4 workflows SHA-pinned ; fix garde PINS-BOM-5 ; CI `52871258600` verte 14/14.
+- [x] **plantuml-gradle S-279** : `includeBuild` + `hygiene` + `CHANGELOG.md` + workflows actifs/`setup-ollama` SHA-pinned ; fix garde PINS-BOM-5 ; CI `52871249465` verte.
+- [x] **slider-gradle S-181** : `includeBuild` + `hygiene` + `CHANGELOG.md` `[Unreleased]` + 6 workflows SHA-pinned ; CI `52870464181` verte.
+- [ ] **CNV-HYG-3 rollout reste** : autres boroughs `foundry/public/**` (vagues suivantes) ; `office/` et sites exclus ; ne pas adopter par artefact publié tant que `hygiene` n'est pas publié (CNV-HYG-1b gelé).
+- [x] Gouvernance S-131 synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, archive, rapport `.agents/sessions/131-cnv-hyg-3-rollout-wave2-codex-document-plantuml-slider.adoc`) ; aucun bump/release/tag/train, zéro secret, zéro Python.
+
 == S-130 — CNV-HYG-3 rollout vague 1 : substitution source (✅ TERMINÉ, aucune release)
 
 - [x] **container-provision-gradle S-021** : `includeBuild` conditionnel + `hygiene` (`actionsPinned`/`changelog`/`evals`), `CHANGELOG.md` racine, action `checkout-conventions-source`, `test.yml` actions SHA-pinned + checkout conventions ; gates locales VERTES ; **CI `52867252230` verte** (commit `e90889f`) ; HEAD `efa911e` run `52867624322`.

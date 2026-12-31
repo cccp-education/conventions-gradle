@@ -5,6 +5,14 @@
 
 '''
 
+== Session 131 — 2026-12-31
+Type:: rollout CNV-HYG-3 (substitution source ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-HYG-3 vague 2
+Titre:: `codex-gradle` (S-258), `document-gradle` (S-351), `plantuml-gradle` (S-279) et `slider-gradle` (S-181) adoptent `education.cccp.build.hygiene` par substitution source ; 3 gardes PINS-BOM-5 préexistantes corrigées
+Statut:: ✅ TERMINÉ (vague 2) — reste autres boroughs `foundry/public/**` ; CNV-HYG-1b ⛔ gelé (`0.0.61` constant)
+Preuves:: CI codex `52869915354` success ; document `52871258600` success 14/14 ; plantuml `52871249465` success ; slider `52870464181` success
+Rapport:: `.agents/sessions/131-cnv-hyg-3-rollout-wave2-codex-document-plantuml-slider.adoc`
+
 == Session 130 — 2026-12-31
 Type:: rollout CNV-HYG-3 (substitution source ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-HYG-3 vague 1
