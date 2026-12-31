@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.0.62] - 2026-12-31
+
 ### Added
 
 - **CNV-20.7 / issue #5 (session 143)** — `publishingConventions {
