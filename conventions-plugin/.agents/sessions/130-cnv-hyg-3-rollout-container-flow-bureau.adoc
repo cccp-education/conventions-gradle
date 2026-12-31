@@ -53,10 +53,20 @@ suivants, hors `office/` et sites.
   `validatePlugins` ; gardes `ACTIONS PIN OK: 0 file(s)` ; `CHANGELOG OK` ;
   `EVALS OK`).
 
+=== workspace-gradle — S-022 (privé, CI bloquée facturation, preuve locale)
+
+* `pilot-plugin`, `scaffold-plugin`, `provision-plugin` : `includeBuild`
+  conditionnel du source conventions ; `hygiene` (`actionsPinned.rootDir` racine
+  dépôt, `changelog.file = "../CHANGELOG.md"`, `evals`), `CHANGELOG.md` racine,
+  action `checkout-conventions-source` câblée dans `test.yml`, `.gitignore`
+  `.deps/`.
+* Gates locales VERTES (compiles ×3 + `verifyActionsPinned`/`verifyChangelogEntry`/
+  `verifyEvals` 3/3 ; exception pilote, aucun test local).
+
 == Reste
 
-* CNV-HYG-3 rollout : `workspace-gradle` (privé) et autres boroughs
-  `foundry/public/**` (vagues suivantes de 4) ; `office/` et sites exclus.
+* CNV-HYG-3 rollout : autres boroughs `foundry/public/**` (vagues suivantes de
+  4) ; `office/` et sites exclus.
 * CNV-HYG-1b ⛔ GELÉ (aucune release/bump/tag/train) ; CNV-HYG-2 ✅ ;
   CNV-HYG-6 fixtures evals optionnelles.
 
