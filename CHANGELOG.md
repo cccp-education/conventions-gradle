@@ -10,6 +10,13 @@ and this project adheres to
 
 ### Added
 
+- **CNV-20.7 (session 140)** — V3 anti-regression guard
+  `verifyNoGuardDuplication` (pure `build.guards.GuardDuplicationAudit`:
+  detects a reintroduced local copy of the publication-pin / published-POM /
+  Cucumber-shard guards; opt-in `-PverifyNoGuardDuplication.enabled=true`) and
+  `check` overhead measurement (`CheckOverheadBudget`,
+  `GuardOverheadService`, `reportCheckOverhead` finalizer, budget 5000 ms,
+  opt-in `-PmeasureCheckOverhead.enabled=true`).
 - **CNV-27 (session 134)** — ergonomic borough facade: plugin ids
   `education.cccp.build.borough.plugin` (`gradle-plugin`, `publishing`,
   `quality`, `lint`, `kover`, `hygiene`) and

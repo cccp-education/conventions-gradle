@@ -1,9 +1,28 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 139 TERMINÉE → 140
-:session: 140
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 140 TERMINÉE → 141
+:session: 141
 :date: 2026-12-31
-:etat: ✅ S-139 — synchronisation BACKLOG : CNV-27 ✅, CNV-HYGIENE ✅ hors CNV-HYG-1b gelé, CNV-21 ✅, CNV-20 🟡 reste CNV-20.7 (V3), suivi hors EPIC mis à jour ; aucune release
+:etat: ✅ S-140 — CNV-20.7 V3 code (anti-duplication + budget surcoût check) + activation durable des gardes `verifyWorkspaceBomPin`/`verifyCentralPortalCentralized` sur 20 builds + alignement catalogue 0.279 ; compiles/gardes VERTS ; aucun bump/release/tag/train
 :candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: CNV-27 ✅ TERMINÉ S-138 (20 builds ; CIs boroughs à déclencher; `jhipster` exempté) ; CNV-HYGIENE ✅ TERMINÉ hors CNV-HYG-1b ⛔ gelé (CNV-HYG-3 ✅ S-138) ; CNV-20 🟡 reste CNV-20.7 (V3) ; PINS-BOM 🟡 (activation durable + release fallback 0.279 gelée) ; CNV-25 ✅ code livré (rollout nmcp sur décision pilote)
+:epic_actif: CNV-20.7 🟡 CODE LIVRÉ S-140 (activation garde duplication après suppression copies) ; PINS-BOM 🟡 activation durable ✅ S-140, reste release fallback 0.279 gelée ; CNV-25 ✅ activation garde ✅ S-140 ; CNV-27 ✅ ; CNV-HYGIENE ✅ hors CNV-HYG-1b ⛔ gelé
+
+== Fait en S-140 (CNV-20.7 V3 + activation durable des gardes, hors Sonatype)
+
+* `conventions-plugin` : `build.guards` (`GuardDuplicationAudit`,
+  `verifyNoGuardDuplication` opt-in, `CheckOverheadBudget` 5000 ms,
+  `GuardOverheadService`, `reportCheckOverhead` finalizer opt-in) + 10 UT
+  (`GuardDuplicationAuditTest` 5, `CheckOverheadBudgetTest` 5) ; compiles +
+  `validatePlugins` VERTS (21 s).
+* 20 builds adoptants : `verifyWorkspaceBomPin.enabled=true` +
+  `verifyCentralPortalCentralized.enabled=true` dans les `gradle.properties` ;
+  blocages de dérive catalogue (`0.268`/`0.276` vs locks `0.278`) résolus par
+  alignement catalogue `0.279` + helper `WorkspaceCatalogCoordinates.workspaceBomNotation`
+  + refresh locks (academy, bureau, flow, codebase, bakery, video-kernel,
+  youtube-auth, asciidoc-kernel, api-key-pool) ; gardes OK et compiles VERTS.
+* `jhipster` ignoré (consigne pilote). Aucun bump/release/tag/train, zéro
+  secret, zéro Python.
+* Prochaine session : preuve CI `conventions` (`test.yml`, `scope=all`), puis
+  activation `verifyNoGuardDuplication` après suppression des copies locales.
+  Rapport `.agents/sessions/140-cnv-20-7-activation-gardes.adoc`.
 
 == Fait en S-139 (synchronisation BACKLOG, documentation seule)
 

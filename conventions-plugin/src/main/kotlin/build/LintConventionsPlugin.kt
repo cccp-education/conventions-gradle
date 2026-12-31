@@ -1,5 +1,7 @@
 package build
 
+import build.guards.CheckOverheadVerification
+import build.guards.GuardDuplicationVerification
 import dev.detekt.gradle.extensions.DetektExtension
 import dev.detekt.gradle.extensions.FailOnSeverity
 import org.gradle.api.Plugin
@@ -27,6 +29,8 @@ class LintConventionsPlugin : Plugin<Project> {
         ChannelVerificationTask.register(project)
         WorkspaceBomUpgradeCheckTask.register(project)
         WorkspaceBomPropagateTask.register(project)
+        GuardDuplicationVerification.register(project)
+        CheckOverheadVerification.register(project)
 
         // MEM-WARN-ZERO US-7 — static guard against build-script APIs deprecated
         // in Gradle 9.6 (Gradle 10 removes them). Scans the sibling Kotlin DSL

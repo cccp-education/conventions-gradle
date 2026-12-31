@@ -1,5 +1,7 @@
 package build
 
+import build.guards.CheckOverheadVerification
+import build.guards.GuardDuplicationVerification
 import build.pin.WorkspaceBomPinVerification
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -15,6 +17,8 @@ class GradlePluginConventionsPlugin : Plugin<Project> {
         WorkspaceBomUpgradeCheckTask.register(project)
         WorkspaceBomPropagateTask.register(project)
         WorkspaceBomPinVerification.register(project)
+        GuardDuplicationVerification.register(project)
+        CheckOverheadVerification.register(project)
 
         project.pluginManager.apply("java-gradle-plugin")
         project.pluginManager.apply("maven-publish")

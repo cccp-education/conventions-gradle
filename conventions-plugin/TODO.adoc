@@ -1,5 +1,16 @@
 = TODO — Conventions
 
+== S-140 — CNV-20.7 V3 + activation durable des gardes (✅ CODE LIVRÉ, aucune release)
+
+- [x] `build.guards` : `GuardDuplicationAudit` + `verifyNoGuardDuplication` (opt-in) + `CheckOverheadBudget` + `GuardOverheadService` + `reportCheckOverhead` (budget 5000 ms, opt-in) ; 10 UT ; compiles + `validatePlugins` VERTS.
+- [x] Activation durable `verifyWorkspaceBomPin.enabled=true` + `verifyCentralPortalCentralized.enabled=true` sur les 20 builds adoptants (`@xp` parallèles) ; catalogue/BOM alignés `0.279` + helper + refresh locks ; gardes OK et compiles VERTS partout.
+- [x] `jhipster` ignoré (consigne pilote).
+- [ ] Preuve CI `conventions` (`test.yml`, `scope=all`) pour les 10 nouveaux UT.
+- [ ] Activer `verifyNoGuardDuplication` après suppression des copies locales restantes (13 boroughs).
+- [ ] CIs des boroughs adoptants (`workflow_dispatch`).
+
+== S-139 — synchronisation BACKLOG (✅ DOCUMENTATION)
+
 == S-138 — CNV-27-4 vague 4 (`@xp` parallèles) + CNV-HYG-3 (✅ CODE LIVRÉ)
 
 - [x] **bakery** (`781bd7e5`), **capsule** (`c8ae6d7`), **hyperframes** (`2dd0f1b`) : CNV-HYG-3 + `borough.plugin`, compiles + `validatePlugins` VERTS (actions SHA-pinned, CHANGELOG racine, action checkout).

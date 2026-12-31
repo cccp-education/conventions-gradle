@@ -5,7 +5,8 @@
 :icons: font
 :sectnums:
 
-_Derniere mise a jour_ : 2026-12-31 — **S-139 — synchronisation BACKLOG** : marqueurs périmés corrigés — `CNV-27` ✅ TERMINÉ (20 builds, vagues 1→4), `CNV-HYGIENE` ✅ TERMINÉ hors `CNV-HYG-1b` gelé (`CNV-HYG-3` ✅ S-138, vagues 1→5), `CNV-21` ✅ TERMINÉ (limites actées S-102), `CNV-20` 🟡 reste `CNV-20.7` (V3), suivi hors EPIC mis à jour (items ouverts / décisions pilote) ; aucun code, aucun bump/release. Rapport `.agents/sessions/139-sync-backlog.adoc`.
+_Derniere mise a jour_ : 2026-12-31 — **S-140 — CNV-20.7 V3 (code) + activation durable des gardes (hors Sonatype)** : `GuardDuplicationAudit` + `verifyNoGuardDuplication` (opt-in) + `CheckOverheadBudget`/`GuardOverheadService`/`reportCheckOverhead` (budget 5000 ms, opt-in) avec `GuardDuplicationAuditTest` (5) + `CheckOverheadBudgetTest` (5) ; `verifyWorkspaceBomPin.enabled=true` + `verifyCentralPortalCentralized.enabled=true` activés durablement dans les `gradle.properties` des **20 builds adoptants** (`@xp` parallèles) ; alignement catalogue `0.279` + helper `WorkspaceCatalogCoordinates.workspaceBomNotation` + refresh locks sur academy, bureau, flow, codebase, bakery, video-kernel, youtube-auth, asciidoc-kernel, api-key-pool ; gardes OK et compiles VERTS partout ; `jhipster` ignoré ; aucun bump/release/tag/train, zéro secret, zéro Python. Rapport `.agents/sessions/140-cnv-20-7-activation-gardes.adoc`.
+_Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-139 — synchronisation BACKLOG** : marqueurs périmés corrigés — `CNV-27` ✅ TERMINÉ (20 builds, vagues 1→4), `CNV-HYGIENE` ✅ TERMINÉ hors `CNV-HYG-1b` gelé (`CNV-HYG-3` ✅ S-138, vagues 1→5), `CNV-21` ✅ TERMINÉ (limites actées S-102), `CNV-20` 🟡 reste `CNV-20.7` (V3), suivi hors EPIC mis à jour (items ouverts / décisions pilote) ; aucun code, aucun bump/release. Rapport `.agents/sessions/139-sync-backlog.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-138 — CNV-27-4 ROLLOUT VAGUE 4 (`@xp` parallèles) + CNV-HYG-3 complété** : 7 builds supplémentaires adoptent la façade `borough` — `bakery` (`781bd7e5`), `capsule` (`c8ae6d7`), `hyperframes` (`2dd0f1b`), `video-kernel` + `youtube-auth` (`1ba26da`), `asciidoc-kernel` (`b1acce2`), `api-key-pool` (`93af093`) ; CNV-HYG-3 (source substitution + `hygiene` + `CHANGELOG` + actions SHA-pinned) livré sur bakery/capsule/hyperframes/video-kernel/youtube-auth ; locks rafraîchis (`workspace-bom 0.0.278`) sur video-kernel/asciidoc-kernel/api-key-pool ; **20 builds adoptants** ; compiles VERTS partout ; aucun bump/release/tag/train, zéro secret, zéro Python. Rapport `.agents/sessions/138-cnv-27-rollout-wave4.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-137 — CNV-27-4 ROLLOUT VAGUE 3** : `image` (`d1f44b3`), `bureau` (`e616ea2`), `flow` (`4f078a7`), `container-provision` (`f66007f`) adoptent `borough.plugin` ; 13 boroughs cumulés ; `asciidoc-kernel`/`api-key-pool` revertés (lock `workspace-bom 0.0.268` incompatible avec la convention `library`) ; `video-kernel` sans `CHANGELOG`/source ; compiles VERTS ; aucun bump/release/tag/train. Rapport `.agents/sessions/137-cnv-27-rollout-wave3.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-136 — CNV-27-4 ROLLOUT VAGUE 2 + CI `conventions` verte** : 4 boroughs supplémentaires adoptent `education.cccp.build.borough.plugin` par substitution source — `document` (`4224ba7`), `slider` (`5de89d0`), `dashboard` (`4f900c6`), `academy` (`491c44d`) ; `compileKotlin compileTestKotlin` VERTS sur les 4 builds ; CI `test.yml` (`scope=all`) run `52881489575` **success** (UT + Functional + Cucumber, nouveaux tests CNV-27 inclus) ; fix warning Kotlin `TagCommitIdentity` (`dab58ea`) ; aucun bump/release/tag/train, zéro secret, zéro Python. Rapport `.agents/sessions/136-cnv-27-rollout-wave2.adoc`.
@@ -1072,7 +1073,7 @@ substitution par source rend l'extraction gratuite) ; **V3 verrou**.
 | CNV-20.7
 | Verrou anti-régression + mesure du surcoût `check` (cible ≤ +5 s)
 | 2
-| 🟡 À FAIRE (V3)
+| 🟡 CODE LIVRÉ S-140 (V3) — `verifyNoGuardDuplication` (opt-in) + `reportCheckOverhead` (budget 5000 ms, opt-in), 10 UT ; activation de la garde duplication après suppression des copies locales restantes
 |===
 
 *Total* : 8 US, **≈ 22 pts** (V1 = 9, V2 = 11, V3 = 2).
@@ -1478,7 +1479,7 @@ _Owner_ : `conventions-gradle` (N0). _Périmètre S-110_ : fondations **source**
 | ✅ CODE LIVRÉ S-110
 
 | PINS-BOM-5
-| **Rollout + release** (sur GO pilote) : release `conventions-plugin 0.0.61` ✅ S-112 ; **S-121 : 🟡 PARTIEL** — `workspaceRefreshLocks` réel 31/31 ✅, garde `verifyWorkspaceBomPin` 15/15 builds exposés ✅ (`WORKSPACE BOM PIN OK` 0.0.279), re-pin catalogue/BOM 0.0.279 15 consommateurs + locks ✅ ; **S-125 : fallback source aligné `0.0.279`** (toml, `WorkspaceBom.FALLBACK_VERSION`, tests/goldens ; gates locales VERTES, aucun bump/release) ; **S-128 : volet pins settings terminé** — `container-provision-gradle` + `flow-gradle` racine `0.0.57 → 0.0.61`, **37/37** `settings.gradle.kts` workspace à `0.0.61` (sous-builds déjà `0.0.61`, `catalogVersion`/locks inchangés, preuves locales `--offline`) ; reste **activation durable** de la garde (propriété/workflow) et **release publiant le fallback 0.279** (décision pilote, gel CNV-HYG-1b).
+| **Rollout + release** (sur GO pilote) : release `conventions-plugin 0.0.61` ✅ S-112 ; **S-121 : 🟡 PARTIEL** — `workspaceRefreshLocks` réel 31/31 ✅, garde `verifyWorkspaceBomPin` 15/15 builds exposés ✅ (`WORKSPACE BOM PIN OK` 0.0.279), re-pin catalogue/BOM 0.0.279 15 consommateurs + locks ✅ ; **S-125 : fallback source aligné `0.0.279`** (toml, `WorkspaceBom.FALLBACK_VERSION`, tests/goldens ; gates locales VERTES, aucun bump/release) ; **S-128 : volet pins settings terminé** — `container-provision-gradle` + `flow-gradle` racine `0.0.57 → 0.0.61`, **37/37** `settings.gradle.kts` workspace à `0.0.61` (sous-builds déjà `0.0.61`, `catalogVersion`/locks inchangés, preuves locales `--offline`) ; **S-140 : activation durable ✅** — `verifyWorkspaceBomPin.enabled=true` + `verifyCentralPortalCentralized.enabled=true` dans les `gradle.properties` des 20 builds adoptants, catalogue/BOM alignés `0.279`, gardes OK et compiles VERTS ; reste **release publiant le fallback 0.279** (décision pilote, gel CNV-HYG-1b).
 | 2
 | 🟡 PARTIEL (S-121/S-128, preuves locales)
 |===
@@ -1516,7 +1517,7 @@ _Owner_ : `conventions-gradle` (N0). _Périmètre S-111_ : centralisation `nmcp`
 | ✅ CODE LIVRÉ S-111
 
 | CNV-25-5
-| **Rollout + release** (sur GO pilote) : release `conventions-plugin 0.0.61/0.0.62`, retrait des 35 `settings.gradle.kts` du bloc local `nmcp`/`globalProps`/`nmcpSettings`, activation `-PverifyCentralPortalCentralized.enabled=true`, re-pin catalogue MEMPHIS, vérification classloader settings sur consommateur réel. **S-128 : volet pins settings soldé** — 2 dernières racines (`container-provision`, `flow`) `0.0.57 → 0.0.61`, aucun `settings.gradle.kts` workspace `< 0.0.61` (37/37) ; reste rollout nmcp/activation garde sur décision pilote.
+| **Rollout + release** (sur GO pilote) : release `conventions-plugin 0.0.61/0.0.62`, retrait des 35 `settings.gradle.kts` du bloc local `nmcp`/`globalProps`/`nmcpSettings`, activation `-PverifyCentralPortalCentralized.enabled=true`, re-pin catalogue MEMPHIS, vérification classloader settings sur consommateur réel. **S-128 : volet pins settings soldé** — 2 dernières racines (`container-provision`, `flow`) `0.0.57 → 0.0.61`, aucun `settings.gradle.kts` workspace `< 0.0.61` (37/37) ; **S-140 : activation garde ✅** — `verifyCentralPortalCentralized.enabled=true` durable sur les 20 builds adoptants (gardes OK) ; rollout nmcp centralisé (bootstrap `workspace-bom`/`conventions-plugin` non migrés par design) ; reste décisions pilote de release.
 | 2
 | 🟡 GO pilote requis (volet pins settings ✅ S-128 ; rollout nmcp restant)
 |===
@@ -1660,19 +1661,21 @@ complété sur les boroughs publics testables.
 | CNV-23 | CI source build-only + étanchéité + adoption | 12 | ✅ TERMINÉ S-109 (CNV-23.5 pilote `source-ci.yml` vert)
 | CNV-24 | Acceptation des innovations dans la littérature agentique | 9 | ✅ TERMINÉ S-107
 | CNV-27 | Façade d'ergonomie `borough` (`borough.plugin` / `borough.library`) | 6 | ✅ TERMINÉ S-138 (20 builds adoptants, vagues 1→4 ; CIs boroughs à déclencher ; `jhipster` exempté)
-| PINS-BOM | EPIC transverse pins BOM + adhérences Sonatype (phase pins) | 11 | 🟡 CODE LIVRÉ S-110 + rollout garde/locks/re-pin S-121 PARTIEL + pins settings S-128 terminés (37/37 à 0.0.61 ; reste activation durable + release fallback 0.279 — gel CNV-HYG-1b)
-| CNV-25 | EPIC transverse pins BOM + adhérences Sonatype (Central Portal `nmcp`) | 10 | ✅ CODE LIVRÉ S-111 (release 0.0.61/0.0.62 sur GO ; volet pins settings 37/37 ✅ S-128 ; rollout nmcp/activation restant — décision pilote)
+| PINS-BOM | EPIC transverse pins BOM + adhérences Sonatype (phase pins) | 11 | 🟡 CODE LIVRÉ S-110 + rollout garde/locks/re-pin S-121 PARTIEL + pins settings S-128 terminés + **activation durable garde ✅ S-140** (20 builds, catalogue/BOM 0.279, gardes OK) ; reste release fallback 0.279 — gel CNV-HYG-1b
+| CNV-25 | EPIC transverse pins BOM + adhérences Sonatype (Central Portal `nmcp`) | 10 | ✅ CODE LIVRÉ S-111 (release 0.0.61/0.0.62 sur GO ; volet pins settings 37/37 ✅ S-128 ; **activation garde ✅ S-140** sur 20 builds ; rollout nmcp centralisé, bootstrap non migré par design ; reste release sur décision pilote)
 | CNV-HYGIENE | Hygiène d'ingénierie transverse — pins SHA actions, convention CHANGELOG, motif evals | 23 | ✅ TERMINÉ S-138 hors CNV-HYG-1b (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 ; CNV-HYG-2 ✅ S-317/S-328 ; CNV-HYG-3 ✅ S-138 — 20 builds, CIs boroughs à déclencher ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release)
 | *Total* | | *230* |
 |===
 
 === Suivi hors EPIC (S-035 mis à jour S-139) — items ouverts
 
-* **Ouverts / décisions pilote** : `CNV-20.7` (V3 verrou anti-régression) ;
-  `PINS-BOM` (activation durable garde + release fallback `0.279`, gelée) ;
-  `CNV-25` (rollout nmcp/activation, gelé) ; `CNV-HYG-1b` (release gardes
-  `hygiene`, ⛔ gelé) ; CIs des 20 boroughs adoptants (`workflow_dispatch`) ;
-  fixtures `evals` optionnelles. `CNV-21` et `CNV-27` sont clos.
+* **Ouverts / décisions pilote** : `CNV-20.7` (V3 code livré S-140 ; reste
+  activation `verifyNoGuardDuplication` après suppression des copies locales) ;
+  `PINS-BOM` (activation durable ✅ S-140 ; reste release fallback `0.279`,
+  gelée) ; `CNV-25` (activation garde ✅ S-140 ; reste release sur décision
+  pilote) ; `CNV-HYG-1b` (release gardes `hygiene`, ⛔ gelé) ; CIs des 20
+  boroughs adoptants (`workflow_dispatch`) ; fixtures `evals` optionnelles.
+  `CNV-21` et `CNV-27` sont clos ; `jhipster` ignoré (consigne pilote).
 * **CI dépôts privés** (`training`, `payment`, `quizz`) : jobs non démarrés
   (0 step) — **limite de facturation GitHub Actions**. Re-run tenté S-034
   (attempt 2) : toujours bloqué. Re-déclencher après rétablissement. Derniers

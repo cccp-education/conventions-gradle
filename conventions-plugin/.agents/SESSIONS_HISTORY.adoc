@@ -5,6 +5,14 @@
 
 '''
 
+== Session 140 — 2026-12-31
+Type:: implémentation CNV-20.7 V3 + activation durable des gardes (aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-20.7 🟡 CODE LIVRÉ ; PINS-BOM activation durable ✅ ; CNV-25 activation garde ✅
+Titre:: `GuardDuplicationAudit` + `reportCheckOverhead` (budget 5000 ms) ; gardes `verifyWorkspaceBomPin`/`verifyCentralPortalCentralized` activées sur 20 builds ; catalogue/BOM alignés 0.279
+Statut:: ✅ CODE LIVRÉ (compiles + `validatePlugins` VERTS ; gardes statiques OK ; gel release CNV-HYG-1b)
+Preuves:: 10 UT ajoutés (CI à lancer) ; gardes OK et compiles VERTS ×20 builds ; `@xp` parallèles
+Rapport:: `.agents/sessions/140-cnv-20-7-activation-gardes.adoc`
+
 == Session 139 — 2026-12-31
 Type:: synchronisation documentaire (BACKLOG ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: clôture des marqueurs périmés

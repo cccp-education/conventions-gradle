@@ -1,0 +1,55 @@
+= Session 140 — CNV-20.7 V3 + activation durable des gardes (hors Sonatype)
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ (compiles verts, guards statiques verts) — aucun bump/release
+
+== Mission
+
+Attaquer tout ce qui évite l'aller-retour Sonatype : `CNV-20.7` (verrou
+anti-régression + mesure du surcoût `check`) et activation durable des gardes
+`verifyWorkspaceBomPin` / `verifyCentralPortalCentralized` chez les 20 builds
+adoptants, avec alignement du catalogue workspace `0.279`.
+
+== Conventions-plugin
+
+* `build.guards.GuardDuplicationAudit` (pur) : détecte la réapparition d'une
+  copie locale des gardes (`*PluginPublicationTest` → `verifyPublishedPin`,
+  `PublishedPomCharacterizationTest` → `verifyPublishedPom`,
+  `*CucumberShardCoverageTest` → `verifyShardCoverage`).
+* `verifyNoGuardDuplication` (`@DisableCachingByDefault`, groupe
+  `verification`) — opt-in `-PverifyNoGuardDuplication.enabled=true`, enregistré
+  par `gradle-plugin`/`library`/`lint`.
+* `CheckOverheadBudget` (pur, budget **5000 ms**) + `GuardOverheadService`
+  (BuildService) + `reportCheckOverhead` finalizer de `check` — opt-in
+  `-PmeasureCheckOverhead.enabled=true`, instrumente les tâches `verify*`.
+* Tests : `GuardDuplicationAuditTest` (5 unit) + `CheckOverheadBudgetTest`
+  (5 unit). Gates locales : `compileKotlin compileTestKotlin
+  compileFunctionalTestKotlin validatePlugins` VERT (21 s) ; aucun test local.
+
+== Activation durable (16 repos `@xp` parallèles)
+
+* Wave A/B (S-140) : `verifyWorkspaceBomPin.enabled=true` et
+  `verifyCentralPortalCentralized.enabled=true` ajoutés dans les
+  `gradle.properties` effectifs : readme (`9121f5b`), plantuml (`6b38c31`),
+  graphify (`8f57026`), planner (`7bb9ccb`), document (`b5516cc`), slider
+  (`34aa37c`), dashboard (`59a3a64`), image (`05d98ce`), container-provision
+  (`a2cd37b`), capsule (`48caebd`), hyperframes (`414f7fd`).
+* Blocages initiaux résolus (dérive catalogue `0.0.268`/`0.276` vs locks/BOM
+  `0.278`) : alignement catalogue `0.279` + helper
+  `WorkspaceCatalogCoordinates.workspaceBomNotation` + refresh locks —
+  academy (`e1e8531`), bureau (`ce06bb1`), flow (`78364a0`), codebase
+  (`79dd1a7`), bakery (`0e500bd0`), video-kernel + youtube-auth (`22e630e`),
+  asciidoc-kernel (`87d615e`), api-key-pool (`7858017`).
+* **20 builds** : gardes `verifyWorkspaceBomPin` + `verifyCentralPortalCentralized`
+  **OK** (`WORKSPACE BOM PIN OK: expected '0.0.279'`,
+  `CENTRAL PORTAL CENTRALIZATION OK`) et compiles `compileKotlin
+  compileTestKotlin` VERTS partout.
+* `jhipster` ignoré (consigne pilote).
+
+== Reste hors Sonatype
+
+* CNV-20.7 : activer `verifyNoGuardDuplication` après suppression des copies
+  locales restantes (13 boroughs en portent encore) → décision/rollout dédié.
+* CIs des 20 boroughs à déclencher (`workflow_dispatch`) pour preuve CI.
+* Release `conventions-plugin` et fallback `0.279` toujours gelés
+  (`CNV-HYG-1b`, décision pilote).

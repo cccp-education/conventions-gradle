@@ -707,3 +707,7 @@ au prochain train (décision pilote). Rapport
 == Session 139 (2026-12-31) — synchronisation BACKLOG
 
 * Marqueurs périmés corrigés : CNV-27 ✅, CNV-HYGIENE ✅ hors CNV-HYG-1b gelé, CNV-21 ✅, CNV-20 🟡 (reste CNV-20.7 V3), suivi hors EPIC mis à jour ; documentation seule. Rapport `.agents/sessions/139-sync-backlog.adoc`.
+
+== Session 140 (2026-12-31) — CNV-20.7 V3 + activation durable des gardes
+
+* `build.guards` (`verifyNoGuardDuplication`, `reportCheckOverhead` budget 5000 ms, opt-in) + 10 UT ; activation durable `verifyWorkspaceBomPin`/`verifyCentralPortalCentralized` sur 20 builds, catalogue/BOM 0.279, gardes OK et compiles VERTS ; aucun bump/release. Rapport `.agents/sessions/140-cnv-20-7-activation-gardes.adoc`.
