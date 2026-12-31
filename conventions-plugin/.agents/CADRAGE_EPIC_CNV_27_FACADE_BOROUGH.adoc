@@ -1,0 +1,88 @@
+= Cadrage EPIC CNV-27 — Façade d'ergonomie `borough`
+
+:sectnums:
+:toc: left
+
+== Contexte
+
+La boucle d'itération est longue : chaque borough N2/N3 répète dans son
+`build.gradle.kts` la même liste de conventions `education.cccp.build.*`
+(`gradle-plugin`, `publishing`, `quality`, `lint`, `kover`, `hygiene`, …).
+La façade d'ergonomie offre un point d'entrée unique par rôle, sans créer de
+nouveau dépôt ni de nouvel artefact : elle vit dans `conventions-gradle` et
+partage le même train de version.
+
+== Décision d'emplacement
+
+* **Ni un plugin à part** (nouveau dépôt = nouvelle unité de release, nouvelle
+  propagation, boucle rallongée).
+* **Ni dans le BOM** (contraintes de versions, zéro code).
+* **Ni dans le catalogue** (données de versions).
+* **Retenu : `conventions-gradle/conventions-plugin`**, nouveaux ids déclarés
+  dans `gradlePlugin.plugins`, même artefact, même marker
+  `education.cccp.build.*`.
+
+== Correction de cadrage — le rôle est porté par l'id du plugin
+
+Le cadrage initial proposait un id unique
+`education.cccp.build.borough` + `boroughConventions { role = "plugin" }`.
+Cette forme **n'est pas applicable** : Gradle applique le bloc `plugins {}`
+avant le corps du script, donc avant la configuration d'une extension. Lire le
+rôle dans `afterEvaluate` appliquerait les conventions trop tard et rendrait
+indisponibles les extensions que le consommateur configure dans son corps de
+script (`gradlePlugin {}`, `publishingConventions {}`, …).
+
+Décision d'implémentation : **un id par rôle** (idiome Gradle, comme
+`java-library` / `kotlin-jvm`), appliqués immédiatement dans `apply()` :
+
+[cols="2,4"]
+|===
+| Id | Rôle
+| `education.cccp.build.borough.plugin`
+| Plugin N2/N3 — `gradle-plugin`, `publishing`, `quality`, `lint`, `kover`, `hygiene`
+| `education.cccp.build.borough.library`
+| Contrat N0/N1 — `library`, `quality`, `lint`, `kover`
+|===
+
+Aucune auto-détection, aucun `afterEvaluate`. Les deux rôles sont exclusifs :
+appliquer les deux ids échoue explicitement (`Borough facade role conflict`).
+
+== Principe
+
+Façade **strictement additive** : elle applique les conventions existantes,
+ne porte aucune configuration propre, n'absorbe ni N0 ni N1 ni N2, ne
+supprime aucun id. Chaque convention reste applicable individuellement et
+surchargeable ; les opt-ins restent explicites :
+
+`jdbc`, `smoke`, `cucumber`, `functional-test`, `sources`, `logback-exclusion`.
+
+Le settings reste `education.cccp.build.workspace` (canal, dépôts, catalogue
+`ws`, shim) : la façade build n'y touche pas et n'ajoute aucun pin.
+
+== Gardes
+
+* `BoroughRoleTest` (unit) : mapping exact par rôle, ids uniques, namespace
+  `education.cccp.build.`, aucun opt-in dans les presets, conflit entre rôles.
+* `BoroughFacadeFunctionalTest` (TestKit) : tâches attendues par rôle,
+  absence des opt-ins, coexistence avec un opt-in explicite, échec explicite
+  sur combinaison des deux rôles.
+* `validatePlugins` + compatibilité Portal héritée du bloc `all { compatibility }`.
+* Aucun test local (Local = Build, Tests = CI).
+
+== User Stories
+
+[cols="1,4,2"]
+|===
+| US | Description | Statut
+| CNV-27-0 | Cadrage (ce document) | ✅ S-134
+| CNV-27-1 | Façade `borough.plugin` / `borough.library` + mapping pur | ✅ S-134
+| CNV-27-2 | Gardes unitaires + TestKit d'équivalence | ✅ S-134
+| CNV-27-3 | Adoption pilote (un borough N2, diff limité au bloc `plugins {}`) | 🟡 À FAIRE — dépend de la levée du gel release (CNV-HYG-1b)
+| CNV-27-4 | Rollout progressif, ids historiques conservés | 🟡 À FAIRE
+|===
+
+== Non-périmètre
+
+Publier, épingler le BOM, gérer le canal, porter du métier, remplacer le
+train, masquer les conventions individuelles. Aucun bump/release/tag tant que
+le gel CNV-HYG-1b n'est pas levé par décision pilote.

@@ -1,5 +1,14 @@
 = TODO — Conventions
 
+== S-134 — CNV-27 façade d'ergonomie `borough` (✅ CODE LIVRÉ, aucune release)
+
+- [x] **CNV-27-0** cadrage `.agents/CADRAGE_EPIC_CNV_27_FACADE_BOROUGH.adoc` (rôle porté par l'id plugin, pas par extension).
+- [x] **CNV-27-1** `BoroughRole` + `BoroughFacade` + `BoroughPluginConventionsPlugin` / `BoroughLibraryConventionsPlugin` ; ids `education.cccp.build.borough.plugin` et `education.cccp.build.borough.library` enregistrés (`build.gradle.kts`).
+- [x] **CNV-27-2** `BoroughRoleTest` (6 unit) + `BoroughFacadeFunctionalTest` (4 TestKit) ; `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS, `surface.txt` régénéré.
+- [ ] **Preuve CI** : lancer `test.yml` (`workflow_dispatch`, `scope=all`) pour exécuter les nouveaux tests.
+- [ ] **CNV-27-3** adoption pilote (un borough N2, diff `plugins {}` seul) — après levée du gel release CNV-HYG-1b.
+- [ ] **CNV-27-4** rollout progressif, ids historiques conservés.
+
 == S-133 — CNV-HYG-3 rollout vague 4 : substitution source (✅ TERMINÉ, aucune release)
 
 - [x] **dashboard-gradle S-244** : `includeBuild` + `hygiene` + `CHANGELOG.md` + `lint.yml`/`publish-pages.yml` SHA-pinned ; CI `52878415453` verte.

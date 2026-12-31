@@ -1,9 +1,27 @@
-= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 133 TERMINÉE → 134
-:session: 134
+= PROMPT_REPRISE — Conventions (ABIDJAN 🟤) — Session 134 TERMINÉE → 135
+:session: 135
 :date: 2026-12-31
-:etat: ✅ S-133 — CNV-HYG-3 rollout vague 4 : substitution source + `education.cccp.build.hygiene` sur `dashboard` (S-244, CI `52878415453`), `academy` (S-047, CI `52878850540` Build & Test), `image` (S-021, CI `52878830849`), `asciidoc-kernel` (S-022, CI `52878830839`) ; rollout cumulé 17 boroughs ; aucun bump/release/tag/train ; reste autres boroughs
-:candidat_release: non — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : pas de release pour l'instant ; `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
-:epic_actif: PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128 : 37/37 à `0.0.61` ; reste activation durable garde + release fallback `0.279` gelée) ; GBL-021-2 ✅ TERMINÉ S-127 ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-2 🟡 À FAIRE ; CNV-HYG-3 ⛔ BLOQUÉ/GELÉ S-126 ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; CNV-25 — volet pins settings ✅ S-128, rollout nmcp/activation restant
+:etat: ✅ S-134 — CNV-27 façade d'ergonomie `borough` : CODE LIVRÉ (`borough.plugin` / `borough.library`, mapping pur, conflit explicite, 6 unit + 4 TestKit, `surface.txt` régénéré) ; compiles + `validatePlugins` VERTS ; aucun bump/release/tag/train (gel CNV-HYG-1b) ; reste preuve CI + CNV-27-3/27-4
+:candidat_release: oui pour la surface — ⛔ gel release CNV-HYG-1b (décision pilote S-126 : `conventions-plugin` reste `0.0.61` ; pas de Sonatype/Portal/tag/train). Toute release exige une décision pilote explicite.
+:epic_actif: CNV-27 🟡 CODE LIVRÉ (27-0→27-2 ✅ S-134 ; 27-3 adoption pilote / 27-4 rollout 🟡 À FAIRE) ; CNV-HYGIENE 🟡 EN COURS (CNV-HYG-1 ✅ S-118 ; CNV-HYG-4 ✅ S-119 ; CNV-HYG-5 ✅ S-120 ; CNV-HYG-6 ✅ S-122 CI `52853388127` ; CNV-HYG-3 rollout vague 4 ✅ S-133, 17 boroughs ; CNV-HYG-1b ⛔ GELÉ S-126 pas de release) ; PINS-BOM-5 🟡 PARTIEL (volet pins settings ✅ S-128)
+
+== Fait en S-134 (CNV-27 — façade d'ergonomie `borough`, aucune release)
+
+* `education.cccp.build.borough.plugin` → `gradle-plugin`, `publishing`,
+  `quality`, `lint`, `kover`, `hygiene` ; `education.cccp.build.borough.library`
+  → `library`, `quality`, `lint`, `kover` ; opt-ins explicites ; rôles exclusifs
+  (conflit = échec explicite). `BoroughRole` (mapping pur) + `BoroughFacade`
+  (application additive) + 2 classes plugin enregistrées dans `build.gradle.kts`.
+* Correction de cadrage : rôle porté par l'id (Gradle applique `plugins {}`
+  avant le corps du script), pas d'extension `role` lue en `afterEvaluate`.
+* `BoroughRoleTest` (6 unit) + `BoroughFacadeFunctionalTest` (4 TestKit) ;
+  `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins`
+  VERT (37 s) ; `surface.txt` régénéré (+`boroughPlugin`, +`boroughLibrary`,
+  +`hygiene` baseline périmée) → surface consommateur **modifiée** (candidat
+  train, release gelée).
+* Prochaine session : lancer la preuve CI `test.yml` (`scope=all`), puis
+  CNV-27-3 adoption pilote (un borough N2) après décision pilote sur le gel
+  release. Rapport `.agents/sessions/134-cnv-27-facade-borough.adoc`.
 
 == Fait en S-133 (CNV-HYG-3 rollout vague 4 — substitution source, aucune release)
 

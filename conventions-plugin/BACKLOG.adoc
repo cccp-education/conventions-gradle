@@ -5,7 +5,8 @@
 :icons: font
 :sectnums:
 
-_Derniere mise a jour_ : 2026-12-31 — **S-128 — PINS-BOM-5 (reste) : 2 racines migrées `0.0.57 → 0.0.61`** : `container-provision-gradle/settings.gradle.kts` et `flow-gradle/settings.gradle.kts` passent `education.cccp.build.workspace` `0.0.57 → 0.0.61` ; sous-builds `container-provision-plugin` et `flow-plugin` déjà `0.0.61` ; `catalogVersion` et locks inchangés (racines `0.0.268`, sous-builds `0.0.279`). Inventaire : **37/37** `settings.gradle.kts` workspace à `0.0.61`, **0** `< 0.0.61`. Preuves locales `--offline` : `help` VERT sur les 4 builds, `compileKotlin compileTestKotlin` VERT sur les 2 sous-builds (et racine flow) ; `compileKotlin` non enregistrée à la racine `container-provision` (configuration prouvée par `help`). Aucun bump/release/tag/publication/test local/commit, aucune preuve CI. Rapport `.agents/sessions/128-pins-bom-5-remaining-2-repos.adoc`.
+_Derniere mise a jour_ : 2026-12-31 — **S-134 — EPIC `CNV-27` (façade d'ergonomie `borough`) : CODE LIVRÉ (compilation verte, aucun bump/release)** : deux ids additifs dans `conventions-plugin` — `education.cccp.build.borough.plugin` (`gradle-plugin`, `publishing`, `quality`, `lint`, `kover`, `hygiene`) et `education.cccp.build.borough.library` (`library`, `quality`, `lint`, `kover`) ; `BoroughRole` (mapping pur) + `BoroughFacade` (application additive, conflit explicite entre rôles) + classes plugin enregistrées dans `gradlePlugin.plugins` ; le rôle est porté par l'id et non par une extension `boroughConventions { role }` (Gradle applique `plugins {}` avant le corps du script — correction de cadrage documentée) ; `BoroughRoleTest` (6 unit) + `BoroughFacadeFunctionalTest` (4 TestKit) ; `surface.txt` régénéré (+2 plugins, +`hygiene` baseline périmée) → **surface consommateur modifiée** (candidat train, release gelée CNV-HYG-1b) ; `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERT (37 s), aucun test local, aucun bump/tag/publication ; US CNV-27-0→27-2 ✅, 27-3/27-4 🟡 À FAIRE. Cadrage `.agents/CADRAGE_EPIC_CNV_27_FACADE_BOROUGH.adoc`, rapport `.agents/sessions/134-cnv-27-facade-borough.adoc`.
+_Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-128 — PINS-BOM-5 (reste) : 2 racines migrées `0.0.57 → 0.0.61`** : `container-provision-gradle/settings.gradle.kts` et `flow-gradle/settings.gradle.kts` passent `education.cccp.build.workspace` `0.0.57 → 0.0.61` ; sous-builds `container-provision-plugin` et `flow-plugin` déjà `0.0.61` ; `catalogVersion` et locks inchangés (racines `0.0.268`, sous-builds `0.0.279`). Inventaire : **37/37** `settings.gradle.kts` workspace à `0.0.61`, **0** `< 0.0.61`. Preuves locales `--offline` : `help` VERT sur les 4 builds, `compileKotlin compileTestKotlin` VERT sur les 2 sous-builds (et racine flow) ; `compileKotlin` non enregistrée à la racine `container-provision` (configuration prouvée par `help`). Aucun bump/release/tag/publication/test local/commit, aucune preuve CI. Rapport `.agents/sessions/128-pins-bom-5-remaining-2-repos.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-127 — GBL-021-2 ✅ TERMINÉ (preuve locale multi-build réelle, cible locale uniquement, aucun aller-retour Sonatype)** : `workspaceTrain` exécuté depuis l'autorité `workspace-bom` (`-Pbuild.conventions=source`, `--offline`, sans bump/tag/publication distante/test local) — dry-run `workspace-bom,graphify-plugin` (`0 to publish, 2 already local`) puis exécution réelle `force=true` → `2 published` (`graphify-plugin 0.0.5` + `workspace-bom 0.0.279`) via `publishToMavenLocal` par build ; `build/workspace/train-state.json` (`published`) + `train-report.md` (`published: 2`) + POM locaux `~/.m2` vérifiés ; refus distant `-Pworkspace.train.target=central` (`GBL-021 D21.2 — workspaceTrain is local-only: target 'central' is refused`, exit 1). Aucun bug révélé, code `conventions-plugin` inchangé, `workspace-bom`/`graphify-gradle` propres (`git status` vide). Rapport `.agents/sessions/127-gbl-021-2-train-local-multibuild.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-31 — **S-126 — synchronisation gouvernance CNV-HYGIENE** : **CNV-HYG-6 ✅ TERMINÉ** (implémentation S-122 `1539fb1` + fix tests `99ae028` ; CI manuelle `test.yml` run **`52853388127`** **verte**, commit `99ae028`) ; **CNV-HYG-3 ⛔ BLOQUÉ/GELÉ** (pilote `codebase-gradle` tenté puis reverté, convention non publiée → CI rouge ; gel jusqu'à décision release/substitution source ; boucle locale `ci/dev-local.sh` + `.agents/DEV_LOCAL_LOOP.adoc` livrée `01b3074`) ; **CNV-HYG-1b ⛔ GELÉ** (décision pilote : **pas de release pour l'instant** — développement sans bump/version, `conventions-plugin` reste `0.0.61`, pas de Sonatype/Portal/tag/train) ; aucun code/test/build/bump/release/commit. Rapport `.agents/sessions/126-governance-sync-cnvhygiene.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-30 — **S-125 — fallback BOM source aligné `0.0.279`** : `gradle/libs.versions.toml [versions].workspace-bom`, `WorkspaceBom.FALLBACK_VERSION`, `WorkspaceBomTest` et fixtures alignées (`WorkspaceCatalogCoordinatesTest`, `WorkspaceBomPinAuditTest`, `CentralPortalSettingsAuditTest`) ; gates locales `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --no-daemon --console=plain` **VERTES** ; CI manuelle `test.yml` (`scope=all`) run **`52855734075`** **success** (commit `6d19e47`, 4m29s) ; aucun bump (`conventions-plugin` reste `0.0.61`), aucune release/tag/publication, aucun test local ; surface consommateur **non** (fallback interne). Rapport `.agents/sessions/125-fallback-bom-0-0-279.adoc`.
@@ -1578,6 +1579,27 @@ _Owner_ : `conventions-gradle` (ABIDJAN 🟤, N0). _Depends_ : GBL-017, GBL-022 
 |===
 
 *Total CNV-HYGIENE* : 8 lignes (cadrage + 6 US + release CNV-HYG-1b gelée), ~23 pts indicatifs, ~4-6 sessions. _Handoff_ : CNV-HYG-1 livré S-118, CNV-HYG-4 livré S-119, CNV-HYG-5 livré S-120, CNV-HYG-6 ✅ S-122 (CI `52853388127` verte), CNV-HYG-2 ✅ S-317/S-328, **CNV-HYG-3 pilote codebase ✅ S-328** (substitution source, CI `52865078082` verte ; reste rollout autres boroughs) ; **CNV-HYG-1b ⛔ GELÉ S-126 — pas de release pour l'instant** ; seules actions restantes : rollout CNV-HYG-3 autres boroughs + décision release CNV-HYG-1b + fixtures `evals` optionnelles.
+
+== ✅ CODE LIVRÉ — CNV-27 : façade d'ergonomie `borough` (S-134)
+
+Point d'entrée unique par rôle qui compose les conventions existantes sans
+nouveau dépôt ni nouvel artefact. Correction de cadrage : le rôle est porté par
+l'id du plugin (Gradle applique `plugins {}` avant le corps du script) et non
+par une extension `role` lue en `afterEvaluate`.
+
+[cols="1,4,3,2"]
+|===
+| US | Description | Statut | Preuve
+| CNV-27-0 | Cadrage (`.agents/CADRAGE_EPIC_CNV_27_FACADE_BOROUGH.adoc`) | ✅ S-134 | —
+| CNV-27-1 | `borough.plugin` / `borough.library` : `BoroughRole`, `BoroughFacade`, classes plugin, enregistrement `gradlePlugin.plugins` | ✅ S-134 | `validatePlugins` VERT (local)
+| CNV-27-2 | Gardes : `BoroughRoleTest` (6 unit) + `BoroughFacadeFunctionalTest` (4 TestKit) | ✅ S-134 | compilation VERTE — CI `test.yml` à lancer
+| CNV-27-3 | Adoption pilote (un borough N2, diff `plugins {}` seul) | 🟡 À FAIRE | dépend du gel release CNV-HYG-1b
+| CNV-27-4 | Rollout progressif, ids historiques conservés | 🟡 À FAIRE | —
+|===
+
+*Total CNV-27* : ~6 pts indicatifs, 5 US dont 3 livrées. **Surface consommateur
+modifiée** (`surface.txt` : +`boroughPlugin`, +`boroughLibrary`, +`hygiene`
+baseline périmée) → candidat train, release gelée. Aucun bump/release/tag.
 
 == Synthese — Charge restante
 

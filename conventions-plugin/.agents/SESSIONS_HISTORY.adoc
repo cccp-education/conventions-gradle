@@ -5,6 +5,14 @@
 
 '''
 
+== Session 134 — 2026-12-31
+Type:: implémentation CNV-27 (façade d'ergonomie `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Code:: CNV-27-0/27-1/27-2 ✅ — CNV-27-3/27-4 🟡 À FAIRE
+Titre:: Façade `education.cccp.build.borough.plugin` / `borough.library` : composition additive des conventions, rôle porté par l'id, conflit explicite
+Statut:: ✅ CODE LIVRÉ (compiles + `validatePlugins` VERTS ; preuve CI à venir ; gel release CNV-HYG-1b, `0.0.61` constant)
+Preuves:: `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERT (37 s) ; `surface.txt` régénéré
+Rapport:: `.agents/sessions/134-cnv-27-facade-borough.adoc`
+
 == Session 133 — 2026-12-31
 Type:: rollout CNV-HYG-3 (substitution source ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-HYG-3 vague 4

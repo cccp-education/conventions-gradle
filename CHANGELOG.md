@@ -10,6 +10,12 @@ and this project adheres to
 
 ### Added
 
+- **CNV-27 (session 134)** — ergonomic borough facade: plugin ids
+  `education.cccp.build.borough.plugin` (`gradle-plugin`, `publishing`,
+  `quality`, `lint`, `kover`, `hygiene`) and
+  `education.cccp.build.borough.library` (`library`, `quality`, `lint`,
+  `kover`). Purely additive composition of the existing conventions; opt-ins
+  stay explicit and combining both roles fails explicitly.
 - **CNV-HYG-1 (session 118)** — convention
   `education.cccp.build.hygiene` with DSL
   `hygieneConventions { actionsPinned { enabled; rootDir } }` and task

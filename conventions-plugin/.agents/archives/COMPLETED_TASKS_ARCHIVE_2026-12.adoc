@@ -678,3 +678,8 @@ au prochain train (décision pilote). Rapport
 
 * `dashboard-gradle` S-244 (CI `52878415453` verte), `academy-gradle` S-047 (CI `52878850540` Build & Test verte), `image-gradle` S-021 (CI `52878830849` verte), `asciidoc-kernel-gradle` S-022 (CI `52878830839` verte) : `includeBuild` conditionnel + `hygiene` + `CHANGELOG.md` conforme + actions SHA-pinned + action `checkout-conventions-source`.
 * Rollout cumulé : 17 boroughs. Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **non**. Rapport `.agents/sessions/133-cnv-hyg-3-rollout-wave4-dashboard-academy-image-asciidoc.adoc`.
+
+== Session 134 (2026-12-31) — CNV-27 façade d'ergonomie `borough` (code livré)
+
+* Ids `education.cccp.build.borough.plugin` et `education.cccp.build.borough.library` : `BoroughRole` + `BoroughFacade` + 2 classes plugin ; rôle porté par l'id (correction de cadrage) ; conflit entre rôles explicite ; 6 unit + 4 TestKit ; `surface.txt` régénéré.
+* Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **oui** (candidat train, release gelée CNV-HYG-1b). Rapport `.agents/sessions/134-cnv-27-facade-borough.adoc`.

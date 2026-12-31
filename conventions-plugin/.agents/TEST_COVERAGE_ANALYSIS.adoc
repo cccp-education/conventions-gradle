@@ -750,3 +750,13 @@ exécution réelle `force=true` → `2 published` (`graphify-plugin 0.0.5` +
 `build/workspace/train-report.md` (`published: 2`) + POM locaux `~/.m2`
 horodatés, refus distant `-Pworkspace.train.target=central` (`exit 1`).
 Rapport `.agents/sessions/127-gbl-021-2-train-local-multibuild.adoc`.
+
+== Session 134 (2026-12-31) — CNV-27 façade d'ergonomie `borough`
+
+**Tests ajoutés** (non exécutés localement, preuve CI à venir :
+`test.yml`, `scope=all`) : `BoroughRoleTest` (6 unit — mapping exact par rôle,
+unicité, namespace `education.cccp.build.`, aucun opt-in dans les presets,
+conflit) et `BoroughFacadeFunctionalTest` (4 TestKit — tâches attendues par
+rôle, absence des opt-ins, coexistence `jdbc`, échec explicite sur double
+rôle). Aucun test existant modifié. Rapport
+`.agents/sessions/134-cnv-27-facade-borough.adoc`.

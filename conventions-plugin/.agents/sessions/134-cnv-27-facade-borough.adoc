@@ -1,0 +1,60 @@
+= Session 134 — EPIC CNV-27 : façade d'ergonomie `borough` (code livré)
+
+:date: 2026-12-31
+:statut: ✅ CODE LIVRÉ — compilation verte, preuve CI à venir, aucun bump/release
+
+== Mission
+
+Implémenter la façade d'ergonomie validée par le pilote (cadrage CNV-27) :
+deux rôles composant les conventions `education.cccp.build.*` existantes,
+dans `conventions-plugin`, sans nouveau dépôt ni nouvel artefact.
+
+== Décision adaptée
+
+Le rôle est porté par l'**id du plugin** (`education.cccp.build.borough.plugin`
+et `education.cccp.build.borough.library`) et non par une extension
+`boroughConventions { role }` : Gradle applique `plugins {}` avant le corps du
+script, donc une extension lue en `afterEvaluate` rendrait indisponibles les
+extensions configurées par le consommateur (`gradlePlugin {}`,
+`publishingConventions {}`). Détail dans
+`.agents/CADRAGE_EPIC_CNV_27_FACADE_BOROUGH.adoc` (§ Correction de cadrage).
+
+== Livré
+
+* `build.borough.BoroughRole` — mapping pur des rôles :
+  * `library` → `library`, `quality`, `lint`, `kover` ;
+  * `plugin` → `gradle-plugin`, `publishing`, `quality`, `lint`, `kover`, `hygiene`.
+* `build.borough.BoroughFacade` — application addititive des conventions du
+  rôle, idempotente, refus explicite de combiner les deux rôles
+  (`Borough facade role conflict`).
+* `BoroughPluginConventionsPlugin` / `BoroughLibraryConventionsPlugin` —
+  classes des deux ids, enregistrées dans `gradlePlugin.plugins`
+  (`boroughPlugin`, `boroughLibrary`).
+* `BoroughRoleTest` (6 unit) — mapping exact, unicité, namespace, aucun
+  opt-in dans les presets, conflit.
+* `BoroughFacadeFunctionalTest` (4 TestKit) — tâches attendues par rôle,
+  absence des opt-ins, coexistence avec `jdbc`, échec sur double rôle.
+* `surface.txt` régénéré (`printSurface`) : +2 plugins, +2 markers,
+  +`hygiene` (baseline antérieure périmée) → **surface consommateur modifiée**
+  (candidat train, release gelée CNV-HYG-1b).
+
+== Gates locales (Local = Build, Tests = CI)
+
+* `./gradlew compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins --offline --no-daemon` → **BUILD SUCCESSFUL** (37 s).
+* `printSurface` → écart de surface ci-dessus.
+* Aucun test exécuté localement ; zéro secret, zéro Python.
+
+== Incident de concurrence
+
+Une session `conventions` concurrente (S-133, rollout CNV-HYG-3 vague 4) a
+committé et poussé les fichiers de cette implémentation dans `3a759d8`
+(`docs(session): sync CNV-HYG-3 rollout wave 4 …`). Aucun contenu n'est perdu ;
+la présente session ajoute la gouvernance CNV-27 et `surface.txt` dans un
+commit dédié. Aucune réécriture d'historique.
+
+== Suite
+
+* CNV-27-3 adoption pilote (un borough N2, diff `plugins {}` seul) et CNV-27-4
+  rollout — après levée du gel release CNV-HYG-1b (décision pilote).
+* Preuve CI : lancer `test.yml` (`workflow_dispatch`, `scope=all`) pour
+  exécuter `BoroughRoleTest` et `BoroughFacadeFunctionalTest`.
