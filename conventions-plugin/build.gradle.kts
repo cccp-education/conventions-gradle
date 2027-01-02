@@ -315,19 +315,19 @@ gradlePlugin {
             implementationClass = "build.KoverConventionsPlugin"
             tags = listOf("cccp", "conventions", "kover", "coverage")
         }
-        register("boroughPlugin") {
-            id = "education.cccp.build.borough.plugin"
-            displayName = "Borough Plugin Facade"
-            description = "Ergonomic facade for plugin boroughs: applies gradle-plugin, publishing, quality, lint, kover and hygiene; opt-ins (jdbc, smoke, cucumber, functional-test, sources, logback-exclusion) stay explicit"
-            implementationClass = "build.borough.BoroughPluginConventionsPlugin"
-            tags = listOf("cccp", "conventions", "borough", "facade")
+        register("componentsPlugin") {
+            id = "education.cccp.build.components.plugin"
+            displayName = "Components Plugin Facade"
+            description = "Ergonomic facade for plugin components: applies gradle-plugin, publishing, quality, lint, kover and hygiene; opt-ins (jdbc, smoke, cucumber, functional-test, sources, logback-exclusion) stay explicit"
+            implementationClass = "build.components.PluginConventionsPlugin"
+            tags = listOf("cccp", "conventions", "components", "facade")
         }
-        register("boroughLibrary") {
-            id = "education.cccp.build.borough.library"
-            displayName = "Borough Library Facade"
-            description = "Ergonomic facade for contract library boroughs: applies library, quality, lint and kover"
-            implementationClass = "build.borough.BoroughLibraryConventionsPlugin"
-            tags = listOf("cccp", "conventions", "borough", "facade", "library")
+        register("componentsLibrary") {
+            id = "education.cccp.build.components.library"
+            displayName = "Components Library Facade"
+            description = "Ergonomic facade for contract library components: applies library, quality, lint and kover"
+            implementationClass = "build.components.LibraryConventionsPlugin"
+            tags = listOf("cccp", "conventions", "components", "facade", "library")
         }
         all {
             // Gradle Plugin Portal compatibility metadata (ACADEMY-16 / S-027).

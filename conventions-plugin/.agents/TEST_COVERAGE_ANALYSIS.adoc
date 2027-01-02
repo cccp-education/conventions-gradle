@@ -751,12 +751,22 @@ exécution réelle `force=true` → `2 published` (`graphify-plugin 0.0.5` +
 horodatés, refus distant `-Pworkspace.train.target=central` (`exit 1`).
 Rapport `.agents/sessions/127-gbl-021-2-train-local-multibuild.adoc`.
 
-== Session 134 (2026-12-31) — CNV-27 façade d'ergonomie `borough`
+== Session 134 (2026-12-31) — CNV-27 façade d'ergonomie `components`
 
 **Tests ajoutés** (non exécutés localement, preuve CI à venir :
-`test.yml`, `scope=all`) : `BoroughRoleTest` (6 unit — mapping exact par rôle,
+`test.yml`, `scope=all`) : `RoleTest` (6 unit — mapping exact par rôle,
 unicité, namespace `education.cccp.build.`, aucun opt-in dans les presets,
-conflit) et `BoroughFacadeFunctionalTest` (4 TestKit — tâches attendues par
+conflit) et `FacadeFunctionalTest` (4 TestKit — tâches attendues par
 rôle, absence des opt-ins, coexistence `jdbc`, échec explicite sur double
 rôle). Aucun test existant modifié. Rapport
 `.agents/sessions/134-cnv-27-facade-borough.adoc`.
+
+== Session 148 — Renommage façade components (gouvernance + tests alignés)
+
+* `RoleTest` (renommé depuis `BoroughRoleTest`) et `FacadeFunctionalTest`
+  (renommé depuis `BoroughFacadeFunctionalTest`) : ids/message alignés
+  `components.*` / « Components facade role conflict ».
+* `CveProbeTest` (OSV `ecosystem`) et `SbomTest` (messages `component`)
+  restaurés après rename automatique ; golden `build.gradle.kts` aligné.
+* Aucun test local exécuté (Local = Build, Tests = CI) ; compiles ×3 +
+  validatePlugins VERTS ; couverture CI attendue après push.

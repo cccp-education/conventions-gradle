@@ -1,0 +1,51 @@
+= Session 148 — Renommage façade `borough` → `components` (terminé) + propagation écosystème
+:session: 148
+:date: 2027-01-02
+:statut: ✅ TERMINÉ (code + gouvernance) — aucun test local, aucune publication
+:type: renommage transverse + réparation
+
+== Objet
+
+Finaliser le renommage en cours de la façade d'ergonomie CNV-27
+(`borough` → `components`) et rétablir la cohérence de l'écosystème.
+
+== Livré
+
+* **Conventions** :
+  * plugin ids `education.cccp.build.components.plugin` /
+    `education.cccp.build.components.library` (ex-`borough.*`) ;
+  * package `build.components` ; classes `PluginConventionsPlugin`,
+    `LibraryConventionsPlugin`, `Role`, `Facade` ;
+  * `gradlePlugin` : enregistrements `componentsPlugin`/`componentsLibrary`,
+    displayName/description « Components … », `implementationClass` corrigé
+    vers `build.components.PluginConventionsPlugin` /
+    `LibraryConventionsPlugin` (les anciens noms n'existaient pas → build cassé) ;
+  * KDoc/message de conflit « Components facade role conflict », test
+    `FacadeFunctionalTest` (ex-`BoroughFacadeFunctionalTest`), `surface.txt`
+    réaligné ;
+  * réparations des effets de bord du rename automatique : OSV `"ecosystem"`,
+    clé SBOM `"component"`, `org.gradle.api.artifacts.component.ProjectComponentIdentifier`,
+    messages/tests CVE/SBOM, golden `build.gradle.kts`, grammaire des commentaires ;
+  * `CHANGELOG.md` : entrée `Unreleased` (rename) + entrées/historique alignés.
+* **Propagation** : 20 builds consommateurs migrés vers
+  `education.cccp.build.components.plugin` / `.components.library` ; CHANGELOGs
+  et commentaires alignés ; `image-gradle` inclus.
+* **Documentation** : BACKLOG/INDEX/PROMPT_REPRISE/TODO/SESSIONS_HISTORY/
+  CADRAGE/sessions/archive alignés sur les nouveaux identifiants.
+
+== Vérifications (Local = Build, aucun test local)
+
+* conventions-plugin : `compileKotlin`, `compileTestKotlin`,
+  `compileFunctionalTestKotlin`, `validatePlugins` **VERTS** (`--offline`).
+* image-plugin : compiles ×3, `ktlintCheck`, `validatePlugins` **VERTS** avec
+  le nouveau plugin id (substitution source).
+* api-key-pool-plugin (`components.library`) : `help` **VERT**.
+* Aucun `test`/`check` local, aucun bump/publication/tag.
+
+== Bilan
+
+* Surface consommateur conventions **modifiée** (plugin ids + surface.txt) →
+  candidat release/train conventions (non exécuté).
+* Zéro secret, aucun fichier gitignoré lu.
+* Rapport : ce fichier ; gouvernance synchronisée (INDEX, PROMPT_REPRISE
+  S-148 → 149, SESSIONS_HISTORY, TEST_COVERAGE_ANALYSIS, archive).

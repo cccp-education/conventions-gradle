@@ -110,7 +110,7 @@ object WorkspaceComposite {
                                     "(workspace.profile=ci is strict: run workspaceMaterializeSources first)"
                             } else {
                                 "source '${entry.alias}' has no build at ${slash(directory)} " +
-                                    "(clone the borough, or point it with a sources.local.yml override)"
+                                    "(clone the component, or point it with a sources.local.yml override)"
                             }
                     }
                 }
@@ -471,7 +471,7 @@ object WorkspaceComposite {
                 "workspaceGuards.configure { dependsOn(verifyNoRemoteInternalResolution, verifyWorkspaceCheckouts, verifyInternalPluginExclusion) }",
             )
             appendLine()
-            appendLine("// ── GBL-017 §15.2 — integration: guards, then `:check` in each borough build ──")
+            appendLine("// ── GBL-017 §15.2 — integration: guards, then `:check` in each component build ──")
             appendLine("val workspaceIntegration = tasks.register(\"workspaceIntegration\") {")
             appendLine("    group = \"workspace\"")
             appendLine("    description = \"GBL-017 — checks the affected subgraph from source; never publishes (D8).\"")
@@ -488,7 +488,7 @@ object WorkspaceComposite {
             appendLine()
             appendLine("// ── CNV-23.1 D4 — CI build-only assembly: `:assemble` in each included build ──")
             appendLine("// No test/check/kover dependency and no publication: a source compatibility")
-            appendLine("// gate, not a re-run of each borough's own suites.")
+            appendLine("// gate, not a re-run of each component's own suites.")
             appendLine("// Every included workspace build is a JVM build (base/java/java-library/")
             appendLine("// java-platform/gradle-plugin) and exposes `:assemble`; a missing task fails")
             appendLine("// loudly rather than silently falling back to `:compileKotlin`/`:classes`.")

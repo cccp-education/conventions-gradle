@@ -65,42 +65,42 @@
 
 == S-138 — CNV-27-4 vague 4 (`@xp` parallèles) + CNV-HYG-3 (✅ CODE LIVRÉ)
 
-- [x] **bakery** (`781bd7e5`), **capsule** (`c8ae6d7`), **hyperframes** (`2dd0f1b`) : CNV-HYG-3 + `borough.plugin`, compiles + `validatePlugins` VERTS (actions SHA-pinned, CHANGELOG racine, action checkout).
-- [x] **video-kernel** + **youtube-auth** (`1ba26da`) : CNV-HYG-3 + `borough.library` / `borough.plugin`, lock `video-kernel` rafraîchi (`workspace-bom 0.0.278`), compiles VERTS.
-- [x] **asciidoc-kernel** (`b1acce2`) et **api-key-pool** (`93af093`) : `borough.library` + refresh locks, compiles VERTS.
+- [x] **bakery** (`781bd7e5`), **capsule** (`c8ae6d7`), **hyperframes** (`2dd0f1b`) : CNV-HYG-3 + `components.plugin`, compiles + `validatePlugins` VERTS (actions SHA-pinned, CHANGELOG racine, action checkout).
+- [x] **video-kernel** + **youtube-auth** (`1ba26da`) : CNV-HYG-3 + `components.library` / `components.plugin`, lock `video-kernel` rafraîchi (`workspace-bom 0.0.278`), compiles VERTS.
+- [x] **asciidoc-kernel** (`b1acce2`) et **api-key-pool** (`93af093`) : `components.library` + refresh locks, compiles VERTS.
 - [x] 20 builds adoptants au total ; compiles VERTS partout ; aucun bump/release/tag/train.
 - [ ] Déclencher les CIs (`workflow_dispatch`) des boroughs adoptants pour preuve CI.
 
 == S-137 — CNV-27-4 rollout vague 3 (✅ CODE LIVRÉ)
 
-- [x] **image** (`d1f44b3`), **bureau** (`e616ea2`), **flow** (`4f078a7`), **container-provision** (`f66007f`) : `borough.plugin` + entrée `CHANGELOG`, compiles VERTS ; 13 boroughs cumulés.
-- [ ] `asciidoc-kernel` / `api-key-pool` : `borough.library` exige lock refresh (`workspaceRefreshLocks`) — reverté en attendant décision.
+- [x] **image** (`d1f44b3`), **bureau** (`e616ea2`), **flow** (`4f078a7`), **container-provision** (`f66007f`) : `components.plugin` + entrée `CHANGELOG`, compiles VERTS ; 13 boroughs cumulés.
+- [ ] `asciidoc-kernel` / `api-key-pool` : `components.library` exige lock refresh (`workspaceRefreshLocks`) — reverté en attendant décision.
 - [ ] `bakery` / `capsule` / `hyperframes` : après CNV-HYG-3 + `CHANGELOG.md`.
 - [ ] `video-kernel`, `youtube-auth`, `jhipster` : restants.
 
 == S-136 — CNV-27-4 rollout vague 2 + CI verte (✅ CODE LIVRÉ)
 
-- [x] **document** (`4224ba7`), **slider** (`5de89d0`), **dashboard** (`4f900c6`), **academy** (`491c44d`) : `borough.plugin` + entrée `CHANGELOG`, compiles VERTS.
-- [x] **CI `conventions`** : run `52881489575` (`test.yml`, `scope=all`) **success** (inclut `BoroughRoleTest` + `BoroughFacadeFunctionalTest`).
+- [x] **document** (`4224ba7`), **slider** (`5de89d0`), **dashboard** (`4f900c6`), **academy** (`491c44d`) : `components.plugin` + entrée `CHANGELOG`, compiles VERTS.
+- [x] **CI `conventions`** : run `52881489575` (`test.yml`, `scope=all`) **success** (inclut `RoleTest` + `FacadeFunctionalTest`).
 - [x] fix warning Kotlin `TagCommitIdentity.kt:64` (`dab58ea`).
 - [ ] **CNV-27-4 vague 3** : `image`, `asciidoc-kernel`, `video-kernel`, `youtube-auth`, `bureau`, `flow`, `container-provision`, `api-key-pool`, `jhipster` ; `bakery`/`capsule`/`hyperframes` après CNV-HYG-3 + `CHANGELOG`.
 - [ ] Déclencher les CIs des boroughs adoptants (workflow manuel).
 
 == S-135 — CNV-27-3/27-4 adoption pilote + rollout vague 1 (✅ CODE LIVRÉ)
 
-- [x] **readme** : `borough.plugin` (`e4a49f7`), compiles VERT.
-- [x] **codebase** : `borough.plugin` + candidat source local `../../conventions-gradle/conventions-plugin` (`af96b23`), compiles VERT.
-- [x] **plantuml** : `borough.plugin` (`6b02d24`), compiles VERT.
-- [x] **graphify** : `borough.plugin` + opt-ins `functional-test`, `cucumber` (`ee2310d`), compiles VERT.
-- [x] **planner** : `borough.plugin` + opt-ins `cucumber`, `smoke` (`3a9ec91`), compiles VERT.
+- [x] **readme** : `components.plugin` (`e4a49f7`), compiles VERT.
+- [x] **codebase** : `components.plugin` + candidat source local `../../conventions-gradle/conventions-plugin` (`af96b23`), compiles VERT.
+- [x] **plantuml** : `components.plugin` (`6b02d24`), compiles VERT.
+- [x] **graphify** : `components.plugin` + opt-ins `functional-test`, `cucumber` (`ee2310d`), compiles VERT.
+- [x] **planner** : `components.plugin` + opt-ins `cucumber`, `smoke` (`3a9ec91`), compiles VERT.
 - [ ] **Preuve CI** : run `conventions` `52881489575` (`test.yml`, `scope=all`) ; déclencher les CIs des 5 boroughs adoptants.
 - [ ] **CNV-27-4 vague 2** : `document`, `bakery`, `slider`, `capsule`, `hyperframes`, `dashboard`, `academy` restants.
 
-== S-134 — CNV-27 façade d'ergonomie `borough` (✅ CODE LIVRÉ, aucune release)
+== S-134 — CNV-27 façade d'ergonomie `components` (✅ CODE LIVRÉ, aucune release)
 
 - [x] **CNV-27-0** cadrage `.agents/CADRAGE_EPIC_CNV_27_FACADE_BOROUGH.adoc` (rôle porté par l'id plugin, pas par extension).
-- [x] **CNV-27-1** `BoroughRole` + `BoroughFacade` + `BoroughPluginConventionsPlugin` / `BoroughLibraryConventionsPlugin` ; ids `education.cccp.build.borough.plugin` et `education.cccp.build.borough.library` enregistrés (`build.gradle.kts`).
-- [x] **CNV-27-2** `BoroughRoleTest` (6 unit) + `BoroughFacadeFunctionalTest` (4 TestKit) ; `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS, `surface.txt` régénéré.
+- [x] **CNV-27-1** `Role` + `Facade` + `PluginConventionsPlugin` / `LibraryConventionsPlugin` ; ids `education.cccp.build.components.plugin` et `education.cccp.build.components.library` enregistrés (`build.gradle.kts`).
+- [x] **CNV-27-2** `RoleTest` (6 unit) + `FacadeFunctionalTest` (4 TestKit) ; `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERTS, `surface.txt` régénéré.
 - [ ] **Preuve CI** : lancer `test.yml` (`workflow_dispatch`, `scope=all`) pour exécuter les nouveaux tests.
 - [ ] **CNV-27-3** adoption pilote (un borough N2, diff `plugins {}` seul) — après levée du gel release CNV-HYG-1b.
 - [ ] **CNV-27-4** rollout progressif, ids historiques conservés.

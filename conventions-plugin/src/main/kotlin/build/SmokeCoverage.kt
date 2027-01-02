@@ -3,7 +3,7 @@ package build
 /**
  * GBL-019 US-1 — static coverage of the deliverable smoke.
  *
- * A borough that declares a deliverable must carry at least one
+ * A component that declares a deliverable must carry at least one
  * `@Tag("<tag>")` test; otherwise a future refactor can drop the smoke
  * silently. The scan is textual and **local to the consuming project** — it
  * never reads another repository's tree (the D5-RACE lesson: a guard must not

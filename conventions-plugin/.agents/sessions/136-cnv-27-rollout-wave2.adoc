@@ -5,7 +5,7 @@
 
 == Mission
 
-Poursuivre le rollout de la façade `borough` (CNV-27-4) sur les boroughs N2
+Poursuivre le rollout de la façade `components` (CNV-27-4) sur les boroughs N2
 disposant déjà de la substitution source conventions + `hygiene`.
 
 == Livré (vague 2)
@@ -14,16 +14,16 @@ disposant déjà de la substitution source conventions + `hygiene`.
 |===
 | Borough | Diff | Gate locale
 | `document-gradle` (document-plugin)
-| `gradle-plugin` + `publishing` + `lint` + `quality` + `hygiene` → `borough.plugin` ; opt-ins `functional-test`, `cucumber`, `smoke`, `kover` et plugins `plugin-publish`/`cyclonedx`/`dokka`/`spotless` conservés
+| `gradle-plugin` + `publishing` + `lint` + `quality` + `hygiene` → `components.plugin` ; opt-ins `functional-test`, `cucumber`, `smoke`, `kover` et plugins `plugin-publish`/`cyclonedx`/`dokka`/`spotless` conservés
 | `compileKotlin compileTestKotlin` VERT (50 s) — commit `4224ba7`
 | `slider-gradle` (slider-plugin)
-| `borough.plugin` + opt-ins `functional-test`, `cucumber`, `logback-exclusion` ; `publish`/`codebase` conservés
+| `components.plugin` + opt-ins `functional-test`, `cucumber`, `logback-exclusion` ; `publish`/`codebase` conservés
 | compiles VERTS (45 s) — commit `5de89d0`
 | `dashboard-gradle` (dashboard-plugin)
-| `borough.plugin` + opt-in `cucumber` ; `publish` conservé
+| `components.plugin` + opt-in `cucumber` ; `publish` conservé
 | compiles VERTS (30 s) — commit `4f900c6`
 | `academy-gradle` (academy-plugin)
-| `borough.plugin` + opt-ins `functional-test`, `cucumber` ; `serialization`/`plugin-publish` conservés
+| `components.plugin` + opt-ins `functional-test`, `cucumber` ; `serialization`/`plugin-publish` conservés
 | compiles VERTS (29 s) — commit `491c44d`
 |===
 
@@ -33,8 +33,8 @@ Chaque dépôt a une entrée `### Changed` sous `## [Unreleased]` dans son
 == Preuve CI `conventions`
 
 Run `test.yml` (`scope=all`) **`52881489575`** (commit `c7b46a1`) : **success**
-(UT + Functional + Cucumber, incluant `BoroughRoleTest` et
-`BoroughFacadeFunctionalTest`).
+(UT + Functional + Cucumber, incluant `RoleTest` et
+`FacadeFunctionalTest`).
 
 Correctif de warning Kotlin (hors CNV-27) : `TagCommitIdentity.kt:64`
 `getOrPut` inutilisé → variable locale + insertion explicite, commit `dab58ea`.

@@ -1,7 +1,7 @@
 package build
 
 /**
- * Cross-borough adoption audit (CNV-13.5).
+ * Cross-components adoption audit (CNV-13.5).
  *
  * Scans the `education.cccp.build.*` plugin pins declared by the workspace
  * builds and compares them to the conventions version that is actually

@@ -1,7 +1,7 @@
 # GBL-021 — consumer surface (sorted, byte-stable)
 artifact: education.cccp.build:conventions-plugin
-plugin: boroughLibrary
-plugin: boroughPlugin
+plugin: componentsLibrary
+plugin: componentsPlugin
 plugin: cucumber
 plugin: functionalTest
 plugin: gradlePlugin
@@ -16,8 +16,8 @@ plugin: quality
 plugin: smoke
 plugin: sources
 plugin: workspace
-publication: boroughLibraryPluginMarkerMaven
-publication: boroughPluginPluginMarkerMaven
+publication: componentsLibraryPluginMarkerMaven
+publication: componentsPluginPluginMarkerMaven
 publication: cucumberPluginMarkerMaven
 publication: functionalTestPluginMarkerMaven
 publication: gradlePluginPluginMarkerMaven

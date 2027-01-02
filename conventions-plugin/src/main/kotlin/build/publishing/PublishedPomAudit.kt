@@ -6,7 +6,7 @@ import java.io.StringReader
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * GBL-018 / CNV-20 US-2 — the rule the per-borough POM characterizations
+ * GBL-018 / CNV-20 US-2 — the rule the per-component POM characterizations
  * reimplemented by hand: a published POM must
  *
  *  - carry the **expected coordinates** (group, artifact, version);

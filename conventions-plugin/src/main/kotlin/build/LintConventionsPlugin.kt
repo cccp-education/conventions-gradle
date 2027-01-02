@@ -64,7 +64,7 @@ class LintConventionsPlugin : Plugin<Project> {
             // 1.x -> 2.x migration, phase 1: detekt 2.x runs on JDK 25 (the 1.x
             // guard skipped it), but the workspace has no detekt baseline yet, so
             // `Never` reports without failing the build. Baselines + `Error` are
-            // the per-borough follow-up.
+            // the per-component follow-up.
             detekt.failOnSeverity.set(FailOnSeverity.Never)
             // Isolated Projects forbids `project.rootProject.file(...)`: resolve
             // the config from the settings directory instead.

@@ -679,24 +679,24 @@ au prochain train (décision pilote). Rapport
 * `dashboard-gradle` S-244 (CI `52878415453` verte), `academy-gradle` S-047 (CI `52878850540` Build & Test verte), `image-gradle` S-021 (CI `52878830849` verte), `asciidoc-kernel-gradle` S-022 (CI `52878830839` verte) : `includeBuild` conditionnel + `hygiene` + `CHANGELOG.md` conforme + actions SHA-pinned + action `checkout-conventions-source`.
 * Rollout cumulé : 17 boroughs. Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **non**. Rapport `.agents/sessions/133-cnv-hyg-3-rollout-wave4-dashboard-academy-image-asciidoc.adoc`.
 
-== Session 134 (2026-12-31) — CNV-27 façade d'ergonomie `borough` (code livré)
+== Session 134 (2026-12-31) — CNV-27 façade d'ergonomie `components` (code livré)
 
-* Ids `education.cccp.build.borough.plugin` et `education.cccp.build.borough.library` : `BoroughRole` + `BoroughFacade` + 2 classes plugin ; rôle porté par l'id (correction de cadrage) ; conflit entre rôles explicite ; 6 unit + 4 TestKit ; `surface.txt` régénéré.
+* Ids `education.cccp.build.components.plugin` et `education.cccp.build.components.library` : `Role` + `Facade` + 2 classes plugin ; rôle porté par l'id (correction de cadrage) ; conflit entre rôles explicite ; 6 unit + 4 TestKit ; `surface.txt` régénéré.
 * Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **oui** (candidat train, release gelée CNV-HYG-1b). Rapport `.agents/sessions/134-cnv-27-facade-borough.adoc`.
 
 == Session 135 (2026-12-31) — CNV-27-3/27-4 adoption pilote + rollout vague 1
 
-* `readme`, `codebase`, `plantuml`, `graphify`, `planner` adoptent `education.cccp.build.borough.plugin` par substitution source ; opt-ins conservés explicites ; compiles VERTES ; CI `conventions` `52881489575`.
+* `readme`, `codebase`, `plantuml`, `graphify`, `planner` adoptent `education.cccp.build.components.plugin` par substitution source ; opt-ins conservés explicites ; compiles VERTES ; CI `conventions` `52881489575`.
 * Aucun bump/publication/tag/train, zéro secret, zéro Python ; surface consommateur **non** (côté boroughs). Rapport `.agents/sessions/135-cnv-27-rollout-wave1.adoc`.
 
 == Session 136 (2026-12-31) — CNV-27-4 rollout vague 2 + CI verte
 
-* `document` (`4224ba7`), `slider` (`5de89d0`), `dashboard` (`4f900c6`), `academy` (`491c44d`) adoptent `borough.plugin` ; 9 boroughs cumulés ; CI `conventions` `52881489575` **success** ; fix warning `TagCommitIdentity` (`dab58ea`).
+* `document` (`4224ba7`), `slider` (`5de89d0`), `dashboard` (`4f900c6`), `academy` (`491c44d`) adoptent `components.plugin` ; 9 boroughs cumulés ; CI `conventions` `52881489575` **success** ; fix warning `TagCommitIdentity` (`dab58ea`).
 * Aucun bump/publication/tag/train, zéro secret, zéro Python ; rapport `.agents/sessions/136-cnv-27-rollout-wave2.adoc`.
 
 == Session 137 (2026-12-31) — CNV-27-4 rollout vague 3
 
-* `image` (`d1f44b3`), `bureau` (`e616ea2`), `flow` (`4f078a7`), `container-provision` (`f66007f`) adoptent `borough.plugin` ; 13 boroughs cumulés ; `asciidoc-kernel`/`api-key-pool` revertés (lock `workspace-bom 0.0.268`).
+* `image` (`d1f44b3`), `bureau` (`e616ea2`), `flow` (`4f078a7`), `container-provision` (`f66007f`) adoptent `components.plugin` ; 13 boroughs cumulés ; `asciidoc-kernel`/`api-key-pool` revertés (lock `workspace-bom 0.0.268`).
 * Aucun bump/publication/tag/train, zéro secret, zéro Python ; rapport `.agents/sessions/137-cnv-27-rollout-wave3.adoc`.
 
 == Session 138 (2026-12-31) — CNV-27-4 vague 4 (`@xp` parallèles) + CNV-HYG-3
@@ -741,3 +741,13 @@ au prochain train (décision pilote). Rapport
 == Session 147 (2026-12-31) — CIs rollout `0.0.281` + fix E2E bakery
 
 * 18 workflows verts (capsule rerun, bakery fix `88b1980c` + rerun, workspace-bom) ; academy Build & Test vert ; slider macOS infra en file. Rapport `.agents/sessions/147-rollout-ci-results-bakery-e2e-fix.adoc`.
+
+== Session 148 — Renommage façade `borough` → `components` terminé + propagation (2027-01-02)
+
+Ids `education.cccp.build.components.plugin`/`.components.library`, package
+`build.components`, classes `PluginConventionsPlugin`/`LibraryConventionsPlugin`/
+`Role`/`Facade`, enregistrements `componentsPlugin`/`componentsLibrary`,
+`surface.txt` ; réparations OSV/SBOM/`ProjectComponentIdentifier`/golden ;
+propagation 20 builds consommateurs ; gates locales VERTES ; candidat
+release/train conventions (non exécuté). Rapport
+`.agents/sessions/148-components-facade-rename.adoc`.

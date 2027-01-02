@@ -7,7 +7,7 @@ package build.cucumber
  * `not @integration`) so a shard never silently starts executing network tests.
  *
  * The partition is pure: the runner sources (paths, prefix) and the feature
- * directory stay data of the borough, injected through the convention DSL.
+ * directory stay data of the component, injected through the convention DSL.
  */
 object CucumberShardPartition {
 

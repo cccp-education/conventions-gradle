@@ -1,9 +1,9 @@
 # CNV-HYG-6 — opt-in LLM-judge workflow skeleton (non-blocking, budgeted).
 #
 # Provenance: method-only inspiration, no external runner (no Tessl), no copied
-# content. Copy this file to .github/workflows/evals-llm-judge.yml in a borough,
+# content. Copy this file to .github/workflows/evals-llm-judge.yml in a component,
 # pin every external `uses:` to a full 40-hex commit SHA with a version comment
-# (CNV-HYG-1 / verifyActionsPinned), and wire the borough judge client below.
+# (CNV-HYG-1 / verifyActionsPinned), and wire the component judge client below.
 #
 # Contract:
 # - opt-in: workflow_dispatch only, never push/pull_request, never a required check;
@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       model:
-        description: "Judge model identifier (provider configured by the borough)"
+        description: "Judge model identifier (provider configured by the component)"
         required: true
         default: "deepseek-v4.1-flash:cloud"
       max_scenarios:

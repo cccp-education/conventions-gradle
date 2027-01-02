@@ -8,8 +8,8 @@ package build.release
  * missing parent, a coordinate that only `mavenLocal` can resolve. The smoke
  * therefore resolves every locked coordinate in a **throw-away consumer whose
  * only repository is Maven Central** and compares the resolved versions to the
- * lock. It is the usage property (P5) at the resolution level; a borough-level
- * smoke on the served version stays a borough session.
+ * lock. It is the usage property (P5) at the resolution level; a component-level
+ * smoke on the served version stays a component session.
  *
  * Pure: the scripts are generated here, the build runs in a separate JVM.
  */

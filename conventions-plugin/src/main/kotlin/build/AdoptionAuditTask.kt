@@ -5,13 +5,13 @@ import org.gradle.api.Project
 import java.io.File
 
 /**
- * Registers `auditConventionsAdoption`, the cross-borough guard for CNV-13.5.
+ * Registers `auditConventionsAdoption`, the cross-component guard for CNV-13.5.
  *
  * The task scans every `build.gradle.kts` under `-PworkspaceRoot=<path>` and
  * reports pins that are ahead of, behind, or invalid relative to the published
  * conventions version (the plugin's own version). It is **on demand** (not
  * wired to `check`): a CI job has no access to the workspace, so it is invoked
- * by the release session or by a cross-borough workflow that checks out the
+ * by the release session or by a cross-component workflow that checks out the
  * workspace. `-Pstrict=true` turns findings into a build failure.
  */
 internal object AdoptionAuditTask {

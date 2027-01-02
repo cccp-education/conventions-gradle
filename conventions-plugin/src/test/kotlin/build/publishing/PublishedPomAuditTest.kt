@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 
 /**
  * GBL-018 / CNV-20 US-2 — the one rule the POM characterizations reimplemented
- * per borough: the published POM must import the workspace BOM in
+ * per components: the published POM must import the workspace BOM in
  * `dependencyManagement`, carry the expected coordinates, and (for a plugin) be
  * mirrored by a marker that points back at the artefact.
  *

@@ -2,7 +2,7 @@ package build
 
 /**
  * EPIC BOM-PROPAGATION — pure domain policy that rewrites the single
- * cross-borough pin (`workspaceCatalogVersion=<version>`) in a consumer's
+ * cross-component pin (`workspaceCatalogVersion=<version>`) in a consumer's
  * `gradle.properties`.
  *
  * A migrated consumer derives its BOM platform and its artefact version from

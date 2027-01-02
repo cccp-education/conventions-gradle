@@ -1,4 +1,4 @@
-package build.borough
+package build.components
 
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.Test
@@ -8,11 +8,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * CNV-27 — the borough facade composes the existing conventions through a real
+ * CNV-27 — the components facade composes the existing conventions through a real
  * build: one role id replaces the convention list, opt-ins stay explicit and
  * two roles cannot be combined.
  */
-class BoroughFacadeFunctionalTest {
+class FacadeFunctionalTest {
 
     @TempDir
     lateinit var testProjectDir: File
@@ -34,7 +34,7 @@ class BoroughFacadeFunctionalTest {
         buildFile.writeText(
             """
             plugins {
-                id("education.cccp.build.borough.library")
+                id("education.cccp.build.components.library")
             }
             """.trimIndent(),
         )
@@ -54,7 +54,7 @@ class BoroughFacadeFunctionalTest {
         buildFile.writeText(
             """
             plugins {
-                id("education.cccp.build.borough.plugin")
+                id("education.cccp.build.components.plugin")
             }
             """.trimIndent(),
         )
@@ -75,7 +75,7 @@ class BoroughFacadeFunctionalTest {
         buildFile.writeText(
             """
             plugins {
-                id("education.cccp.build.borough.plugin")
+                id("education.cccp.build.components.plugin")
                 id("education.cccp.build.jdbc")
             }
             """.trimIndent(),
@@ -92,8 +92,8 @@ class BoroughFacadeFunctionalTest {
         buildFile.writeText(
             """
             plugins {
-                id("education.cccp.build.borough.library")
-                id("education.cccp.build.borough.plugin")
+                id("education.cccp.build.components.library")
+                id("education.cccp.build.components.plugin")
             }
             """.trimIndent(),
         )
@@ -106,7 +106,7 @@ class BoroughFacadeFunctionalTest {
                 .buildAndFail()
 
         assertTrue(
-            result.output.contains("Borough facade role conflict"),
+            result.output.contains("Components facade role conflict"),
             "Expected an explicit role-conflict failure\n${result.output}",
         )
     }

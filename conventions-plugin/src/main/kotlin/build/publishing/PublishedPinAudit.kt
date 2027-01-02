@@ -1,7 +1,7 @@
 package build.publishing
 
 /**
- * GBL-018 / CNV-20 US-1 — the one rule every borough reimplemented by hand: a
+ * GBL-018 / CNV-20 US-1 — the one rule every component reimplemented by hand: a
  * build must not keep a **stale literal version** of an internal artefact after
  * the published version moved.
  *

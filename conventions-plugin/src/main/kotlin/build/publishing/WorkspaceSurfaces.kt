@@ -20,7 +20,7 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 
 /**
- * GBL-021 D21.3 — the **surface generated per borough/artefact**.
+ * GBL-021 D21.3 — the **surface generated per components/artefact**.
  *
  * `printSurface` already writes one artefact's consumer surface
  * (`build/surface.txt`) in every publishing build. This object turns it into a

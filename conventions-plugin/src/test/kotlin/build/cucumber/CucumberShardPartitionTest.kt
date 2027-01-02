@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
  * aggregate exclusions (`not @integration`).
  *
  * The partition is pure; the runner sources and the feature directory are data of
- * the borough.
+ * the component.
  */
 class CucumberShardPartitionTest {
 

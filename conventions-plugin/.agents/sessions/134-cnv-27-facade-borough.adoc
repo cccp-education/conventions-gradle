@@ -1,4 +1,4 @@
-= Session 134 — EPIC CNV-27 : façade d'ergonomie `borough` (code livré)
+= Session 134 — EPIC CNV-27 : façade d'ergonomie `components` (code livré)
 
 :date: 2026-12-31
 :statut: ✅ CODE LIVRÉ — compilation verte, preuve CI à venir, aucun bump/release
@@ -11,9 +11,9 @@ dans `conventions-plugin`, sans nouveau dépôt ni nouvel artefact.
 
 == Décision adaptée
 
-Le rôle est porté par l'**id du plugin** (`education.cccp.build.borough.plugin`
-et `education.cccp.build.borough.library`) et non par une extension
-`boroughConventions { role }` : Gradle applique `plugins {}` avant le corps du
+Le rôle est porté par l'**id du plugin** (`education.cccp.build.components.plugin`
+et `education.cccp.build.components.library`) et non par une extension
+`componentsConventions { role }` : Gradle applique `plugins {}` avant le corps du
 script, donc une extension lue en `afterEvaluate` rendrait indisponibles les
 extensions configurées par le consommateur (`gradlePlugin {}`,
 `publishingConventions {}`). Détail dans
@@ -21,18 +21,18 @@ extensions configurées par le consommateur (`gradlePlugin {}`,
 
 == Livré
 
-* `build.borough.BoroughRole` — mapping pur des rôles :
+* `build.components.Role` — mapping pur des rôles :
   * `library` → `library`, `quality`, `lint`, `kover` ;
   * `plugin` → `gradle-plugin`, `publishing`, `quality`, `lint`, `kover`, `hygiene`.
-* `build.borough.BoroughFacade` — application addititive des conventions du
+* `build.components.Facade` — application addititive des conventions du
   rôle, idempotente, refus explicite de combiner les deux rôles
   (`Borough facade role conflict`).
-* `BoroughPluginConventionsPlugin` / `BoroughLibraryConventionsPlugin` —
+* `PluginConventionsPlugin` / `LibraryConventionsPlugin` —
   classes des deux ids, enregistrées dans `gradlePlugin.plugins`
-  (`boroughPlugin`, `boroughLibrary`).
-* `BoroughRoleTest` (6 unit) — mapping exact, unicité, namespace, aucun
+  (`componentsPlugin`, `componentsLibrary`).
+* `RoleTest` (6 unit) — mapping exact, unicité, namespace, aucun
   opt-in dans les presets, conflit.
-* `BoroughFacadeFunctionalTest` (4 TestKit) — tâches attendues par rôle,
+* `FacadeFunctionalTest` (4 TestKit) — tâches attendues par rôle,
   absence des opt-ins, coexistence avec `jdbc`, échec sur double rôle.
 * `surface.txt` régénéré (`printSurface`) : +2 plugins, +2 markers,
   +`hygiene` (baseline antérieure périmée) → **surface consommateur modifiée**
@@ -57,4 +57,4 @@ commit dédié. Aucune réécriture d'historique.
 * CNV-27-3 adoption pilote (un borough N2, diff `plugins {}` seul) et CNV-27-4
   rollout — après levée du gel release CNV-HYG-1b (décision pilote).
 * Preuve CI : lancer `test.yml` (`workflow_dispatch`, `scope=all`) pour
-  exécuter `BoroughRoleTest` et `BoroughFacadeFunctionalTest`.
+  exécuter `RoleTest` et `FacadeFunctionalTest`.

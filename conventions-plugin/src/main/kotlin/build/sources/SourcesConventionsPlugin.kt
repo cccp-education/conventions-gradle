@@ -31,9 +31,9 @@ import org.gradle.api.tasks.TaskProvider
 /**
  * GBL-017 — the **workspace-authority** convention (applied by `workspace-bom`).
  *
- * It carries every piece of build logic the authority needs, so the borough never
+ * It carries every piece of build logic the authority needs, so the component never
  * needs a `buildSrc` (pilot directive, S-428) and the logic is versioned, published
- * and tested once (GBL-018: logic in N0, data at the borough):
+ * and tested once (GBL-018: logic in N0, data at the component):
  *
  *  * `verifySourceManifest` / `verifySourceRefsPinned` — provenance guards (US-1);
  *  * `generateCentralCatalogue` — the Central projection of the catalogue;

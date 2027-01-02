@@ -19,7 +19,7 @@ import org.gradle.work.DisableCachingByDefault
  *
  * Replaces the hand-copied `PublishedPomCharacterizationTest` (≥ 2 boroughs):
  * the logic is tested once, the data (coordinates, BOM, plugin id) stays in the
- * borough and is injected by Gradle (D5-RACE).
+ * components and is injected by Gradle (D5-RACE).
  */
 @DisableCachingByDefault(because = "Static POM audit; cheap and source-sensitive.")
 abstract class VerifyPublishedPomTask : DefaultTask() {

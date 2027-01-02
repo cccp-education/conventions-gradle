@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
-/** GBL-021 D21.3 — generation plan and index of the per-borough consumer surfaces. */
+/** GBL-021 D21.3 — generation plan and index of the per-component consumer surfaces. */
 class WorkspaceSurfacesTest {
 
     @TempDir

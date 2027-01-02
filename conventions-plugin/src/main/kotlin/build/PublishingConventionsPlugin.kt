@@ -56,7 +56,7 @@ open class PublishingConventionsExtension @Inject constructor() {
     var pomDescription: String? = null
 
     /**
-     * When `true`, creates a `maven` publication from the `java` component if
+     * When `true`, creates a `maven` publication from the `java` components if
      * the consumer declared none. Default `false` (backward compatible).
      *
      * CNV-15.1 — this removes the last duplicated block of the N0 contract

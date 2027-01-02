@@ -10,7 +10,7 @@ import org.gradle.work.DisableCachingByDefault
 /**
  * GBL-020 D20.2 — the **local loop gate**: writes the throw-away fixture (see
  * [WorkspaceVerifyFixture]) and renders the umbrella into it, so `workspaceVerify`
- * can compile and guard it in seconds without any publication, any real borough,
+ * can compile and guard it in seconds without any publication, any real component,
  * or the CI.
  */
 @DisableCachingByDefault(because = "Writes a small throw-away fixture; regenerating is cheaper than hashing it.")

@@ -7,7 +7,7 @@ import java.io.File
 import kotlin.test.assertTrue
 
 /**
- * Functional tests for the cross-borough adoption audit. The expected
+ * Functional tests for the cross-component adoption audit. The expected
  * conventions version is **injected by Gradle**
  * (`conventions.version` system property, from the build's `version`), so the
  * fixture can never drift from the plugin under test.

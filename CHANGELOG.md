@@ -8,6 +8,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Renamed the CNV-27 ergonomic facade from `borough` to `components`:
+  plugin ids `education.cccp.build.components.plugin` /
+  `education.cccp.build.components.library`, package `build.components`,
+  classes `PluginConventionsPlugin`, `LibraryConventionsPlugin`, `Role`,
+  `Facade`; registration names `componentsPlugin`/`componentsLibrary`.
+  Consumer builds migrated to the new facade ids.
+
 ## [0.0.62] - 2026-12-31
 
 ### Added
@@ -35,10 +44,10 @@ and this project adheres to
   `check` overhead measurement (`CheckOverheadBudget`,
   `GuardOverheadService`, `reportCheckOverhead` finalizer, budget 5000 ms,
   opt-in `-PmeasureCheckOverhead.enabled=true`).
-- **CNV-27 (session 134)** — ergonomic borough facade: plugin ids
-  `education.cccp.build.borough.plugin` (`gradle-plugin`, `publishing`,
+- **CNV-27 (session 134)** — ergonomic components facade: plugin ids
+  `education.cccp.build.components.plugin` (`gradle-plugin`, `publishing`,
   `quality`, `lint`, `kover`, `hygiene`) and
-  `education.cccp.build.borough.library` (`library`, `quality`, `lint`,
+  `education.cccp.build.components.library` (`library`, `quality`, `lint`,
   `kover`). Purely additive composition of the existing conventions; opt-ins
   stay explicit and combining both roles fails explicitly.
 - **CNV-HYG-1 (session 118)** — convention

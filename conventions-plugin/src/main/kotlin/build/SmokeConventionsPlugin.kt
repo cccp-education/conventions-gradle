@@ -19,7 +19,7 @@ import org.gradle.api.tasks.testing.Test
  * * `verifySmokeCoverage` fails when a declared deliverable has no tagged test;
  * * `smoke` is the lifecycle that runs the test and its finalizer.
  *
- * Mechanics live here; the assertion belongs to each borough (GBL-019 D1).
+ * Mechanics live here; the assertion belongs to each component (GBL-019 D1).
  */
 open class SmokeConventionsPlugin : Plugin<Project> {
 

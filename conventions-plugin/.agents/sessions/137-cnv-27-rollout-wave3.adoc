@@ -5,7 +5,7 @@
 
 == Mission
 
-Poursuivre le rollout `borough` sur les boroughs restants disposant de la
+Poursuivre le rollout `components` sur les boroughs restants disposant de la
 substitution source + `hygiene`.
 
 == Livré (vague 3)
@@ -14,25 +14,25 @@ substitution source + `hygiene`.
 |===
 | Borough | Diff | Gate locale
 | `image-gradle` (image-plugin)
-| `borough.plugin` + opt-ins `functional-test`, `cucumber` ; `serialization`/`plugin-publish` conservés
+| `components.plugin` + opt-ins `functional-test`, `cucumber` ; `serialization`/`plugin-publish` conservés
 | compiles VERTS (22 s) — commit `d1f44b3`
 | `bureau-gradle` (bureau-plugin)
-| `borough.plugin` + opt-ins `functional-test`, `cucumber` ; `plugin-publish` conservé
+| `components.plugin` + opt-ins `functional-test`, `cucumber` ; `plugin-publish` conservé
 | compiles VERTS (21 s) — commit `e616ea2`
 | `flow-gradle` (flow-plugin)
-| `borough.plugin` + opt-ins `functional-test`, `cucumber`
+| `components.plugin` + opt-ins `functional-test`, `cucumber`
 | `:flow-plugin:compileKotlin compileTestKotlin` VERTS (26 s) — commit `4f078a7`
 | `container-provision-gradle` (container-provision-plugin)
-| `borough.plugin` ; `plugin-publish` conservé
+| `components.plugin` ; `plugin-publish` conservé
 | compiles VERTS (27 s) — commit `f66007f`
 |===
 
-Total cumulé : **13 boroughs** adoptent `borough.plugin`.
+Total cumulé : **13 boroughs** adoptent `components.plugin`.
 
 == Écartés (gate rouge locale — rollback)
 
 * `asciidoc-kernel-gradle` et `api-key-pool-gradle` : l'adoption de
-  `borough.library` applique la convention `library` qui ajoute les dépendances
+  `components.library` applique la convention `library` qui ajoute les dépendances
   de test et la plateforme `workspace-bom` 0.0.278 → conflit avec le lock
   existant (`workspace-bom 0.0.268`, `junit 5.12.2` hors lock). Modifications
   **revertées** ; à reprendre avec `workspaceRefreshLocks` / décision pilote.

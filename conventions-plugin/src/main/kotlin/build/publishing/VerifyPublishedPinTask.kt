@@ -19,7 +19,7 @@ import org.gradle.work.DisableCachingByDefault
  *
  * Replaces the hand-copied `*PluginPublicationTest` (≥ 8 boroughs): the logic is
  * tested once, the data (artifact, expected version, plugin id) stays in the
- * borough.
+ * components.
  */
 @DisableCachingByDefault(because = "Static pin audit; cheap and source-sensitive.")
 abstract class VerifyPublishedPinTask : DefaultTask() {

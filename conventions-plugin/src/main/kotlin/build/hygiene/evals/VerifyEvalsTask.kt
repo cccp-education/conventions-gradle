@@ -22,7 +22,7 @@ import java.io.File
  * [EvalsValidator] and fails on any error. Warnings (for example a rubric
  * without a scenario) are logged and never fail the build. With no fixture
  * files the task succeeds (mirror of `verifyActionsPinned`: the convention is
- * opt-in by application, a borough without fixtures has nothing to validate).
+ * opt-in by application, a component without fixtures has nothing to validate).
  *
  * The task is registered and wired to `check` by [build.hygiene.HygieneConventionsPlugin]
  * unless disabled. It never calls an LLM or the network.

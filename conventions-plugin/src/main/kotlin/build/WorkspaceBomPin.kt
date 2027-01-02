@@ -1,7 +1,7 @@
 package build
 
 /**
- * EPIC BOM-PROPAGATION — pure domain policy for the single cross-borough pin.
+ * EPIC BOM-PROPAGATION — pure domain policy for the single cross-component pin.
  *
  * A consumer build carries exactly **one** literal version: the workspace
  * catalogue pin (`workspaceCatalogVersion` in `gradle.properties`). The BOM

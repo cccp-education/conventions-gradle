@@ -187,7 +187,7 @@ val verifyInternalPluginExclusion = tasks.register("verifyInternalPluginExclusio
 
 workspaceGuards.configure { dependsOn(verifyNoRemoteInternalResolution, verifyWorkspaceCheckouts, verifyInternalPluginExclusion) }
 
-// ── GBL-017 §15.2 — integration: guards, then `:check` in each borough build ──
+// ── GBL-017 §15.2 — integration: guards, then `:check` in each component build ──
 val workspaceIntegration = tasks.register("workspaceIntegration") {
     group = "workspace"
     description = "GBL-017 — checks the affected subgraph from source; never publishes (D8)."
@@ -203,7 +203,7 @@ listOf(
 
 // ── CNV-23.1 D4 — CI build-only assembly: `:assemble` in each included build ──
 // No test/check/kover dependency and no publication: a source compatibility
-// gate, not a re-run of each borough's own suites.
+// gate, not a re-run of each component's own suites.
 // Every included workspace build is a JVM build (base/java/java-library/
 // java-platform/gradle-plugin) and exposes `:assemble`; a missing task fails
 // loudly rather than silently falling back to `:compileKotlin`/`:classes`.

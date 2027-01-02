@@ -1,4 +1,4 @@
-package build.borough
+package build.components
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -6,14 +6,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * CNV-27 — fixtures of the borough facade role mapping.
+ * CNV-27 — fixtures of the components facade role mapping.
  */
-class BoroughRoleTest {
+class RoleTest {
 
     @Test
     fun `plugin id derives from the role id`() {
-        assertEquals("education.cccp.build.borough.plugin", BoroughFacade.pluginId(BoroughRole.PLUGIN))
-        assertEquals("education.cccp.build.borough.library", BoroughFacade.pluginId(BoroughRole.LIBRARY))
+        assertEquals("education.cccp.build.components.plugin", Facade.pluginId(Role.PLUGIN))
+        assertEquals("education.cccp.build.components.library", Facade.pluginId(Role.LIBRARY))
     }
 
     @Test
@@ -25,7 +25,7 @@ class BoroughRoleTest {
                 "education.cccp.build.lint",
                 "education.cccp.build.kover",
             ),
-            BoroughRole.LIBRARY.conventionPluginIds,
+            Role.LIBRARY.conventionPluginIds,
         )
     }
 
@@ -40,7 +40,7 @@ class BoroughRoleTest {
                 "education.cccp.build.kover",
                 "education.cccp.build.hygiene",
             ),
-            BoroughRole.PLUGIN.conventionPluginIds,
+            Role.PLUGIN.conventionPluginIds,
         )
     }
 
@@ -56,7 +56,7 @@ class BoroughRoleTest {
                 "education.cccp.build.logback-exclusion",
             )
 
-        BoroughRole.entries.forEach { role ->
+        Role.entries.forEach { role ->
             val overlap = role.conventionPluginIds.intersect(optIns)
             assertTrue(overlap.isEmpty(), "Unexpected opt-in in ${role.id}: $overlap")
         }
@@ -64,7 +64,7 @@ class BoroughRoleTest {
 
     @Test
     fun `convention ids are unique per role and stay in the conventions namespace`() {
-        BoroughRole.entries.forEach { role ->
+        Role.entries.forEach { role ->
             assertEquals(
                 role.conventionPluginIds.size,
                 role.conventionPluginIds.distinct().size,
@@ -78,9 +78,9 @@ class BoroughRoleTest {
 
     @Test
     fun `a role conflicts only with the other role`() {
-        assertTrue(BoroughRole.PLUGIN.conflictsWith(BoroughRole.LIBRARY))
-        assertTrue(BoroughRole.LIBRARY.conflictsWith(BoroughRole.PLUGIN))
-        assertFalse(BoroughRole.PLUGIN.conflictsWith(BoroughRole.PLUGIN))
-        assertFalse(BoroughRole.LIBRARY.conflictsWith(BoroughRole.LIBRARY))
+        assertTrue(Role.PLUGIN.conflictsWith(Role.LIBRARY))
+        assertTrue(Role.LIBRARY.conflictsWith(Role.PLUGIN))
+        assertFalse(Role.PLUGIN.conflictsWith(Role.PLUGIN))
+        assertFalse(Role.LIBRARY.conflictsWith(Role.LIBRARY))
     }
 }

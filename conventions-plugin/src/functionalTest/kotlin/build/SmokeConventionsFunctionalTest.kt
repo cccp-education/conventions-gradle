@@ -11,7 +11,7 @@ import java.io.File
  *
  * No smoke test is compiled here: the report task is driven directly from a
  * `checks.tsv` fixture, which keeps the proof deterministic and fast (the real
- * deliverable smoke lives in each borough's `functionalTest`).
+ * deliverable smoke lives in each component's `functionalTest`).
  */
 class SmokeConventionsFunctionalTest {
 

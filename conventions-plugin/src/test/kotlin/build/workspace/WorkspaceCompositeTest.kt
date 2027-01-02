@@ -341,7 +341,7 @@ class WorkspaceCompositeTest {
         val integrationBlock = buildScript.substringAfter("val workspaceIntegration").substringBefore("val workspaceAssemble")
         assertFalse(
             integrationBlock.contains("\"agent-contracts\","),
-            "contracts have no borough check: $integrationBlock",
+            "contracts have no components check: $integrationBlock",
         )
         assertTrue(
             buildScript.indexOf("\"codebase-plugin\",") < buildScript.indexOf("\"codex-plugin\","),

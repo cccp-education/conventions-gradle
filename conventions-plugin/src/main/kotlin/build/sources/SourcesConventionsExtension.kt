@@ -61,7 +61,7 @@ open class SourcesConventionsExtension @Inject constructor() {
     /** GBL-021-2 — final local train report (human-readable, never versioned). */
     var trainReport: String = "build/workspace/train-report.md"
 
-    /** GBL-021-3 — directory where `workspaceSurfaces` collects the per-borough surfaces. */
+    /** GBL-021-3 — directory where `workspaceSurfaces` collects the per-component surfaces. */
     var surfacesOutput: String = "build/workspace/surfaces"
 
     /** The throw-away fixture of the local loop gate (`workspaceVerify`, D20.2). */

@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 /**
  * CNV-21-4 — the frozen `quality` convention: one policy, no per-build knobs.
  *
- * Applies the in-classpath gates every published borough repeated by hand:
+ * Applies the in-classpath gates every published components repeated by hand:
  * `allWarningsAsErrors`, explicit API strict on the published `main`
  * compilation, Kotlin ABI validation, and dependency locking.
  *

@@ -19,7 +19,7 @@ import org.gradle.work.DisableCachingByDefault
  *
  * Replaces the hand-copied `*CucumberShardCoverageTest` (≥ 5 boroughs): the logic
  * is tested once; the feature directory, runner prefix and required exclusions
- * stay data of the borough (CNV-20 DSL). CNV-20.7 extends the audit to the
+ * stay data of the component (CNV-20 DSL). CNV-20.7 extends the audit to the
  * runner/task/CI wiring and the optional functional shard partition.
  */
 @DisableCachingByDefault(because = "Static source audit; cheap and source-sensitive.")

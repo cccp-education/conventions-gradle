@@ -84,33 +84,33 @@ Preuves:: compiles + `validatePlugins` VERTS ; commits `781bd7e5`, `c8ae6d7`, `2
 Rapport:: `.agents/sessions/138-cnv-27-rollout-wave4.adoc`
 
 == Session 137 — 2026-12-31
-Type:: rollout CNV-27-4 vague 3 (façade `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Type:: rollout CNV-27-4 vague 3 (façade `components` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-27-4 🟡 EN COURS (vague 3)
-Titre:: `image`, `bureau`, `flow`, `container-provision` adoptent `borough.plugin` ; `asciidoc-kernel`/`api-key-pool` revertés (lock BOM)
+Titre:: `image`, `bureau`, `flow`, `container-provision` adoptent `components.plugin` ; `asciidoc-kernel`/`api-key-pool` revertés (lock BOM)
 Statut:: ✅ CODE LIVRÉ (compiles VERTES ; 13 boroughs cumulés ; gel release CNV-HYG-1b)
 Preuves:: compiles VERTS ×4 ; commits `d1f44b3`, `e616ea2`, `4f078a7`, `f66007f`
 Rapport:: `.agents/sessions/137-cnv-27-rollout-wave3.adoc`
 
 == Session 136 — 2026-12-31
-Type:: rollout CNV-27-4 vague 2 (façade `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Type:: rollout CNV-27-4 vague 2 (façade `components` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-27-4 🟡 EN COURS (vague 2)
-Titre:: `document`, `slider`, `dashboard` et `academy` adoptent `education.cccp.build.borough.plugin` ; CI `conventions` `52881489575` verte
+Titre:: `document`, `slider`, `dashboard` et `academy` adoptent `education.cccp.build.components.plugin` ; CI `conventions` `52881489575` verte
 Statut:: ✅ CODE LIVRÉ (compiles VERTES ; CI `conventions` success ; gel release CNV-HYG-1b, `0.0.61` constant)
 Preuves:: `compileKotlin compileTestKotlin` VERTS ×4 ; commits `4224ba7`, `5de89d0`, `4f900c6`, `491c44d` ; CI `52881489575`
 Rapport:: `.agents/sessions/136-cnv-27-rollout-wave2.adoc`
 
 == Session 135 — 2026-12-31
-Type:: rollout CNV-27-3/27-4 (façade `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Type:: rollout CNV-27-3/27-4 (façade `components` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-27-3 ✅ — CNV-27-4 🟡 EN COURS (vague 1)
-Titre:: `readme`, `codebase`, `plantuml`, `graphify` et `planner` adoptent `education.cccp.build.borough.plugin` par substitution source
+Titre:: `readme`, `codebase`, `plantuml`, `graphify` et `planner` adoptent `education.cccp.build.components.plugin` par substitution source
 Statut:: ✅ CODE LIVRÉ (compiles VERTES ; CI `conventions` `52881489575` ; CIs consommateurs à déclencher ; gel release CNV-HYG-1b, `0.0.61` constant)
 Preuves:: `compileKotlin compileTestKotlin` VERTS ×5 ; commits `e4a49f7`, `af96b23`, `6b02d24`, `ee2310d`, `3a9ec91`
 Rapport:: `.agents/sessions/135-cnv-27-rollout-wave1.adoc`
 
 == Session 134 — 2026-12-31
-Type:: implémentation CNV-27 (façade d'ergonomie `borough` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
+Type:: implémentation CNV-27 (façade d'ergonomie `components` ; aucune release/bump/tag/train ; zéro secret, zéro Python)
 Code:: CNV-27-0/27-1/27-2 ✅ — CNV-27-3/27-4 🟡 À FAIRE
-Titre:: Façade `education.cccp.build.borough.plugin` / `borough.library` : composition additive des conventions, rôle porté par l'id, conflit explicite
+Titre:: Façade `education.cccp.build.components.plugin` / `components.library` : composition additive des conventions, rôle porté par l'id, conflit explicite
 Statut:: ✅ CODE LIVRÉ (compiles + `validatePlugins` VERTS ; preuve CI à venir ; gel release CNV-HYG-1b, `0.0.61` constant)
 Preuves:: `compileKotlin compileTestKotlin compileFunctionalTestKotlin validatePlugins` VERT (37 s) ; `surface.txt` régénéré
 Rapport:: `.agents/sessions/134-cnv-27-facade-borough.adoc`
@@ -1732,3 +1732,5 @@ Rapport `.agents/sessions/088-gbl-034-us1-verify-no-jdbc.adoc`.
 [2026-12-31] Session 127 — **GBL-021-2 ✅ TERMINÉ — preuve locale multi-build réelle du train local (`workspaceTrain`)** : exécution depuis l'autorité `workspace-bom` (`-Pbuild.conventions=source`, `--offline`, profil `local`, sans bump/tag/publication distante/test local, aucun `-Pchannel`) — dry-run `-Pworkspace.train.aliases=workspace-bom,graphify-plugin` (`WORKSPACE TRAIN PLAN OK (dry-run, target=local): 0 to publish, 2 already local — no publication, no state write`) puis exécution réelle avec `force=true` (POM préexistants en `mavenLocal`, même version, même commit) → `WORKSPACE TRAIN OK (target=local): 2 published, 0 already local` (`graphify-plugin 0.0.5` + `workspace-bom 0.0.279`) via `publishToMavenLocal` dans chaque build ; `build/workspace/train-state.json` (`status: published`, `publishToMavenLocal OK; local POM present`), `build/workspace/train-report.md` (`published: 2`, `mode: local publication`), POM locaux `~/.m2` horodatés vérifiés ; refus distant `-Pworkspace.train.target=central` → `BUILD FAILED` exit 1 (`GBL-021 D21.2 — workspaceTrain is local-only: target 'central' is refused`). Aucun bug révélé dans `WorkspaceTrain`/`LocalTrainPlan` → code `conventions-plugin` **inchangé** (aucun code/test modifié) ; `workspace-bom` et `graphify-gradle` propres (`git status` vide avant/après) ; **cible locale uniquement, aucun aller-retour Sonatype** ; aucun bump/tag/publication distante/test local, zéro secret, zéro Python ; surface consommateur **non**. Gouvernance synchronisée (`BACKLOG`, `TODO`, `INDEX`, `PROMPT_REPRISE`, `SESSIONS_HISTORY`, `TEST_COVERAGE_ANALYSIS`, archive `2026-12`, rapport `.agents/sessions/127-gbl-021-2-train-local-multibuild.adoc`).
 
 [2026-12-31] Session 142 — **CNV-20.7 parité `verifyShardCoverage` + retrait des 5 copies shard** : `CucumberShardPartition` parse `FEATURES_PROPERTY_NAME` multi-ligne/concatenated/constantes, interpolations, sélecteurs `@SelectClasspathResource("features")`, chevauchement tag-partitionné et split par tags de scénarios ; nouveaux domaines purs `CucumberShardWiring` (runner enregistré, tâches build==CI, commande unitaire workflow/contrat) et `FunctionalShardCoverage` (partition fonctionnelle exhaustive/disjointe, wiring tâches, baseline ktlint vide) ; extension `cucumberConventions` étendue (configureSourceSets/configureTestDependencies + options shard/fonctionnel, défauts backward compatible) ; unités ajoutées (compile seule) ; `verifyShardCoverage` VERT sur codebase (7/90), bakery (8/75), slider (7/24), capsule (21/50), plantuml (7/39) après déplacement de `includeBuild` dans `pluginManagement` (substitution source effective) ; 5 copies `*CucumberShardCoverageTest` supprimées ; `verifyNoGuardDuplication.enabled=true` durable sur bakery/slider/capsule/plantuml (`GUARD DUPLICATION OK`) ; codebase garde `PublishedPomCharacterizationTest` (issue #5, garde non activée) ; compiles `compileKotlin compileTestKotlin` VERTES sur les 5 dépôts et conventions-plugin compile* + validatePlugins VERT ; aucun bump/release/tag/publication/test local, zéro secret, zéro Python. Rapport `.agents/sessions/142-cnv-20-7-shard-coverage-parity.adoc`.
+
+[2027-01-02] Session 148 — **Renommage façade `borough` → `components` terminé + réparations + propagation** : ids `education.cccp.build.components.plugin`/`.components.library`, package `build.components`, classes `PluginConventionsPlugin`/`LibraryConventionsPlugin`/`Role`/`Facade`, `gradlePlugin` enregistrements `componentsPlugin`/`componentsLibrary` + `implementationClass` corrigé, message conflit « Components facade role conflict », `FacadeFunctionalTest`, `surface.txt` ; réparations OSV `ecosystem`, SBOM `component`, `org.gradle.api.artifacts.component.ProjectComponentIdentifier`, messages/tests CVE/SBOM, golden/comments ; propagation 20 builds consommateurs (`.components.plugin`/`.library`) ; gates locales conventions (`compile` ×3 + `validatePlugins`) et image compiles ×3 + ktlint + validatePlugins VERTS ; aucun test local, aucun bump/publication/tag. Rapport `.agents/sessions/148-components-facade-rename.adoc`.

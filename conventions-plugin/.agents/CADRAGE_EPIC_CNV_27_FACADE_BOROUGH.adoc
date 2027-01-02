@@ -25,7 +25,7 @@ partage le même train de version.
 == Correction de cadrage — le rôle est porté par l'id du plugin
 
 Le cadrage initial proposait un id unique
-`education.cccp.build.borough` + `boroughConventions { role = "plugin" }`.
+`education.cccp.build.components` + `componentsConventions { role = "plugin" }`.
 Cette forme **n'est pas applicable** : Gradle applique le bloc `plugins {}`
 avant le corps du script, donc avant la configuration d'une extension. Lire le
 rôle dans `afterEvaluate` appliquerait les conventions trop tard et rendrait
@@ -38,9 +38,9 @@ Décision d'implémentation : **un id par rôle** (idiome Gradle, comme
 [cols="2,4"]
 |===
 | Id | Rôle
-| `education.cccp.build.borough.plugin`
+| `education.cccp.build.components.plugin`
 | Plugin N2/N3 — `gradle-plugin`, `publishing`, `quality`, `lint`, `kover`, `hygiene`
-| `education.cccp.build.borough.library`
+| `education.cccp.build.components.library`
 | Contrat N0/N1 — `library`, `quality`, `lint`, `kover`
 |===
 
@@ -61,9 +61,9 @@ Le settings reste `education.cccp.build.workspace` (canal, dépôts, catalogue
 
 == Gardes
 
-* `BoroughRoleTest` (unit) : mapping exact par rôle, ids uniques, namespace
+* `RoleTest` (unit) : mapping exact par rôle, ids uniques, namespace
   `education.cccp.build.`, aucun opt-in dans les presets, conflit entre rôles.
-* `BoroughFacadeFunctionalTest` (TestKit) : tâches attendues par rôle,
+* `FacadeFunctionalTest` (TestKit) : tâches attendues par rôle,
   absence des opt-ins, coexistence avec un opt-in explicite, échec explicite
   sur combinaison des deux rôles.
 * `validatePlugins` + compatibilité Portal héritée du bloc `all { compatibility }`.
@@ -75,7 +75,7 @@ Le settings reste `education.cccp.build.workspace` (canal, dépôts, catalogue
 |===
 | US | Description | Statut
 | CNV-27-0 | Cadrage (ce document) | ✅ S-134
-| CNV-27-1 | Façade `borough.plugin` / `borough.library` + mapping pur | ✅ S-134
+| CNV-27-1 | Façade `components.plugin` / `components.library` + mapping pur | ✅ S-134
 | CNV-27-2 | Gardes unitaires + TestKit d'équivalence | ✅ S-134
 | CNV-27-3 | Adoption pilote (un borough N2, diff limité au bloc `plugins {}`) | 🟡 À FAIRE — dépend de la levée du gel release (CNV-HYG-1b)
 | CNV-27-4 | Rollout progressif, ids historiques conservés | 🟡 À FAIRE
