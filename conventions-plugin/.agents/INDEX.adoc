@@ -1,6 +1,6 @@
 = Index des Sessions — Conventions Gradle Plugin
 
-_Derniere mise a jour_ : 2027-01-02 — Session 148 — **Renommage façade `borough` → `components` terminé** : ids `education.cccp.build.components.plugin`/`.components.library`, package `build.components`, classes `PluginConventionsPlugin`/`LibraryConventionsPlugin`/`Role`/`Facade`, enregistrements `componentsPlugin`/`componentsLibrary`, `surface.txt` ; réparations OSV/SBOM/`ProjectComponentIdentifier`/golden ; propagation 20 builds consommateurs ; gates locales VERTES ; aucun bump/publication/tag ; rapport `.agents/sessions/148-components-facade-rename.adoc`.
+_Derniere mise a jour_ : 2027-01-02 — Session 148 — **Renommage façade `borough` → `components` terminé** : ids `education.cccp.build.components.plugin`/`.components.library`, package `build.components`, classes `PluginConventionsPlugin`/`LibraryConventionsPlugin`/`Role`/`Facade`, enregistrements `componentsPlugin`/`componentsLibrary`, `surface.txt` ; réparations OSV/SBOM/`ProjectComponentIdentifier`/golden ; propagation 20 builds consommateurs ; gates locales VERTES ; CI `53329534682` VERTE (`scope=all`) ; aucun bump/publication/tag ; rapport `.agents/sessions/148-components-facade-rename.adoc`.
 :code-name: conventions
 :borough-num: 27
 :n0-socle: Build Convention Plugins — Precompiled script plugins centralises cross-borough

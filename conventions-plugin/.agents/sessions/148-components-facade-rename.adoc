@@ -49,3 +49,10 @@ Finaliser le renommage en cours de la façade d'ergonomie CNV-27
 * Zéro secret, aucun fichier gitignoré lu.
 * Rapport : ce fichier ; gouvernance synchronisée (INDEX, PROMPT_REPRISE
   S-148 → 149, SESSIONS_HISTORY, TEST_COVERAGE_ANALYSIS, archive).
+
+== CI (clôture)
+
+* `gh workflow run test.yml --repo cccp-education/conventions-gradle -f scope=all`
+  → run `53329534682` **success** (commit `d0ec719`).
+* Aucun bump/publication/tag : release candidates `components` toujours en
+  attente de décision pilote (GBL-022 D22.7).
