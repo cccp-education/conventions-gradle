@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.0.63] - 2027-01-02
+
 ### Changed
 
 - Renamed the CNV-27 ergonomic facade from `borough` to `components`:

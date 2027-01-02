@@ -24,7 +24,7 @@ if (jitpackBuild && !versionProperty.isPresent) {
             "Refusing to publish an artefact whose version does not match the git tag.",
     )
 }
-version = versionProperty.getOrElse("0.0.62")
+version = versionProperty.getOrElse("0.0.63")
 
 java {
     sourceCompatibility = JavaVersion.VERSION_25
